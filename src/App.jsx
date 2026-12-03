@@ -32,6 +32,7 @@ import BackgroundPixels from './components/BackgroundPixels';
 import HardwareActivity from './components/HardwareActivity';
 import PCScene3D from './components/PCScene3D';
 import ExpandableImage from './components/ExpandableImage';
+import BunnyGame from './components/bunny/BunnyGame';
 import SearchModal from './components/SearchModal';
 import BinaryPixelStudio from './components/labs/BinaryPixelStudio';
 import LogicCpuLab from './components/labs/LogicCpuLab';
@@ -134,6 +135,7 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [playgroundOpen, setPlaygroundOpen] = useState(params.playground);
   const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
+  const [coverGameOpen, setCoverGameOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
   const [scrollFraction, setScrollFraction] = useState(0);
@@ -712,7 +714,7 @@ export default function App() {
                 <p>این جعبه «کیس» نام دارد. بیا ببینیم داخلش چه خبر است!</p>
                 <p>به عکس نگاه کن. روی صفحه یک مکعب آبی می‌بینی. پارسا دستش را روی ماوس گذاشته. اگر در یک برنامه‌ی نقاشی رنگ آبی را انتخاب کند، ماوس انتخابش را خبر می‌دهد. قطعه‌های توی کیس با هم کار می‌کنند تا رنگ تازه روی صفحه پیدا شود.</p>
                 <nav className="pw-story-paths" aria-label="یک داستان انتخاب کن">
-                  <button type="button" onClick={() => scrollToChapter('part-1')}><span aria-hidden="true">🐇</span> با خرگوش بپر</button>
+                  <button type="button" aria-expanded={coverGameOpen} onClick={() => setCoverGameOpen(v => !v)}><span aria-hidden="true">🐇</span> با خرگوش بپر</button>
                   <button type="button" onClick={() => scrollToChapter('part-7')}><span aria-hidden="true">🎨</span> با نقطه‌ها نقاشی کن</button>
                 </nav>
               </div>
@@ -725,6 +727,8 @@ export default function App() {
                 hero
               />
             </div>
+
+            {coverGameOpen && <BunnyGame expanded />}
 
             <HardwareActivity
               id="activity-hero-explode"
@@ -819,6 +823,7 @@ export default function App() {
             <h2 className="pw-chapter-title">خرگوش چطور می‌پرد؟</h2>
             <p className="pw-lead">در بازی، پارسا دکمه‌ای را می‌زند و خرگوش از روی سنگ می‌پرد. بین زدن دکمه و پریدن خرگوش چه می‌گذرد؟</p>
             <p>فرض کن خرگوش کنار یک سنگ ایستاده. اگر پارسا با انگشت روی میز بزند، بازی ادامه پیدا می‌کند و خرگوش همان‌جا می‌ماند. اما اگر دکمه‌ی پرش را بزند، بازی خبرش را می‌گیرد. بیا این خبر را از انگشت پارسا تا تصویر خرگوش دنبال کنیم.</p>
+            <BunnyGame expanded />
 
             <div className="pw-subsection">
               <h3>یک پرش، چهار کار</h3>
@@ -918,6 +923,7 @@ export default function App() {
 
               <p>در بازی زیر، قانون «و» را انتخاب کن. یک کلید را روشن کن. حالا دومی را هم روشن کن. چراغ کی روشن شد؟</p>
               <p>حالا یکی از کلیدها را خاموش کن و به چراغ نگاه کن. بعد قانون «یا» را انتخاب کن. این بار همان یک کلید روشن کافی است. مثل خانه‌ای که دو زنگ دارد؛ هر کدام را بزنی، صاحب‌خانه باخبر می‌شود.</p>
+              <BunnyGame lesson="gate" />
 
               <LogicCpuLab
                 initialMode="gates"
@@ -964,6 +970,7 @@ export default function App() {
               <h3>راه‌های باریک روی مادربرد</h3>
               <p>مادربرد مثل یک شهر است. خط‌های باریک روی آن مثل خیابان‌اند. از این راه‌ها قطعه‌ها برای هم پیام می‌فرستند.</p>
               <p>به عکس نگاه کن. بعضی راه‌ها از کنار جای پردازنده می‌گذرند و به شیار رَم می‌رسند. وقتی پردازنده امتیاز بازی را لازم دارد، از همین راه‌ها آن را از رَم می‌گیرد. روی مادربرد چیزی مثل ماشین حرکت نمی‌کند؛ خبر به شکل پیام برقی می‌رسد.</p>
+              <BunnyGame lesson="board" />
 
               <ExpandableImage
                 src="./illustrations/motherboard_city.jpg?v=2"
@@ -1031,6 +1038,7 @@ export default function App() {
             <h2 className="pw-chapter-title">چه کسی دستور بازی را انجام می‌دهد؟</h2>
             <p className="pw-lead">فرض کن بازی می‌گوید «یک امتیاز به پارسا بده». قطعه‌ای که این دستور را انجام می‌دهد «پردازنده» نام دارد.</p>
             <p>پارسا در بازی پنج ستاره دارد. چهار ستاره‌ی دیگر پیدا می‌کند. سازنده‌ی بازی از قبل نوشته که هر ستاره به امتیاز اضافه شود. پردازنده آن دستور را دنبال می‌کند و جواب تازه، یعنی نُه، را نگه می‌دارد.</p>
+            <BunnyGame lesson="score" />
 
             <ExpandableImage
               src="./illustrations/concept_cpu_fetch_execute.jpg"
@@ -1153,6 +1161,7 @@ export default function App() {
             <div className="pw-subsection">
               <h3>رَم و اس‌اس‌دی را پیدا کن</h3>
               <p>تا بازی باز است، رم چیزهایی را که بازی لازم دارد نگه می‌دارد. وقتی بازی را ذخیره می‌کنی، نتیجه در اس‌اس‌دی می‌ماند؛ حتی اگر کامپیوتر را خاموش کنی.</p>
+              <BunnyGame lesson="memory" />
 
               <HardwareActivity
                 id="activity-ram"
@@ -1204,6 +1213,7 @@ export default function App() {
             <h2 className="pw-chapter-title">نقاش کوچک کامپیوتر</h2>
             <p className="pw-lead">از نزدیک به صفحه نگاه کن. هر تصویر از نقطه‌های ریز رنگی ساخته شده است. اسم هر نقطه «پیکسل» است. کارت گرافیک رنگ این نقطه‌ها را حساب می‌کند.</p>
             <p>روی کاغذ شطرنجی می‌توانی با چند خانه‌ی قرمز یک قلب بکشی. از دور، خانه‌ها کنار هم یک قلب دیده می‌شوند. صفحه‌ی کامپیوتر هم کلی خانه‌ی ریز دارد. برای اینکه آن قلب در بازی به سمت راست برود، رنگ خانه‌های قبلی و خانه‌های کناری عوض می‌شود.</p>
+            <BunnyGame lesson="pixels" />
 
             <ExpandableImage
               src="./illustrations/gpu_pixels.jpg?v=2"
@@ -1329,6 +1339,7 @@ export default function App() {
             <div className="pw-subsection">
               <h3>زیر دکمه‌ها چه خبر است؟</h3>
               <p>وقتی یک دکمه را می‌زنی، کیبورد پیامی می‌فرستد. از روی آن پیام، کامپیوتر می‌فهمد کدام دکمه را زده‌ای. مثلاً در برنامه‌ی نوشتن، با زدن یک کلید حرف «ب» روی صفحه می‌آید. همان کلید در یک بازی می‌تواند کوله‌پشتی خرگوش را باز کند. کیبورد همان خبر را می‌دهد و هر برنامه قانون خودش را دنبال می‌کند.</p>
+              <BunnyGame lesson="keys" />
               <p>زیر ماوس یک چشم کوچک هست. از میز پشت سر هم عکس می‌گیرد. از فرق بین عکس‌ها می‌فهمد دستت به کدام طرف رفته است. یک خال سیاه روی میز را تصور کن. وقتی ماوس به راست می‌رود، خال در عکس بعدی کمی به چپ افتاده است. ماوس با دیدن همین فرق‌های کوچک، حرکت دستت را گزارش می‌کند و نشانه روی صفحه جابه‌جا می‌شود.</p>
 
               <ExpandableImage

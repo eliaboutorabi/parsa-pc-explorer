@@ -1,0 +1,372 @@
+import React, { useEffect, useId, useRef, useState } from 'react';
+import {
+  ArrowUp,
+  Backpack,
+  ChevronDown,
+  Footprints,
+  Grid2X2,
+  Pause,
+  Play,
+  Rabbit,
+  RotateCcw,
+  Star,
+  Volume2,
+  VolumeX,
+} from 'lucide-react';
+import Meadow from './Meadow';
+import { HOP_FRAMES, TRAIL, jump, newRun, position, tick } from './trail';
+import './bunny.css';
+
+const lessons = {
+  trail: ['پرش خرگوش', 'از چهار سنگ بپر و به کلبه برس. برای گرفتن ستاره، بلندی پرشت را عوض کن.'],
+  gate: [
+    'قانون پرش را امتحان کن',
+    'وقتی خرگوش در هواست، دوباره «بپر» را بزن. برای یک پرش تازه، هم فرمان لازم است و هم پای خرگوش باید روی زمین باشد.',
+  ],
+  board: [
+    'یک پیام را دنبال کن',
+    'دکمه‌ی پرش را بزن. پایین بازی ببین چه پیامی رسید، کدام عدد عوض شد و خرگوش کجا دیده شد.',
+  ],
+  score: [
+    'ستاره‌های خرگوش را بشمار',
+    'در این بازی پنج ستاره داری. چهار ستاره‌ی دیگر در راه کلبه‌اند. وقتی یکی را بگیری، جمع امتیاز را زیر بازی می‌بینی.',
+  ],
+  memory: [
+    'بازی خرگوش را ذخیره کن',
+    'از یک سنگ بپر. وقتی فرود آمدی، بازی را ذخیره کن. از اول شروع کن و بعد جای ذخیره‌شده‌ات را برگردان.',
+  ],
+  pixels: [
+    'پرش را خانه‌به‌خانه ببین',
+    '«بپر» را بزن و با «یک قاب جلو» حرکت کن. نقطه‌ی زرد جای پای خرگوش را روی شبکه نشان می‌دهد.',
+  ],
+  keys: [
+    'با کلید و ماوس بازی کن',
+    'روی دشت بزن تا بپری. حالا کلید فاصله را بزن. هر دو فرمان پرش می‌دهند. کلید «ب» کوله‌ی ستاره‌هایت را باز می‌کند.',
+  ],
+};
+const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
+const powerNames = ['کوتاه', 'میانه', 'بلند'];
+const saveKey = 'parsa-bunny-checkpoint-v1';
+
+function savedRun() {
+  try {
+    const item = JSON.parse(localStorage.getItem(saveKey));
+    if (
+      item &&
+      Number.isInteger(item.stop) &&
+      item.stop >= 0 &&
+      item.stop <= TRAIL.length &&
+      Number.isInteger(item.stars) &&
+      item.stars >= 0 &&
+      item.stars <= item.stop
+    ) {
+      return {
+        ...newRun(item.stars),
+        stop: item.stop,
+        phase: item.stop === TRAIL.length ? 'home' : 'ready',
+      };
+    }
+  } catch {
+    /* Storage may be unavailable. */
+  }
+  return null;
+}
+
+function status(run) {
+  if (run.phase === 'home') return 'رسیدی به کلبه! می‌توانی دوباره برای ستاره‌ها بازی کنی.';
+  if (run.phase === 'bump') return 'پایت به سنگ خورد. پرش بلندتری انتخاب کن و دوباره بپر.';
+  if (run.phase === 'air') return run.caught ? 'ستاره را گرفتی!' : 'خرگوش در هواست.';
+  if (run.phase === 'land') return 'فرود آمدی! برای سنگ بعدی آماده‌ای؟';
+  return 'خرگوش آماده است. برای اولین پرش «بپر» را بزن.';
+}
+
+function Game({ lesson }) {
+  const [run, setRun] = useState(() => newRun(lesson === 'score' ? 5 : 0));
+  const [power, setPower] = useState(1);
+  const [manual, setManual] = useState(
+    () => lesson === 'pixels' || window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+  const [grid, setGrid] = useState(lesson === 'pixels');
+  const [input, setInput] = useState('هنوز پیامی نرسیده');
+  const [bag, setBag] = useState(false);
+  const [checkpoint, setCheckpoint] = useState(() => (lesson === 'memory' ? savedRun() : null));
+  const [saveNote, setSaveNote] = useState('');
+  const [sound, setSound] = useState(false);
+  const audio = useRef(null);
+  const panel = useRef(null);
+  const inspectId = useId();
+  const [inspect, setInspect] = useState(true);
+  const airborne = run.phase === 'air';
+  const finished = run.phase === 'home';
+  const pos = position(run);
+
+  // No game clock runs until the child jumps. Stop motion if the reader leaves the game.
+  useEffect(() => {
+    if (!airborne || manual) return;
+    const timer = window.setInterval(() => setRun(tick), 45);
+    const freeze = () => {
+      if (document.hidden) setManual(true);
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) setManual(true);
+    });
+    observer.observe(panel.current);
+    document.addEventListener('visibilitychange', freeze);
+    return () => {
+      clearInterval(timer);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', freeze);
+    };
+  }, [airborne, manual]);
+  useEffect(
+    () => () => {
+      audio.current?.close().catch(() => {});
+    },
+    [],
+  );
+  useEffect(() => {
+    const ctx = audio.current;
+    if (!sound || !ctx || !['land', 'home', 'bump'].includes(run.phase)) return;
+    const osc = ctx.createOscillator(),
+      gain = ctx.createGain();
+    const t = ctx.currentTime;
+    osc.frequency.setValueAtTime(run.phase === 'bump' ? 130 : 380, t);
+    osc.frequency.exponentialRampToValueAtTime(95, t + 0.09);
+    gain.gain.setValueAtTime(0.08, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.11);
+  }, [run.phase, sound]);
+
+  function leap(source) {
+    setBag(false);
+    if (finished) return;
+    setInput(airborne ? 'فرمان رسید؛ هنوز در هوایی' : source);
+    setRun((prev) => jump(prev, power));
+  }
+  function openBag(source) {
+    setBag((prev) => !prev);
+    setInput(source);
+  }
+  function keys(event) {
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target.tagName === 'SELECT') return;
+    if (
+      event.key === 'ArrowUp' ||
+      (event.code === 'Space' && event.target.classList.contains('bunny-scene'))
+    ) {
+      event.preventDefault();
+      if (!event.repeat) leap('کلید پرش');
+    } else if (event.key === 'ب' || event.key.toLowerCase() === 'b') {
+      event.preventDefault();
+      if (!event.repeat) openBag('کلید کوله');
+    }
+  }
+  function reset() {
+    setRun(newRun(lesson === 'score' ? 5 : 0));
+    setBag(false);
+    setInput('شروع دوباره');
+    setSaveNote('');
+  }
+  function save() {
+    try {
+      localStorage.setItem(saveKey, JSON.stringify({ stop: run.stop, stars: run.stars }));
+      setCheckpoint(savedRun());
+      setSaveNote('جای خرگوش و ستاره‌ها در این مرورگر ذخیره شدند.');
+    } catch {
+      setSaveNote('مرورگر نتوانست بازی را ذخیره کند.');
+    }
+  }
+  async function toggleSound() {
+    if (sound) {
+      setSound(false);
+      return;
+    }
+    const Audio = window.AudioContext || window.webkitAudioContext;
+    if (!Audio) return;
+    try {
+      audio.current ||= new Audio();
+      await audio.current.resume();
+      setSound(true);
+    } catch {
+      setSound(false);
+    }
+  }
+  const calculation = airborne
+    ? run.frame < HOP_FRAMES / 2
+      ? 'جای بعدی را بالاتر بکش'
+      : 'جای بعدی را پایین‌تر بکش'
+    : run.phase === 'bump'
+      ? 'این پرش به سنگ رسید'
+      : 'پا روی زمین است';
+
+  return (
+    <section className="bunny-game" aria-label="بازی پرش خرگوش" onKeyDown={keys} ref={panel}>
+      <div className="bunny-heading">
+        <div className="bunny-emblem" aria-hidden="true">
+          <Rabbit size={24} />
+        </div>
+        <div>
+          <h3>راه خانه‌ی خرگوش</h3>
+          <p>{lessons[lesson][1]}</p>
+        </div>
+      </div>
+      <div className="bunny-stage">
+        <button
+          type="button"
+          className="bunny-scene"
+          aria-label="دشت خرگوش؛ برای پرش اینجا بزن یا کلید فاصله را فشار بده"
+          onClick={(e) => leap(e.detail ? 'لمس یا کلیک روی دشت' : 'کلید پرش')}
+        >
+          <Meadow run={run} grid={grid} />
+        </button>
+        <div className="bunny-hud">
+          <span>
+            <Star size={14} fill="currentColor" /> {fa(run.stars)}
+          </span>
+          <span>
+            <Footprints size={14} /> {fa(run.stop)} از ۴ سنگ
+          </span>
+        </div>
+        {bag && (
+          <div className="bunny-bag">
+            <Backpack size={19} /> کوله‌ی خرگوش · {fa(run.stars)} ستاره
+          </div>
+        )}
+      </div>
+      <div className="bunny-deck">
+        <div className="bunny-actions">
+          <button
+            type="button"
+            className="bunny-jump"
+            onClick={() => (finished ? reset() : leap('دکمه‌ی پرش'))}
+          >
+            <ArrowUp size={16} /> {finished ? 'دوباره بازی کن' : 'بپر!'}
+          </button>
+          <label>
+            بلندی پرش{' '}
+            <select value={power} onChange={(e) => setPower(Number(e.target.value))}>
+              {powerNames.map((name, i) => (
+                <option value={i} key={name}>
+                  {name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <button type="button" aria-pressed={manual} onClick={() => setManual((v) => !v)}>
+            {manual ? <Play size={15} /> : <Pause size={15} />}{' '}
+            {manual ? 'حرکت عادی' : 'آهسته و قدم‌به‌قدم'}
+          </button>
+          {manual && (
+            <button type="button" disabled={!airborne} onClick={() => setRun(tick)}>
+              یک قاب جلو
+            </button>
+          )}
+        </div>
+        <div className="bunny-message" role="status">
+          {manual && airborne ? 'زمان ایستاده. «یک قاب جلو» را بزن.' : status(run)}
+        </div>
+        <div className="bunny-tools">
+          <button type="button" aria-pressed={bag} onClick={() => openBag('دکمه‌ی کوله')}>
+            <Backpack size={14} /> کوله
+          </button>
+          <button type="button" aria-pressed={grid} onClick={() => setGrid((v) => !v)}>
+            <Grid2X2 size={14} /> شبکه
+          </button>
+          <button type="button" aria-pressed={sound} onClick={toggleSound}>
+            {sound ? <Volume2 size={14} /> : <VolumeX size={14} />} صدای فرود
+          </button>
+          <button type="button" onClick={reset}>
+            <RotateCcw size={14} /> از اول
+          </button>
+        </div>
+        {lesson === 'memory' && (
+          <div className="bunny-save">
+            <button type="button" disabled={airborne} onClick={save}>
+              ذخیره‌ی اینجا
+            </button>
+            <button
+              type="button"
+              disabled={!checkpoint}
+              onClick={() => {
+                setRun(checkpoint);
+                setBag(false);
+                setInput('بازیابی حافظه');
+                setSaveNote('خرگوش به جای ذخیره‌شده برگشت.');
+              }}
+            >
+              برگشت به جای ذخیره
+            </button>
+            <span role="status">{saveNote}</span>
+          </div>
+        )}
+      </div>
+      <div className="bunny-inspector">
+        <button
+          className="bunny-inspect-toggle"
+          type="button"
+          aria-expanded={inspect}
+          aria-controls={inspectId}
+          onClick={() => setInspect((v) => !v)}
+        >
+          زیر پوست بازی چه می‌گذرد؟ <ChevronDown size={16} />
+        </button>
+        {inspect && (
+          <div id={inspectId} className="bunny-readings">
+            <div>
+              <strong>ورودی</strong>
+              <span>{input}</span>
+            </div>
+            <div>
+              <strong>پردازش</strong>
+              <span>{calculation}</span>
+            </div>
+            <div>
+              <strong>حافظه</strong>
+              <span>
+                {run.lastSum === null
+                  ? fa(run.stars) + ' ستاره'
+                  : fa(run.lastSum) + ' به‌علاوه‌ی ۱ شد ' + fa(run.lastSum + 1)}
+              </span>
+            </div>
+            <div>
+              <strong>خروجی</strong>
+              <span>
+                جلو {fa(Math.round(pos.x))} · بالا {fa(pos.y)} پیکسل
+              </span>
+            </div>
+          </div>
+        )}
+      </div>
+    </section>
+  );
+}
+
+export default function BunnyGame({ lesson = 'trail', expanded = false }) {
+  const [open, setOpen] = useState(expanded);
+  const [started, setStarted] = useState(expanded);
+  if (expanded) return <Game lesson={lesson} />;
+  return (
+    <div className="bunny-insert">
+      <button
+        type="button"
+        className="bunny-launcher"
+        aria-expanded={open}
+        onClick={() => {
+          setStarted(true);
+          setOpen((v) => !v);
+        }}
+      >
+        <Rabbit size={19} />
+        <span>{lessons[lesson][0]}</span>
+        {open ? <ChevronDown size={16} /> : <Play size={15} />}
+      </button>
+      {started && (
+        <div hidden={!open}>
+          <Game lesson={lesson} />
+        </div>
+      )}
+    </div>
+  );
+}
