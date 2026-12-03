@@ -716,10 +716,10 @@ export default function App() {
                 </nav>
               </div>
               <ExpandableImage
-                src="./illustrations/parsa-at-his-computer.jpg"
-                alt="پارسا پشت میز، کنار کامپیوتری با پنکه‌ی رنگی"
-                width={941}
-                height={1672}
+                src="./illustrations/parsa-and-robot.jpg"
+                alt="پارسا پشت کامپیوتر، کنار یک ربات کوچک و یک مکعب آبی روی صفحه"
+                width={1199}
+                height={1312}
                 eager
                 hero
               />
