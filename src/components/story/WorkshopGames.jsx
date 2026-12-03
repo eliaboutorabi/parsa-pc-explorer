@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { StoryGame, fa } from './StoryGame';
 
 export function LampGame({ two = false }) {
@@ -35,9 +35,51 @@ export function LampGame({ two = false }) {
   );
 }
 
+// Positions are percentages of the scene, so a full trip takes five seconds on any screen.
+const carStops = { start: 6, wait: 24, end: 80 };
+
+function useCarRide() {
+  const ref = useRef(null);
+  const trip = useRef(null);
+  const [stop, setStop] = useState('start');
+  const [moving, setMoving] = useState(false);
+
+  useEffect(() => () => trip.current?.cancel(), []);
+
+  function drive(to, delay = 0) {
+    if (trip.current || stop === to) return;
+    const from = carStops[stop];
+    const dest = carStops[to];
+    setStop(to);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    const animation = ref.current.animate([{ left: from + '%' }, { left: dest + '%' }], {
+      duration: (5000 * Math.abs(dest - from)) / (carStops.end - carStops.start),
+      delay,
+      easing: 'linear',
+      fill: 'backwards',
+    });
+    trip.current = animation;
+    setMoving(true);
+    animation.onfinish = () => {
+      trip.current = null;
+      setMoving(false);
+    };
+  }
+
+  return {
+    ref,
+    stop,
+    moving,
+    drive,
+    reset: () => setStop('start'),
+    style: { left: carStops[stop] + '%' },
+  };
+}
+
 export function BridgeGame() {
   const [down, setDown] = useState(false);
-  const [car, setCar] = useState('start');
+  const car = useCarRide();
   return (
     <StoryGame
       name="bridge"
@@ -48,34 +90,44 @@ export function BridgeGame() {
         <i className="bank left" />
         <i className="bank right" />
         <i className="bridge-leaf" />
-        <span className={'story-car ' + car}>🚙</span>
+        <span className="story-car" ref={car.ref} style={car.style}>
+          🚙
+        </span>
       </div>
       <div className="story-actions">
         <button
           type="button"
+          disabled={car.moving}
           aria-pressed={down}
           onClick={() => {
             setDown(!down);
-            if (car === 'wait' && !down) setCar('end');
+            if (car.stop === 'wait' && !down) car.drive('end', 500);
           }}
         >
           {down ? 'بالا بردن پل' : 'فرستادن پیام؛ پایین آوردن پل'}
         </button>
         <button
           type="button"
-          onClick={() => setCar(car === 'end' ? 'start' : down ? 'end' : 'wait')}
+          disabled={car.moving || (car.stop === 'wait' && !down)}
+          onClick={() =>
+            car.stop === 'end' ? car.reset() : car.drive(down ? 'end' : 'wait', down ? 500 : 0)
+          }
         >
-          {car === 'end' ? 'ماشین بعدی' : 'حرکت ماشین'}
+          {car.moving ? 'در راه…' : car.stop === 'end' ? 'ماشین بعدی' : 'حرکت ماشین'}
         </button>
       </div>
       <output>
-        {car === 'end'
-          ? 'ماشین گذشت! وقتی پل پایین است، راه باز می‌شود.'
-          : car === 'wait'
-            ? 'ماشین کنار آب ایستاد. پل را پایین بیاور.'
-            : down
-              ? 'پل پایین است و راه عبور باز است.'
-              : 'پل بالا است و راه عبور بسته است.'}
+        {car.moving
+          ? car.stop === 'wait'
+            ? 'ماشین آرام به کنار آب می‌رسد.'
+            : 'ماشین دارد از پل می‌گذرد.'
+          : car.stop === 'end'
+            ? 'ماشین گذشت! وقتی پل پایین است، راه باز می‌شود.'
+            : car.stop === 'wait'
+              ? 'ماشین کنار آب ایستاد. پل را پایین بیاور.'
+              : down
+                ? 'پل پایین است و راه عبور باز است.'
+                : 'پل بالا است و راه عبور بسته است.'}
       </output>
     </StoryGame>
   );
@@ -194,7 +246,8 @@ export function CoolingGame() {
 
 export function BatteryCar() {
   const [cells, setCells] = useState([false, false]);
-  const [arrived, setArrived] = useState(false);
+  const car = useCarRide();
+  const arrived = car.stop === 'end' && !car.moving;
   const [tried, setTried] = useState(false);
   const ready = cells.every(Boolean);
   return (
@@ -204,7 +257,9 @@ export function BatteryCar() {
       prompt="این ماشین دو باتری می‌خواهد. باتری‌ها را یکی‌یکی جا بزن و هر بار موتور را امتحان کن."
     >
       <div className="story-scene story-road" aria-hidden="true">
-        <span className={'story-car ' + (arrived ? 'end' : '')}>🚗</span>
+        <span className="story-car" ref={car.ref} style={car.style}>
+          🚗
+        </span>
         <span className="story-flag">🏁</span>
       </div>
       <div className="story-actions">
@@ -212,10 +267,11 @@ export function BatteryCar() {
           <button
             type="button"
             key={i}
+            disabled={car.moving}
             aria-pressed={v}
             onClick={() => {
               setCells((prev) => prev.map((a, k) => (i === k ? !a : a)));
-              setArrived(false);
+              car.reset();
               setTried(false);
             }}
           >
@@ -224,25 +280,28 @@ export function BatteryCar() {
         ))}
         <button
           type="button"
+          disabled={car.moving}
           onClick={() => {
             if (arrived) {
-              setArrived(false);
+              car.reset();
               setTried(false);
             } else {
               setTried(true);
-              setArrived(ready);
+              if (ready) car.drive('end');
             }
           }}
         >
-          {arrived ? 'برگشت به شروع' : 'روشن کردن موتور'}
+          {car.moving ? 'در راه…' : arrived ? 'برگشت به شروع' : 'روشن کردن موتور'}
         </button>
       </div>
       <output>
-        {arrived
-          ? 'ماشین به پرچم رسید. دو باتری با هم برق موتور را رساندند.'
-          : tried
-            ? 'موتور راه نیفتاد. هر دو جای باتری باید پر باشند.'
-            : fa(cells.filter(Boolean).length) + ' باتری در ماشین است.'}
+        {car.moving
+          ? 'ماشین آرام به طرف پرچم می‌رود.'
+          : arrived
+            ? 'ماشین به پرچم رسید. دو باتری با هم برق موتور را رساندند.'
+            : tried
+              ? 'موتور راه نیفتاد. هر دو جای باتری باید پر باشند.'
+              : fa(cells.filter(Boolean).length) + ' باتری در ماشین است.'}
       </output>
     </StoryGame>
   );

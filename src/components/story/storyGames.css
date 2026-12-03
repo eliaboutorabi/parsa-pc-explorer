@@ -150,16 +150,6 @@
   font-size: 28px;
   line-height: 1;
   transform: scaleX(-1);
-  transition: left 0.75s ease-in-out;
-}
-.story-car.wait {
-  left: 24%;
-}
-.story-car.end {
-  left: 80%;
-}
-.story-river.is-down .story-car.end {
-  transition-delay: 0.25s;
 }
 .story-road {
   background: linear-gradient(#bddde4 58%, #8eab78 58% 69%, #676977 69% 91%, #8eab78 91%);
