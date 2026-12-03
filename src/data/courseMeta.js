@@ -233,10 +233,10 @@ export const GLOSSARY_SEARCH_ITEMS = [
   },
   {
     id: 'g-internet',
-    term: 'اینترنت، بسته‌های داده (Packets)، پینگ و فیبرِ نوری',
-    keywords: 'internet packet ping ip router wifi ethernet fiber اینترنت پینگ فیبر نوری مودم',
+    term: 'سفر پیام در شبکه و اینترنت',
+    keywords: 'internet packet ping ip router wifi ethernet fiber satellite bluetooth mobile DSL NFC اینترنت پینگ فیبر نوری مودم وای‌فای وای فای ماهواره بلوتوث سیم‌کارت دکل کابل زیردریایی بسته شبکه',
     chapterId: 'part-9',
-    summary: 'پیام تو در بسته‌های کوچک به کامپیوتر دیگری می‌رسد.',
+    summary: 'ببین چگونه یک پیام در خانه با وای‌فای می‌رسد یا در سفری دور از دکل، ماهواره یا کابل فیبر می‌گذرد.',
   },
 ];
 

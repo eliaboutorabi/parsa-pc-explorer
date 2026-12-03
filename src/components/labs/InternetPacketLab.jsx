@@ -1,263 +1,282 @@
-import React, { useState, useEffect } from 'react';
-import { Globe, Send, Wifi, Cable, RotateCcw } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
+import { Globe, Send } from 'lucide-react';
+import { routeGroups } from '../../data/messageRoutes';
+import './messageRoutes.css';
 
-export default function InternetPacketLab() {
-  const [message, setMessage] = useState('سلام پارسا!');
-  const [linkType, setLinkType] = useState('lan'); // 'lan' | 'wifi'
-  const [packets, setPackets] = useState([]);
-  const [sending, setSending] = useState(false);
-  const [logLines, setLogLines] = useState([]);
-  const [arrivedText, setArrivedText] = useState('');
+const HOP = 8;
+const STAGGER = 4;
+const RETRY_WAIT = 4;
+const fa = (n) => n.toLocaleString('fa-IR');
 
-  const buildPackets = (text) => {
-    const clean = (text.trim() || 'سلام پارسا!').slice(0, 16);
-    const chunkSize = Math.max(2, Math.ceil(clean.length / 4));
-    const chunks = [];
-    for (let i = 0; i < clean.length; i += chunkSize) {
-      chunks.push(clean.slice(i, i + chunkSize));
-    }
-    return chunks.map((chunk, idx) => ({
-      seq: idx + 1,
-      total: chunks.length,
-      payload: chunk,
-      progress: 0, // 0..100
-      status: 'queued', // 'queued' | 'flying' | 'dropped' | 'retransmitting' | 'arrived'
-      dropOnce: linkType === 'wifi' && idx === 1,
-    }));
-  };
+function pieces(text) {
+  const letters = Array.from(text.trim() || 'سلام پارسا!');
+  const size = Math.max(2, Math.ceil(letters.length / 4));
+  const result = [];
+  for (let i = 0; i < letters.length; i += size) result.push(letters.slice(i, i + size).join(''));
+  return result;
+}
 
-  const launchTransmission = () => {
-    const built = buildPackets(message);
-    setPackets(built);
-    setArrivedText('');
-    setLogLines([
-      `پیام به ${built.length} بستهٔ داده (Packet) با آدرسِ IP تقسیم شد.`,
-      linkType === 'lan'
-        ? 'مسیر: کابلِ شبکهٔ LAN (RJ-45) ← مودم ← فیبرِ نوریِ کفِ اقیانوس (پینگ ۳۵ms)'
-        : 'مسیر: وای‌فایِ پشتِ دیوار ← مودم ← فیبرِ نوری (پینگ ۱۲۵ms · احتمالِ افتِ بسته!)',
-    ]);
-    setSending(true);
-  };
+function packetAt(tick, index, retry, distance) {
+  let elapsed = tick - index * STAGGER;
+  if (elapsed < 0) return { progress: 0, status: 'queued' };
+  const half = Math.floor(distance / 2);
+  if (retry && elapsed >= half) {
+    if (elapsed < half + RETRY_WAIT) return { progress: half / distance, status: 'dropped' };
+    elapsed -= half + RETRY_WAIT;
+    if (elapsed < distance) return { progress: elapsed / distance, status: 'retransmitting' };
+  }
+  return elapsed < distance
+    ? { progress: elapsed / distance, status: 'flying' }
+    : { progress: 1, status: 'arrived' };
+}
 
-  useEffect(() => {
-    if (!sending) return;
-    const speed = linkType === 'lan' ? 4.4 : 2.1;
-    const timer = setInterval(() => {
-      setPackets((prev) => {
-        let allDone = true;
-        const next = prev.map((pkt, idx) => {
-          if (pkt.status === 'arrived') return pkt;
-          allDone = false;
-
-          // Stagger start slightly
-          if (pkt.status === 'queued') {
-            const prevStarted = idx === 0 || prev[idx - 1].progress > 18;
-            if (!prevStarted) return pkt;
-            return { ...pkt, status: 'flying', progress: 2 };
-          }
-
-          if (pkt.status === 'dropped') {
-            // Auto retransmit via TCP
-            return { ...pkt, status: 'retransmitting', progress: 4, dropOnce: false };
-          }
-
-          const nextProg = pkt.progress + speed;
-          if (pkt.dropOnce && nextProg >= 32) {
-            setLogLines((l) => [
-              ...l.slice(-4),
-              `بستهٔ #${pkt.seq} در تداخلِ وای‌فای گم شد! پروتکلِ TCP فوراً دوباره می‌فرستدش...`,
-            ]);
-            return { ...pkt, status: 'dropped', progress: 32 };
-          }
-
-          if (nextProg >= 100) {
-            setLogLines((l) => [
-              ...l.slice(-4),
-              `بستهٔ #${pkt.seq} («${pkt.payload}») با سرعتِ نور به سرور رسید! (ACK)`,
-            ]);
-            return { ...pkt, status: 'arrived', progress: 100 };
-          }
-
-          return { ...pkt, progress: nextProg };
-        });
-
-        if (allDone) {
-          setSending(false);
-          setArrivedText(next.map((p) => p.payload).join(''));
-        }
-        return next;
-      });
-    }, 55);
-
-    return () => clearInterval(timer);
-  }, [sending, linkType]);
-
-  const pingMs = linkType === 'lan' ? 35 : 128;
-
+function RouteMap({ route, packets }) {
+  const count = route.stops.length;
+  const points = route.stops.map((_, i) => {
+    const middle = i > 0 && i < count - 1;
+    let y = 60;
+    if (route.scene === 'space') y = i === 1 ? 23 : 84;
+    else if (route.scene === 'sea' || route.scene === 'mixed')
+      y = route.stops[i][0] === '🌊' ? 88 : 51;
+    else if (middle && route.scene === 'radio') y = 29;
+    return { x: 600 - ((i + 0.5) * 600) / count, y };
+  });
+  const wave = route.scene === 'sea' || route.scene === 'mixed';
   return (
-    <div className="pw-lab">
-      <div className="pw-lab-header">
-        <div className="pw-lab-title-group">
-          <span className="pw-lab-kicker">
-            <Globe size={14} aria-hidden="true" />
-            آزمایشگاهِ اینترنت، بسته‌های داده و فیبرِ نوری
-          </span>
-          <h4 className="pw-lab-title">یک پیام بنویس. ببین از کجا می‌گذرد!</h4>
-        </div>
-
-        <div className="pw-seg-tabs">
-          <button
-            type="button"
-            className={`pw-seg-tab ${linkType === 'lan' ? 'is-active' : ''}`}
-            onClick={() => setLinkType('lan')}
-          >
-            <Cable size={14} aria-hidden="true" />
-            <span>کابلِ LAN (پینگ ۳۵ms)</span>
-          </button>
-          <button
-            type="button"
-            className={`pw-seg-tab ${linkType === 'wifi' ? 'is-active' : ''}`}
-            onClick={() => setLinkType('wifi')}
-          >
-            <Wifi size={14} aria-hidden="true" />
-            <span>وای‌فایِ ضعیف (پینگ ۱۲۸ms)</span>
-          </button>
-        </div>
-      </div>
-
-      <div className="pw-lab-body">
-        <div className="pw-net-bar">
-          <input
-            type="text"
-            maxLength={16}
-            value={message}
-            onChange={(e) => setMessage(e.target.value)}
-            placeholder="پیامِ کوتاهت را بنویس..."
-            className="pw-text-input pw-net-input"
-            aria-label="پیام برای ارسال در شبکه"
+    <div className={'route-map map-' + route.scene}>
+      <svg viewBox="0 0 600 116" aria-hidden="true">
+        {wave && (
+          <path
+            d="M0 72 Q50 60 100 72 T200 72 T300 72 T400 72 T500 72 T600 72 V116 H0Z"
+            fill="#3990a5"
           />
-          <button
-            type="button"
-            className="pw-primary-btn"
-            onClick={launchTransmission}
-            disabled={sending}
-          >
-            {sending ? <RotateCcw size={14} /> : <Send size={14} />}
-            <span>{sending ? 'در حالِ ارسال در فیبر نوری...' : 'بسته‌بندی و ارسال'}</span>
-          </button>
-        </div>
-
-        {/* Animated Route SVG: PC -> Router -> Undersea Fiber Optic -> Game Server */}
-        <div className="pw-net-stage">
-          <svg viewBox="0 0 640 156" className="pw-net-svg" role="img" aria-label="مسیر بسته‌های اینترنت از کیس تا سرور جهانی">
-            {/* Ocean band */}
-            <rect x="260" y="72" width="230" height="72" rx="10" fill="rgba(56, 189, 248, 0.08)" stroke="rgba(56, 189, 248, 0.22)" />
-            <text x="375" y="135" textAnchor="middle" className="pw-svg-caption">
-              کابلِ فیبرِ نوری در کفِ اقیانوس (پرتوهای لیزر)
-            </text>
-
-            {/* Fiber path */}
-            <path
-              d="M 92 58 L 210 58 L 264 102 L 486 102 L 548 58"
-              fill="none"
-              stroke={linkType === 'lan' ? '#67b177' : '#d4a359'}
-              strokeWidth="4"
-              strokeDasharray={linkType === 'wifi' ? '7 5' : 'none'}
-              opacity="0.55"
-            />
-
-            {/* Station Nodes */}
-            {[
-              { x: 92, y: 58, label: 'کامپیوترِ پارسا (LAN)' },
-              { x: 210, y: 58, label: 'مودم و روترِ خانه' },
-              { x: 548, y: 58, label: 'سرورِ بازی (اروپا)' },
-            ].map((node, i) => (
-              <g key={i}>
-                <circle cx={node.x} cy={node.y} r="18" fill="#19120a" stroke="#d4a359" strokeWidth="2.2" />
-                <text x={node.x} y={node.y - 26} textAnchor="middle" className="pw-svg-node-label">
-                  {node.label}
-                </text>
-              </g>
+        )}
+        {route.scene === 'radio' && (
+          <path d="M0 116 160 79 205 98 334 42 408 86 455 60 600 107V116Z" fill="#a1bea5" />
+        )}
+        {route.scene === 'space' && (
+          <g fill="#ffe3a2">
+            {[32, 97, 167, 235, 310, 389, 478, 538].map((x, i) => (
+              <circle key={x} cx={x} cy={10 + ((i * 17) % 43)} r="2" />
             ))}
+          </g>
+        )}
+        <polyline
+          points={points.map((p) => p.x + ',' + p.y).join(' ')}
+          fill="none"
+          stroke={route.scene === 'space' ? '#eedb97' : '#427478'}
+          strokeWidth="4"
+          strokeDasharray="5 4"
+        />
+        {route.stops.map(([icon, label], i) => (
+          <g key={i} transform={`translate(${points[i].x} ${points[i].y})`}>
+            <circle r="19" fill="#fff6df" stroke="#9a927b" strokeWidth="1.5" />
+            <text textAnchor="middle" y="7" fontSize="22">
+              {icon}
+            </text>
+          </g>
+        ))}
+        {packets.map(({ progress, status }, i) => {
+          if (status === 'queued' || status === 'arrived') return null;
+          const f = progress * (count - 1),
+            leg = Math.min(count - 2, Math.floor(f)),
+            fraction = f - leg;
+          const a = points[leg],
+            b = points[leg + 1];
+          return (
+            <g
+              key={i}
+              transform={`translate(${a.x + (b.x - a.x) * fraction} ${a.y + (b.y - a.y) * fraction - 15})`}
+            >
+              <rect
+                x="-10"
+                y="-10"
+                width="20"
+                height="17"
+                rx="5"
+                fill={status === 'dropped' ? '#b34251' : '#493654'}
+              />
+              <text textAnchor="middle" y="3" fill="white" fontSize="13">
+                {fa(i + 1)}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+      <ol className="route-stops" style={{ gridTemplateColumns: `repeat(${count},minmax(0,1fr))` }}>
+        {route.stops.map(([, label], i) => (
+          <li key={i}>{label}</li>
+        ))}
+      </ol>
+    </div>
+  );
+}
 
-            {/* Animated Packets flying along the path */}
-            {packets.map((pkt) => {
-              const t = pkt.progress / 100;
-              // Piecewise polyline position
-              let px = 92;
-              let py = 58;
-              if (t < 0.25) {
-                const k = t / 0.25;
-                px = 92 + k * (210 - 92);
-                py = 58;
-              } else if (t < 0.38) {
-                const k = (t - 0.25) / 0.13;
-                px = 210 + k * (264 - 210);
-                py = 58 + k * (102 - 58);
-              } else if (t < 0.85) {
-                const k = (t - 0.38) / 0.47;
-                px = 264 + k * (486 - 264);
-                py = 102;
-              } else {
-                const k = (t - 0.85) / 0.15;
-                px = 486 + k * (548 - 486);
-                py = 102 - k * (102 - 58);
-              }
+const states = {
+  queued: 'منتظر',
+  flying: 'در راه',
+  dropped: 'نرسید',
+  retransmitting: 'ارسال دوباره',
+  arrived: 'رسید',
+};
 
-              const fill =
-                pkt.status === 'dropped'
-                  ? '#ef4444'
-                  : pkt.status === 'arrived'
-                    ? '#67b177'
-                    : pkt.status === 'retransmitting'
-                      ? '#f59e0b'
-                      : '#38bdf8';
-
-              return (
-                <g key={pkt.seq} transform={`translate(${px}, ${py})`}>
-                  <rect x="-18" y="-11" width="36" height="22" rx="6" fill={fill} />
-                  <text x="0" y="4" textAnchor="middle" fill="#0d0906" fontSize="11" fontWeight="800">
-                    #{pkt.seq}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
-        </div>
-
-        {/* Packet Inspector + Live Log */}
-        <div className="pw-net-bottom">
-          <div className="pw-net-packets">
-            <span className="pw-control-label">
-              بسته‌های تقسیم‌شده (پینگِ فعلی: <strong dir="ltr">{pingMs} ms</strong>):
-            </span>
-            <div className="pw-packet-chips">
-              {packets.length === 0 ? (
-                <span className="pw-muted-note">دکمهٔ «بسته‌بندی و ارسال» را بزن تا پیام به بسته‌های IP تقسیم شود.</span>
-              ) : (
-                packets.map((p) => (
-                  <div key={p.seq} className={`pw-packet-chip is-${p.status}`}>
-                    <strong dir="ltr">#{p.seq}/{p.total}</strong>
-                    <span>«{p.payload}»</span>
-                  </div>
-                ))
-              )}
-            </div>
-            {arrivedText && (
-              <div className="pw-net-arrived">
-                سرور همهٔ بسته‌ها را دوباره به هم چسباند: <strong>«{arrivedText}»</strong>
-              </div>
+function Trip({ route, message, setMessage }) {
+  const [chunks, setChunks] = useState([]);
+  const [tick, setTick] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [retry, setRetry] = useState(false);
+  const distance = (route.stops.length - 1) * HOP;
+  const lostIndex = Math.min(1, chunks.length - 1);
+  const finish = chunks.length
+    ? Math.max(
+        ...chunks.map(
+          (_, i) =>
+            i * STAGGER +
+            distance +
+            (retry && i === lostIndex ? Math.floor(distance / 2) + RETRY_WAIT : 0),
+        ),
+      )
+    : 0;
+  const active = tick < finish;
+  const packets = chunks.map((chunk, i) => ({
+    chunk,
+    ...packetAt(tick, i, retry && i === lostIndex, distance),
+  }));
+  useEffect(() => {
+    if (!active || paused) return;
+    const timer = setInterval(() => setTick((t) => Math.min(t + 1, finish)), 150);
+    return () => clearInterval(timer);
+  }, [active, paused, finish]);
+  function send() {
+    setChunks(pieces(message));
+    setTick(0);
+    setPaused(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  return (
+    <>
+      <h4 className="route-title">{route.name}</h4>
+      <p className="pw-lab-intro">{route.story}</p>
+      <RouteMap route={route} packets={packets} />
+      <div className="pw-net-bar">
+        <input
+          className="pw-text-input pw-net-input"
+          value={message}
+          maxLength={32}
+          aria-label="پیام برای فرستادن"
+          onChange={(e) => setMessage(e.target.value)}
+          placeholder="سلام دوست من"
+        />
+        <button className="pw-primary-btn" type="button" onClick={send} disabled={active}>
+          <Send size={15} /> {chunks.length && !active ? 'دوباره بفرست' : 'پیام را بفرست'}
+        </button>
+      </div>
+      <div className="route-playback">
+        {active && (
+          <>
+            <button type="button" className="pw-ghost-btn" onClick={() => setPaused((v) => !v)}>
+              {paused ? 'ادامه‌ی سفر' : 'مکث'}
+            </button>
+            {paused && (
+              <button
+                type="button"
+                className="pw-ghost-btn"
+                onClick={() => setTick((t) => Math.min(t + HOP, finish))}
+              >
+                یک قدم جلو
+              </button>
             )}
+          </>
+        )}
+        <label>
+          <input
+            type="checkbox"
+            checked={retry}
+            disabled={active}
+            onChange={(e) => {
+              setRetry(e.target.checked);
+              setChunks([]);
+              setTick(0);
+            }}
+          />{' '}
+          امتحان کن اگر یک تکه نرسد
+        </label>
+      </div>
+      {chunks.length > 0 && (
+        <div className="pw-net-packets">
+          <div className="pw-packet-chips">
+            {packets.map((p, i) => (
+              <div key={i} className={'pw-packet-chip is-' + p.status}>
+                <strong>{fa(i + 1)}</strong>
+                <bdi>{p.chunk}</bdi>
+                <span>{states[p.status]}</span>
+              </div>
+            ))}
           </div>
-
-          {logLines.length > 0 && (
-            <div className="pw-net-log">
-              {logLines.map((ln, idx) => (
-                <div key={idx}>{ln}</div>
-              ))}
+          {!active && (
+            <div className="pw-net-arrived" role="status">
+              پیام در مقصد کامل شد: <strong>«{chunks.join('')}»</strong>
             </div>
           )}
         </div>
+      )}
+    </>
+  );
+}
+
+export default function InternetPacketLab() {
+  const [routeId, setRouteId] = useState('wifi');
+  const [message, setMessage] = useState('سلام پارسا!');
+  const group = routeGroups.find((g) => g.routes.some((r) => r.id === routeId));
+  const route = group.routes.find((r) => r.id === routeId);
+  return (
+    <div className="pw-lab message-route-lab" id="message-routes">
+      <div className="pw-lab-header">
+        <div className="pw-lab-title-group">
+          <span className="pw-lab-kicker">
+            <Globe size={14} aria-hidden="true" /> سفر یک پیام
+          </span>
+          <h4 className="pw-lab-title">«سلام» از چه راهی برسد؟</h4>
+        </div>
+      </div>
+      <div className="pw-lab-body">
+        <div className="route-groups" role="group" aria-label="کجای سفر را ببینیم؟">
+          {routeGroups.map((g) => (
+            <button
+              key={g.id}
+              className="pw-seg-tab"
+              type="button"
+              aria-pressed={g.id === group.id}
+              onClick={() => {
+                if (g.id !== group.id) setRouteId(g.routes[0].id);
+              }}
+            >
+              {g.title}
+            </button>
+          ))}
+        </div>
+        <label className="route-picker">
+          یک راه انتخاب کن{' '}
+          <select value={routeId} onChange={(e) => setRouteId(e.target.value)}>
+            {group.routes.map((r) => (
+              <option key={r.id} value={r.id}>
+                {r.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <Trip key={routeId} route={route} message={message} setMessage={setMessage} />
+        <details className="route-note">
+          <summary>چرا زمان رسیدن پیام فرق می‌کند؟</summary>
+          <p>
+            بسته‌ها را در بازی آهسته می‌بینی تا بتوانی دنبالشان کنی. در دنیای واقعی، بلندی راه،
+            شلوغی شبکه و دستگاه‌های بین راه روی زمان رسیدن اثر می‌گذارند. «پینگ» زمان رفتن یک پیام
+            آزمایشی و برگشتن جوابش است.
+          </p>
+          <p>
+            برای دیدن یک نمونه از رساندن مطمئن پیام، گزینه‌ی «اگر یک تکه نرسد» را روشن کن. این بار
+            یکی از تکه‌ها در راه گم می‌شود. فرستنده دوباره آن را می‌فرستد تا نوشته کامل برسد.
+          </p>
+        </details>
       </div>
     </div>
   );

@@ -1,0 +1,87 @@
+.message-route-lab {
+  scroll-margin-block-start: 65px;
+}
+.message-route-lab .pw-lab-body {
+  display: grid;
+  gap: 12px;
+}
+.route-groups,
+.route-playback,
+.route-picker,
+.route-playback label {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.route-groups button {
+  border: 1px solid var(--color-border);
+}
+.route-groups [aria-pressed='true'] {
+  background: var(--color-primary-dim);
+  color: var(--color-primary-light);
+  border-color: var(--color-primary);
+}
+.route-picker select {
+  font: inherit;
+  color: var(--color-text);
+  background: var(--color-bg-tertiary);
+  padding: 6px 9px;
+  border: 1px solid var(--color-border);
+  border-radius: 7px;
+  max-width: 100%;
+}
+.message-route-lab .route-title,
+.message-route-lab .pw-lab-intro {
+  margin: 0;
+}
+.route-map {
+  overflow: hidden;
+  background: linear-gradient(#c8e4da, #eee7c8);
+  border-radius: 12px;
+  border: 1px solid var(--color-border);
+}
+.route-map.map-space {
+  background: linear-gradient(#262845, #57658a 80%, #90aa9f);
+}
+.route-map.map-sea,
+.route-map.map-mixed {
+  background: linear-gradient(#cfe2ee, #e7e9d3);
+}
+.route-map.map-light {
+  background: linear-gradient(#dcdaf0, #f1e4c3);
+}
+.route-map svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.route-stops {
+  display: grid;
+  list-style: none;
+  margin: 0;
+  padding: 5px 0;
+  background: #fff4da;
+  color: #392f3d;
+  direction: rtl;
+}
+.route-stops li {
+  text-align: center;
+  padding: 2px;
+  font-size: 0.8rem;
+  line-height: 1.35;
+}
+.route-playback label,
+.route-note {
+  font-size: 0.87rem;
+  color: var(--color-text-secondary);
+}
+.route-note summary {
+  cursor: pointer;
+}
+.route-note p {
+  margin-block-start: 7px;
+}
+.message-route-lab .pw-net-input {
+  min-width: min(145px, 100%);
+}
