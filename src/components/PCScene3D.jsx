@@ -1,0 +1,1094 @@
+import React, { useRef, useMemo, useEffect, Suspense } from 'react';
+import { Canvas, useFrame, useThree } from '@react-three/fiber';
+import {
+  OrbitControls,
+  Environment,
+  ContactShadows,
+  Html,
+  useGLTF,
+  Grid,
+} from '@react-three/drei';
+import * as THREE from 'three';
+import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
+
+const GROUP_TO_PART_ID = Object.fromEntries(
+  PC_PARTS.map((p) => [p.groupName, p.id])
+);
+
+const DEFAULT_CAMERA = {
+  pos: [0.58, 0.34, 0.68],
+  target: [0.0, 0.23, 0.0],
+};
+
+const EXPLODED_CAMERA = {
+  pos: [0.82, 0.44, 1.05],
+  target: [0.02, 0.22, 0.12],
+};
+
+const SOCKET_CAMERA = {
+  pos: [0.04, 0.34, 0.22],
+  target: [-0.088, 0.312, -0.055],
+};
+
+const GRID_CAMERA = {
+  pos: [0.0, 0.56, 1.48],
+  target: [0.0, 0.19, 0.0],
+};
+
+/**
+ * Top-level group offsets during full-PC explosion.
+ * Coordinate system in glTF Y-up space:
+ *   +X = Front of case, -X = Rear of case
+ *   +Y = Top of case,   -Y = Bottom of case
+ *   +Z = Out of motherboard toward left tempered glass door
+ *   -Z = Behind motherboard toward right steel side panel
+ */
+const EXPLODE_GROUP_OFFSETS = {
+  '01_Case_Awest_AV201_Group': [0, 0, 0],
+  '02_Cooling_Case_Fans_Group': [0, 0, 0],
+  '03_Motherboard_Gigabyte_H610MK_Group': [0, 0.01, 0.10],
+  '04_CPU_Intel_i5_12400F_Group': [0, 0.02, 0.25],
+  '05_CPU_Cooler_Awest_GTAV904_Group': [0, 0.04, 0.44],
+  '06_RAM_Crucial_32GB_DDR4_Group': [0.04, 0.04, 0.28],
+  '07_GPU_Gigabyte_RTX5060Ti_Group': [0, -0.05, 0.34],
+  '08_Storage_Exascend_SSD_256GB_Group': [0.16, 0.02, 0.22],
+  '09_PSU_ASRock_PRO850B_Group': [-0.08, -0.14, 0.18],
+  '10_Cables_And_Wiring_Group': [0.04, -0.02, -0.18],
+};
+
+/**
+ * Fine-grained sub-node explosion offsets (applied to the 468 child nodes
+ * inside the 10 groups so EVERY panel, filter, fan, screw, heatsink, RAM stick,
+ * GPU layer, PSU transformer, and cable plug separates in 3D).
+ */
+function getSubNodeExplodeOffset(name) {
+  if (!name) return null;
+
+  // 1. Case panels, dust filters, feet, PCIe covers & standoffs
+  if (name === 'Case_Right_Steel_Side_Panel') return [0, 0, -0.28];
+  if (name.startsWith('Case_Rear_Thumbscrew_')) return [-0.08, 0, -0.34];
+  if (
+    name === 'Case_Front_Mesh_Panel_Upper' ||
+    name.startsWith('Case_Front_Bezel_') ||
+    name === 'Case_Front_Logo_Awest'
+  ) {
+    return [0.28, 0, 0];
+  }
+  if (
+    name === 'Case_Top_Magnetic_Dust_Filter_Mesh' ||
+    name.startsWith('Case_Top_Filter_MagBorder_')
+  ) {
+    return [0, 0.22, 0];
+  }
+  if (name === 'Case_Bottom_PSU_Dust_Filter') return [0, -0.18, 0];
+  if (name.startsWith('Case_Foot_') || name.startsWith('Case_Foot_RubberPad_')) {
+    return [0, -0.12, 0];
+  }
+  if (name.startsWith('Case_PCIe_Slot_Cover_')) return [-0.18, 0, 0.05];
+  if (
+    name === 'Case_PCIe_Vertical_Lock_Bracket' ||
+    name.startsWith('Case_PCIe_Lock_Screw_')
+  ) {
+    return [-0.22, 0, 0.08];
+  }
+  if (name.startsWith('Case_MB_Brass_Standoff_')) return [0, 0, 0.04];
+  if (name.startsWith('Case_Front_Fan_Screw_')) return [0.25, 0, 0];
+  if (name.startsWith('Case_Rear_Fan_Mount_Screw_')) return [-0.28, 0, 0];
+  if (name.startsWith('Case_Rear_PSU_Screw_')) return [-0.20, -0.10, 0];
+  if (name.startsWith('Case_SSD_Wall_Mounting_Screws_')) return [0.12, 0, 0.12];
+
+  // 2. Three separate 120mm case fans
+  if (name === 'Fan_Front_Top_Awest120_Unit') return [0.19, 0.05, 0.05];
+  if (name === 'Fan_Front_Bottom_Awest120_Unit') return [0.19, -0.05, 0.05];
+  if (name === 'Fan_Rear_Exhaust_Awest120_Unit') return [-0.22, 0.03, 0.05];
+
+  // 3. Motherboard sub-parts (I/O shield, backplate, screws, chipset heatsink, CMOS battery)
+  if (name === 'MB_Rear_IO_Shield_Plate') return [-0.13, 0, 0];
+  if (name === 'MB_Rear_LGA1700_Socket_Backplate') return [0, 0, -0.06];
+  if (name.startsWith('MB_Mount_Screw_')) return [0, 0, 0.075];
+  if (name === 'MB_Chipset_Heatsink_H610') return [0, 0, 0.065];
+  if (name === 'MB_CMOS_Battery_CR2032') return [0, 0, 0.075];
+  if (name === 'MB_PCIe_x16_Retention_Clip') return [0, -0.015, 0.03];
+
+  // 4. CPU package internal separation (Nickel-plated copper IHS vs green substrate PCB)
+  if (name === 'CPU_IHS_Top_Surface' || name === 'CPU_IHS_Flange_Step') {
+    return [0, 0, 0.032];
+  }
+
+  // 5. Tower CPU Cooler layers (92mm fan, wire clips, top plate, fin stack, retention bracket, push-pins)
+  if (name === 'Cooler_LGA1700_Retention_Bracket') return [0, 0, -0.065];
+  if (name.startsWith('Cooler_Rear_PushPin_')) return [0, 0, -0.095];
+  if (
+    name === 'Cooler_Top_Plate_Brushed_Alu' ||
+    name === 'Cooler_Top_Barcode_Sticker'
+  ) {
+    return [0, 0, 0.055];
+  }
+  if (name === 'Cooler_Fan_92mm_FRGB_Unit') return [0.085, 0, 0.025];
+  if (name === 'Cooler_Fan_Wire_Clips_2x') return [0.045, 0, 0.025];
+
+  // 6. Individual Crucial 16GB DDR4 RAM sticks (staggered ejection)
+  if (name === 'RAM_Stick_Crucial_DDR4_SlotA1') return [-0.015, -0.015, -0.025];
+  if (name === 'RAM_Stick_Crucial_DDR4_SlotB1') return [0.025, 0.03, 0.045];
+
+  // 7. GeForce RTX 5060 Ti WINDFORCE 5-layer internal explosion
+  if (name === 'GPU_Backplate_Metal') return [0, 0.065, 0];
+  if (name === 'GPU_Rear_DualSlot_IO_Bracket') return [-0.065, 0, 0];
+  if (
+    name === 'GPU_Heatsink_Fin_Array_Split3Zone' ||
+    name === 'GPU_Copper_Heatpipes_3x'
+  ) {
+    return [0, -0.048, 0];
+  }
+  if (name === 'GPU_Shroud_Main_Body' || name === 'GPU_Side_Branding_Fascia') {
+    return [0, -0.095, 0];
+  }
+  if (name === 'GPU_Windforce_Hawk_Fan_Left') return [-0.02, -0.145, 0.015];
+  if (name === 'GPU_Windforce_Hawk_Fan_Right') return [0.02, -0.145, 0.015];
+
+  // 8. Exascend 256GB SATA SSD & mounting screws
+  if (name === 'SSD_Side_Mounting_Screws_4x') return [0.055, 0, 0.055];
+
+  // 9. ASRock PRO-850B 850W PSU true top-to-bottom internal assembly:
+  //    Top:    PSU_ASRock_PRO850B_Chassis (black steel U-cover, open at bottom, closed on top)
+  //    Middle: PSU_Internal_120mm_Fan (sits at Y=0.093 in upper fan chamber above heatsinks & transformers)
+  //    Bottom: PSU_Internal_Main_And_DCDC_PCB + 2x Yellow Transformers + 2x Finned Heatsinks + Capacitors + PFC Coil
+  //    Rear:   PSU_Rear_3D_Hex_Grille + IEC C14 Power Socket & Rocker Switch (-X exhaust panel)
+  if (name === 'PSU_ASRock_PRO850B_Chassis') return [0, 0.095, 0.01];
+  if (name === 'PSU_Internal_120mm_Fan') return [0, 0.008, 0];
+  if (
+    name === 'PSU_Internal_Main_And_DCDC_PCB' ||
+    name === 'PSU_Internal_Yellow_Transformers_2x' ||
+    name === 'PSU_Internal_Finned_Heatsinks_2x' ||
+    name === 'PSU_Internal_APFC_And_Filter_Capacitors' ||
+    name === 'PSU_Internal_PFC_Toroid_Coil' ||
+    name === 'PSU_Front_Cable_Exit_Grommet'
+  ) {
+    return [0, -0.042, 0];
+  }
+  if (
+    name === 'PSU_Rear_3D_Hex_Grille' ||
+    name.startsWith('PSU_Rear_IEC_C14_') ||
+    name === 'PSU_Switch_IO_Markings'
+  ) {
+    return [-0.082, -0.025, 0];
+  }
+
+  // 10. Individual power & data cable plugs
+  if (name === 'Cable_ATX_24Pin_Connector_Plug') return [0, 0, 0.08];
+  if (name === 'Cable_EPS_8Pin_CPU_Plug') return [0, 0.04, 0.08];
+  if (
+    name === 'Cable_PCIe_8Pin_GPU_Plug' ||
+    name === 'Cable_PCIe_6Plus2_Pigtail_Plug'
+  ) {
+    return [0, 0, 0.12];
+  }
+  if (name === 'Cable_CPU_Cooler_4Pin_Plug') return [0, 0.03, 0.07];
+  if (name === 'Cable_SATA_Data_MB_Plug') return [0.04, 0, 0.07];
+  if (
+    name === 'Cable_SATA_Data_SSD_Plug' ||
+    name === 'Cable_SATA_Power_SSD_Plug'
+  ) {
+    return [0.06, 0, 0.07];
+  }
+  if (name.startsWith('Cable_FrontPanel_') && name.endsWith('_Plug')) {
+    return [0, -0.03, 0.07];
+  }
+
+  return null;
+}
+
+/**
+ * 5x2 Knolling Exhibition Grid layout — every part rotated so its labeled,
+ * detailed front face points directly toward the +Z viewer camera.
+ */
+const GRID_SHOWCASE = {
+  '04_CPU_Intel_i5_12400F_Group':        { slot: [-0.62, 0.35, 0], scale: 3.2, rot: [0.24, 0.28, -0.06] },
+  '03_Motherboard_Gigabyte_H610MK_Group':{ slot: [-0.31, 0.35, 0], scale: 0.95, rot: [0.16, 0.28, -0.04] },
+  '06_RAM_Crucial_32GB_DDR4_Group':      { slot: [ 0.00, 0.35, 0], scale: 1.75, rot: [0.10, -1.24, -0.03] },
+  '07_GPU_Gigabyte_RTX5060Ti_Group':     { slot: [ 0.31, 0.35, 0], scale: 0.95, rot: [0.32, -0.38, 0.08] },
+  '08_Storage_Exascend_SSD_256GB_Group': { slot: [ 0.62, 0.35, 0], scale: 1.95, rot: [0.14, 2.82, 0.04] },
+  '05_CPU_Cooler_Awest_GTAV904_Group':   { slot: [-0.62, 0.06, 0], scale: 1.25, rot: [0.18, -0.92, 0.04] },
+  '09_PSU_ASRock_PRO850B_Group':         { slot: [-0.31, 0.06, 0], scale: 1.05, rot: [0.24, 0.45, -0.06] },
+  '10_Cables_And_Wiring_Group':          { slot: [ 0.00, 0.06, 0], scale: 0.72, rot: [0.16, 0.42, 0.0] },
+  '02_Cooling_Case_Fans_Group':          { slot: [ 0.31, 0.06, 0], scale: 0.56, rot: [0.18, -0.55, 0.05] },
+  '01_Case_Awest_AV201_Group':           { slot: [ 0.62, 0.06, 0], scale: 0.44, rot: [0.16, -0.52, 0.04] },
+};
+
+/**
+ * Isolated single-part showcase transform — camera sits on +Z ([0, 0.25, 0.56]).
+ * World-space hero face normals verified from parsa_gaming_pc.glb:
+ *   RAM Crucial/Micron DRAM face: +X -> rotY = -1.25 aims directly at +Z (3/4 front)
+ *   SSD Exascend front label:     -Z -> rotY =  2.84 aims directly at +Z (3/4 front)
+ *   Cooler 92mm FRGB fan:         +X -> rotY = -0.92 shows fan + fins + copper pipes
+ *   CPU IHS & MB PCB top face:    +Z -> gentle 3/4 tilt facing +Z
+ */
+const ISOLATED_SHOWCASE = {
+  '04_CPU_Intel_i5_12400F_Group':        { slot: [0, 0.23, 0], scale: 3.4, rot: [0.22, 0.26, 0] },
+  '03_Motherboard_Gigabyte_H610MK_Group':{ slot: [0, 0.23, 0], scale: 1.35, rot: [0.10, 0.24, 0] },
+  '06_RAM_Crucial_32GB_DDR4_Group':      { slot: [0, 0.23, 0], scale: 2.05, rot: [0.10, -1.06, 0] },
+  '07_GPU_Gigabyte_RTX5060Ti_Group':     { slot: [0, 0.23, 0], scale: 1.35, rot: [0.26, -0.32, 0] },
+  '08_Storage_Exascend_SSD_256GB_Group': { slot: [0, 0.23, 0], scale: 2.15, rot: [0.10, 2.84, 0] },
+  '05_CPU_Cooler_Awest_GTAV904_Group':   { slot: [0, 0.23, 0], scale: 1.75, rot: [0.16, -0.92, 0] },
+  '09_PSU_ASRock_PRO850B_Group':         { slot: [0, 0.19, 0], scale: 1.32, rot: [0.22, 0.42, 0] },
+  '10_Cables_And_Wiring_Group':          { slot: [0, 0.23, 0], scale: 0.95, rot: [0.12, 0.38, 0] },
+  '02_Cooling_Case_Fans_Group':          { slot: [0, 0.23, 0], scale: 0.95, rot: [0.15, -0.48, 0] },
+  '01_Case_Awest_AV201_Group':           { slot: [0, 0.23, 0], scale: 0.85, rot: [0.12, -0.42, 0] },
+};
+
+function SuspenseHold() {
+  useEffect(() => {
+    let active = true;
+    const ch = new MessageChannel();
+    ch.port1.onmessage = () => {
+      if (active) ch.port2.postMessage(0);
+    };
+    ch.port2.postMessage(0);
+    return () => {
+      active = false;
+      ch.port1.close();
+      ch.port2.close();
+    };
+  }, []);
+  return null;
+}
+
+function CameraRig({
+  selectedPart,
+  selectedSubpartId,
+  exploded,
+  explodeAmount,
+  subExplode,
+  socketOpen,
+  viewMode,
+  customCamera,
+  controlsRef,
+  isTransitioningRef,
+}) {
+  const { camera } = useThree();
+  const desiredPos = useRef(new THREE.Vector3(...DEFAULT_CAMERA.pos));
+  const desiredTarget = useRef(new THREE.Vector3(...DEFAULT_CAMERA.target));
+  const transitionTimer = useRef(0);
+  const isExplodedWide = exploded || explodeAmount > 0.35;
+
+  useEffect(() => {
+    if (customCamera) {
+      desiredPos.current.set(...customCamera.pos);
+      desiredTarget.current.set(...customCamera.target);
+    } else if (viewMode === 'grid') {
+      desiredPos.current.set(...GRID_CAMERA.pos);
+      desiredTarget.current.set(...GRID_CAMERA.target);
+    } else if (selectedSubpartId && SUBPART_DETAILS[selectedSubpartId]) {
+      const sp = SUBPART_DETAILS[selectedSubpartId];
+      if (viewMode === 'isolated') {
+        desiredPos.current.set(0.0, 0.26, 0.42);
+        desiredTarget.current.set(0.0, 0.23, 0.0);
+      } else {
+        desiredPos.current.set(...sp.cameraPos);
+        desiredTarget.current.set(...sp.cameraTarget);
+      }
+    } else if (viewMode === 'isolated' && selectedPart) {
+      desiredPos.current.set(0.0, 0.25, subExplode ? 0.76 : 0.56);
+      desiredTarget.current.set(0.0, subExplode ? 0.21 : 0.23, 0.0);
+    } else if (socketOpen && viewMode === 'assembled' && !isExplodedWide) {
+      desiredPos.current.set(...SOCKET_CAMERA.pos);
+      desiredTarget.current.set(...SOCKET_CAMERA.target);
+    } else if (selectedPart) {
+      desiredPos.current.set(...selectedPart.cameraPos);
+      desiredTarget.current.set(...selectedPart.cameraTarget);
+    } else if (isExplodedWide) {
+      desiredPos.current.set(...EXPLODED_CAMERA.pos);
+      desiredTarget.current.set(...EXPLODED_CAMERA.target);
+    } else {
+      desiredPos.current.set(...DEFAULT_CAMERA.pos);
+      desiredTarget.current.set(...DEFAULT_CAMERA.target);
+    }
+    isTransitioningRef.current = true;
+    transitionTimer.current = 0;
+  }, [
+    selectedPart?.id,
+    selectedSubpartId,
+    isExplodedWide,
+    subExplode,
+    socketOpen,
+    viewMode,
+    customCamera,
+  ]);
+
+  useFrame((_, delta) => {
+    if (!controlsRef.current || !isTransitioningRef.current) return;
+    transitionTimer.current += delta;
+    const rate = viewMode === 'inCase' ? 2.4 : 5.5;
+    const maxTime = viewMode === 'inCase' ? 2.2 : 1.4;
+    const step = Math.min(1, delta * rate);
+    camera.position.lerp(desiredPos.current, step);
+    controlsRef.current.target.lerp(desiredTarget.current, step);
+    controlsRef.current.update();
+
+    if (
+      (camera.position.distanceTo(desiredPos.current) < 0.004 &&
+        controlsRef.current.target.distanceTo(desiredTarget.current) < 0.004) ||
+      transitionTimer.current > maxTime
+    ) {
+      isTransitioningRef.current = false;
+    }
+  });
+
+  return null;
+}
+
+const PART_BY_ID = Object.fromEntries(PC_PARTS.map((p) => [p.id, p]));
+
+function ensureGroupOutline(grp, hexColor) {
+  if (grp.userData.outlineBuilt) return grp.userData.outlineLines || [];
+  const lines = [];
+  const edgeColor = new THREE.Color(hexColor || '#fbbf24').lerp(
+    new THREE.Color('#ffffff'),
+    0.38
+  );
+  grp.traverse((child) => {
+    if (
+      child.isMesh &&
+      child.geometry &&
+      child.name !== '__outline_helper__'
+    ) {
+      const edgesGeo = new THREE.EdgesGeometry(child.geometry, 26);
+      const lineMat = new THREE.LineBasicMaterial({
+        color: edgeColor,
+        transparent: true,
+        opacity: 0.95,
+        depthWrite: false,
+      });
+      const seg = new THREE.LineSegments(edgesGeo, lineMat);
+      seg.name = '__outline_helper__';
+      seg.raycast = () => {};
+      seg.visible = false;
+      seg.renderOrder = 25;
+      child.add(seg);
+      lines.push(seg);
+    }
+  });
+  grp.userData.outlineBuilt = true;
+  grp.userData.outlineLines = lines;
+  return lines;
+}
+
+function applyGroupOpacity(grp, nextOpacity) {
+  const prev = grp.userData.appliedOpacity;
+  if (prev !== undefined && Math.abs(prev - nextOpacity) < 0.002) return;
+  grp.userData.appliedOpacity = nextOpacity;
+
+  const mats = grp.userData.groupMaterials || [];
+  const isOpaque = nextOpacity >= 0.99;
+
+  mats.forEach((mat) => {
+    const baseOp = mat.userData.baseOpacity ?? 1;
+    const baseTrans = Boolean(mat.userData.baseTransparent);
+    const baseDW = mat.userData.baseDepthWrite ?? true;
+
+    if (isOpaque) {
+      mat.opacity = baseOp;
+      if (mat.transparent !== baseTrans) {
+        mat.transparent = baseTrans;
+        mat.needsUpdate = true;
+      }
+      if (mat.depthWrite !== baseDW) {
+        mat.depthWrite = baseDW;
+        mat.needsUpdate = true;
+      }
+    } else {
+      if (baseTrans && baseOp < 0.6) {
+        mat.opacity = Math.min(baseOp, nextOpacity * 0.65);
+      } else {
+        mat.opacity = baseOp * nextOpacity;
+      }
+      if (!mat.transparent) {
+        mat.transparent = true;
+        mat.needsUpdate = true;
+      }
+      if (mat.depthWrite) {
+        mat.depthWrite = false;
+        mat.needsUpdate = true;
+      }
+    }
+  });
+}
+
+function PCModel({
+  selectedPartId,
+  onSelectPart,
+  exploded,
+  explodeAmount = 0,
+  subExplode = false,
+  fansSpinning,
+  fanSpeedMultiplier,
+  rgbEnabled,
+  doorOpen,
+  cablesUnplugged,
+  socketOpen,
+  hideCaseShell,
+  viewMode,
+  showGridLabels = true,
+}) {
+  const { scene: rawScene } = useGLTF('./parsa_gaming_pc.glb?v=5');
+
+  // Clone scene per mount so multiple inline chapter stages can coexist cleanly
+  const scene = useMemo(() => rawScene.clone(true), [rawScene]);
+
+  const topGroupsRef = useRef({});
+  const subNodesRef = useRef([]);
+  const fanBladesRef = useRef([]);
+  const gpuFansRef = useRef([]);
+  const psuFanRef = useRef(null);
+  const glassDoorPivotRef = useRef(null);
+  const ilmRetentionRef = useRef(null);
+  const ilmLeverRef = useRef(null);
+  const dimmLatchesRef = useRef([]);
+  const frgbMaterialsRef = useRef([]);
+
+  useMemo(() => {
+    const groups = {};
+    const subNodes = [];
+    const blades = [];
+    const gpuFans = [];
+    const dimmLatches = [];
+    const frgbMats = new Set();
+
+    // Ensure PSU internal 120mm fan sits in the upper fan chamber (Y=0.093) above heatsinks & transformers
+    scene.traverse((obj) => {
+      if (obj.name === 'PSU_Internal_120mm_Fan') {
+        obj.position.y = 0.093;
+      }
+    });
+
+    const rootNode = scene.getObjectByName('PC_Build_Root_Node') || scene;
+    rootNode.children.forEach((child) => {
+      const partId = GROUP_TO_PART_ID[child.name];
+      if (partId) {
+        groups[child.name] = child;
+        if (!child.userData.restStored) {
+          child.userData.restPos = child.position.clone();
+          child.userData.restQuat = child.quaternion.clone();
+          child.userData.restScale = child.scale.clone();
+          const box = new THREE.Box3().setFromObject(child);
+          const center = new THREE.Vector3();
+          box.getCenter(center);
+          child.userData.restCenter = center;
+          child.userData.restStored = true;
+        }
+
+        // Clone materials per top-level group so each group can fade/glow independently
+        const groupMats = [];
+        const clonedMap = new Map();
+        child.traverse((node) => {
+          if (!node.isMesh || !node.material) return;
+          const cloneOne = (m) => {
+            if (!m) return m;
+            if (clonedMap.has(m)) return clonedMap.get(m);
+            const c = m.clone();
+            const isFRGB = Boolean(c.name && c.name.includes('FRGB'));
+            c.userData = {
+              ...c.userData,
+              baseOpacity: typeof c.opacity === 'number' ? c.opacity : 1,
+              baseTransparent: Boolean(c.transparent),
+              baseDepthWrite:
+                c.depthWrite !== undefined ? Boolean(c.depthWrite) : true,
+              isFRGB,
+            };
+            if (isFRGB) {
+              frgbMats.add(c);
+            } else if (c.emissive) {
+              c.emissive.setRGB(0, 0, 0);
+              c.emissiveIntensity = 0;
+            }
+            clonedMap.set(m, c);
+            groupMats.push(c);
+            return c;
+          };
+          node.material = Array.isArray(node.material)
+            ? node.material.map(cloneOne)
+            : cloneOne(node.material);
+        });
+        child.userData.groupMaterials = groupMats;
+
+        const startSilent =
+          (viewMode === 'isolated' || viewMode === 'inCase') &&
+          selectedPartId &&
+          partId !== selectedPartId;
+        child.userData.curOpacity = startSilent ? 0.0 : 1.0;
+        applyGroupOpacity(child, child.userData.curOpacity);
+        if (startSilent && viewMode === 'isolated') {
+          child.visible = false;
+        }
+
+        // Snap directly to showcase pose on initial mount so isolated/grid views
+        // show the front face immediately on frame 0 (while still animating smoothly on mode switches).
+        if (viewMode === 'isolated' && selectedPartId && partId === selectedPartId) {
+          const cfg = ISOLATED_SHOWCASE[child.name];
+          if (cfg) {
+            const targetEuler = new THREE.Euler(...cfg.rot);
+            const targetQuat = new THREE.Quaternion().setFromEuler(targetEuler);
+            const rotatedCenter = child.userData.restCenter
+              .clone()
+              .multiplyScalar(cfg.scale)
+              .applyEuler(targetEuler);
+            child.position.copy(new THREE.Vector3(...cfg.slot).sub(rotatedCenter));
+            child.quaternion.copy(targetQuat);
+            child.scale.set(cfg.scale, cfg.scale, cfg.scale);
+          }
+        } else if (viewMode === 'grid') {
+          const cfg = GRID_SHOWCASE[child.name];
+          if (cfg) {
+            const targetEuler = new THREE.Euler(...cfg.rot);
+            const targetQuat = new THREE.Quaternion().setFromEuler(targetEuler);
+            const rotatedCenter = child.userData.restCenter
+              .clone()
+              .multiplyScalar(cfg.scale)
+              .applyEuler(targetEuler);
+            child.position.copy(new THREE.Vector3(...cfg.slot).sub(rotatedCenter));
+            child.quaternion.copy(targetQuat);
+            child.scale.set(cfg.scale, cfg.scale, cfg.scale);
+          }
+        }
+      }
+    });
+
+    scene.traverse((obj) => {
+      if (!obj.userData.subRestStored) {
+        obj.userData.subRestPos = obj.position.clone();
+        obj.userData.subRestRot = obj.rotation.clone();
+        obj.userData.subRestStored = true;
+      }
+
+      const subOffset = getSubNodeExplodeOffset(obj.name);
+      if (subOffset) {
+        subNodes.push({ obj, offset: new THREE.Vector3(...subOffset) });
+      }
+
+      if (obj.isMesh) {
+        obj.castShadow = true;
+        obj.receiveShadow = true;
+      }
+
+      if (obj.name.endsWith('_Blades')) {
+        blades.push(obj);
+      } else if (obj.name.startsWith('GPU_Windforce_Hawk_Fan_')) {
+        gpuFans.push(obj);
+      } else if (obj.name === 'PSU_Internal_120mm_Fan') {
+        psuFanRef.current = obj;
+      } else if (obj.name === 'Case_Glass_Door_Hinge_Pivot') {
+        glassDoorPivotRef.current = obj;
+      } else if (obj.name === 'MB_Socket_LGA1700_ILM_Retention') {
+        ilmRetentionRef.current = obj;
+      } else if (obj.name === 'MB_Socket_LGA1700_ILM_Lever') {
+        ilmLeverRef.current = obj;
+      } else if (
+        obj.name.startsWith('MB_DIMM_Slot_DDR4_') &&
+        obj.name.includes('_Latch_')
+      ) {
+        dimmLatches.push(obj);
+      }
+    });
+
+    topGroupsRef.current = groups;
+    subNodesRef.current = subNodes;
+    fanBladesRef.current = blades;
+    gpuFansRef.current = gpuFans;
+    dimmLatchesRef.current = dimmLatches;
+    frgbMaterialsRef.current = Array.from(frgbMats);
+  }, [scene]);
+
+  useEffect(() => {
+    frgbMaterialsRef.current.forEach((mat) => {
+      mat.emissiveIntensity = rgbEnabled ? 1.8 : 0.05;
+    });
+  }, [rgbEnabled]);
+
+  useFrame((state, delta) => {
+    const step = Math.min(1, delta * 7);
+    const speed = fansSpinning ? fanSpeedMultiplier : 0;
+
+    // Continuous 0..1 explosion factor
+    const effectiveExplode = Math.max(exploded ? 1 : 0, explodeAmount);
+    const effectiveSubExplode =
+      viewMode === 'isolated'
+        ? subExplode
+          ? 1
+          : effectiveExplode
+        : effectiveExplode;
+
+    // 1. Spin fans around their true local blade axes
+    if (speed > 0) {
+      fanBladesRef.current.forEach((blade) => {
+        blade.rotation.z += delta * 9.5 * speed;
+      });
+      gpuFansRef.current.forEach((fan, idx) => {
+        const dir = idx % 2 === 0 ? 1 : -1;
+        fan.rotation.y += delta * 8.0 * speed * dir;
+      });
+      if (psuFanRef.current) {
+        psuFanRef.current.rotation.y += delta * 6.5 * speed;
+      }
+    }
+
+    // 2. Swing Tempered Glass Door around its rear hinge (+Y axis)
+    if (glassDoorPivotRef.current) {
+      const shouldOpenDoor =
+        (viewMode === 'assembled' || viewMode === 'inCase') &&
+        (doorOpen ||
+          viewMode === 'inCase' ||
+          socketOpen ||
+          effectiveExplode > 0.1 ||
+          (selectedPartId && selectedPartId !== 'case'));
+      const targetAngle = shouldOpenDoor ? -1.18 : 0.0;
+      glassDoorPivotRef.current.rotation.y = THREE.MathUtils.lerp(
+        glassDoorPivotRef.current.rotation.y,
+        targetAngle,
+        step
+      );
+      const targetZ =
+        viewMode === 'assembled' ? effectiveExplode * 0.22 : 0;
+      glassDoorPivotRef.current.position.z = THREE.MathUtils.lerp(
+        glassDoorPivotRef.current.position.z,
+        glassDoorPivotRef.current.userData.subRestPos.z + targetZ,
+        step
+      );
+    }
+
+    // 3. LGA1700 Socket ILM Retention Frame & Lever
+    const openSocketNow =
+      socketOpen ||
+      effectiveExplode > 0.25 ||
+      (viewMode === 'isolated' && selectedPartId === 'motherboard' && subExplode);
+    const targetSocketAngle = openSocketNow ? -1.25 : 0;
+    [ilmRetentionRef.current, ilmLeverRef.current].forEach((mesh) => {
+      if (!mesh) return;
+      if (!mesh.userData.socketStored) {
+        mesh.userData.socketRestPos = mesh.position.clone();
+        mesh.userData.socketRestRotX = mesh.rotation.x;
+        mesh.userData.socketStored = true;
+      }
+      const pivotY = 0.294;
+      const pivotZ = -0.064;
+      const restPos = mesh.userData.socketRestPos;
+      const curAngle = THREE.MathUtils.lerp(
+        mesh.userData.curSocketAngle || 0,
+        targetSocketAngle,
+        step
+      );
+      mesh.userData.curSocketAngle = curAngle;
+      const dy = restPos.y - pivotY;
+      const dz = restPos.z - pivotZ;
+      const cosA = Math.cos(curAngle);
+      const sinA = Math.sin(curAngle);
+      mesh.position.y = pivotY + dy * cosA - dz * sinA;
+      mesh.position.z = pivotZ + dy * sinA + dz * cosA;
+      mesh.rotation.x = mesh.userData.socketRestRotX + curAngle;
+    });
+
+    // 4. Animate all 65+ sub-nodes (panels, filters, fans, GPU layers, PSU shell, cooler parts, RAM sticks, cables)
+    subNodesRef.current.forEach(({ obj, offset }) => {
+      const rest = obj.userData.subRestPos;
+      if (!rest) return;
+      const isCablePlug = obj.name.startsWith('Cable_') && obj.name.endsWith('_Plug');
+      const factor =
+        isCablePlug && cablesUnplugged
+          ? Math.max(1, effectiveSubExplode)
+          : effectiveSubExplode;
+
+      const tx = rest.x + offset.x * factor;
+      const ty = rest.y + offset.y * factor;
+      const tz = rest.z + offset.z * factor;
+      obj.position.x = THREE.MathUtils.lerp(obj.position.x, tx, step);
+      obj.position.y = THREE.MathUtils.lerp(obj.position.y, ty, step);
+      obj.position.z = THREE.MathUtils.lerp(obj.position.z, tz, step);
+    });
+
+    // 5. Position, rotate, scale, fade, and outline the 10 top-level groups
+    const pulse = 0.5 + 0.5 * Math.sin(state.clock.elapsedTime * 4.2);
+
+    Object.entries(topGroupsRef.current).forEach(([groupName, grp]) => {
+      const partId = GROUP_TO_PART_ID[groupName];
+      const partMeta = PART_BY_ID[partId];
+      const restPos = grp.userData.restPos;
+      const restCenter = grp.userData.restCenter || new THREE.Vector3();
+      const isSelected = Boolean(selectedPartId && partId === selectedPartId);
+
+      // Determine target opacity for smooth fade-in / X-ray ghosting
+      let targetOpacity = 1.0;
+      if (viewMode === 'isolated' && selectedPartId) {
+        targetOpacity = isSelected ? 1.0 : 0.0;
+      } else if (viewMode === 'inCase' && selectedPartId) {
+        if (isSelected) {
+          targetOpacity = 1.0;
+        } else if (selectedPartId === 'case') {
+          targetOpacity = 0.42;
+        } else {
+          targetOpacity =
+            partId === 'case' ? (hideCaseShell ? 0.0 : 0.20) : 0.25;
+        }
+      } else if (partId === 'case' && hideCaseShell) {
+        targetOpacity = 0.0;
+      }
+
+      const curOpacity = grp.userData.curOpacity ?? 1.0;
+      const fadeRate =
+        viewMode === 'inCase' && !isSelected ? 1.85 : 4.8;
+      const nextOpacity = THREE.MathUtils.lerp(
+        curOpacity,
+        targetOpacity,
+        Math.min(1, delta * fadeRate)
+      );
+      grp.userData.curOpacity = nextOpacity;
+      applyGroupOpacity(grp, nextOpacity);
+
+      // Glowing Edge Outline + Pulsing Emissive Highlight when viewing a part inside the ghosted case
+      const shouldGlowOutline = viewMode === 'inCase' && isSelected;
+      if (shouldGlowOutline) {
+        const lines = ensureGroupOutline(grp, partMeta?.tone || '#fbbf24');
+        const lineOp = 0.74 + 0.26 * pulse;
+        lines.forEach((seg) => {
+          seg.visible = true;
+          seg.material.opacity = lineOp;
+        });
+        const mats = grp.userData.groupMaterials || [];
+        mats.forEach((mat) => {
+          if (!mat.userData.isFRGB && mat.emissive) {
+            mat.emissive.set(partMeta?.tone || '#fbbf24');
+            mat.emissiveIntensity = 0.22 + 0.18 * pulse;
+          }
+        });
+        grp.userData.wasGlowing = true;
+      } else {
+        if (grp.userData.outlineLines) {
+          grp.userData.outlineLines.forEach((seg) => {
+            seg.visible = false;
+          });
+        }
+        if (grp.userData.wasGlowing) {
+          const mats = grp.userData.groupMaterials || [];
+          mats.forEach((mat) => {
+            if (!mat.userData.isFRGB && mat.emissive) {
+              mat.emissive.setRGB(0, 0, 0);
+              mat.emissiveIntensity = 0;
+            }
+          });
+          grp.userData.wasGlowing = false;
+        }
+      }
+
+      if (viewMode === 'grid') {
+        grp.visible = true;
+        const cfg = GRID_SHOWCASE[groupName] || {
+          slot: [0, 0.2, 0],
+          scale: 1,
+          rot: [0, 0, 0],
+        };
+        const targetScale = cfg.scale;
+        const targetEuler = new THREE.Euler(...cfg.rot);
+        const targetQuat = new THREE.Quaternion().setFromEuler(targetEuler);
+        const rotatedCenter = restCenter
+          .clone()
+          .multiplyScalar(targetScale)
+          .applyEuler(targetEuler);
+        const targetPos = new THREE.Vector3(...cfg.slot).sub(rotatedCenter);
+
+        grp.position.lerp(targetPos, step);
+        grp.quaternion.slerp(targetQuat, step);
+        grp.scale.lerp(
+          new THREE.Vector3(targetScale, targetScale, targetScale),
+          step
+        );
+      } else if (viewMode === 'isolated' && selectedPartId) {
+        if (isSelected) {
+          grp.visible = true;
+          const cfg = ISOLATED_SHOWCASE[groupName] || {
+            slot: [0, 0.23, 0],
+            scale: 1.2,
+            rot: [0, 0, 0],
+          };
+          const targetScale = cfg.scale;
+          const targetEuler = new THREE.Euler(...cfg.rot);
+          const targetQuat = new THREE.Quaternion().setFromEuler(targetEuler);
+          const rotatedCenter = restCenter
+            .clone()
+            .multiplyScalar(targetScale)
+            .applyEuler(targetEuler);
+          const targetPos = new THREE.Vector3(...cfg.slot).sub(rotatedCenter);
+
+          const isoStep = Math.min(1, delta * 3.2);
+          grp.position.lerp(targetPos, isoStep);
+          grp.quaternion.slerp(targetQuat, isoStep);
+          grp.scale.lerp(
+            new THREE.Vector3(targetScale, targetScale, targetScale),
+            isoStep
+          );
+        } else {
+          // Keep non-selected groups at their assembled rest coordinates while fading out,
+          // so when switching to 'inCase' they fade in smoothly right in place!
+          grp.visible = nextOpacity > 0.01;
+          grp.position.copy(restPos);
+          grp.quaternion.copy(grp.userData.restQuat);
+          grp.scale.copy(grp.userData.restScale);
+        }
+      } else {
+        // Assembled / Exploded / In-Case X-Ray PC Mode
+        grp.visible = nextOpacity > 0.01;
+
+        const exp = EXPLODE_GROUP_OFFSETS[groupName] || [0, 0, 0];
+        let tx = restPos.x + exp[0] * effectiveExplode;
+        let ty = restPos.y + exp[1] * effectiveExplode;
+        let tz = restPos.z + exp[2] * effectiveExplode;
+
+        if (partId === 'cables' && cablesUnplugged) {
+          tx += 0.04;
+          tz -= 0.08;
+        }
+        // When opening the CPU socket or viewing CPU in-case, move cooler & lift CPU
+        if (
+          partId === 'cpu' &&
+          socketOpen &&
+          effectiveExplode < 0.2
+        ) {
+          ty += 0.015;
+          tz += 0.045;
+        }
+        if (
+          partId === 'cpu_cooler' &&
+          (socketOpen || selectedPartId === 'cpu') &&
+          effectiveExplode < 0.2
+        ) {
+          tx -= 0.16;
+          ty += 0.08;
+          tz += 0.20;
+        }
+
+        // Smooth cinematic flight speed (delta * 2.2) when gliding from isolated showcase into the case
+        const moveStep =
+          viewMode === 'inCase' && isSelected
+            ? Math.min(1, delta * 2.2)
+            : step;
+
+        grp.position.lerp(new THREE.Vector3(tx, ty, tz), moveStep);
+        grp.quaternion.slerp(grp.userData.restQuat, moveStep);
+        grp.scale.lerp(grp.userData.restScale, moveStep);
+      }
+    });
+  });
+
+  // Only allow direct mesh click-to-select in 5x2 Grid Mode and ONLY on clean taps (not orbit drags!)
+  const handleGridMeshClick = (e) => {
+    if (viewMode !== 'grid') return;
+    if (e.delta > 4) return;
+    e.stopPropagation();
+    let curr = e.object;
+    while (curr && curr.parent) {
+      if (GROUP_TO_PART_ID[curr.name]) {
+        const partId = GROUP_TO_PART_ID[curr.name];
+        if (onSelectPart) onSelectPart(partId);
+        return;
+      }
+      curr = curr.parent;
+    }
+  };
+
+  const activePartMeta = selectedPartId ? PART_BY_ID[selectedPartId] : null;
+  const inCasePinPos = useMemo(() => {
+    if (!activePartMeta) return [0, 0.28, 0];
+    const [cx, cy, cz] = activePartMeta.cameraTarget || [0, 0.23, 0];
+    return [cx, cy + 0.075, cz];
+  }, [activePartMeta]);
+
+  return (
+    <group onClick={handleGridMeshClick}>
+      <primitive object={scene} />
+
+      {/* 3D Floating Location Badge when showing where a part sits inside the ghosted Case */}
+      {viewMode === 'inCase' && activePartMeta && (
+        <Html position={inCasePinPos} center zIndexRange={[30, 0]}>
+          <div
+            className="tv-incase-pin"
+            style={{ '--pin-color': activePartMeta.tone }}
+            dir="rtl"
+          >
+            <span
+              className="tv-incase-pin-dot"
+              style={{ backgroundColor: activePartMeta.tone }}
+            />
+            <span>جایِ {activePartMeta.shortName} داخلِ کیس</span>
+          </div>
+        </Html>
+      )}
+
+      {/* 3D Part Labels in Knolling Grid Mode */}
+      {viewMode === 'grid' &&
+        showGridLabels &&
+        PC_PARTS.map((part) => {
+          const cfg = GRID_SHOWCASE[part.groupName];
+          if (!cfg) return null;
+          return (
+            <Html
+              key={part.id}
+              position={[cfg.slot[0], cfg.slot[1] - 0.125, cfg.slot[2]]}
+              center
+              zIndexRange={[20, 0]}
+            >
+              <button
+                type="button"
+                className="tv-3d-chip"
+                style={{ '--chip-color': part.tone }}
+                onClick={(e) => {
+                  e.stopPropagation();
+                  if (onSelectPart) onSelectPart(part.id);
+                }}
+              >
+                <span
+                  className="tv-3d-dot"
+                  style={{ backgroundColor: part.tone }}
+                />
+                <span>{part.shortName}</span>
+              </button>
+            </Html>
+          );
+        })}
+    </group>
+  );
+}
+
+export default function PCScene3D({
+  selectedPartId = null,
+  selectedSubpartId = null,
+  onSelectPart,
+  onSelectSubpart,
+  exploded = false,
+  explodeAmount = 0,
+  subExplode = false,
+  fansSpinning = true,
+  fanSpeedMultiplier = 1,
+  rgbEnabled = true,
+  doorOpen = false,
+  cablesUnplugged = false,
+  socketOpen = false,
+  hideCaseShell = false,
+  viewMode = 'assembled',
+  customCamera = null,
+  theme = 'dark',
+  showGridLabels = true,
+}) {
+  const controlsRef = useRef();
+  const isTransitioningRef = useRef(false);
+
+  const selectedPart = useMemo(
+    () => PC_PARTS.find((p) => p.id === selectedPartId) || null,
+    [selectedPartId]
+  );
+
+  const isLight = theme === 'light';
+  const bgColor = isLight ? '#efe9dd' : '#120d08';
+  const gridCell = isLight ? '#dfd5c3' : '#261c11';
+  const gridSection = isLight ? '#c7b89e' : '#3d2d1b';
+
+  return (
+    <div className="tv-canvas-wrap" dir="ltr">
+      <Canvas
+        shadows
+        dpr={[1, 2]}
+        camera={{ position: DEFAULT_CAMERA.pos, fov: 36, near: 0.01, far: 30 }}
+        gl={{ antialias: true, toneMappingExposure: isLight ? 1.08 : 1.18 }}
+      >
+        <color attach="background" args={[bgColor]} />
+
+        <ambientLight intensity={isLight ? 1.15 : 0.95} />
+        <directionalLight
+          position={[2.5, 4.0, 2.5]}
+          intensity={2.2}
+          castShadow
+          shadow-mapSize={[1024, 1024]}
+          shadow-bias={-0.0001}
+        />
+        <directionalLight
+          position={[-2.5, 2.0, -1.5]}
+          intensity={1.1}
+          color={isLight ? '#fff8eb' : '#d8e2dc'}
+        />
+        <pointLight
+          position={[0.18, 0.26, 0.25]}
+          intensity={rgbEnabled ? 1.2 : 0.4}
+          color="#eab308"
+          distance={1.8}
+        />
+
+        <Suspense fallback={<SuspenseHold />}>
+          <Environment preset="city" environmentIntensity={isLight ? 0.85 : 0.7} />
+
+          <PCModel
+            selectedPartId={selectedPartId}
+            onSelectPart={onSelectPart}
+            exploded={exploded}
+            explodeAmount={explodeAmount}
+            subExplode={subExplode}
+            fansSpinning={fansSpinning}
+            fanSpeedMultiplier={fanSpeedMultiplier}
+            rgbEnabled={rgbEnabled}
+            doorOpen={doorOpen}
+            cablesUnplugged={cablesUnplugged}
+            socketOpen={socketOpen}
+            hideCaseShell={hideCaseShell}
+            viewMode={viewMode}
+            showGridLabels={showGridLabels}
+          />
+
+          <ContactShadows
+            position={[0, -0.002, 0]}
+            opacity={isLight ? 0.35 : 0.65}
+            scale={3.5}
+            blur={2.2}
+            far={1.2}
+          />
+
+          <Grid
+            position={[0, -0.003, 0]}
+            args={[6, 6]}
+            cellSize={0.08}
+            cellThickness={0.6}
+            cellColor={gridCell}
+            sectionSize={0.4}
+            sectionThickness={1.1}
+            sectionColor={gridSection}
+            fadeDistance={3.6}
+            fadeStrength={1.5}
+          />
+        </Suspense>
+
+        <OrbitControls
+          ref={controlsRef}
+          target={DEFAULT_CAMERA.target}
+          enableDamping
+          dampingFactor={0.07}
+          minDistance={0.11}
+          maxDistance={2.8}
+          maxPolarAngle={Math.PI / 2 + 0.35}
+          onStart={() => {
+            // Immediately stop automated camera lerping when user grabs the scene
+            isTransitioningRef.current = false;
+          }}
+        />
+
+        <CameraRig
+          selectedPart={selectedPart}
+          selectedSubpartId={selectedSubpartId}
+          exploded={exploded}
+          explodeAmount={explodeAmount}
+          subExplode={subExplode}
+          socketOpen={socketOpen}
+          viewMode={viewMode}
+          customCamera={customCamera}
+          controlsRef={controlsRef}
+          isTransitioningRef={isTransitioningRef}
+        />
+      </Canvas>
+    </div>
+  );
+}
+
+useGLTF.preload('./parsa_gaming_pc.glb?v=5');
