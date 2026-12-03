@@ -116,10 +116,7 @@ export function EnvelopeGame() {
       title="عکس را با چهار پاکت بفرست"
       prompt="عکس را تکه کن و پاکت‌ها را به هر ترتیبی که دوست داری باز کن."
     >
-      <div
-        className="story-post"
-        style={{ '--post-picture': 'url("./illustrations/parsa-and-robot.jpg")' }}
-      >
+      <div className="story-post">
         <div
           className="story-post-picture"
           dir="ltr"
@@ -131,6 +128,7 @@ export function EnvelopeGame() {
               key={i}
               className={!cut || arrived.includes(i) ? 'revealed' : ''}
               style={{
+                backgroundImage: !cut || arrived.includes(i) ? 'url("./illustrations/parsa-and-robot.jpg")' : undefined,
                 backgroundPosition: (i % 2 ? '100%' : '0%') + ' ' + (i > 1 ? '100%' : '0%'),
               }}
             >

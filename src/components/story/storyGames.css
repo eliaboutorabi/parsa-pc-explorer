@@ -397,7 +397,6 @@
   color: #78674e;
 }
 .story-post-picture .revealed {
-  background-image: var(--post-picture);
   background-size: 200% 200%;
   border: 0;
 }
