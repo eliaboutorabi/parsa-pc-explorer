@@ -288,15 +288,29 @@ export default function App() {
     onScroll();
 
     const targetId = params.section || window.location.hash.replace('#', '');
-    if (targetId) {
-      const targetEl = document.getElementById(targetId);
-      if (targetEl) {
-        const top = targetEl.getBoundingClientRect().top + window.scrollY - 58;
-        window.scrollTo({ top, behavior: 'instant' });
-      }
-    }
+    const targetEl = targetId && document.getElementById(targetId);
+    if (!targetEl) return () => window.removeEventListener('scroll', onScroll);
 
-    return () => window.removeEventListener('scroll', onScroll);
+    const positionAtTarget = () => {
+      const top = targetEl.getBoundingClientRect().top + window.scrollY - 58;
+      window.scrollTo({ top, behavior: 'instant' });
+    };
+    // Let fonts, images and the mobile sidebar settle without losing the deep link.
+    const layout = new ResizeObserver(positionAtTarget);
+    const gestures = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
+    const stopFollowing = () => {
+      layout.disconnect();
+      gestures.forEach(event => window.removeEventListener(event, stopFollowing));
+    };
+    positionAtTarget();
+    layout.observe(document.body);
+    gestures.forEach(event => window.addEventListener(event, stopFollowing, { passive: true }));
+    const settleTimeout = window.setTimeout(stopFollowing, 5000);
+    return () => {
+      stopFollowing();
+      window.clearTimeout(settleTimeout);
+      window.removeEventListener('scroll', onScroll);
+    };
   }, [params.section]);
 
   const scrollToChapter = useCallback((id) => {
