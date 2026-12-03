@@ -1,4 +1,7 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
+import BinaryPortrait from './BinaryPortrait';
+import { PORTRAIT_BYTES } from './parsaPortrait';
+import './binaryPortrait.css';
 import {
   Binary,
   Grid3X3,
@@ -52,12 +55,11 @@ const PIXEL_PRESETS = {
   ],
 };
 
+// Start on the four shirt pixels whose byte also spells Parsa’s age.
+const START_GROUP = Math.max(0, PORTRAIT_BYTES.indexOf(9));
+
 function byteToBits(num) {
   return Array.from({ length: 8 }, (_, idx) => (num >> (7 - idx)) & 1);
-}
-
-function bitsToByte(bits) {
-  return bits.reduce((acc, b, idx) => acc + (b ? 1 << (7 - idx) : 0), 0);
 }
 
 function asciiPreview(val) {
@@ -71,8 +73,10 @@ export default function BinaryPixelStudio({
   onMissionComplete,
 }) {
   const [tab, setTab] = useState('byte'); // 'byte' | 'pixels'
-  // 8-bit MSB -> LSB (default 9 = Parsa's age: 00001001)
-  const [bits, setBits] = useState([0, 0, 0, 0, 1, 0, 0, 1]);
+  const [bytes, setBytes] = useState(PORTRAIT_BYTES);
+  const [group, setGroup] = useState(START_GROUP);
+  const byteValue = bytes[group];
+  const bits = byteToBits(byteValue);
   const [nameInput, setNameInput] = useState('PARSA');
   const [selectedCharIdx, setSelectedCharIdx] = useState(0);
 
@@ -80,24 +84,23 @@ export default function BinaryPixelStudio({
   const [rows, setRows] = useState(PIXEL_PRESETS.rocket);
   const [painting, setPainting] = useState(null); // 0 or 1 while pointer dragging
 
-  const byteValue = bitsToByte(bits);
   const bitString = bits.join('');
 
-  // Mission 1 check: build 'P' (80 = 01010000) or 42 (00101010)
-  useEffect(() => {
-    if (!missionSolved && (byteValue === 80 || byteValue === 42)) {
+  function editByte(value) {
+    setBytes(prev => prev.map((byte, index) => index === group ? value : byte));
+    if (!missionSolved && (value === 80 || value === 42)) {
       onMissionComplete?.('mission-binary-lock');
     }
-  }, [byteValue, missionSolved, onMissionComplete]);
+  }
 
-  const toggleBit = (idx) => {
-    setBits((prev) => prev.map((b, i) => (i === idx ? (b ? 0 : 1) : b)));
-  };
+  function toggleBit(idx) {
+    editByte(byteValue ^ (1 << (7 - idx)));
+  }
 
   const loadAsciiChar = (ch, idx) => {
     const code = ch.charCodeAt(0) & 255;
     setSelectedCharIdx(idx);
-    setBits(byteToBits(code));
+    editByte(code);
   };
 
   const togglePixel = (rIdx, cIdx, forceVal = null) => {
@@ -139,6 +142,7 @@ export default function BinaryPixelStudio({
 
   return (
     <div
+      id="binary-portrait"
       className="pw-lab"
       onPointerUp={() => setPainting(null)}
       onPointerLeave={() => setPainting(null)}
@@ -178,6 +182,15 @@ export default function BinaryPixelStudio({
 
       {tab === 'byte' ? (
         <div className="pw-lab-body">
+          <BinaryPortrait
+            bytes={bytes}
+            group={group}
+            onSelect={setGroup}
+            onReset={() => {
+              setBytes(PORTRAIT_BYTES);
+              setGroup(START_GROUP);
+            }}
+          />
           {/* 8 tactile bit switches */}
           <div className="pw-bit-grid" dir="ltr">
             {bits.map((b, idx) => {
@@ -194,7 +207,6 @@ export default function BinaryPixelStudio({
                   <span className="pw-bit-weight-tag">{weight}</span>
                   <span className="pw-bit-led" aria-hidden="true" />
                   <span className="pw-bit-digit">{b}</span>
-                  <span className="pw-bit-volt">{b ? '5V' : '0V'}</span>
                 </button>
               );
             })}
@@ -221,37 +233,40 @@ export default function BinaryPixelStudio({
           </div>
 
           {/* Live electrical voltage oscilloscope */}
-          <div className="pw-oscilloscope">
-            <div className="pw-osc-meta">
-              <span>موجِ ولتاژِ برق درونِ سیمِ مادربرد (اسیلوسکوپِ زنده)</span>
-              <span dir="ltr" className="pw-mono-muted">
-                HIGH = 5V (1) · LOW = 0V (0)
-              </span>
+          <details className="pw-portrait-wave">
+            <summary>موج این هشت بیت را ببین</summary>
+            <div className="pw-oscilloscope">
+              <div className="pw-osc-meta">
+                <span>موجِ ولتاژِ برق درونِ سیمِ مادربرد (اسیلوسکوپِ زنده)</span>
+                <span dir="ltr" className="pw-mono-muted">
+                  HIGH = 5V (1) · LOW = 0V (0)
+                </span>
+              </div>
+              <svg
+                viewBox="0 0 464 68"
+                className="pw-osc-svg"
+                role="img"
+                aria-label={`موج الکتریکی رشته باینری ${bitString}`}
+              >
+                <line x1="12" y1="14" x2="452" y2="14" className="pw-osc-grid" />
+                <line x1="12" y1="34" x2="452" y2="34" className="pw-osc-grid-mid" />
+                <line x1="12" y1="54" x2="452" y2="54" className="pw-osc-grid" />
+                <path d={wavePath} className="pw-osc-glow" />
+                <path d={wavePath} className="pw-osc-line" />
+                {bits.map((b, i) => (
+                  <text
+                    key={i}
+                    x={16 + i * 54 + 27}
+                    y={b ? 29 : 46}
+                    textAnchor="middle"
+                    className="pw-osc-bit-label"
+                  >
+                    {b}
+                  </text>
+                ))}
+              </svg>
             </div>
-            <svg
-              viewBox="0 0 464 68"
-              className="pw-osc-svg"
-              role="img"
-              aria-label={`موج الکتریکی رشته باینری ${bitString}`}
-            >
-              <line x1="12" y1="14" x2="452" y2="14" className="pw-osc-grid" />
-              <line x1="12" y1="34" x2="452" y2="34" className="pw-osc-grid-mid" />
-              <line x1="12" y1="54" x2="452" y2="54" className="pw-osc-grid" />
-              <path d={wavePath} className="pw-osc-glow" />
-              <path d={wavePath} className="pw-osc-line" />
-              {bits.map((b, i) => (
-                <text
-                  key={i}
-                  x={16 + i * 54 + 27}
-                  y={b ? 29 : 46}
-                  textAnchor="middle"
-                  className="pw-osc-bit-label"
-                >
-                  {b}
-                </text>
-              ))}
-            </svg>
-          </div>
+          </details>
 
           {/* Name-to-Binary Encoder */}
           <div className="pw-name-encoder">
@@ -327,7 +342,7 @@ export default function BinaryPixelStudio({
               <button
                 type="button"
                 className="pw-ghost-btn"
-                onClick={() => setBits([0, 0, 0, 0, 0, 0, 0, 0])}
+                onClick={() => editByte(0)}
               >
                 <RotateCcw size={13} aria-hidden="true" />
                 <span>خاموش کردنِ همهٔ کلیدها</span>
@@ -335,7 +350,7 @@ export default function BinaryPixelStudio({
               <button
                 type="button"
                 className="pw-ghost-btn"
-                onClick={() => setBits([0, 0, 0, 0, 1, 0, 0, 1])}
+                onClick={() => editByte(9)}
               >
                 <Sparkles size={13} aria-hidden="true" />
                 <span>سنِ پارسا (۹)</span>

@@ -1,0 +1,120 @@
+.pw-portrait-lab {
+  display: grid;
+  grid-template-columns: minmax(130px, 210px) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(14px, 3vw, 28px);
+  padding: clamp(14px, 3vw, 22px);
+  margin-block-end: 16px;
+  border-radius: 16px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-tertiary);
+}
+.pw-portrait-picture {
+  position: relative;
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  border: 0;
+  padding: 0;
+  border-radius: 4px;
+  overflow: hidden;
+  cursor: crosshair;
+  box-shadow:
+    0 0 0 3px var(--color-border),
+    0 5px 16px #0002;
+}
+.pw-portrait-picture canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+  image-rendering: pixelated;
+}
+.pw-pixel-selection {
+  position: absolute;
+  width: 25%;
+  height: 6.25%;
+  pointer-events: none;
+  box-shadow:
+    inset 0 0 0 2px white,
+    0 0 0 1px #282238;
+}
+.pw-portrait-controls h4 {
+  margin: 0 0 6px;
+  color: var(--color-text);
+  font-size: 1.06rem;
+}
+.pw-portrait-controls p {
+  font-size: 0.9rem;
+  line-height: 1.7;
+  margin: 0 0 8px;
+}
+.pw-portrait-coordinates {
+  font-size: 0.83rem;
+  font-weight: 700;
+  color: var(--color-text);
+}
+.pw-portrait-samples {
+  display: flex;
+  width: fit-content;
+  gap: 5px;
+  margin: 6px 0 9px auto;
+}
+.pw-portrait-samples > div {
+  display: grid;
+  min-width: 40px;
+  border: 1px solid var(--color-border);
+  border-radius: 5px;
+  overflow: hidden;
+  text-align: center;
+}
+.pw-portrait-samples span {
+  height: 20px;
+}
+.pw-portrait-samples code {
+  color: var(--color-text);
+  font-size: 0.87rem;
+  border: 0;
+  border-radius: 0;
+}
+.pw-portrait-navigation {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pw-portrait-wave summary {
+  cursor: pointer;
+  font-size: 0.9rem;
+  color: var(--color-text-secondary);
+}
+.pw-portrait-wave {
+  margin-block: 12px;
+}
+@media (max-width: 660px) {
+  .pw-portrait-lab {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .pw-portrait-picture {
+    width: min(100%, 200px);
+    justify-self: center;
+  }
+}
+#binary-portrait {
+  scroll-margin-block-start: 65px;
+}
+#binary-portrait .pw-bit-switch:nth-child(4n + 1),
+#binary-portrait .pw-bit-switch:nth-child(4n + 2) {
+  border-bottom: 3px solid #8aafae;
+}
+#binary-portrait .pw-bit-switch:nth-child(4n + 3),
+#binary-portrait .pw-bit-switch:nth-child(4n + 4) {
+  border-bottom: 3px solid #c89a6e;
+}
+.pw-portrait-picture::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: linear-gradient(to right, #fff2 1px, transparent 1px),
+    linear-gradient(to bottom, #fff2 1px, transparent 1px);
+  background-size: 6.25% 6.25%;
+}
