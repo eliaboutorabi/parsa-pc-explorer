@@ -149,9 +149,7 @@ export default function BinaryPixelStudio({
             <Binary size={14} aria-hidden="true" />
             آزمایشگاهِ زندهٔ صفر و یک
           </span>
-          <h4 className="pw-lab-title">
-            چطور «عدد»، «حروفِ نامت» و «تصویرِ بازی» همگی فقط ۰ و ۱ هستند؟
-          </h4>
+          <h4 className="pw-lab-title">یکی از هشت کلید را بزن. کدام عدد عوض شد؟</h4>
         </div>
 
         <div className="pw-seg-tabs" role="tablist" aria-label="حالت آزمایشگاه باینری">
@@ -163,7 +161,7 @@ export default function BinaryPixelStudio({
             onClick={() => setTab('byte')}
           >
             <Cpu size={14} aria-hidden="true" />
-            <span>۱. ماشینِ بایت و نامِ تو</span>
+            <span>با کلیدها بازی کن</span>
           </button>
           <button
             type="button"
@@ -173,7 +171,7 @@ export default function BinaryPixelStudio({
             onClick={() => setTab('pixels')}
           >
             <Grid3X3 size={14} aria-hidden="true" />
-            <span>۲. نقاشِ پیکسلِ باینری</span>
+            <span>با خانه‌ها نقاشی کن</span>
           </button>
         </div>
       </div>
@@ -205,13 +203,13 @@ export default function BinaryPixelStudio({
           {/* Live multi-decoder readout */}
           <div className="pw-decoder-strip">
             <div className="pw-decoder-cell">
-              <span className="pw-decoder-label">رشتهٔ باینری (۱ بایت = ۸ بیت)</span>
+              <span className="pw-decoder-label">هشت بیت کنار هم</span>
               <code className="pw-decoder-mono" dir="ltr">
                 {bitString.slice(0, 4)} {bitString.slice(4)}
               </code>
             </div>
             <div className="pw-decoder-cell is-accent">
-              <span className="pw-decoder-label">مقدارِ عددی (ده‌دهی)</span>
+              <span className="pw-decoder-label">عددی که ساختی</span>
               <strong className="pw-decoder-big pw-tabular">{byteValue}</strong>
             </div>
             <div className="pw-decoder-cell">
@@ -347,9 +345,7 @@ export default function BinaryPixelStudio({
         </div>
       ) : (
         <div className="pw-lab-body">
-          <p className="pw-lab-intro">
-            روی هر خانهٔ شبکهٔ ۸×۸ کلیک کن یا دستت را بکش تا نقاشی بکشی! سمتِ چپِ هر ردیف می‌بینی کامپیوتر دقیقاً همان ردیف را با یک <strong>بایت (۸ صفر و یک)</strong> ذخیره کرده است:
-          </p>
+          <p className="pw-lab-intro">انگشتت را روی خانه‌ها بکش و یک شکل بساز. هر خانه‌ی روشن یک است و هر خانه‌ی خاموش صفر.</p>
 
           <div className="pw-pixel-toolbar">
             <button

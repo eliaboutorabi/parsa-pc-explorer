@@ -122,9 +122,7 @@ export default function MemoryRaceLab() {
             <HardDrive size={14} aria-hidden="true" />
             آزمایشگاهِ دو حافظه: رم (RAM) در برابرِ اس‌اس‌دی (SSD)
           </span>
-          <h4 className="pw-lab-title">
-            چرا وقتی برق می‌رود رم خالی می‌شود ولی فایل‌های SSD دست‌نخورده می‌مانند؟
-          </h4>
+          <h4 className="pw-lab-title">وقتی برق می‌رود، چه چیزی در حافظه می‌ماند؟</h4>
         </div>
 
         <div className="pw-seg-tabs" role="tablist">
@@ -265,9 +263,7 @@ export default function MemoryRaceLab() {
       ) : (
         <div className="pw-lab-body">
           <div className="pw-race-top">
-            <p className="pw-lab-intro">
-              دکمهٔ زیر را بزن تا ببینی اگر قرار باشد پردازنده یک فایل را بخواند، هر حافظه چقدر طول می‌کشد تا آن را به دستش برساند:
-            </p>
+            <p className="pw-lab-intro">دکمه را بزن. کدام حافظه زودتر جواب می‌دهد؟</p>
             <button
               type="button"
               className="pw-primary-btn"

@@ -227,9 +227,7 @@ export default function SoundWaveSynthesizer() {
             <Music size={14} aria-hidden="true" />
             آزمایشگاهِ زندهٔ صدا (با تولیدِ صدای واقعی!)
           </span>
-          <h4 className="pw-lab-title">
-            نت‌های موسیقی را بنواز و ببین چطور اعدادِ ۰ و ۱ هوا را می‌لرزانند!
-          </h4>
+          <h4 className="pw-lab-title">یک نت بزن. صدایش را می‌شنوی؟</h4>
         </div>
 
         <button

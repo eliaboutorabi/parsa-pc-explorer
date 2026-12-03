@@ -120,9 +120,7 @@ export default function ThermalPhysicsLab({
             <Flame size={14} aria-hidden="true" />
             آزمایشگاهِ فیزیکِ گرما و لوله‌های حرارتی
           </span>
-          <h4 className="pw-lab-title">
-            چطور ۴ لولهٔ مسیِ توخالی و خمیرِ حرارتی جلوی پخته شدنِ پردازنده را می‌گیرند؟
-          </h4>
+          <h4 className="pw-lab-title">با فن، پردازنده را خنک کن.</h4>
         </div>
         <button
           type="button"

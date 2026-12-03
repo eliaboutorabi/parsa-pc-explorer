@@ -217,12 +217,8 @@ export default function DoctorPcCapstone({
             <Wrench size={14} aria-hidden="true" />
             ماموریتِ نهایی ۵ · پرونده‌های واقعیِ کارآگاهِ سخت‌افزار
           </span>
-          <h3 className="pw-capstone-title">
-            ۶ پروندهٔ واقعیِ تعمیرِ کامپیوتر را مثلِ یک مهندس حل کن!
-          </h3>
-          <p className="pw-capstone-sub">
-            اینجا خبری از سوال‌های حفظی نیست! علائم و گزارشِ سنسورهای هر پرونده را بخوان و ریشهٔ واقعیِ مشکل را پیدا کن:
-          </p>
+          <h3 className="pw-capstone-title">یک پرونده انتخاب کن.</h3>
+          <p className="pw-capstone-sub">سرنخ‌ها را بخوان. حدس می‌زنی مشکل از کدام قطعه است؟</p>
         </div>
         <div className="pw-capstone-score">
           <span>پرونده‌های حل‌شده</span>

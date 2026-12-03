@@ -199,9 +199,7 @@ export default function GpuPixelCanvasLab() {
             <MonitorPlay size={14} aria-hidden="true" />
             آزمایشگاهِ کارت گرافیک، پیکسلِ RGB و نرخِ فریم
           </span>
-          <h4 className="pw-lab-title">
-            مسابقهٔ زندهٔ CPU با GPU، میکروسکوپِ رنگ‌های RGB و مقایسهٔ ۱۰ تا ۶۰ فریم!
-          </h4>
+          <h4 className="pw-lab-title">کدام نقاش زودتر تصویر را رنگ می‌کند؟</h4>
         </div>
 
         <div className="pw-seg-tabs" role="tablist">
@@ -241,9 +239,7 @@ export default function GpuPixelCanvasLab() {
       {tab === 'race' && (
         <div className="pw-lab-body">
           <div className="pw-race-top">
-            <p className="pw-lab-intro">
-              هر دو بومِ زیر دقیقاً یک نقاشیِ ۳۳۶ پیکسلی را رنگ می‌کنند! ببین <strong>پردازنده (۶ هستهٔ پشتِ سرِ هم)</strong> در برابرِ <strong>کارت گرافیک (صدها نقاشِ هم‌زمان)</strong> چطور عمل می‌کند:
-            </p>
+            <p className="pw-lab-intro">دو نقاش همین تصویر را رنگ می‌کنند. نگاه کن کدام زودتر تمام می‌کند.</p>
             <button
               type="button"
               className="pw-primary-btn"
@@ -290,9 +286,7 @@ export default function GpuPixelCanvasLab() {
 
       {tab === 'rgb' && (
         <div className="pw-lab-body">
-          <p className="pw-lab-intro">
-            هر پیکسلِ مانیتور فقط <strong>۳ چراغِ ریز (قرمز، سبز، آبی)</strong> دارد. اسلایدرها را حرکت بده تا ببینی با ترکیبِ نورِ همین ۳ چراغ، چطور هر رنگی (حتی <strong>زرد</strong> و <strong>سفید</strong>!) ساخته می‌شود:
-          </p>
+          <p className="pw-lab-intro">سه نور قرمز، سبز و آبی را کم و زیاد کن. چه رنگی ساختی؟</p>
 
           <div className="pw-rgb-presets">
             <button type="button" className="pw-ghost-btn" onClick={() => { setRVal(255); setGVal(255); setBVal(0); }}>
@@ -386,9 +380,7 @@ export default function GpuPixelCanvasLab() {
 
       {tab === 'fps' && (
         <div className="pw-lab-body">
-          <p className="pw-lab-intro">
-            مانیتور هیچ‌وقت حرکتِ واقعی ندارد؛ مثلِ دفترچهٔ نقاشیِ متحرک (Flipbook) عکس‌های ثابت را پشتِ سرِ هم عوض می‌کند! هر ۳ گویِ زیر با <strong>سرعتِ یکسان</strong> حرکت می‌کنند — ببین چرا <strong>60+ FPS</strong> این‌قدر روان‌تر از <strong>10 FPS</strong> است:
-          </p>
+          <p className="pw-lab-intro">این سه توپ با یک سرعت جلو می‌روند. کدام یکی نرم‌تر حرکت می‌کند؟ آن توپ را با عکس‌های بیشتری نشان می‌دهیم.</p>
           <canvas
             ref={fpsCanvasRef}
             width={620}

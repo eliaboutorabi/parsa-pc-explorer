@@ -332,9 +332,7 @@ export default function CableWorkbenchMission({
             )}
             ماموریت ۴ · کارگاهِ کابل‌کشیِ واقعیِ پشتِ کیس
           </span>
-          <h4 className="pw-lab-title">
-            هر ۷ کابلِ روی میز را به درگاهِ درستش در پشتِ کامپیوترِ پارسا وصل کن!
-          </h4>
+          <h4 className="pw-lab-title">یک سیم بردار و جای آن را پیدا کن.</h4>
         </div>
 
         <button type="button" className="pw-ghost-btn" onClick={resetWorkbench}>

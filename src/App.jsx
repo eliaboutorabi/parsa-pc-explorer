@@ -705,39 +705,31 @@ export default function App() {
            ══════════════════════════════════════════════════════════════════ */}
         <section id="hero" className="pw-chapter pw-hero-section">
           <div className="pw-chapter-inner">
-            <ExpandableImage
-              src="./illustrations/hero_workshop.jpg"
-              alt="کارگاهِ سخت‌افزارِ پارسا: کیسِ شیشه‌ایِ گیمینگ با درِ باز روی میزِ چوبی"
-              caption="خوش آمدی به کارگاهِ مخفیِ کامپیوترِ خودت — روی هر تصویر در این کتاب کلیک کن تا با بزرگ‌نماییِ کامل ببینی."
-              eager={true}
-              hero={true}
-            />
-
-            <div className="pw-eyebrow">
-              <span>کتابِ تعاملیِ سه‌بعدی و آزمایشگاهِ مهندسی برای پارسا</span>
-              <span className="pw-eyebrow-sep">·</span>
-              <span>۴۶۸ قطعهٔ واقعی · ۱۰ فصل · ۵ ماموریتِ عملی</span>
+            <div className="pw-story-cover">
+              <div className="pw-story-copy">
+                <h1 className="pw-hero-title">سفر به درون کامپیوتر پارسا</h1>
+                <p>پارسا دکمه را زد. چراغ‌ها روشن شدند. پشت شیشه، یک پنکه‌ی کوچک شروع به چرخیدن کرد. تو هم آن را در عکس می‌بینی؟</p>
+                <p>این جعبه «کیس» نام دارد. بیا ببینیم داخلش چه خبر است!</p>
+                <nav className="pw-story-paths" aria-label="یک داستان انتخاب کن">
+                  <button type="button" onClick={() => scrollToChapter('part-1')}><span aria-hidden="true">🐇</span> با خرگوش بپر</button>
+                  <button type="button" onClick={() => scrollToChapter('part-7')}><span aria-hidden="true">🎨</span> با نقطه‌ها نقاشی کن</button>
+                </nav>
+              </div>
+              <ExpandableImage
+                src="./illustrations/parsa-at-his-computer.jpg"
+                alt="پارسا پشت میز، کنار کامپیوتری با پنکه‌ی رنگی"
+                width={941}
+                height={1672}
+                eager
+                hero
+              />
             </div>
-
-            <h1 className="pw-hero-title">
-              سفر به درونِ کامپیوترِ گیمینگِ پارسا
-            </h1>
-
-            <p className="pw-lead">
-              روی میزِ اتاقت یک جعبهٔ سیاهِ فلزی با پنجرهٔ شیشه‌ای نشسته است. وقتی دکمهٔ بالای آن را فشار می‌دهی، سه فنِ نورانی به حرکت درمی‌آیند، نسیمِ خنکی از جلوی کیس به عقب می‌وزد و در چند ثانیه یک دنیای سه‌بعدیِ زنده روی مانیتور باز می‌شود.
-            </p>
-            <p>
-              اما درونِ این جعبه واقعاً چه خبر است؟ چطور تکه‌ای شن (سیلیکون)، چند سیمِ مسی و جریانِ برق می‌توانند <strong>فکر کنند، ریاضی حل کنند، تصویرِ بازی بکشند، موسیقی بسازند و در ۵۰ هزارمِ ثانیه از زیرِ اقیانوس به آن‌سوی دنیا پیام بفرستند؟</strong>
-            </p>
-            <p>
-              در اینجا ما مدلِ سه‌بعدیِ <strong>دقیقاً همان کامپیوترِ واقعیِ تو</strong> را با تک‌تکِ پیچ‌ها، لوله‌های مسی، سوکتِ ۱٬۷۰۰ پین، لایه‌های کارت گرافیک و ترانسفورماتورهای داخلِ پاورش ساخته‌ایم — و کنارش <strong>۸ آزمایشگاهِ زنده و ۵ ماموریتِ عملی</strong> گذاشته‌ایم تا نه با حفظ کردن، بلکه با <strong>ساختن و آزمایش کردن</strong> رازِ کامپیوترها را کشف کنی.
-            </p>
 
             <HardwareActivity
               id="activity-hero-explode"
-              badge="مدلِ سه‌بعدیِ زنده · ۴۶۸ قطعه"
-              title="کامپیوترِ گیمینگِ پارسا — درِ شیشه‌ای را باز کن یا اسلایدرِ انفجار را بکش"
-              subtitle="کلِ ۴۶۸ قطعه در ۶۵ زیرمجموعهٔ مستقل از هم جدا می‌شوند"
+              badge="مدل سه‌بعدی"
+              title="داخل کامپیوتر پارسا"
+              subtitle="«باز کردن در شیشه‌ای» را بزن. حالا دنبال فن بگرد."
               initialViewMode="assembled"
               initialExplodeAmount={params.explode ? 1 : 0}
               initialSocketOpen={params.socket}
@@ -749,37 +741,33 @@ export default function App() {
             />
 
             <div className="pw-intro-accordions">
-              <p className="pw-muted-note">
-                کنجکاوی بدانی چطور با آزمایشگاه‌ها کار کنی یا مشخصاتِ دقیقِ قطعاتت چیست؟ هر کدام را خواستی باز کن:
-              </p>
+              <p className="pw-muted-note">اگر کمک خواستی، یکی از این دو بخش را باز کن.</p>
 
               <details className="pw-details">
-                <summary>چطور با صحنه‌های سه‌بعدی و ماموریت‌های این کتاب کار کنم؟</summary>
+                <summary>چطور مدل را بچرخانم؟</summary>
                 <div className="pw-details-body">
                   <div className="pw-flow-strip">
                     <div>
                       <strong>کشیدنِ ماوس</strong>
-                      <span>چرخشِ آزاد ۳۶۰ درجه به هر زاویه</span>
+                      <span>مدل را بچرخان</span>
                     </div>
                     <span className="pw-flow-arrow" aria-hidden="true">←</span>
                     <div>
                       <strong>اسکرول (چرخِ ماوس)</strong>
-                      <span>زوم تا دیدنِ ریزترین پین‌ها و پیچ‌ها</span>
+                      <span>قطعه را از نزدیک ببین</span>
                     </div>
                     <span className="pw-flow-arrow" aria-hidden="true">←</span>
                     <div>
                       <strong>نمای پرتوِ ایکس (گزینهٔ ۴)</strong>
-                      <span>پروازِ نرمِ قطعه به جای واقعی‌اش داخلِ کیسِ نیمه‌شفاف</span>
+                      <span>جای قطعه را در کیس ببین</span>
                     </div>
                   </div>
-                  <p>
-                    در طولِ فصل‌ها، <strong>۵ ماموریتِ عملی</strong> (با کادرِ آجری‌رنگ) منتظرِ تو هستند. هر ماموریتی را حل کنی، نشانش روی نوارِ بالای صفحه روشن می‌شود و در کارنامهٔ نهاییِ فصلِ ۱۰ ثبت می‌گردد!
-                  </p>
+                  <p>با حل کردن هر مأموریت یک نشان می‌گیری. نشان‌هایت را بالای صفحه ببین.</p>
                 </div>
               </details>
 
               <details className="pw-details">
-                <summary>شناسنامهٔ کاملِ ۱۰ قطعهٔ واقعیِ کامپیوترِ پارسا</summary>
+                <summary>اسم و مدل قطعه‌ها</summary>
                 <div className="pw-details-body">
                   <div className="pw-table-wrap">
                     <table className="pw-table">
@@ -811,8 +799,8 @@ export default function App() {
 
             <NextChapterBridge
               nextId="part-1"
-              label="فصل ۱: چهار ستونِ کامپیوتر و الفبایِ ۰ و ۱"
-              question="اولین سؤالِ بزرگ: اصلاً چه چیزی یک کامپیوتر را از پنکه یا تلویزیون جدا می‌کند، و «ورودی، پردازش، حافظه و خروجی» دقیقاً یعنی چه؟"
+              label="پرش خرگوش"
+              question="وقتی دکمه‌ی پرش را می‌زنی، توی بازی چه می‌شود؟"
               onJump={scrollToChapter}
             />
           </div>
@@ -826,66 +814,50 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-1' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۱ · چهار ستونِ کامپیوتر و زبانِ برق</div>
-            <h2 className="pw-chapter-title">
-              کامپیوتر اصلاً چیست؟ از ورودی و پردازش تا الفبایِ ۰ و ۱
-            </h2>
-            <p className="pw-lead">
-              لامپِ اتاقت فقط روشن می‌شود و پنکه فقط باد می‌زند. اما کامپیوترِ تو یک لحظه ماشینِ مسابقه‌ای شبیه‌سازی می‌کند، لحظهٔ بعد موسیقی پخش می‌کند و لحظهٔ بعد با دوستانت در آن‌سوی دنیا حرف می‌زند. رازِ این همه‌کاره‌بودن در <strong>چهار وظیفهٔ پایه‌ای</strong> است که هر کامپیوتری در دنیا انجام می‌دهد.
-            </p>
+            <div className="pw-eyebrow">فصل ۰۱</div>
+            <h2 className="pw-chapter-title">خرگوش چطور می‌پرد؟</h2>
+            <p className="pw-lead">در بازی، پارسا دکمه‌ای را می‌زند و خرگوش از روی سنگ می‌پرد. بین زدن دکمه و پریدن خرگوش چه می‌گذرد؟</p>
 
             <div className="pw-subsection">
-              <h3>۱.۱ معنیِ دقیقِ «ورودی»، «پردازش»، «حافظه» و «خروجی» چیست؟</h3>
+              <h3>یک پرش، چهار کار</h3>
 
               <ExpandableImage
                 src="./illustrations/concept_ipmo_workshop.jpg"
                 alt="چهار ایستگاه اصلی در کارگاه کامپیوتر: ورودی، پردازش، حافظه و خروجی"
-                caption="کارگاهِ یک کامپیوتر: کیبورد و ماوس فرمان‌ها را می‌فرستند (ورودی) ← رباتِ سرآشپز با کمکِ میزِ کارِ شیشه‌ای (رم) و قفسهٔ کریستالی (اس‌اس‌دی) محاسبه می‌کند (پردازش و حافظه) ← تصویر روی مانیتور و موجِ صدا در هدفون ظاهر می‌شود (خروجی)."
+                caption="ماوس پیام را می‌فرستد. کامپیوتر روی آن کار می‌کند و نتیجه را نشان می‌دهد."
               />
 
               <div className="pw-card-grid-2">
                 <div className="pw-concept-card">
-                  <span className="pw-concept-tag">۱. ورودی (Input)</span>
-                  <h4>چشم‌ها و گوش‌های کامپیوتر به دنیای بیرون</h4>
-                  <p>
-                    کامپیوتر درونِ جعبهٔ فلزی‌اش نه چشم دارد و نه گوش. <strong>ورودی</strong> یعنی هر وسیله‌ای که خواسته‌های ما را از دنیای فیزیکی به پالس‌های برقی ترجمه می‌کند: فشار دادنِ کلیدِ <code dir="ltr">W</code> روی <strong>کیبورد</strong>، تکان دادنِ <strong>ماوس</strong>، حرف زدن در <strong>میکروفون</strong> یا فشار دادنِ دکمهٔ <strong>دستهٔ بازی</strong>.
-                  </p>
+                  <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🎮</span>ورودی</span>
+                  <h4>دکمه را بزن!</h4>
+                  <p>پارسا دکمه‌ی پرش را می‌زند. پیامش وارد کامپیوتر می‌شود. به این پیام می‌گوییم «ورودی».</p>
                 </div>
 
                 <div className="pw-concept-card">
-                  <span className="pw-concept-tag">۲. پردازش (Processing)</span>
-                  <h4>آشپزخانهٔ فکر، حساب‌وکتاب و تصمیم‌گیری</h4>
-                  <p>
-                    فقط گرفتنِ ورودی کافی نیست! وقتی دکمهٔ پرش را می‌زنی، کامپیوتر باید بر اساسِ قوانینِ بازی حساب کند شخصیت چقدر بالا برود، جاذبه چطور او را پایین بکشد و سایه‌اش کجا بیفتد. به این <strong>تبدیلِ داده‌های خام به تصمیم و پاسخِ جدید</strong>، «پردازش» می‌گویند — کارِ اصلیِ <strong>CPU</strong> و <strong>GPU</strong>!
-                  </p>
+                  <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🧮</span>پردازش</span>
+                  <h4>خرگوش چقدر بالا بپرد؟</h4>
+                  <p>کامپیوتر حساب می‌کند که خرگوش چقدر بالا بپرد. اسم این کار «پردازش» است.</p>
                 </div>
 
                 <div className="pw-concept-card">
-                  <span className="pw-concept-tag">۳. حافظه (Memory)</span>
-                  <h4>میزِ کارِ سریع و گاوصندوقِ همیشگی</h4>
-                  <p>
-                    اگر وسطِ جمع زدنِ دو عدد، عددِ اول را فراموش کنی، هرگز به جواب نمی‌رسی! <strong>حافظه</strong> یعنی جایی که کامپیوتر اطلاعات را نگه می‌دارد: <strong>رم (RAM)</strong> میزِ کارِ موقت و فوق‌سریعِ همین لحظه است، و <strong>اس‌اس‌دی (SSD)</strong> کتابخانهٔ دائمیِ فایل‌ها و بازی‌هایت حتی در نبودِ برق!
-                  </p>
+                  <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🧠</span>حافظه</span>
+                  <h4>سنگ کجا بود؟</h4>
+                  <p>بازی باید جای خرگوش و سنگ را به یاد داشته باشد. این اطلاعات را در «حافظه» نگه می‌دارد.</p>
                 </div>
 
                 <div className="pw-concept-card">
-                  <span className="pw-concept-tag">۴. خروجی (Output)</span>
-                  <h4>زبانِ کامپیوتر برای حرف زدن با حواسِ ما</h4>
-                  <p>
-                    انسان نمی‌تواند میلیاردها پالسِ برقی را بخواند! <strong>خروجی</strong> یعنی ترجمهٔ دوبارهٔ نتیجهٔ محاسبات به چیزی که چشم و گوشمان درک می‌کند: میلیون‌ها پیکسلِ رنگی روی <strong>مانیتور</strong>، موج‌های صوتی در <strong>هدفون و اسپیکر</strong>، یا لرزشِ دستهٔ بازی در دستت.
-                  </p>
+                  <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🐇</span>خروجی</span>
+                  <h4>خرگوش پرید!</h4>
+                  <p>حالا پارسا پرش خرگوش را روی صفحه می‌بیند. این تصویر «خروجی» بازی است.</p>
                 </div>
               </div>
             </div>
 
             <div className="pw-subsection">
-              <h3>۱.۲ الفبایِ مخفیِ برق: چطور همه‌چیز فقط با ۰ و ۱ نوشته می‌شود؟</h3>
-              <p>
-                درونِ سیم‌های کامپیوتر فارسی یا انگلیسی جریان ندارد؛ فقط <strong>برق</strong> حرکت می‌کند. و برق در هر سیم فقط دو وضعیتِ ساده و مطمئن دارد: یا <strong>جریان قطع است (۰ ولت = <code dir="ltr">0</code>)</strong> یا <strong>جریان وصل است (۵ ولت = <code dir="ltr">1</code>)</strong>!
-              </p>
-              <p>
-                به هر یک کلیدِ برق یک <strong>بیت (Bit)</strong> و به ۸ کلیدِ کنارِ هم یک <strong>بایت (Byte)</strong> می‌گویند. جادوی بزرگ اینجاست: بسته به اینکه برنامه چطور به آن ۸ صفر و یک نگاه کند، همان یک بایت می‌تواند یک <strong>عدد</strong> باشد، یک <strong>حرف از نامت</strong> باشد، یا <strong>یک ردیف از پیکسل‌های یک سفینهٔ فضایی</strong>! همین الان در آزمایشگاهِ زیر امتحانش کن:
-              </p>
+              <h3>با صفر و یک نقاشی کن</h3>
+              <p>یک چراغ را تصور کن. وقتی خاموش است به آن بگو «صفر». وقتی روشن است به آن بگو «یک». کامپیوتر هم برای نوشتن از دو نشانه کمک می‌گیرد.</p>
+              <p>به هر صفر یا یک می‌گوییم «بیت». هشت بیت کنار هم یک «بایت» می‌سازند. یکی از کلیدهای بازی را بزن و ببین چه عددی عوض می‌شود.</p>
 
               <BinaryPixelStudio
                 missionSolved={progress.missions.includes('mission-binary-lock')}
@@ -894,26 +866,24 @@ export default function App() {
             </div>
 
             <div className="pw-subsection">
-              <h3>۱.۳ هشتاد سال سفر در زمان: از چرتکه و غولِ ۳۰ تُنی تا تراشهٔ روی نوکِ انگشت</h3>
-              <p>
-                تا همین ۸۰ سال پیش، یک کلیدِ برق به اندازهٔ یک لامپِ حبابیِ شیشه‌ای بود! در سال ۱۹۴۶، کامپیوترِ افسانه‌ایِ <strong>ENIAC</strong> با ۱۸٬۰۰۰ لامپِ شیشه‌ای ساخته شد؛ ۳۰ تُن (هم‌وزنِ ۵ فیل!) وزن داشت و یک سالنِ کامل را پر می‌کرد. امروز <strong>چند میلیارد کلیدِ برقی (ترانزیستور)</strong> در تراشهٔ به اندازهٔ ناخنِ انگشتِ تو جا شده است.
-              </p>
+              <h3>یک کامپیوتر به بزرگی یک اتاق!</h3>
+              <p>بعضی از کامپیوترهای قدیمی یک اتاق را پر می‌کردند! حالا روی یک تراشه به اندازه‌ی ناخنت، میلیاردها کلید کوچک جا می‌شود.</p>
 
               <ExpandableImage
                 src="./illustrations/concept_history_timeline.jpg"
                 alt="چهار دوران تاریخ کامپیوتر: چرتکه و چرخ‌دنده، لامپ‌های خلأ ENIAC، دیسک یک‌تنی ۱۹۵۶ و تراشه و کارت گرافیک مدرن"
-                caption="چهار عصرِ شگفت‌انگیز: ۱) چرتکه و چرخ‌دنده‌های برنجی ← ۲) کابینتِ لامپ‌های خلأ ENIAC و پروانه‌ای که اولین «باگ» شد ← ۳) حافظهٔ یک‌تُنیِ سال ۱۹۵۶ ← ۴) تراشهٔ سیلیکونی و کارت گرافیکِ امروزی!"
+                caption="از چرتکه تا تراشه را نگاه کن. کدام وسیله از همه کوچک‌تر است؟"
               />
 
-              <Callout type="history" title="داستانِ واقعیِ کلمهٔ «باگ (Bug)» در کامپیوتر">
-                در سال ۱۹۴۷، مهندسان دیدند کامپیوترِ غول‌پیکرشان جوابِ اشتباه می‌دهد. وقتی درِ دستگاه را باز کردند، یک <strong>پروانهٔ واقعی (Bug)</strong> لای یکی از کلیدهای برقی گیر کرده بود! خانم «گریس هاپر» آن پروانه را با چسبِ نواری در دفترچهٔ گزارش چسباند و از آن روز به هر خطا در برنامه‌ها و بازی‌ها «باگ» می‌گویند.
+              <Callout type="history" title="یک حشره در کامپیوتر!">
+                سال‌ها پیش، یک شب‌پره بین کلیدهای یک کامپیوتر گیر کرد. کسانی که دستگاه را درست کردند، حشره را در دفترشان چسباندند. هنوز هم به ایراد برنامه می‌گوییم «باگ». این کلمه در انگلیسی یعنی حشره!
               </Callout>
             </div>
 
             <NextChapterBridge
               nextId="part-2"
-              label="فصل ۲: چطور کلیدهای برق «فکر» و «جمع» می‌کنند؟"
-              question="حالا می‌دانیم چطور عدد و عکس را با ۰ و ۱ بنویسیم. اما بزرگ‌ترین معما اینجاست: چند کلیدِ برقیِ بی‌جان چطور واقعاً تصمیم می‌گیرند و عددها را با هم جمع می‌زنند؟"
+              label="بازی با کلیدها"
+              question="با دو کلید می‌توانی یک چراغ را روشن کنی؟"
               onJump={scrollToChapter}
             />
           </div>
@@ -927,29 +897,21 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-2' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۲ · رازِ هوشمندیِ سیلیکون</div>
-            <h2 className="pw-chapter-title">
-              از ترانزیستور تا ریاضی: چطور کلیدهای برق تصمیم می‌گیرند و جمع می‌زنند؟
-            </h2>
-            <p className="pw-lead">
-              بسیاری از کتاب‌ها فقط می‌گویند «پردازنده با صفر و یک فکر می‌کند» و رد می‌شوند! اما تو قرار است مثلِ یک مهندسِ واقعی، دقیقاً با چشمِ خودت ببینی چطور دو کلیدِ سادهٔ برق تبدیل به ماشینِ حساب می‌شوند.
-            </p>
+            <div className="pw-eyebrow">فصل ۰۲</div>
+            <h2 className="pw-chapter-title">بازی با دو کلید</h2>
+            <p className="pw-lead">فرض کن برای روشن شدن یک چراغ باید دو کلید را با هم بزنی. اگر فقط یکی را بزنی، چه می‌شود؟</p>
 
             <div className="pw-subsection">
-              <h3>۲.۱ ترانزیستور: کلیدی که خودش با برق باز و بسته می‌شود</h3>
-              <p>
-                کلیدِ چراغِ اتاقت را باید با انگشتت فشار دهی. اما <strong>ترانزیستور (Transistor)</strong> یک کلیدِ میکروسکوپی از جنسِ سیلیکون است که <strong>هیچ قطعهٔ متحرکی ندارد</strong> و با یک سیمِ کنترلیِ برقی باز و بسته می‌شود! همین باعث می‌شود بتوانیم خروجیِ یک کلید را به ورودیِ کلیدِ بعدی وصل کنیم و <strong>دروازه‌های منطقی (Logic Gates)</strong> بسازیم.
-              </p>
+              <h3>کلیدی کوچک‌تر از دانه‌ی شن</h3>
+              <p>درون تراشه، کلیدهای خیلی ریزی هست. اسم هر کلید «ترانزیستور» است. برق می‌تواند آن را روشن یا خاموش کند.</p>
 
               <ExpandableImage
                 src="./illustrations/concept_transistor_gates.jpg"
                 alt="مقطع ماکرو از یک تراشه سیلیکونی که در آن دو رودخانه برق طلایی در یک دروازه منطقی AND به هم می‌رسند"
-                caption="درونِ تراشهٔ سیلیکونی: کلیدهای مسیِ میکروسکوپی (ترانزیستورها) جریانِ برق را به دروازه‌های منطقی می‌فرستند؛ وقتی هر دو مسیر در دروازهٔ AND روشن شوند، دروازه باز می‌شود و چراغِ خروجی را روشن می‌کند!"
+                caption="دو راه را با انگشت دنبال کن. هر دو باید روشن باشند تا چراغ روشن شود."
               />
 
-              <p>
-                در آزمایشگاهِ زیر، اول با ۴ دروازهٔ منطقیِ اصلی (<code dir="ltr">AND</code>، <code dir="ltr">OR</code>، <code dir="ltr">XOR</code>، <code dir="ltr">NOT</code>) بازی کن و <strong>ماموریت ۲</strong> را حل کن؛ بعد روی تبِ <strong>«۲. جمع‌کنندهٔ واقعی»</strong> کلیک کن تا ببینی چطور فقط یک <code dir="ltr">XOR</code> و یک <code dir="ltr">AND</code> با هم <code dir="ltr">1 + 1 = 10</code> را حساب می‌کنند!
-              </p>
+              <p>در بازی زیر، قانون «و» را انتخاب کن. یک کلید را روشن کن. حالا دومی را هم روشن کن. چراغ کی روشن شد؟</p>
 
               <LogicCpuLab
                 initialMode="gates"
@@ -960,8 +922,8 @@ export default function App() {
 
             <NextChapterBridge
               nextId="part-3"
-              label="فصل ۳: میزِ ۱۰ قطعه و شهرِ بزرگِ مادربرد"
-              question="حالا که می‌دانی پشتِ صحنهٔ تمامِ تراشه‌ها از صفر و یک و دروازه‌های منطقی ساخته شده، وقتش رسیده تمامِ ۱۰ خانوادهٔ قطعاتِ کامپیوترِ خودت را روی میز بچینیم و شهرِ مادربرد را از نزدیک ببینیم!"
+              label="شهر مادربرد"
+              question="پیام چطور از یک قطعه به قطعه‌ی دیگر می‌رسد؟"
               onJump={scrollToChapter}
             />
           </div>
@@ -975,19 +937,15 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-3' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۳ · نقشهٔ شهر و بزرگراه‌های مسی</div>
-            <h2 className="pw-chapter-title">
-              میزِ کالبدشکافی (۱۰ قطعه) و شهرِ بزرگِ مادربرد
-            </h2>
-            <p className="pw-lead">
-              مهندسانِ فضاپیما قبل از ساختنِ یک ماشینِ پیچیده، همهٔ قطعاتش را منظم کنارِ هم روی یک میز می‌چینند (به این کار <strong>Knolling</strong> می‌گویند). اینجا کلِ ۴۶۸ قطعهٔ کامپیوترِ تو در ۱۰ خانواده روی میز چیده شده‌اند — روی هر کدام کلیک کن تا زیرِ ذره‌بین بیاید!
-            </p>
+            <div className="pw-eyebrow">فصل ۰۳</div>
+            <h2 className="pw-chapter-title">گشتی در شهر مادربرد</h2>
+            <p className="pw-lead">در این میز مجازی، قطعه‌های کامپیوتر را کنار هم چیده‌ایم. روی یکی بزن و از نزدیک نگاهش کن.</p>
 
             <HardwareActivity
               id="activity-grid-10"
-              badge="چیدمانِ نمایشگاهی · ۱۰ خانواده"
-              title="میزِ کالبدشکافیِ قطعاتِ کامپیوترِ پارسا"
-              subtitle="روی هر قطعه یا برچسبش کلیک کن تا از نزدیک بررسی‌اش کنی"
+              badge="میز قطعه‌ها"
+              title="ده قطعه‌ی کامپیوتر"
+              subtitle="روی یک قطعه بزن تا بزرگ‌تر ببینی."
               initialViewMode="grid"
               showSubExplodeToggle={true}
               showPartViews={true}
@@ -996,53 +954,43 @@ export default function App() {
             />
 
             <div className="pw-subsection">
-              <h3>۳.۱ مادربرد (GIGABYTE H610M K DDR4): زمینِ شهرِ کامپیوتر</h3>
-              <p>
-                قطعاتِ کامپیوتر به تنهایی نمی‌توانند با هم حرف بزنند؛ آن‌ها به زمینی نیاز دارند که رویش بنشینند و هزاران بزرگراهِ مسی پیام‌هایشان را با سرعتِ نزدیک به نور میانشان ببرد. این زمینِ هوشمند، <strong>مادربرد (Motherboard)</strong> است.
-              </p>
+              <h3>راه‌های باریک روی مادربرد</h3>
+              <p>مادربرد مثل یک شهر است. خط‌های باریک روی آن مثل خیابان‌اند. از این راه‌ها قطعه‌ها برای هم پیام می‌فرستند.</p>
 
               <ExpandableImage
                 src="./illustrations/motherboard_city.jpg?v=2"
                 alt="مادربرد به شکل یک شهر شبانه با بزرگراه‌های مسی نورانی و گنبد مرکزی پردازنده"
-                caption="مادربرد مثلِ نقشهٔ یک شهرِ مدرن است: در مرکز گنبدِ پردازنده (CPU) قرار دارد، کنارش برج‌های حافظهٔ رم، پایین‌تر شاهراهِ کارت گرافیک و دورتادورش هزاران جادهٔ مسیِ چاپ‌شده!"
+                caption="این خط‌های باریک، راه پیام‌ها بین قطعه‌ها هستند."
               />
 
               <div className="pw-card-grid-2">
                 <div className="pw-concept-card">
-                  <span className="pw-concept-tag">سوکت LGA 1700</span>
-                  <h4>تختِ پادشاهی با ۱٬۷۰۰ فنرِ طلایی</h4>
-                  <p>
-                    در بالای مرکزِ مادربرد، یک اهرمِ فولادی قرار دارد که پردازندهٔ Intel Core i5-12400F را با فشارِ کاملاً دقیق روی ۱٬۷۰۰ پایهٔ فنریِ طلایی قفل می‌کند.
-                  </p>
+                  <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🏠</span>جای تراشه</span>
+                  <h4>جای پردازنده</h4>
+                  <p>پردازنده اینجا می‌نشیند. یک گیره آن را سر جایش نگه می‌دارد.</p>
                 </div>
                 <div className="pw-concept-card">
-                  <span className="pw-concept-tag">شیارِ PCIe x16</span>
-                  <h4>بزرگراهِ ۱۶ باندهٔ کارت گرافیک</h4>
-                  <p>
-                    شیارِ افقیِ بلندِ وسطِ مادربرد که کارت گرافیکِ RTX 5060 Ti در آن می‌نشیند و در هر ثانیه ده‌ها گیگابایت دادهٔ سه‌بعدی جابه‌جا می‌کند.
-                  </p>
+                  <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🛤️</span>شیار بلند</span>
+                  <h4>جای کارت گرافیک</h4>
+                  <p>کارت گرافیک در این شیار بلند جا می‌گیرد.</p>
                 </div>
                 <div className="pw-concept-card">
-                  <span className="pw-concept-tag">چیپ‌ست Intel H610</span>
-                  <h4>پلیسِ راهنماییِ ترافیکِ پورت‌ها</h4>
-                  <p>
-                    زیرِ هیت‌سینکِ نقره‌ایِ پایین-راست نشسته و ترافیکِ تمامِ پورت‌های USB، حافظهٔ SATA، صدا و شبکه را منظم می‌کند.
-                  </p>
+                  <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🚦</span>تراشه</span>
+                  <h4>راهنمای پیام‌ها</h4>
+                  <p>این تراشه کمک می‌کند پیام وسایلی مثل ماوس به مقصد برسد.</p>
                 </div>
                 <div className="pw-concept-card">
-                  <span className="pw-concept-tag">باتریِ سکه‌ایِ CR2032</span>
-                  <h4>نگهبانِ زمان در خاموشی</h4>
-                  <p>
-                    یک باتریِ ۳ ولتیِ سکه‌ای که حتی وقتی دوشاخهٔ کامپیوتر از دیوار کشیده شده، ساعت و تاریخِ مادربرد را تا ۵ سال بیدار نگه می‌دارد.
-                  </p>
+                  <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🕰️</span>باتری</span>
+                  <h4>باتری ساعت</h4>
+                  <p>این باتری گرد کمک می‌کند ساعت کامپیوتر در زمان خاموشی هم کار کند.</p>
                 </div>
               </div>
 
               <HardwareActivity
                 id="activity-motherboard"
-                badge="کالبدشکافیِ مادربرد"
-                title="مادربردِ GIGABYTE H610M K DDR4"
-                subtitle="روی ۶ دکمهٔ «ذره‌بینِ جزئیات» کلیک کن یا گزینهٔ ۴ (پرتوِ ایکس) را بزن تا جایش را داخلِ کیس ببینی"
+                badge="مدل سه‌بعدی"
+                title="مادربرد"
+                subtitle="با ذره‌بین، جای پردازنده را پیدا کن."
                 initialViewMode="isolated"
                 initialPartId="motherboard"
                 showSubExplodeToggle={true}
@@ -1056,8 +1004,8 @@ export default function App() {
 
             <NextChapterBridge
               nextId="part-4"
-              label="فصل ۴: پردازنده (CPU) و چرخهٔ زندهٔ اجرا"
-              question="حالا که شهرِ مادربرد را گشتیم، بیایید برویم زیرِ آن کلاهکِ نقره‌ای و ببینیم ۶ هستهٔ Intel Core i5-12400F چطور ۴.۴ میلیارد بار در ثانیه برنامه اجرا می‌کنند!"
+              label="پردازنده"
+              question="چه کسی امتیازهای پارسا را جمع می‌زند؟"
               onJump={scrollToChapter}
             />
           </div>
@@ -1071,25 +1019,19 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-4' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۴ · مغزِ متفکر و فرماندهٔ ۶ هسته‌ای</div>
-            <h2 className="pw-chapter-title">
-              پردازنده (Intel Core i5-12400F): ۶ فرمانده روی ۱٬۷۰۰ پایهٔ طلا
-            </h2>
-            <p className="pw-lead">
-              در قلبِ مادربرد، قطعه‌ای مربعی به اندازهٔ یک بیسکویتِ کوچک نشسته است که نامش <strong>CPU</strong> (واحدِ پردازشِ مرکزی) است. زیرِ آن کلاهکِ زرهیِ نقره‌ای (IHS)، یک تراشهٔ بلورین با <strong>۶ هستهٔ مستقل (6 Cores)</strong> و یک تپش‌سنجِ مرکزی با سرعتِ <strong>۴.۴ گیگاهرتز</strong> می‌تپد.
-            </p>
+            <div className="pw-eyebrow">فصل ۰۴</div>
+            <h2 className="pw-chapter-title">چه کسی دستور بازی را انجام می‌دهد؟</h2>
+            <p className="pw-lead">فرض کن بازی می‌گوید «یک امتیاز به پارسا بده». قطعه‌ای که این دستور را انجام می‌دهد «پردازنده» نام دارد.</p>
 
             <ExpandableImage
               src="./illustrations/concept_cpu_fetch_execute.jpg"
               alt="مقطع داخلی پردازنده ۶ هسته‌ای زیر کلاهک نقره‌ای با ساعت مرکزی و ۱۷۰۰ پین طلایی"
-              caption="زیرِ کلاهکِ نقره‌ایِ i5-12400F: شش اتاقِ فرمانِ مستقل (۶ هسته) دورِ یک تپش‌سنجِ مرکزی (۴.۴ گیگاهرتز) نشسته‌اند و از طریقِ بزرگراه‌های مسی دستورها را از رم می‌گیرند و اجرا می‌کنند!"
+              caption="زیر این کلاهک، پردازنده دستورهای بازی را انجام می‌دهد."
             />
 
             <div className="pw-subsection">
-              <h3>۴.۱ چطور یک برنامه واقعاً اجرا می‌شود؟ (چرخهٔ بگیر ← بفهم ← اجرا کن)</h3>
-              <p>
-                هر هستهٔ پردازنده کارِ بسیار منظمی را با سرعتِ سرسام‌آور تکرار می‌کند: <strong>۱) دستورِ بعدی را از رم می‌گیرد (Fetch)</strong>، <strong>۲) کدِ باینری‌اش را می‌فهمد (Decode)</strong>، و <strong>۳) محاسبه را در واحدِ ریاضی (ALU) انجام می‌دهد (Execute)</strong>. در شبیه‌سازِ زیر، سرعتِ ساعت را به «۱ تپش در ثانیه» پایین آورده‌ایم تا این چرخه را با چشمِ خودت قدم‌به‌قدم تماشا کنی:
-              </p>
+              <h3>نوبت دستور بعدی است</h3>
+              <p>پردازنده یک دستور را می‌گیرد، می‌فهمد چه کاری باید بکند و آن را انجام می‌دهد. بعد سراغ دستور بعدی می‌رود. در بازی زیر، قدم‌هایش را یکی‌یکی ببین.</p>
 
               <LogicCpuLab
                 initialMode="cpu"
@@ -1099,9 +1041,9 @@ export default function App() {
 
               <HardwareActivity
                 id="activity-cpu"
-                badge="کالبدشکافیِ پردازنده"
-                title="پردازندهٔ Intel Core i5-12400F"
-                subtitle="کلاهکِ نقره‌ایِ پخش‌کنندهٔ گرما (IHS) را از روی بُردِ سبزِ زیرین بلند کن"
+                badge="مدل سه‌بعدی"
+                title="پردازنده"
+                subtitle="در مدل، کلاهک نقره‌ای را بلند کن."
                 initialViewMode="isolated"
                 initialPartId="cpu"
                 showSubExplodeToggle={true}
@@ -1115,8 +1057,8 @@ export default function App() {
 
             <NextChapterBridge
               nextId="part-5"
-              label="فصل ۵: نبرد با گرما و آزمایشگاهِ فیزیکِ خنک‌سازی"
-              question="وقتی میلیاردها کلیدِ برقی در یک فضای کوچک ۴.۴ میلیارد بار در ثانیه کار کنند، دما در کمتر از ۵ ثانیه به ۱۰۰ درجه (دمای جوشِ آب!) می‌رسد! چطور جلوی سوختنِ پردازنده را بگیریم؟"
+              label="پنکه‌ی کامپیوتر"
+              question="وقتی پردازنده گرم می‌شود، چه چیزی خنکش می‌کند؟"
               onJump={scrollToChapter}
             />
           </div>
@@ -1130,28 +1072,20 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-5' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۵ · فیزیکِ گرما و فناوریِ فضایی</div>
-            <h2 className="pw-chapter-title">
-              نبرد با گرما: ۴ لولهٔ مسیِ ماهواره‌ای، خمیرِ حرارتی و تونلِ باد
-            </h2>
-            <p className="pw-lead">
-              چهار لولهٔ نارنجی‌رنگِ کولرِ برجکیِ <strong>AWEST GT-AV904</strong> میلهٔ مسیِ معمولی نیستند — آن‌ها <strong>لوله‌های حرارتیِ توخالی (Heatpipes)</strong> هستند که اولین بار در سال ۱۹۶۳ برای خنک کردنِ ماهواره‌های فضایی اختراع شدند!
-            </p>
-            <p>
-              درونِ هر لوله مقدارِ کمی مایعِ مخصوص در فشارِ کم وجود دارد. وقتی CPU داغ می‌شود، مایع در پایینِ لوله فوراً <strong>بخار می‌شود</strong> و با سرعتِ صوت به بالای ۴۲ پرهٔ آلومینیومی می‌رود؛ آنجا بادِ فنِ ۹۲ میلی‌متری آن را خنک می‌کند تا دوباره <strong>مایع شود</strong> و به پایین برگردد!
-            </p>
+            <div className="pw-eyebrow">فصل ۰۵</div>
+            <h2 className="pw-chapter-title">پنکه‌ی کوچک چه کار می‌کند؟</h2>
+            <p className="pw-lead">وقتی پردازنده کار می‌کند، گرم می‌شود. کنارش یک پنکه‌ی کوچک هست که به آن «فن» می‌گوییم.</p>
+            <p>لوله‌های مسی گرما را از پردازنده می‌گیرند و به پره‌های فلزی می‌رسانند. فن بین پره‌ها هوا می‌دمد تا خنک شوند.</p>
 
             <ExpandableImage
               src="./illustrations/cooling_heatpipes.jpg?v=2"
               alt="کولر برجکی با ۴ لوله حرارتی مسی و فن نورانی که باد خنک را از میان پره‌های آلومینیومی عبور می‌دهد"
-              caption="چرخهٔ پیوستهٔ خنک‌سازی: گرما از کفهٔ مسی واردِ لوله‌های حرارتی می‌شود، در ۴۲ پرهٔ آلومینیومی پخش می‌گردد و بادِ فن آن را به بیرونِ کیس هدایت می‌کند."
+              caption="لوله‌های مسی را از پردازنده تا پره‌ها دنبال کن."
             />
 
             <div className="pw-subsection">
-              <h3>۵.۱ آزمایشگاهِ فیزیکِ گرما و چالشِ نجات از ۹۹ درجه!</h3>
-              <p>
-                ببین اگر <strong>خمیرِ حرارتی (Thermal Paste)</strong> بینِ CPU و کولر نباشد، یا اگر سرعتِ فن‌ها در یک بازیِ سنگینِ ۹۵ واتی کم باشد، چه بلایی سرِ سرعتِ پردازنده می‌آید (پدیدهٔ <strong>Thermal Throttling</strong>):
-              </p>
+              <h3>ببین فن چقدر خنک می‌کند</h3>
+              <p>در بازی زیر، سرعت فن را بیشتر کن. عدد روی دماسنج بالا می‌رود یا پایین؟</p>
 
               <ThermalPhysicsLab
                 missionSolved={progress.missions.includes('mission-thermal-rescue')}
@@ -1160,9 +1094,9 @@ export default function App() {
 
               <HardwareActivity
                 id="activity-cooler"
-                badge="کالبدشکافیِ کولرِ برجکی"
-                title="خنک‌کنندهٔ AWEST GT-AV904-FRGB (۱۰ قطعهٔ جداشونده)"
-                subtitle="فنِ ۹۲ میلی‌متری، گیره‌های سیمی، درپوشِ بالایی و پایهٔ LGA1700 را از هم جدا کن"
+                badge="مدل سه‌بعدی"
+                title="فن و خنک‌کننده"
+                subtitle="پره‌ها را پیدا کن. فن کنار کدام قسمت است؟"
                 initialViewMode="isolated"
                 initialPartId="cpu_cooler"
                 showSubExplodeToggle={true}
@@ -1175,8 +1109,8 @@ export default function App() {
 
             <NextChapterBridge
               nextId="part-6"
-              label="فصل ۶: رازِ دو حافظه (رمِ ۳۲ گیگ و اس‌اس‌دیِ ۲۵۶ گیگ)"
-              question="حالا مغزِ کامپیوتر خنک و با حداکثر سرعتِ ۴.۴ گیگاهرتز می‌تازد. اما اگر یک بازیِ بزرگ را اجرا کنیم، نقشه‌ها و کاراکترهایش دقیقاً کجا نگه‌داری می‌شوند و چرا به دو حافظهٔ جدا نیاز داریم؟"
+              label="میز و کشوی حافظه"
+              question="نقاشی ذخیره‌شده‌ات شب کجا می‌ماند؟"
               onJump={scrollToChapter}
             />
           </div>
@@ -1190,33 +1124,27 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-6' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۶ · میزِ کار در برابرِ گاوصندوق</div>
-            <h2 className="pw-chapter-title">
-              چرا کامپیوتر دو نوع حافظه دارد؟ رمِ ۳۲ گیگابایت در برابرِ اس‌اس‌دیِ ۲۵۶ گیگابایت
-            </h2>
-            <p className="pw-lead">
-              اگر یک حافظهٔ دائمیِ ۲۵۶ گیگابایتی (<strong>SSD</strong>) داریم که هیچ‌وقت با خاموش شدنِ برق پاک نمی‌شود، پس چرا به دو شاخه حافظهٔ <strong>RAM (۳۲ گیگابایت Crucial DDR4)</strong> نیاز داریم که به محضِ قطع شدنِ برق تمامِ اطلاعاتش در یک لحظه پاک می‌شود؟ جواب در یک کلمه است: <strong>سرعت!</strong>
-            </p>
+            <div className="pw-eyebrow">فصل ۰۶</div>
+            <h2 className="pw-chapter-title">میز و کشوی کامپیوتر</h2>
+            <p className="pw-lead">وقتی نقاشی می‌کشی، مدادهایت روی میز هستند. وقتی کارت تمام می‌شود، نقاشی را در کشو می‌گذاری. کامپیوتر هم یک جای کار به نام «رَم» و یک جای نگهداری به نام «اس‌اس‌دی» دارد.</p>
 
             <ExpandableImage
               src="./illustrations/ram_workbench.jpg?v=2"
               alt="مقایسه میز کار نورانی رم در جلوی دست و کشوهای گاوصندوق دائمی اس‌اس‌دی در عقب"
-              caption="تفاوتِ طلاییِ دو حافظه: قفسه‌های سنگیِ عقب همان حافظهٔ دائمی (SSD) هستند و میزِ شیشه‌ایِ پرنورِ جلوی دست که بازی‌های در حالِ اجرا رویش باز شده‌اند، حافظهٔ رم (RAM) است."
+              caption="میز برای کار الان است. قفسه برای چیزهایی است که بعداً لازم داری."
             />
 
             <MemoryRaceLab />
 
             <div className="pw-subsection">
-              <h3>۶.۱ بررسیِ سه‌بعدیِ دو شاخه رم و حافظهٔ اس‌اس‌دی در کامپیوترِ پارسا</h3>
-              <p>
-                در دو آزمایشگاهِ سه‌بعدیِ زیر، هم دو ماژولِ رم را از هم جدا کن و هم <strong>گزینهٔ ۴ (نمای پرتوِ ایکس)</strong> را بزن تا ببینی هر کدام دقیقاً کجای کیسِ تو نصب شده‌اند:
-              </p>
+              <h3>رَم و اس‌اس‌دی را پیدا کن</h3>
+              <p>تا بازی باز است، رم چیزهایی را که بازی لازم دارد نگه می‌دارد. وقتی بازی را ذخیره می‌کنی، نتیجه در اس‌اس‌دی می‌ماند؛ حتی اگر کامپیوتر را خاموش کنی.</p>
 
               <HardwareActivity
                 id="activity-ram"
-                badge="حافظهٔ موقتِ ۳۲ گیگابایت"
-                title="دو ماژولِ رمِ Crucial 32GB DDR4 (2×16GB)"
-                subtitle="گزینهٔ ۴ را بزن تا پروازِ رم به شیارهای مادربرد و نمای پرتوِ ایکس را ببینی!"
+                badge="حافظه"
+                title="دو تکه رَم"
+                subtitle="نمای چهارم را بزن تا جای رم را ببینی."
                 initialViewMode="isolated"
                 initialPartId="ram"
                 showSubExplodeToggle={true}
@@ -1228,9 +1156,9 @@ export default function App() {
 
               <HardwareActivity
                 id="activity-ssd"
-                badge="گاوصندوقِ دائمیِ ۲۵۶ گیگابایت"
-                title="حافظهٔ اس‌اس‌دیِ Exascend 256GB SATA SSD"
-                subtitle="بدونِ هیچ دیسکِ چرخان — کاملاً بی‌صدا و مقاوم در برابرِ ضربه"
+                badge="حافظه"
+                title="اس‌اس‌دی"
+                subtitle="ببین نقاشی‌های ذخیره‌شده‌ات کجا می‌مانند."
                 initialViewMode="isolated"
                 initialPartId="ssd"
                 showSubExplodeToggle={true}
@@ -1243,8 +1171,8 @@ export default function App() {
 
             <NextChapterBridge
               nextId="part-7"
-              label="فصل ۷: کارت گرافیک (RTX 5060 Ti)، پیکسل‌ها و نرخِ فریم"
-              question="حالا نقشهٔ بازی روی میزِ رم آماده است و CPU فیزیکِ بازی را حساب کرده؛ اما چه کسی قرار است بیش از ۲ میلیون نقطهٔ رنگی را بیش از ۱۰۰ بار در هر ثانیه نقاشی کند؟"
+              label="نقاشی با پیکسل"
+              question="چه کسی رنگ‌های بازی را می‌سازد؟"
               onJump={scrollToChapter}
             />
           </div>
@@ -1258,33 +1186,27 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-7' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۷ · جادوگرِ دنیاهای سه‌بعدی</div>
-            <h2 className="pw-chapter-title">
-              کارت گرافیک (GeForce RTX 5060 Ti): هزاران نقاشِ هم‌زمان و ۵ لایهٔ مهندسی
-            </h2>
-            <p className="pw-lead">
-              تفاوتِ <strong>CPU</strong> و <strong>GPU</strong> یکی از درخشان‌ترین ایده‌های تاریخِ مهندسی است: پردازنده (CPU) مثلِ <strong>۶ استادِ ریاضیِ فوق‌باهوش</strong> است که مسائلِ زنجیره‌ایِ پیچیده را یکی‌یکی حل می‌کنند؛ اما کارت گرافیک (GPU) ارتشی از <strong>هزاران نقاشِ هم‌زمان</strong> دارد که کلِ ۲ میلیون پیکسلِ صفحه را در یک چشم‌به‌هم‌زدن با هم رنگ می‌کنند!
-            </p>
+            <div className="pw-eyebrow">فصل ۰۷</div>
+            <h2 className="pw-chapter-title">نقاش کوچک کامپیوتر</h2>
+            <p className="pw-lead">از نزدیک به صفحه نگاه کن. هر تصویر از نقطه‌های ریز رنگی ساخته شده است. اسم هر نقطه «پیکسل» است. کارت گرافیک رنگ این نقطه‌ها را حساب می‌کند.</p>
 
             <ExpandableImage
               src="./illustrations/gpu_pixels.jpg?v=2"
               alt="مقایسه بازی ساده Pong در تلویزیون قدیمی با دنیای سه‌بعدی رنگارنگ ساخته شده توسط کارت گرافیک RTX"
-              caption="از دو خطِ سفید در بازیِ Pong (سال ۱۹۷۲) تا کارت گرافیکِ RTX تو که پرتوهای نور، سایه‌ها و جزیره‌های سه‌بعدی را زنده نقاشی می‌کند."
+              caption="کارت گرافیک با نقطه‌های رنگی یک دنیای بازی می‌سازد."
             />
 
             <GpuPixelCanvasLab />
 
             <div className="pw-subsection">
-              <h3>۷.۱ کالبدشکافیِ ۵ لایهٔ کارت گرافیکِ GIGABYTE RTX 5060 Ti WINDFORCE</h3>
-              <p>
-                کارت گرافیکِ تو آن‌قدر قدرتمند و پرکار است که خودش به تنهایی یک کامپیوترِ مستقل با بُردِ اختصاصی، حافظهٔ ویدیویی (VRAM)، رادیاتورِ ۳ تکه با ۳ لولهٔ مسی و <strong>۲ فنِ خلاف‌جهت (Alternate Spinning)</strong> دارد! در صحنهٔ زیر هر ۵ لایه‌اش را از هم باز کرده‌ایم:
-              </p>
+              <h3>دو فن زیر ذره‌بین</h3>
+              <p>کارت گرافیک موقع کشیدن تصویر گرم می‌شود. روی مدلش دو فن پیدا کن. یادت هست فن چه کمکی می‌کند؟</p>
 
               <HardwareActivity
                 id="activity-gpu"
-                badge="کالبدشکافیِ ۵ لایه · ۲۸ قطعه"
-                title="کارت گرافیکِ GIGABYTE GeForce RTX 5060 Ti WINDFORCE"
-                subtitle="بک‌پلیتِ فلزی، بُردِ اصلی، براکتِ ۴ پورته، رادیاتورِ مسی و ۲ فنِ Windforce"
+                badge="مدل سه‌بعدی"
+                title="کارت گرافیک"
+                subtitle="لایه‌ها را باز کن تا فن‌ها را بهتر ببینی."
                 initialViewMode="isolated"
                 initialPartId="gpu"
                 initialSubExplode={true}
@@ -1298,14 +1220,14 @@ export default function App() {
               <ExpandableImage
                 src="./illustrations/concept_monitor_pixels.jpg?v=2"
                 alt="ذره‌بین روی صفحه مانیتور که شبکه زیرپیکسل‌های قرمز، سبز و آبی RGB را نشان می‌دهد"
-                caption="وقتی کارت گرافیک هر فریم را کامل کرد، از کابلِ DisplayPort یا HDMI به مانیتور می‌فرستد تا بیش از ۲ میلیون سه‌تاییِ قرمز، سبز و آبی (RGB) روشن شوند."
+                caption="زیر ذره‌بین، نورهای ریز قرمز، سبز و آبی را می‌بینی."
               />
             </div>
 
             <NextChapterBridge
               nextId="part-8"
-              label="فصل ۸: نیروگاهِ ۸۵۰ وات (PSU) و رگ‌های برق"
-              question="همهٔ قهرمان‌های ما سرِ جایشان نشسته‌اند، اما بدونِ انرژیِ برق بی‌جان‌اند! چرا برقِ ۲۲۰ ولتِ پریزِ دیوار در یک ثانیه تراشه‌ها را می‌سوزاند و داخلِ جعبهٔ سیاهِ پاور چه قطعاتی آن را رام می‌کنند؟"
+              label="برق کامپیوتر"
+              question="برق چطور به قطعه‌ها می‌رسد؟"
               onJump={scrollToChapter}
             />
           </div>
@@ -1319,31 +1241,25 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-8' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۸ · نیروگاهِ انرژی و شبکهٔ کابل‌ها</div>
-            <h2 className="pw-chapter-title">
-              پاورِ ۸۵۰ وات (ASRock PRO-850B): رام کردنِ برقِ وحشیِ ۲۲۰ ولت
-            </h2>
-            <p className="pw-lead">
-              برقی که از پریزِ دیوار می‌آید <strong>۲۲۰ ولتِ متناوب (AC)</strong> است؛ پرقدرت و خشن که جهتش ۵۰ بار در ثانیه عوض می‌شود. اما ترانزیستورهای ظریفِ پردازنده و کارت گرافیک به برقِ کاملاً صاف و ملایمِ <strong>۱۲ ولت، ۵ ولت و ۳.۳ ولتِ مستقیم (DC)</strong> نیاز دارند!
-            </p>
+            <div className="pw-eyebrow">فصل ۰۸</div>
+            <h2 className="pw-chapter-title">برق از کجا می‌آید؟</h2>
+            <p className="pw-lead">قطعه‌ها برای کار کردن برق می‌خواهند. جعبه‌ای به نام «پاور» برق پریز را برایشان آماده می‌کند. سیم‌ها برق را به هر قطعه می‌رسانند.</p>
 
             <ExpandableImage
               src="./illustrations/concept_psu_powerhouse.jpg"
               alt="مقطع داخلی پاور ۸۵۰ وات با ورود برق ۲۲۰ ولت، سیم‌پیچ مسی، دو ترانسفورماتور زرد، هیت‌سینک، فن ۱۲۰ میلی‌متری بالا و خروج جریان‌های ۱۲ و ۵ و ۳.۳ ولت"
-              caption="ترتیبِ واقعیِ مونتاژِ پاور از پایین به بالا: ۱) بُردِ اصلی، سیم‌پیچِ مسی، دو ترانسفورماتورِ زرد و دو هیت‌سینک در کف ← ۲) فنِ ۱۲۰ میلی‌متری در فضای بازِ بالای هیت‌سینک‌ها ← ۳) قابِ فولادیِ رویی!"
+              caption="این تصویر نقاشیِ درون پاور است. پنکه‌اش را پیدا کن."
             />
 
             <div className="pw-subsection">
-              <h3>۸.۱ کالبدشکافیِ سه‌بعدیِ ۴ طبقهٔ پاور و رگ‌های برق</h3>
-              <p>
-                در دنیای واقعی باز کردنِ پاور خطرناک است چون خازن‌هایش برق ذخیره می‌کنند؛ اما در مدلِ سه‌بعدیِ ما با خیالِ راحت هر ۴ طبقهٔ واقعیِ پاورِ <strong>ASRock PRO-850B</strong> را از پایین به بالا ببین — فنِ ۱۲۰ میلی‌متری دقیقاً در طبقهٔ میانی بالای هیت‌سینک‌ها می‌چرخد و باد را روی ترانسفورماتورها می‌وزد:
-              </p>
+              <h3>نگاهی به درون پاور</h3>
+              <p>پاور واقعی را هرگز باز نکن. حتی وقتی از پریز جداست، داخلش می‌تواند برق خطرناک داشته باشد. در مدل روی صفحه می‌توانی با خیال راحت داخلش را ببینی.</p>
 
               <HardwareActivity
                 id="activity-psu"
-                badge="کالبدشکافیِ ۴ طبقهٔ پاور · ۱۳ قطعه"
-                title="پاورِ ASRock PRO-850B 850W 80Plus Bronze"
-                subtitle="کف: بُرد و ترانس‌های زرد ← میانه: فنِ ۱۲۰ میلی‌متری ← سقف: قابِ فولادیِ U-شکل"
+                badge="مدل سه‌بعدی"
+                title="پاور"
+                subtitle="فن را در مدل پیدا کن."
                 initialViewMode="isolated"
                 initialPartId="psu"
                 initialSubExplode={true}
@@ -1356,9 +1272,9 @@ export default function App() {
 
               <HardwareActivity
                 id="activity-cables"
-                badge="شبکهٔ کابل‌های درونی · ۵۵ قطعه"
-                title="کابل‌های ۲۴ پین مادربرد، ۸ پین CPU، ۸ پین RTX و SATA"
-                subtitle="لایه‌ها را باز کن تا تک‌تکِ سرسوکت‌های برق و دیتا از جایشان فاصله بگیرند"
+                badge="مدل سه‌بعدی"
+                title="سیم‌های داخل کیس"
+                subtitle="دو سر هر سیم را پیدا کن."
                 initialViewMode="isolated"
                 initialPartId="cables"
                 showSubExplodeToggle={true}
@@ -1371,8 +1287,8 @@ export default function App() {
 
             <NextChapterBridge
               nextId="part-9"
-              label="فصل ۹: کیبورد، ماوس، مانیتور، صدا و اینترنت"
-              question="حالا تمامِ ۴۶۸ قطعهٔ داخلِ کیس را می‌شناسیم! اما کیبورد، دوربینِ زیرِ ماوس و مانیتور چطور به پشتِ کیس وصل می‌شوند؟ صدای بازی از کجا می‌آید و اینترنت چطور از کفِ اقیانوس به اتاقِ تو می‌رسد؟"
+              label="ماوس، صدا و اینترنت"
+              question="ماوس از کجا می‌فهمد دستت تکان خورده است؟"
               onJump={scrollToChapter}
             />
           </div>
@@ -1386,49 +1302,39 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-9' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۹ · پیوندِ کامپیوتر با تو و کلِ جهان</div>
-            <h2 className="pw-chapter-title">
-              فراتر از جعبهٔ کیس: کیبورد، ماوس، مانیتور، جادوی صدا و سفر به اینترنت
-            </h2>
-            <p className="pw-lead">
-              تا اینجا درونِ جعبهٔ شیشه‌ای را کشف کردیم. حالا وقتِ شناختنِ پل‌هایی است که کامپیوتر را به دست‌ها، چشم‌ها، گوش‌های تو و به میلیاردها کامپیوترِ دیگر در سراسرِ کرهٔ زمین وصل می‌کنند!
-            </p>
+            <div className="pw-eyebrow">فصل ۰۹</div>
+            <h2 className="pw-chapter-title">از ماوس تا هدفون</h2>
+            <p className="pw-lead">پارسا با ماوس نقاشی می‌کشد و با هدفون آهنگ می‌شنود. هر کدام از این وسایل چطور به کامپیوتر کمک می‌کند؟</p>
 
             {/* 9.1 Inside Keyboard & Optical Mouse */}
             <div className="pw-subsection">
-              <h3>۹.۱ درونِ کیبورد و ماوس چه خبر است؟ (دوربینِ عکاسیِ مخفی زیرِ ماوس!)</h3>
-              <p>
-                زیرِ دکمه‌های <strong>کیبورد</strong>، یک شبکهٔ توری از سیم‌های عمودی و افقی قرار دارد؛ هر دکمه یک شمارهٔ رمزی (Scan Code) دارد و به محضِ فشار دادن، تراشهٔ کیبورد آن کد را از سیمِ <strong>USB</strong> به مادربرد مخابره می‌کند.
-              </p>
-              <p>
-                و رازِ جالب‌تر در زیرِ <strong>ماوسِ نوری</strong> پنهان شده است! چرا زیرِ ماوس نور می‌تابد؟ چون داخلش یک <strong>دوربینِ عکاسیِ فوق‌سریع</strong> نشسته که در هر ثانیه <strong>هزاران عکسِ میکروسکوپی از بافتِ پدِ ماوس</strong> می‌گیرد و هر عکس را با عکسِ یک هزارمِ ثانیه قبل مقایسه می‌کند تا جهتِ حرکتِ دستت را با دقتِ میکرومتری محاسبه کند!
-              </p>
+              <h3>زیر دکمه‌ها چه خبر است؟</h3>
+              <p>وقتی یک دکمه را می‌زنی، کیبورد پیامی می‌فرستد. از روی آن پیام، کامپیوتر می‌فهمد کدام دکمه را زده‌ای.</p>
+              <p>زیر ماوس یک چشم کوچک هست. از میز پشت سر هم عکس می‌گیرد. از فرق بین عکس‌ها می‌فهمد دستت به کدام طرف رفته است.</p>
 
               <ExpandableImage
                 src="./illustrations/concept_mouse_keyboard_inside.jpg"
                 alt="مقطع ماکرو از فنرها و شبکه سیم‌های زیر دکمه‌های کیبورد در کنار دوربین نوری قرمز زیر ماوس روی پد"
-                caption="سمتِ چپ: فنرها و شبکهٔ ماتریسیِ زیرِ کلیدهای کیبورد · سمتِ راست: چراغِ قرمز و دوربینِ نوریِ مخفی درونِ ماوس که از بافتِ پد عکس‌برداری می‌کند!"
+                caption="زیر ماوس را ببین. چشم کوچک آن رو به میز است."
               />
             </div>
 
             {/* 9.2 Rear Ports Map + 3D Explorer + Interactive Wiring Mission */}
             <div className="pw-subsection">
-              <h3>۹.۲ نقشهٔ پشتِ کیس: هر سیمِ روی میز به کجا وصل می‌شود؟</h3>
-              <p>
-                پشتِ کیسِ تو سه ناحیهٔ مشخص دارد: در بالا <strong>پنلِ عمودیِ مادربرد</strong> (برای USB کیبورد و ماوس، کابلِ اینترنتِ LAN و فیش‌های رنگیِ صدا)، در میانه <strong>براکتِ افقیِ کارت گرافیکِ RTX 5060 Ti</strong> (محلِ درستِ اتصالِ کابلِ مانیتور!) و در پایین <strong>ورودیِ برقِ پاور</strong>.
-              </p>
+              <h3>هر سیم کجا می‌رود؟</h3>
+              <p>در تصویر، سیم ماوس را با انگشت دنبال کن. سرِ سیم به کدام جای کیس رسیده است؟</p>
 
               <ExpandableImage
                 src="./illustrations/concept_peripherals_ports.jpg?v=2"
                 alt="نقشه اتصال کابل‌های کیبورد و ماوس به پورت USB مادربرد و کابل مانیتور به پورت افقی کارت گرافیک در پشت کیس"
-                caption="قانونِ طلاییِ سیم‌کشی: کیبورد و ماوس به USBهای بالای مادربرد وصل می‌شوند، اما کابلِ مانیتور همیشه باید به درگاهِ افقیِ کارت گرافیک در پایین‌تر وصل شود!"
+                caption="در این کامپیوتر، سیم نمایشگر به کارت گرافیک می‌رسد."
               />
 
               <HardwareActivity
                 id="activity-rear-ports"
-                badge="بازرسیِ سه‌بعدیِ پشت و سقفِ کیس"
-                title="درگاه‌های ورودی و خروجی (Rear I/O Ports)"
-                subtitle="روی ۶ دکمهٔ «ذره‌بینِ جزئیات» کلیک کن تا دوربین روی هر درگاه زوم کند"
+                badge="مدل سه‌بعدی"
+                title="پشت کیس"
+                subtitle="روی ذره‌بین بزن تا جای هر سیم را ببینی."
                 initialViewMode="assembled"
                 initialPartId="case"
                 initialCamera={{
@@ -1449,17 +1355,13 @@ export default function App() {
 
             {/* 9.3 Where Sound Comes From + REAL Web Audio Synthesizer */}
             <div className="pw-subsection">
-              <h3>۹.۳ صدا از کجا می‌آید؟ چطور ۰ و ۱ هوا را می‌لرزاند!</h3>
-              <p>
-                در دنیای واقعی، <strong>صدا یعنی لرزشِ مولکول‌های هوا</strong>. اما داخلِ کامپیوتر فقط اعدادِ ۰ و ۱ ذخیره شده است!
-                برای زنده کردنِ موسیقی و صدای بازی، تراشهٔ <strong>مبدلِ دیجیتال به آنالوگ (DAC)</strong> در گوشهٔ پایین-چپِ مادربرد، هر ثانیه ۴۸٬۰۰۰ عددِ صفر و یک را به یک <strong>موجِ برقیِ نرم</strong> تبدیل می‌کند و از <strong>فیشِ سبزِ پشتِ کیس</strong> به هدفون می‌فرستد.
-                درونِ هدفون، آن موجِ برقی از یک سیم‌پیچِ مسی کنارِ آهنربا می‌گذرد و صفحهٔ دیافراگم را می‌لرزاند تا موجِ واقعیِ صدا در هوا ساخته شود! (و میکروفونِ فیشِ صورتی دقیقاً برعکسِ همین کار را انجام می‌دهد.)
-              </p>
+              <h3>صدا چطور به گوش تو می‌رسد؟</h3>
+              <p>داخل هدفون یک صفحه‌ی نازک هست. با رسیدن پیام برقی، این صفحه می‌لرزد. هوای کنارش هم می‌لرزد و تو صدا را می‌شنوی.</p>
 
               <ExpandableImage
                 src="./illustrations/concept_sound_workshop.jpg"
                 alt="تبدیل نقطه‌های دیجیتال در تراشه DAC مادربرد به موج رنگین‌کمانی از فیش سبز به آهنربا و دیافراگم هدفون و رسیدن امواج هوا به گوش"
-                caption="سفرِ صدا: نقطه‌های دیجیتال ۰ و ۱ واردِ تراشهٔ طلاییِ DAC می‌شوند ← موجِ برقی از فیشِ سبز واردِ سیم‌پیچ و آهنربای هدفون می‌شود ← دیافراگم هوا را می‌لرزاند و موسیقی به گوش می‌رسد!"
+                caption="لرزش از هدفون به هوا و از هوا به گوش تو می‌رسد."
               />
 
               <SoundWaveSynthesizer />
@@ -1467,16 +1369,13 @@ export default function App() {
 
             {/* 9.4 How PC Connects to the Internet + Live Packet Lab */}
             <div className="pw-subsection">
-              <h3>۹.۴ کامپیوتر چطور به اینترنت وصل می‌شود؟ (بسته‌های داده و لیزرهای کفِ اقیانوس!)</h3>
-              <p>
-                ۹۹ درصدِ اینترنتِ جهان در آسمان نیست — بلکه به شکلِ <strong>پرتوهای نورِ لیزر درونِ کابل‌های شیشه‌ایِ فیبرِ نوری در زیرِ زمین و کفِ اقیانوس‌ها</strong> سفر می‌کند!
-                وقتی در یک بازیِ آنلاین پیام یا حرکتی می‌فرستی، کارتِ شبکهٔ مادربردت آن را به پاکت‌های شماره‌گذاری‌شده‌ای به نام <strong>بستهٔ داده (Packet)</strong> می‌شکند، از درگاهِ <strong>RJ-45 LAN</strong> (یا وای‌فای) به مودمِ خانه می‌فرستد، و بسته‌ها با سرعتِ ۲۰۰٬۰۰۰ کیلومتر در ثانیه به سرورِ بازی در قارهٔ دیگر می‌رسند و برمی‌گردند!
-              </p>
+              <h3>سفر یک «سلام»</h3>
+              <p>وقتی برای دوستت «سلام» می‌فرستی، پیام مثل یک نامه در بسته‌ای کوچک سفر می‌کند. دستگاه‌های بین راه آن را به سوی کامپیوتر دوستت می‌فرستند.</p>
 
               <ExpandableImage
                 src="./illustrations/concept_internet_journey.jpg?v=2"
                 alt="سفر بسته‌های داده از کامپیوتر و مودم خانه به کابل فیبر نوری در کف اقیانوس زیر نهنگ و زیردریایی تا برج سرور جهانی"
-                caption="از اتاقِ تو تا آن‌سوی اقیانوس در ۵۰ هزارمِ ثانیه: بسته‌های داده از پورتِ لن به روتر می‌روند و به شکلِ پرتوهای لیزر از کابل‌های فیبرِ نوریِ کفِ دریا عبور می‌کنند!"
+                caption="بعضی از پیام‌ها از سیم‌هایی می‌گذرند که زیر دریا کشیده شده‌اند."
               />
 
               <InternetPacketLab />
@@ -1484,8 +1383,8 @@ export default function App() {
 
             <NextChapterBridge
               nextId="part-10"
-              label="فصل ۱۰: کارآگاهِ سخت‌افزار و گواهینامهٔ پارسا"
-              question="حالا تو هم رازِ صفر و یک و دروازه‌های منطقی را می‌دانی، هم تمامِ ۴۶۸ قطعهٔ کیس را می‌شناسی، و هم فیزیکِ گرما، پیکسل، صدا و اینترنت را آزموده‌ای. آماده‌ای در ۶ پروندهٔ واقعیِ کارآگاهِ سخت‌افزار خودت را محک بزنی؟"
+              label="کارآگاه کامپیوتر"
+              question="می‌توانی از روی نشانه‌ها مشکل کامپیوتر را پیدا کنی؟"
               onJump={scrollToChapter}
             />
           </div>
@@ -1499,10 +1398,8 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-10' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۱۰ · آزمونِ عملیِ مهندسی</div>
-            <h2 className="pw-chapter-title">
-              کارآگاهِ سخت‌افزار: ۶ پروندهٔ واقعیِ تعمیرِ کامپیوتر
-            </h2>
+            <div className="pw-eyebrow">فصل ۱۰</div>
+            <h2 className="pw-chapter-title">پارسا، کارآگاه کامپیوتر</h2>
             <DoctorPcCapstone
               solvedMissions={progress.missions}
               onMissionComplete={markMissionComplete}
@@ -1512,9 +1409,7 @@ export default function App() {
 
         <footer className="pw-footer">
           <div className="pw-chapter-inner">
-            <p>
-              کارگاهِ تعاملیِ کامپیوترِ پارسا · مدلِ سه‌بعدیِ دقیقِ ۴۶۸ قطعهٔ واقعی · ۸ آزمایشگاهِ زنده و ۵ ماموریتِ مهندسی
-            </p>
+            <p>کارگاه کامپیوتر پارسا</p>
           </div>
         </footer>
       </main>

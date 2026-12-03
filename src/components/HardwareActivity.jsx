@@ -260,8 +260,8 @@ export default function HardwareActivity({
                 <Layers size={14} aria-hidden="true" />
                 <span>
                   {explodeAmount > 0.5
-                    ? 'جمع کردنِ کلِ کامپیوتر (۰٪)'
-                    : 'انفجارِ کاملِ ۴۶۸ قطعه (۱۰۰٪)'}
+                    ? 'قطعه‌ها را کنار هم بگذار'
+                    : 'قطعه‌ها را از هم جدا کن'}
                 </span>
               </button>
 
@@ -291,7 +291,7 @@ export default function HardwareActivity({
                 onClick={() => setDoorOpen((v) => !v)}
               >
                 <DoorOpen size={13} aria-hidden="true" />
-                <span>{doorOpen ? 'بستنِ درِ شیشه‌ای' : 'باز کردنِ درِ شیشه‌ای'}</span>
+                <span>{doorOpen ? 'بستنِ درِ شیشه‌ای' : 'باز کردن در شیشه‌ای'}</span>
               </button>
               <button
                 type="button"

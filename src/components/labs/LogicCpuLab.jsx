@@ -146,9 +146,7 @@ export default function LogicCpuLab({
             <GitFork size={14} aria-hidden="true" />
             آزمایشگاهِ مدارِ منطقی و مغزِ پردازنده
           </span>
-          <h4 className="pw-lab-title">
-            چطور چند کلیدِ سادهٔ برق می‌توانند تصمیم بگیرند، جمع بزنند و برنامه اجرا کنند؟
-          </h4>
+          <h4 className="pw-lab-title">دو کلید را امتحان کن. چراغ کی روشن می‌شود؟</h4>
         </div>
 
         <div className="pw-seg-tabs" role="tablist">
@@ -310,9 +308,7 @@ export default function LogicCpuLab({
 
       {mode === 'adder' && (
         <div className="pw-lab-body">
-          <p className="pw-lab-intro">
-            اینجا بزرگ‌ترین رازِ علوم کامپیوتر اتفاق می‌افتد! اگر یک دروازهٔ <code dir="ltr">XOR</code> و یک دروازهٔ <code dir="ltr">AND</code> را کنارِ هم سیم‌کشی کنیم، یک <strong>جمع‌کنندهٔ واقعی (Half-Adder)</strong> ساخته می‌شود. روی <code dir="ltr">A = 1</code> و <code dir="ltr">B = 1</code> بزن و ببین چطور <code dir="ltr">1 + 1 = 10</code> (عددِ ۲ در باینری!) محاسبه می‌شود:
-          </p>
+          <p className="pw-lab-intro">هر دو کلید را روی یک بگذار. جواب جمع یک و یک می‌شود دو. کامپیوتر «دو» را با یک و صفر می‌نویسد.</p>
 
           <div className="pw-circuit-stage" dir="ltr">
             <div className="pw-circuit-inputs" dir="rtl">

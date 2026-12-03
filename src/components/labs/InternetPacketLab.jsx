@@ -102,9 +102,7 @@ export default function InternetPacketLab() {
             <Globe size={14} aria-hidden="true" />
             آزمایشگاهِ اینترنت، بسته‌های داده و فیبرِ نوری
           </span>
-          <h4 className="pw-lab-title">
-            یک پیام بنویس و سفرش را از پورتِ شبکه تا کفِ اقیانوس و سرورِ بازی ببین!
-          </h4>
+          <h4 className="pw-lab-title">یک پیام بنویس. ببین از کجا می‌گذرد!</h4>
         </div>
 
         <div className="pw-seg-tabs">

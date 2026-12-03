@@ -12,6 +12,8 @@ export default function ExpandableImage({
   caption = '',
   eager = false,
   hero = false,
+  width = 1376,
+  height = 768,
 }) {
   const dialogRef = useRef(null);
   const titleId = useId();
@@ -67,8 +69,8 @@ export default function ExpandableImage({
         <img
           src={src}
           alt={alt}
-          width={1376}
-          height={768}
+          width={width}
+          height={height}
           className="pw-figure-img"
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"
