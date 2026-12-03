@@ -287,6 +287,11 @@ export default function GpuPixelCanvasLab() {
       {tab === 'rgb' && (
         <div className="pw-lab-body">
           <p className="pw-lab-intro">فرض کن سه چراغ کوچک به یک جا نور می‌اندازند. اول فقط قرمز را زیاد کن. بعد کم‌کم نور آبی را هم اضافه کن و به رنگی که می‌سازی نگاه کن. اگر همه‌ی چراغ‌ها را خاموش کنی، چه می‌بینی؟</p>
+          <div className="story-light-mix" role="img" aria-label={`نور قرمز ${rVal}، سبز ${gVal}، آبی ${bVal}`}>
+            <span style={{backgroundColor: `rgb(${rVal},0,0)`}} />
+            <span style={{backgroundColor: `rgb(0,${gVal},0)`}} />
+            <span style={{backgroundColor: `rgb(0,0,${bVal})`}} />
+          </div>
 
           <div className="pw-rgb-presets">
             <button type="button" className="pw-ghost-btn" onClick={() => { setRVal(255); setGVal(255); setBVal(0); }}>
@@ -311,6 +316,7 @@ export default function GpuPixelCanvasLab() {
                   type="range"
                   min="0"
                   max="255"
+                  aria-label="شدت نور قرمز"
                   value={rVal}
                   onChange={(e) => setRVal(Number(e.target.value))}
                   className="pw-range"
@@ -323,6 +329,7 @@ export default function GpuPixelCanvasLab() {
                   type="range"
                   min="0"
                   max="255"
+                  aria-label="شدت نور سبز"
                   value={gVal}
                   onChange={(e) => setGVal(Number(e.target.value))}
                   className="pw-range"
@@ -335,6 +342,7 @@ export default function GpuPixelCanvasLab() {
                   type="range"
                   min="0"
                   max="255"
+                  aria-label="شدت نور آبی"
                   value={bVal}
                   onChange={(e) => setBVal(Number(e.target.value))}
                   className="pw-range"

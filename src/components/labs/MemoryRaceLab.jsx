@@ -1,3 +1,4 @@
+import { PencilGame } from '../story/WorkshopGames';
 import React, { useState, useEffect } from 'react';
 import {
   HardDrive,
@@ -262,8 +263,9 @@ export default function MemoryRaceLab() {
         </div>
       ) : (
         <div className="pw-lab-body">
+          <p className="pw-lab-intro">فرض کن یک مداد روی میزت هست و مداد دیگری در کشوی اتاق کناری. هر دو کار یکسانی می‌کنند، اما به اولی زودتر می‌رسی. در مسابقه، همه منتظر یک خبرند. دکمه را بزن و ببین خبر از کدام حافظه زودتر می‌رسد.</p>
+          <PencilGame />
           <div className="pw-race-top">
-            <p className="pw-lab-intro">فرض کن یک مداد روی میزت هست و مداد دیگری در کشوی اتاق کناری. هر دو کار یکسانی می‌کنند، اما به اولی زودتر می‌رسی. در مسابقه، همه منتظر یک خبرند. دکمه را بزن و ببین خبر از کدام حافظه زودتر می‌رسد.</p>
             <button
               type="button"
               className="pw-primary-btn"

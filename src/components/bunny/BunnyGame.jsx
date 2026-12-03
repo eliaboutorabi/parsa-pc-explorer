@@ -18,7 +18,7 @@ import { HOP_FRAMES, TRAIL, jump, newRun, position, tick } from './trail';
 import './bunny.css';
 
 const lessons = {
-  trail: ['پرش خرگوش', 'از چهار سنگ بپر و به کلبه برس. برای گرفتن ستاره، بلندی پرشت را عوض کن.'],
+  trail: ['پرش خرگوش', 'اول روی میز ضربه بزن و جای خرگوش را ببین. بعد «بپر» را بزن. از چهار سنگ بگذر و ستاره‌ها را تا کلبه جمع کن.'],
   gate: [
     'قانون پرش را امتحان کن',
     'وقتی خرگوش در هواست، دوباره «بپر» را بزن. برای یک پرش تازه، هم فرمان لازم است و هم پای خرگوش باید روی زمین باشد.',
@@ -237,6 +237,7 @@ function Game({ lesson }) {
       </div>
       <div className="bunny-deck">
         <div className="bunny-actions">
+          {lesson === 'trail' && <button type="button" onClick={() => setInput('روی میز زدی؛ فرمانی به بازی نرسید')}>✋ ضربه روی میز</button>}
           <button
             type="button"
             className="bunny-jump"
@@ -265,7 +266,9 @@ function Game({ lesson }) {
           )}
         </div>
         <div className="bunny-message" role="status">
-          {manual && airborne ? 'زمان ایستاده. «یک قاب جلو» را بزن.' : status(run)}
+          {input === 'روی میز زدی؛ فرمانی به بازی نرسید' && !airborne
+            ? 'تَق! خرگوش همان‌جا ماند. حالا دکمه‌ی پرش را امتحان کن.'
+            : manual && airborne ? 'زمان ایستاده. «یک قاب جلو» را بزن.' : status(run)}
         </div>
         <div className="bunny-tools">
           <button type="button" aria-pressed={bag} onClick={() => openBag('دکمه‌ی کوله')}>

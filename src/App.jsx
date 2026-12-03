@@ -32,6 +32,8 @@ import BackgroundPixels from './components/BackgroundPixels';
 import HardwareActivity from './components/HardwareActivity';
 import PCScene3D from './components/PCScene3D';
 import ExpandableImage from './components/ExpandableImage';
+import { LampGame, BridgeGame, MessageGame, CoolingGame, BatteryCar } from './components/story/WorkshopGames';
+import { LandingGame, MouseGame, EnvelopeGame, PainterGame, SoundDetective } from './components/story/DiscoveryGames';
 import BunnyGame from './components/bunny/BunnyGame';
 import SearchModal from './components/SearchModal';
 import BinaryPixelStudio from './components/labs/BinaryPixelStudio';
@@ -851,6 +853,7 @@ export default function App() {
                   <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🧠</span>حافظه</span>
                   <h4>سنگ کجا بود؟</h4>
                   <p>بازی باید جای خرگوش و سنگ را به یاد داشته باشد. این اطلاعات را در «حافظه» نگه می‌دارد. فرض کن خرگوش دوباره بپرد. بازی باید بداند دفعه‌ی پیش کجا فرود آمد تا پرش بعدی را از همان‌جا شروع کند.</p>
+                  <LandingGame />
                 </div>
 
                 <div className="pw-concept-card">
@@ -864,6 +867,7 @@ export default function App() {
             <div className="pw-subsection">
               <h3>با صفر و یک نقاشی کن</h3>
               <p>یک چراغ را تصور کن. وقتی خاموش است به آن بگو «صفر». وقتی روشن است به آن بگو «یک». کامپیوتر هم برای نوشتن از دو نشانه کمک می‌گیرد.</p>
+              <LampGame />
               <p>به هر صفر یا یک می‌گوییم «بیت». هشت بیت کنار هم یک «بایت» می‌سازند. در عکس پارسا، همین هشت بیت رنگ چهار خانه را نشان می‌دهند. یکی از کلیدها را بزن و ببین کدام خانه عوض می‌شود.</p>
               <p>حالا «با خانه‌ها نقاشی کن» را باز کن. یک خانه‌ی خالی را رنگ کن و به عددهای همان ردیف نگاه کن. فقط یک صفر به یک تبدیل شد. دوباره همان خانه را بزن. می‌بینی که می‌شود با عوض کردن یک نشانه، بخشی از تصویر را پاک کرد.</p>
 
@@ -909,11 +913,13 @@ export default function App() {
             <div className="pw-eyebrow">فصل ۰۲</div>
             <h2 className="pw-chapter-title">بازی با دو کلید</h2>
             <p className="pw-lead">فرض کن برای روشن شدن یک چراغ باید دو کلید را با هم بزنی. اگر فقط یکی را بزنی، چه می‌شود؟</p>
+            <LampGame two />
 
             <div className="pw-subsection">
               <h3>کلیدی کوچک‌تر از دانه‌ی شن</h3>
               <p>درون تراشه، کلیدهای خیلی ریزی هست. اسم هر کلید «ترانزیستور» است. برق می‌تواند آن را روشن یا خاموش کند.</p>
               <p>یک پل کوچک را تصور کن. وقتی پل پایین است، ماشین‌ها رد می‌شوند. وقتی بالا می‌رود، باید بایستند. ترانزیستور هم می‌تواند راه عبور برق را باز کند یا ببندد. برای این کار انگشتی روی کلید نمی‌زند؛ یک پیام برقی آن را کنترل می‌کند.</p>
+              <BridgeGame />
 
               <ExpandableImage
                 src="./illustrations/concept_transistor_gates.jpg"
@@ -993,6 +999,7 @@ export default function App() {
                   <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🚦</span>تراشه</span>
                   <h4>راهنمای پیام‌ها</h4>
                   <p>این تراشه کمک می‌کند پیام وسایلی مثل ماوس به مقصد برسد. فرض کن پارسا هم‌زمان ماوس را تکان بدهد و یک عکس باز کند. هر خبر باید به جای خودش برسد. این تراشه بخشی از رفت‌وآمد پیام‌ها را اداره می‌کند.</p>
+                  <MessageGame />
                 </div>
                 <div className="pw-concept-card">
                   <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🕰️</span>باتری</span>
@@ -1038,7 +1045,7 @@ export default function App() {
             <h2 className="pw-chapter-title">چه کسی دستور بازی را انجام می‌دهد؟</h2>
             <p className="pw-lead">فرض کن بازی می‌گوید «یک امتیاز به پارسا بده». قطعه‌ای که این دستور را انجام می‌دهد «پردازنده» نام دارد.</p>
             <p>پارسا در بازی پنج ستاره دارد. چهار ستاره‌ی دیگر پیدا می‌کند. سازنده‌ی بازی از قبل نوشته که هر ستاره به امتیاز اضافه شود. پردازنده آن دستور را دنبال می‌کند و جواب تازه، یعنی نُه، را نگه می‌دارد.</p>
-            <BunnyGame lesson="score" />
+            <BunnyGame lesson="score" expanded />
 
             <ExpandableImage
               src="./illustrations/concept_cpu_fetch_execute.jpg"
@@ -1095,6 +1102,7 @@ export default function App() {
             <p className="pw-lead">وقتی پردازنده کار می‌کند، گرم می‌شود. کنارش یک پنکه‌ی کوچک هست که به آن «فن» می‌گوییم.</p>
             <p>لوله‌های مسی گرما را از پردازنده می‌گیرند و به پره‌های فلزی می‌رسانند. فن بین پره‌ها هوا می‌دمد تا خنک شوند.</p>
             <p>چرا به جای یک تکه فلز کلفت، این همه پره‌ی نازک می‌بینی؟ یک حوله‌ی خیس را تصور کن. وقتی آن را باز می‌کنی، هوای بیشتری به آن می‌رسد. پره‌ها هم سطح بیشتری جلوی هوا می‌گذارند. فن هوای گرم کنارشان را دور می‌کند و هوای خنک‌تر جایش را می‌گیرد.</p>
+            <CoolingGame />
 
             <ExpandableImage
               src="./illustrations/cooling_heatpipes.jpg?v=2"
@@ -1222,6 +1230,7 @@ export default function App() {
             />
 
             <p>در مسابقه‌ی نقاشی، به دو بوم نگاه کن. فرض کن یک گروه مدادرنگی دارد و هر نفر گوشه‌ای از کاغذ را رنگ می‌کند. کارت گرافیک هم می‌تواند روی بخش‌های زیادی از تصویر هم‌زمان کار کند. این کمک می‌کند تصویر بعدی بازی زود آماده شود.</p>
+            <PainterGame />
             <GpuPixelCanvasLab />
 
             <div className="pw-subsection">
@@ -1272,6 +1281,7 @@ export default function App() {
             <h2 className="pw-chapter-title">برق از کجا می‌آید؟</h2>
             <p className="pw-lead">قطعه‌ها برای کار کردن برق می‌خواهند. جعبه‌ای به نام «پاور» برق پریز را برایشان آماده می‌کند. سیم‌ها برق را به هر قطعه می‌رسانند.</p>
             <p>به ماشین اسباب‌بازی فکر کن که با دو باتری کوچک راه می‌افتد. وسایل مختلف به برق یکسان نیاز ندارند. قطعه‌های کامپیوتر هم هر کدام برق مناسبی می‌خواهند. پاور برق پریز را به چند اندازه‌ی مناسب تبدیل می‌کند. بعد هر قطعه از راه سیم خودش برق می‌گیرد.</p>
+            <BatteryCar />
 
             <ExpandableImage
               src="./illustrations/concept_psu_powerhouse.jpg"
@@ -1341,6 +1351,7 @@ export default function App() {
               <p>وقتی یک دکمه را می‌زنی، کیبورد پیامی می‌فرستد. از روی آن پیام، کامپیوتر می‌فهمد کدام دکمه را زده‌ای. مثلاً در برنامه‌ی نوشتن، با زدن یک کلید حرف «ب» روی صفحه می‌آید. همان کلید در یک بازی می‌تواند کوله‌پشتی خرگوش را باز کند. کیبورد همان خبر را می‌دهد و هر برنامه قانون خودش را دنبال می‌کند.</p>
               <BunnyGame lesson="keys" />
               <p>زیر ماوس یک چشم کوچک هست. از میز پشت سر هم عکس می‌گیرد. از فرق بین عکس‌ها می‌فهمد دستت به کدام طرف رفته است. یک خال سیاه روی میز را تصور کن. وقتی ماوس به راست می‌رود، خال در عکس بعدی کمی به چپ افتاده است. ماوس با دیدن همین فرق‌های کوچک، حرکت دستت را گزارش می‌کند و نشانه روی صفحه جابه‌جا می‌شود.</p>
+              <MouseGame />
 
               <ExpandableImage
                 src="./illustrations/concept_mouse_keyboard_inside.jpg"
@@ -1403,7 +1414,8 @@ export default function App() {
             <div className="pw-subsection">
               <h3>سفر یک «سلام»</h3>
               <p>وقتی برای دوستت «سلام» می‌فرستی، پیام مثل یک نامه در بسته‌ای کوچک سفر می‌کند. دستگاه‌های بین راه آن را به سوی کامپیوتر دوستت می‌فرستند.</p>
-              <p>فرض کن یک نقاشی بزرگ را چند تکه کنی و هر تکه را در پاکتی بگذاری. اگر روی هر پاکت شماره بنویسی، دوستت می‌تواند دوباره نقاشی را بچیند. کامپیوترها هم پیام بلند را در چند بسته می‌فرستند. در بازی زیر یک پیام کوتاه مثل «سلام دوست من» بنویس و بفرست. بسته‌ها را دنبال کن تا جمله در آن سوی راه دوباره خوانده شود.</p>
+              <p>فرض کن یک نقاشی بزرگ را چند تکه کنی و هر تکه را در پاکتی بگذاری. اگر روی هر پاکت شماره بنویسی، دوستت می‌تواند دوباره نقاشی را بچیند. کامپیوترها هم پیام بلند را در چند بسته می‌فرستند. بعد از فرستادن عکس، در بازی پیام‌رسان یک پیام کوتاه مثل «سلام دوست من» بنویس و بفرست. بسته‌ها را دنبال کن تا جمله در آن سوی راه دوباره خوانده شود.</p>
+              <EnvelopeGame />
 
               <ExpandableImage
                 src="./illustrations/concept_internet_journey.jpg?v=2"
@@ -1434,6 +1446,7 @@ export default function App() {
             <div className="pw-eyebrow">فصل ۱۰</div>
             <h2 className="pw-chapter-title">پارسا، کارآگاه کامپیوتر</h2>
             <p className="pw-lead">کارآگاه پیش از حدس زدن، دنبال سرنخ می‌گردد. فرض کن پارسا آهنگی گذاشته ولی صدایی نمی‌شنود. آیا نوار آهنگ روی صفحه جلو می‌رود؟ اگر جلو می‌رود، برنامه هنوز کار می‌کند. حالا می‌شود سراغ صدای برنامه و هدفون رفت.</p>
+            <SoundDetective />
             <p>در هر پرونده اول بگو چه چیزی کار می‌کند و چه چیزی کار نمی‌کند. بعد از بین جواب‌ها یکی را انتخاب کن. توضیحش را بخوان و ببین با کدام سرنخ جور درمی‌آید. می‌توانی مثل یک کارآگاه بگویی «من این را حدس زدم، چون…»؟</p>
             <DoctorPcCapstone
               solvedMissions={progress.missions}
