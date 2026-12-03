@@ -239,7 +239,7 @@ export default function GpuPixelCanvasLab() {
       {tab === 'race' && (
         <div className="pw-lab-body">
           <div className="pw-race-top">
-            <p className="pw-lab-intro">دو نقاش همین تصویر را رنگ می‌کنند. نگاه کن کدام زودتر تمام می‌کند.</p>
+            <p className="pw-lab-intro">از ستون اول شروع کن و ببین خانه‌ها چطور رنگ می‌گیرند. حالا بوم کناری را نگاه کن. آنجا چند بخش با هم رنگ می‌گیرند. اگر چشم از یکی برداشتی و مسابقه تمام شد، دکمه‌ی تکرار را بزن.</p>
             <button
               type="button"
               className="pw-primary-btn"
@@ -286,7 +286,7 @@ export default function GpuPixelCanvasLab() {
 
       {tab === 'rgb' && (
         <div className="pw-lab-body">
-          <p className="pw-lab-intro">سه نور قرمز، سبز و آبی را کم و زیاد کن. چه رنگی ساختی؟</p>
+          <p className="pw-lab-intro">فرض کن سه چراغ کوچک به یک جا نور می‌اندازند. اول فقط قرمز را زیاد کن. بعد کم‌کم نور آبی را هم اضافه کن و به رنگی که می‌سازی نگاه کن. اگر همه‌ی چراغ‌ها را خاموش کنی، چه می‌بینی؟</p>
 
           <div className="pw-rgb-presets">
             <button type="button" className="pw-ghost-btn" onClick={() => { setRVal(255); setGVal(255); setBVal(0); }}>

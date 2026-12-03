@@ -45,6 +45,12 @@ const CPU_PROGRAM = [
   { addr: '03', op: 'SHOW', desc: 'نتیجهٔ نهایی را به صفحهٔ خروجی (مانیتور) بفرست!' },
 ];
 
+const ACTIVITY_TITLES = {
+  gates: 'دو کلید را امتحان کن. چراغ کی روشن می‌شود؟',
+  adder: 'دو کلید روشن داریم. جمعشان چند می‌شود؟',
+  cpu: 'امتیاز پارسا را قدم به قدم حساب کن.',
+};
+
 const PHASES = [
   { id: 'fetch', label: '۱. بگیر (Fetch)', detail: 'آدرسِ دستورِ بعدی از حافظهٔ رم روی خطِ داده می‌آید.' },
   { id: 'decode', label: '۲. بفهم (Decode)', detail: 'واحدِ کنترل کدِ صفر و یکِ دستور را ترجمه می‌کند.' },
@@ -146,7 +152,7 @@ export default function LogicCpuLab({
             <GitFork size={14} aria-hidden="true" />
             آزمایشگاهِ مدارِ منطقی و مغزِ پردازنده
           </span>
-          <h4 className="pw-lab-title">دو کلید را امتحان کن. چراغ کی روشن می‌شود؟</h4>
+          <h4 className="pw-lab-title">{ACTIVITY_TITLES[mode]}</h4>
         </div>
 
         <div className="pw-seg-tabs" role="tablist">
@@ -308,7 +314,7 @@ export default function LogicCpuLab({
 
       {mode === 'adder' && (
         <div className="pw-lab-body">
-          <p className="pw-lab-intro">هر دو کلید را روی یک بگذار. جواب جمع یک و یک می‌شود دو. کامپیوتر «دو» را با یک و صفر می‌نویسد.</p>
+          <p className="pw-lab-intro">دو چراغ جواب را نشان می‌دهند. چراغ یکی‌ها برای یک دانه است و چراغ دوتایی‌ها برای یک جفت. اول فقط یک کلید را روشن کن. حالا دومی را هم روشن کن. دو دانه با هم یک جفت شد! ببین چطور چراغ یکی‌ها خاموش و چراغ دوتایی‌ها روشن می‌شود.</p>
 
           <div className="pw-circuit-stage" dir="ltr">
             <div className="pw-circuit-inputs" dir="rtl">
