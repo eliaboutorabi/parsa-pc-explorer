@@ -102,6 +102,10 @@ export default function BinaryPortrait({ bytes, group, onSelect, onReset }) {
             برگرداندن عکس
           </button>
         </div>
+        <details className="pw-portrait-reference">
+          <summary>عکس اصلی پارسا را ببین</summary>
+          <img src="./illustrations/parsa-and-robot.jpg" alt="عکس پارسا که نقاشی پیکسلی از روی آن ساخته شده است" width={1199} height={1312} loading="lazy" />
+        </details>
       </div>
     </div>
   );

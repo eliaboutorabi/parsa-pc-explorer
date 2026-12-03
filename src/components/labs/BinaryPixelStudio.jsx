@@ -55,7 +55,7 @@ const PIXEL_PRESETS = {
   ],
 };
 
-// Start on the four shirt pixels whose byte also spells Parsa’s age.
+// Start on the four pixels whose byte also spells Parsa’s age.
 const START_GROUP = Math.max(0, PORTRAIT_BYTES.indexOf(9));
 
 function byteToBits(num) {
