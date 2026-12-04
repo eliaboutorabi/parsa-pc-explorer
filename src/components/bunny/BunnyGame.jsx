@@ -13,6 +13,7 @@ import {
   Volume2,
   VolumeX,
 } from 'lucide-react';
+import CenteredSelect from '../CenteredSelect';
 import Meadow from './Meadow';
 import { HOP_FRAMES, TRAIL, jump, newRun, position, tick } from './trail';
 import './bunny.css';
@@ -247,13 +248,13 @@ function Game({ lesson }) {
           </button>
           <label>
             بلندی پرش{' '}
-            <select value={power} onChange={(e) => setPower(Number(e.target.value))}>
+            <CenteredSelect value={power} onChange={(e) => setPower(Number(e.target.value))}>
               {powerNames.map((name, i) => (
                 <option value={i} key={name}>
                   {name}
                 </option>
               ))}
-            </select>
+            </CenteredSelect>
           </label>
           <button type="button" aria-pressed={manual} onClick={() => setManual((v) => !v)}>
             {manual ? <Play size={15} /> : <Pause size={15} />}{' '}

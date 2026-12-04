@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Globe, Send } from 'lucide-react';
+import CenteredSelect from '../CenteredSelect';
 import { routeGroups } from '../../data/messageRoutes';
 import './messageRoutes.css';
 
@@ -256,13 +257,13 @@ export default function InternetPacketLab() {
         </div>
         <label className="route-picker">
           یک راه انتخاب کن{' '}
-          <select value={routeId} onChange={(e) => setRouteId(e.target.value)}>
+          <CenteredSelect value={routeId} onChange={(e) => setRouteId(e.target.value)}>
             {group.routes.map((r) => (
               <option key={r.id} value={r.id}>
                 {r.name}
               </option>
             ))}
-          </select>
+          </CenteredSelect>
         </label>
         <Trip key={routeId} route={route} message={message} setMessage={setMessage} />
         <details className="route-note">

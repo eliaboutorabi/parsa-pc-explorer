@@ -142,12 +142,12 @@ export default function SoundWaveSynthesizer() {
 
       ctx.fillStyle = '#b3a68f';
       ctx.font = '600 11px Vazirmatn, sans-serif';
-      ctx.textAlign = 'right';
+      ctx.textAlign = 'center';
       ctx.fillText(
         retroMode
           ? '۱. نمونهٔ دیجیتالِ ۸ بیتی (پله‌پله مثل بازی‌های قدیمی)'
           : '۱. نمونه‌های دیجیتالِ ۰ و ۱ (۴۸٬۰۰۰ نمونه در ثانیه)',
-        374,
+        16 + waveW / 2,
         18
       );
 
@@ -167,7 +167,7 @@ export default function SoundWaveSynthesizer() {
       ctx.stroke();
 
       ctx.fillStyle = '#97cba1';
-      ctx.fillText('۲. موجِ برقیِ آنالوگ پس از تراشهٔ DAC (خروج از فیشِ سبز)', 374, 104);
+      ctx.fillText('۲. موجِ برقیِ آنالوگ پس از تراشهٔ DAC (خروج از فیشِ سبز)', 16 + waveW / 2, 104);
 
       // 3. Animated Speaker Magnet + Copper Coil + Vibrating Cone + Air Molecules (Right)
       const coneOffset = Math.sin(-phase) * (amp * 9);

@@ -163,8 +163,8 @@ export default function GpuPixelCanvasLab() {
         // Label
         ctx.fillStyle = '#d6cab4';
         ctx.font = '600 12px Vazirmatn, sans-serif';
-        ctx.textAlign = 'right';
-        ctx.fillText(lane.label, W - 20, lane.y - 8);
+        ctx.textAlign = 'center';
+        ctx.fillText(lane.label, W / 2, lane.y - 8);
 
         // Glowing orb / rocket
         ctx.save();
