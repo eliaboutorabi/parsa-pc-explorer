@@ -452,7 +452,7 @@ function PCModel({
     const blades = [];
     const gpuFans = [];
     const dimmLatches = [];
-    const frgbMats = new Set();
+    const frgbMats = [];
 
     // Ensure PSU internal 120mm fan sits in the upper fan chamber (Y=0.093) above heatsinks & transformers
     scene.traverse((obj) => {
@@ -496,7 +496,15 @@ function PCModel({
               isFRGB,
             };
             if (isFRGB) {
-              frgbMats.add(c);
+              frgbMats.push({
+                material: c,
+                colorMap: c.map,
+                glowMap: c.emissiveMap,
+                color: c.color.clone(),
+                glow: c.emissive.clone(),
+                intensity: c.emissiveIntensity,
+                roughness: c.roughness,
+              });
             } else if (c.emissive) {
               c.emissive.setRGB(0, 0, 0);
               c.emissiveIntensity = 0;
@@ -595,14 +603,27 @@ function PCModel({
     fanBladesRef.current = blades;
     gpuFansRef.current = gpuFans;
     dimmLatchesRef.current = dimmLatches;
-    frgbMaterialsRef.current = Array.from(frgbMats);
+    frgbMaterialsRef.current = frgbMats;
   }, [scene]);
 
   useEffect(() => {
-    frgbMaterialsRef.current.forEach((mat) => {
-      mat.emissiveIntensity = rgbEnabled ? 1.8 : 0.05;
-    });
-  }, [rgbEnabled]);
+    for (const lit of frgbMaterialsRef.current) {
+      const mat = lit.material;
+      // The model bakes the LED rainbow into both the surface and the glow.
+      mat.map = rgbEnabled ? lit.colorMap : null;
+      mat.emissiveMap = rgbEnabled ? lit.glowMap : null;
+      if (rgbEnabled) {
+        mat.color.copy(lit.color);
+        mat.emissive.copy(lit.glow);
+      } else {
+        mat.color.set('#e4e4e1');
+        mat.emissive.set(0x000000);
+      }
+      mat.emissiveIntensity = rgbEnabled ? lit.intensity : 0;
+      mat.roughness = rgbEnabled ? lit.roughness : 0.48;
+      mat.needsUpdate = true;
+    }
+  }, [scene, rgbEnabled]);
 
   useFrame((state, delta) => {
     const step = Math.min(1, delta * 7);
@@ -1011,13 +1032,6 @@ export default function PCScene3D({
           intensity={1.1}
           color={isLight ? '#fff8eb' : '#d8e2dc'}
         />
-        <pointLight
-          position={[0.18, 0.26, 0.25]}
-          intensity={rgbEnabled ? 1.2 : 0.4}
-          color="#eab308"
-          distance={1.8}
-        />
-
         <Suspense fallback={<SuspenseHold />}>
           <Environment preset="city" environmentIntensity={isLight ? 0.85 : 0.7} />
 

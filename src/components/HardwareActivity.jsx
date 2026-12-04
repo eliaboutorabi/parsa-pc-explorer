@@ -126,6 +126,7 @@ export default function HardwareActivity({
     setDoorOpen(initialDoorOpen);
     setSocketOpen(initialSocketOpen);
     setCablesUnplugged(initialCablesUnplugged);
+    setRgbEnabled(true);
     setActiveViewIdx(0);
     setCustomCamera(initialCamera);
   };
@@ -320,6 +321,7 @@ export default function HardwareActivity({
               <button
                 type="button"
                 className={`pw-pill-btn ${rgbEnabled ? 'is-active' : ''}`}
+                aria-pressed={rgbEnabled}
                 onClick={() => setRgbEnabled((v) => !v)}
               >
                 <Sparkles size={13} aria-hidden="true" />
