@@ -747,7 +747,7 @@ textarea {
   border: 1px solid var(--color-border);
   border-radius: 14px;
   overflow: hidden;
-  background: #0d0906;
+  background: color-mix(in srgb, var(--color-surface) 34%, transparent);
   cursor: zoom-in;
   box-shadow: 0 18px 46px rgba(0, 0, 0, 0.38);
   transition: transform 0.2s ease, border-color 0.2s ease;
@@ -811,18 +811,26 @@ dialog::backdrop {
   backdrop-filter: blur(8px);
 }
 
+.pw-lightbox-dialog::backdrop {
+  background: rgba(18, 16, 14, 0.18);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
 .pw-lightbox-dialog {
   padding: 0;
-  border: 1px solid var(--color-border);
+  border: 1px solid color-mix(in srgb, var(--color-text) 30%, transparent);
   border-radius: 14px;
-  background: var(--color-bg-secondary);
+  background: color-mix(in srgb, var(--color-bg-secondary) 36%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
   color: var(--color-text);
   max-width: min(94vw, 1180px);
   max-height: 92vh;
   width: fit-content;
   margin: auto;
   overflow: hidden;
-  box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.26);
 }
 
 .pw-lightbox-dialog[open] {
@@ -843,7 +851,7 @@ dialog::backdrop {
   gap: 14px;
   padding: 10px 16px;
   border-bottom: 1px solid var(--color-border);
-  background: var(--color-surface);
+  background: color-mix(in srgb, var(--color-surface) 78%, transparent);
 }
 
 .pw-lightbox-title {
@@ -871,9 +879,13 @@ dialog::backdrop {
 
 .pw-lightbox-caption {
   margin: 12px auto 0;
+  width: fit-content;
   max-width: 72ch;
+  padding: 3px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--color-surface) 78%, transparent);
   font-size: 0.86rem;
-  color: var(--color-text-secondary);
+  color: var(--color-text);
 }
 
 /* Search Modal Dialog */
