@@ -32,6 +32,7 @@ import BackgroundPixels from './components/BackgroundPixels';
 import HardwareActivity from './components/HardwareActivity';
 import PCScene3D from './components/PCScene3D';
 import ExpandableImage from './components/ExpandableImage';
+import PartPhotos from './components/PartPhotos';
 import { LampGame, BridgeGame, MessageGame, CoolingGame, BatteryCar } from './components/story/WorkshopGames';
 import { LandingGame, MouseGame, EnvelopeGame, PainterGame, SoundDetective } from './components/story/DiscoveryGames';
 import BunnyGame from './components/bunny/BunnyGame';
@@ -761,6 +762,8 @@ export default function App() {
               eager={!params.focus}
             />
 
+            <PartPhotos items={['case']} />
+
             <div className="pw-intro-accordions">
               <p className="pw-muted-note">اگر کمک خواستی، یکی از این دو بخش را باز کن.</p>
 
@@ -880,6 +883,7 @@ export default function App() {
 
             <div className="pw-subsection">
               <h3>با صفر و یک نقاشی کن</h3>
+              <PartPhotos items={['led']} />
               <p>یک چراغ را تصور کن. وقتی خاموش است به آن بگو «صفر». وقتی روشن است به آن بگو «یک». کامپیوتر هم برای نوشتن از دو نشانه کمک می‌گیرد.</p>
               <LampGame />
               <p>به هر صفر یا یک می‌گوییم «بیت». هشت بیت کنار هم یک «بایت» می‌سازند. در عکس پارسا، همین هشت بیت رنگ چهار خانه را نشان می‌دهند. یکی از کلیدها را بزن و ببین کدام خانه عوض می‌شود.</p>
@@ -902,9 +906,11 @@ export default function App() {
                 caption="از چرتکه تا تراشه را نگاه کن. کدام وسیله از همه کوچک‌تر است؟"
               />
 
+              <PartPhotos items={['abacus', 'tube', 'eniac', 'disk1956']} />
               <Callout type="history" title="یک حشره در کامپیوتر!">
                 سال‌ها پیش، یک شب‌پره بین کلیدهای یک کامپیوتر گیر کرد. کسانی که دستگاه را درست کردند، حشره را در دفترشان چسباندند. هنوز هم به ایراد برنامه می‌گوییم «باگ». این کلمه در انگلیسی یعنی حشره!
               </Callout>
+              <PartPhotos items={['moth']} />
             </div>
 
             <NextChapterBridge
@@ -930,8 +936,9 @@ export default function App() {
             <LampGame two />
 
             <div className="pw-subsection">
-              <h3>کلیدی کوچک‌تر از دانه‌ی شن</h3>
+              <h3 id="transistor-photos">کلیدی کوچک‌تر از دانه‌ی شن</h3>
               <p>درون تراشه، کلیدهای خیلی ریزی هست. اسم هر کلید «ترانزیستور» است. برق می‌تواند آن را روشن یا خاموش کند.</p>
+              <PartPhotos items={['transistor', 'optic']} />
               <p>یک پل کوچک را تصور کن. وقتی پل پایین است، ماشین‌ها رد می‌شوند. وقتی بالا می‌رود، باید بایستند. ترانزیستور هم می‌تواند راه عبور برق را باز کند یا ببندد. برای این کار انگشتی روی کلید نمی‌زند؛ یک پیام برقی آن را کنترل می‌کند.</p>
               <BridgeGame />
 
@@ -941,6 +948,7 @@ export default function App() {
                 caption="دو راه را با انگشت دنبال کن. هر دو باید روشن باشند تا چراغ روشن شود."
               />
 
+              <PartPhotos items={['logic']} />
               <p>در بازی زیر، قانون «و» را انتخاب کن. یک کلید را روشن کن. حالا دومی را هم روشن کن. چراغ کی روشن شد؟</p>
               <p>حالا یکی از کلیدها را خاموش کن و به چراغ نگاه کن. بعد قانون «یا» را انتخاب کن. این بار همان یک کلید روشن کافی است. مثل خانه‌ای که دو زنگ دارد؛ هر کدام را بزنی، صاحب‌خانه باخبر می‌شود.</p>
               <BunnyGame lesson="gate" />
@@ -988,6 +996,7 @@ export default function App() {
 
             <div className="pw-subsection">
               <h3>راه‌های باریک روی مادربرد</h3>
+              <PartPhotos items={['motherboard']} />
               <p>مادربرد مثل یک شهر است. خط‌های باریک روی آن مثل خیابان‌اند. از این راه‌ها قطعه‌ها برای هم پیام می‌فرستند.</p>
               <p>به عکس نگاه کن. بعضی راه‌ها از کنار جای پردازنده می‌گذرند و به شیار رَم می‌رسند. وقتی پردازنده امتیاز بازی را لازم دارد، از همین راه‌ها آن را از رَم می‌گیرد. روی مادربرد چیزی مثل ماشین حرکت نمی‌کند؛ خبر به شکل پیام برقی می‌رسد.</p>
               <BunnyGame lesson="board" />
@@ -1002,22 +1011,26 @@ export default function App() {
                 <div className="pw-concept-card">
                   <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🏠</span>جای تراشه</span>
                   <h4>جای پردازنده</h4>
+                  <PartPhotos items={['socket']} />
                   <p>پردازنده اینجا می‌نشیند. یک گیره آن را سر جایش نگه می‌دارد. زیرش تعداد زیادی جای تماس کوچک هست. وقتی درست کنار هم قرار بگیرند، برق و پیام بین مادربرد و پردازنده رد و بدل می‌شود.</p>
                 </div>
                 <div className="pw-concept-card">
                   <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🛤️</span>شیار بلند</span>
                   <h4>جای کارت گرافیک</h4>
+                  <PartPhotos items={['pcie']} />
                   <p>کارت گرافیک در این شیار بلند جا می‌گیرد. لبه‌ی کارت را در تصویر ببین. ردیف خط‌های طلایی روی آن با داخل شیار تماس پیدا می‌کند. از همین راه، اطلاعات تصویر به کارت می‌رسد.</p>
                 </div>
                 <div className="pw-concept-card">
                   <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🚦</span>تراشه</span>
                   <h4>راهنمای پیام‌ها</h4>
+                  <PartPhotos items={['chipset']} />
                   <p>این تراشه کمک می‌کند پیام وسایلی مثل ماوس به مقصد برسد. فرض کن پارسا هم‌زمان ماوس را تکان بدهد و یک عکس باز کند. هر خبر باید به جای خودش برسد. این تراشه بخشی از رفت‌وآمد پیام‌ها را اداره می‌کند.</p>
                   <MessageGame />
                 </div>
                 <div className="pw-concept-card">
                   <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🕰️</span>باتری</span>
                   <h4>باتری ساعت</h4>
+                  <PartPhotos items={['battery']} />
                   <p>این باتری گرد کمک می‌کند ساعت کامپیوتر در زمان خاموشی هم کار کند. ساعت برق خیلی کمی لازم دارد. وقتی کامپیوتر را دوباره روشن می‌کنی، به کمک همین باتری می‌داند صبح شده یا هنوز شب است.</p>
                 </div>
               </div>
@@ -1059,6 +1072,7 @@ export default function App() {
             <h2 className="pw-chapter-title">چه کسی دستور بازی را انجام می‌دهد؟</h2>
             <p className="pw-lead">فرض کن بازی می‌گوید «یک امتیاز به پارسا بده». قطعه‌ای که این دستور را انجام می‌دهد «پردازنده» نام دارد.</p>
             <p>پارسا در بازی پنج ستاره دارد. چهار ستاره‌ی دیگر پیدا می‌کند. سازنده‌ی بازی از قبل نوشته که هر ستاره به امتیاز اضافه شود. پردازنده آن دستور را دنبال می‌کند و جواب تازه، یعنی نُه، را نگه می‌دارد.</p>
+            <PartPhotos items={['cpu', 'cpuunder']} />
             <BunnyGame lesson="score" expanded />
 
             <ExpandableImage
@@ -1116,6 +1130,7 @@ export default function App() {
             <p className="pw-lead">وقتی پردازنده کار می‌کند، گرم می‌شود. کنارش یک پنکه‌ی کوچک هست که به آن «فن» می‌گوییم.</p>
             <p>لوله‌های مسی گرما را از پردازنده می‌گیرند و به پره‌های فلزی می‌رسانند. فن بین پره‌ها هوا می‌دمد تا خنک شوند.</p>
             <p>چرا به جای یک تکه فلز کلفت، این همه پره‌ی نازک می‌بینی؟ یک حوله‌ی خیس را تصور کن. وقتی آن را باز می‌کنی، هوای بیشتری به آن می‌رسد. پره‌ها هم سطح بیشتری جلوی هوا می‌گذارند. فن هوای گرم کنارشان را دور می‌کند و هوای خنک‌تر جایش را می‌گیرد.</p>
+            <PartPhotos items={['fan', 'heatsink', 'paste']} />
             <CoolingGame />
 
             <ExpandableImage
@@ -1178,6 +1193,7 @@ export default function App() {
             />
 
             <p>در آزمایش روی صفحه، یک برنامه‌ی دیگر باز کن. ببین روی میز رَم چقدر جا می‌گیرد. حالا برق را با دکمه‌ی داخل بازی قطع کن. میز خالی می‌شود، ولی چیزهایی که در قفسه‌ی اس‌اس‌دی ذخیره شده‌اند هنوز آنجا هستند.</p>
+            <PartPhotos items={['ram', 'ssd', 'drive']} />
             <MemoryRaceLab />
 
             <div className="pw-subsection">
@@ -1235,6 +1251,7 @@ export default function App() {
             <h2 className="pw-chapter-title">نقاش کوچک کامپیوتر</h2>
             <p className="pw-lead">از نزدیک به صفحه نگاه کن. هر تصویر از نقطه‌های ریز رنگی ساخته شده است. اسم هر نقطه «پیکسل» است. کارت گرافیک رنگ این نقطه‌ها را حساب می‌کند.</p>
             <p>روی کاغذ شطرنجی می‌توانی با چند خانه‌ی قرمز یک قلب بکشی. از دور، خانه‌ها کنار هم یک قلب دیده می‌شوند. صفحه‌ی کامپیوتر هم کلی خانه‌ی ریز دارد. برای اینکه آن قلب در بازی به سمت راست برود، رنگ خانه‌های قبلی و خانه‌های کناری عوض می‌شود.</p>
+            <PartPhotos items={['gpu', 'monitor', 'pixel']} />
             <BunnyGame lesson="pixels" />
 
             <ExpandableImage
@@ -1295,6 +1312,7 @@ export default function App() {
             <h2 className="pw-chapter-title">برق از کجا می‌آید؟</h2>
             <p className="pw-lead">قطعه‌ها برای کار کردن برق می‌خواهند. جعبه‌ای به نام «پاور» برق پریز را برایشان آماده می‌کند. سیم‌ها برق را به هر قطعه می‌رسانند.</p>
             <p>به ماشین اسباب‌بازی فکر کن که با دو باتری کوچک راه می‌افتد. وسایل مختلف به برق یکسان نیاز ندارند. قطعه‌های کامپیوتر هم هر کدام برق مناسبی می‌خواهند. پاور برق پریز را به چند اندازه‌ی مناسب تبدیل می‌کند. بعد هر قطعه از راه سیم خودش برق می‌گیرد.</p>
+            <PartPhotos items={['psu', 'transformer', 'capacitor']} />
             <BatteryCar />
 
             <ExpandableImage
@@ -1306,6 +1324,7 @@ export default function App() {
             <div className="pw-subsection">
               <h3>نگاهی به درون پاور</h3>
               <p>پاور واقعی را هرگز باز نکن. حتی وقتی از پریز جداست، داخلش می‌تواند برق خطرناک داشته باشد. در مدل روی صفحه می‌توانی با خیال راحت داخلش را ببینی.</p>
+              <PartPhotos items={['atx', 'eps', 'sata', 'extpower']} />
               <p>حالا در مدل مجازی، سیم پهن مادربرد را پیدا کن. یک سرش به پاور می‌رسد و سر دیگرش برق را به مادربرد می‌دهد. سیم نمایشگر کار دیگری دارد. خبر می‌برد که کدام تصویر روی صفحه دیده شود. پس وقتی سیمی می‌بینی، خوب است بپرسی «این یکی چه چیزی می‌رساند؟»</p>
 
               <HardwareActivity
@@ -1363,8 +1382,10 @@ export default function App() {
             <div className="pw-subsection">
               <h3>زیر دکمه‌ها چه خبر است؟</h3>
               <p>وقتی یک دکمه را می‌زنی، کیبورد پیامی می‌فرستد. از روی آن پیام، کامپیوتر می‌فهمد کدام دکمه را زده‌ای. مثلاً در برنامه‌ی نوشتن، با زدن یک کلید حرف «ب» روی صفحه می‌آید. همان کلید در یک بازی می‌تواند کوله‌پشتی خرگوش را باز کند. کیبورد همان خبر را می‌دهد و هر برنامه قانون خودش را دنبال می‌کند.</p>
+              <PartPhotos items={['keyboard', 'keyboardSwitch']} />
               <BunnyGame lesson="keys" />
               <p>زیر ماوس یک چشم کوچک هست. از میز پشت سر هم عکس می‌گیرد. از فرق بین عکس‌ها می‌فهمد دستت به کدام طرف رفته است. یک خال سیاه روی میز را تصور کن. وقتی ماوس به راست می‌رود، خال در عکس بعدی کمی به چپ افتاده است. ماوس با دیدن همین فرق‌های کوچک، حرکت دستت را گزارش می‌کند و نشانه روی صفحه جابه‌جا می‌شود.</p>
+              <PartPhotos items={['keyfront', 'mouse']} />
               <MouseGame />
 
               <ExpandableImage
@@ -1377,6 +1398,7 @@ export default function App() {
             {/* 9.2 Rear Ports Map + 3D Explorer + Interactive Wiring Mission */}
             <div className="pw-subsection">
               <h3>هر سیم کجا می‌رود؟</h3>
+              <PartPhotos items={['panel', 'usb', 'hdmi', 'dp', 'audio', 'ethernet']} />
               <p>در تصویر، سیم ماوس را با انگشت دنبال کن. سرِ سیم به کدام جای کیس رسیده است؟</p>
               <p>جایی که سر سیم داخلش می‌رود «درگاه» نام دارد. در بازی زیر، اول سیم نمایشگر را انتخاب کن. دنبال جایی روی کارت گرافیک بگرد که شکلش به سر سیم بخورد. بعد سیم ماوس را پیدا کن. این بار پیام از دست پارسا به کامپیوتر می‌رود.</p>
 
@@ -1412,6 +1434,7 @@ export default function App() {
             {/* 9.3 Where Sound Comes From + REAL Web Audio Synthesizer */}
             <div className="pw-subsection">
               <h3 id="parsa-sound-picture">صدا چطور به گوش تو می‌رسد؟</h3>
+              <PartPhotos items={['headphones', 'mic', 'speaker', 'dac']} />
               <p>داخل هدفون یک صفحه‌ی نازک هست. با رسیدن پیام برقی، این صفحه می‌لرزد. هوای کنارش هم می‌لرزد و تو صدا را می‌شنوی.</p>
               <p>دستت را آرام روی گلویت بگذار و بگو «آآآ». لرزش را حس می‌کنی؟ در هدفون هم چیزی باید بلرزد تا صدا درست شود. در بازی صدا، دو نت مختلف را امتحان کن. برای نت زیرتر، لرزش‌ها تندترند و شکل موج روی صفحه فشرده‌تر دیده می‌شود.</p>
 

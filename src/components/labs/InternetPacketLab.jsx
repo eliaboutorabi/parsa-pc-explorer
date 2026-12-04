@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { Globe, Send } from 'lucide-react';
+import PartPhotos from '../PartPhotos';
 import CenteredSelect from '../CenteredSelect';
 import { routeGroups } from '../../data/messageRoutes';
 import './messageRoutes.css';
@@ -220,6 +221,7 @@ function Trip({ route, message, setMessage }) {
           )}
         </div>
       )}
+      <PartPhotos items={route.photos} />
     </>
   );
 }

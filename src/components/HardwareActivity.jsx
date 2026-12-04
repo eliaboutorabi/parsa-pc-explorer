@@ -14,6 +14,7 @@ import {
   X,
   LocateFixed,
 } from 'lucide-react';
+import PartPhotos from './PartPhotos';
 import PCScene3D from './PCScene3D';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
@@ -483,6 +484,7 @@ export default function HardwareActivity({
           )}
         </div>
       </div>
+      {currentSubpart && <PartPhotos items={currentSubpart.photos} />}
     </div>
   );
 }

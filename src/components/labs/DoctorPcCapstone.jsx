@@ -7,11 +7,13 @@ import {
   RotateCcw,
   Activity,
 } from 'lucide-react';
+import PartPhotos from '../PartPhotos';
 import { MISSIONS } from '../../data/courseMeta';
 
 const CASES = [
   {
     id: 'case-black-screen',
+    photos: ['gpuports', 'hdmi'],
     code: 'پرونده ۰۱',
     title: 'فن‌ها می‌چرخند و چراغ‌ها روشن‌اند، ولی مانیتور کاملاً سیاه است!',
     symptom:
@@ -42,6 +44,7 @@ const CASES = [
   },
   {
     id: 'case-throttling',
+    photos: ['heatsink', 'fanplug'],
     code: 'پرونده ۰۲',
     title: 'بازی اول خیلی روان است، اما بعد از ۴ دقیقه به شدت کند و تیک‌دار می‌شود!',
     symptom:
@@ -72,6 +75,7 @@ const CASES = [
   },
   {
     id: 'case-unsaved',
+    photos: ['ram', 'ssd'],
     code: 'پرونده ۰۳',
     title: 'برقِ محله رفت! نقاشیِ نیمه‌کاره پرید، ولی فایل‌های دیروز سالم ماندند!',
     symptom:
@@ -101,6 +105,7 @@ const CASES = [
   },
   {
     id: 'case-no-sound',
+    photos: ['audio', 'panel'],
     code: 'پرونده ۰۴',
     title: 'صدای دوستانت در هدفون نمی‌آید، ولی آن‌ها صدای میکروفونِ تو را می‌شنوند!',
     symptom:
@@ -130,6 +135,7 @@ const CASES = [
   },
   {
     id: 'case-ping-spike',
+    photos: ['router', 'ethernet'],
     code: 'پرونده ۰۵',
     title: 'در بازیِ آنلاین شخصیتت مدام به عقب برمی‌گردد (پینگ ناگهان ۲۰۰ms شده)!',
     symptom:
@@ -160,6 +166,7 @@ const CASES = [
   },
   {
     id: 'case-mouse-surface',
+    photos: ['mouse'],
     code: 'پرونده ۰۶',
     title: 'نشانگرِ ماوس روی میزِ شیشه‌ایِ براق اصلاً تکان نمی‌خورد!',
     symptom:
@@ -244,6 +251,7 @@ export default function DoctorPcCapstone({
                 <h4>{c.title}</h4>
               </div>
               <p className="pw-case-symptom">{c.symptom}</p>
+              <PartPhotos items={c.photos} />
 
               <div className="pw-case-telemetry">
                 <div className="pw-case-tele-hdr">

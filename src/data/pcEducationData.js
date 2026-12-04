@@ -743,6 +743,7 @@ export const PC_PARTS = [
 
 export const SUBPART_DETAILS = {
   socket_pins: {
+    photos: ['socket'],
     id: 'socket_pins',
     parentPartId: 'motherboard',
     pinPos: [-0.092, 0.316, -0.055],
@@ -756,6 +757,7 @@ export const SUBPART_DETAILS = {
     funFact: 'هر کدام از این ۱۷۰۰ فنرِ طلایی از یک تارِ موی انسان ظریف‌ترند!'
   },
   socket_lever: {
+    photos: ['socket'],
     id: 'socket_lever',
     parentPartId: 'motherboard',
     pinPos: [-0.065, 0.314, -0.055],
@@ -769,6 +771,7 @@ export const SUBPART_DETAILS = {
     funFact: 'وقتی اهرم را باز می‌کنی، قابِ فلزی ۷۲ درجه به بالا می‌چرخد تا پردازنده آزاد شود.'
   },
   pch_chipset: {
+    photos: ['chipset'],
     id: 'pch_chipset',
     parentPartId: 'motherboard',
     pinPos: [-0.036, 0.218, -0.055],
@@ -782,6 +785,7 @@ export const SUBPART_DETAILS = {
     funFact: 'چیپ‌ست مثل پلیسِ راهنمایی است که ترافیکِ اطلاعات را قبل از رسیدن به CPU منظم می‌کند!'
   },
   cmos_battery: {
+    photos: ['battery'],
     id: 'cmos_battery',
     parentPartId: 'motherboard',
     pinPos: [-0.088, 0.205, -0.055],
@@ -795,6 +799,7 @@ export const SUBPART_DETAILS = {
     funFact: 'این باتریِ کوچک می‌تواند تا ۵ سال بدونِ برقِ شهر ساعتِ مادربرد را روشن نگه دارد!'
   },
   audio_chip: {
+    photos: ['dac', 'capacitor'],
     id: 'audio_chip',
     parentPartId: 'motherboard',
     pinPos: [-0.16, 0.21, -0.055],
@@ -808,6 +813,7 @@ export const SUBPART_DETAILS = {
     funFact: 'مدارِ صدا روی مادربرد با یک خطِ عایق از بقیهٔ بُرد جدا شده تا صدای بازی هیچ نویزی نداشته باشد!'
   },
   atx_24pin: {
+    photos: ['atx'],
     id: 'atx_24pin',
     parentPartId: 'motherboard',
     pinPos: [0.004, 0.344, -0.055],
@@ -821,6 +827,7 @@ export const SUBPART_DETAILS = {
     funFact: 'پینِ شماره ۱۶ در این سوکت همان سیمی است که با فشار دادنِ دکمهٔ پاورِ کیس، به پاور فرمانِ روشن شدن می‌دهد!'
   },
   cpu_ihs: {
+    photos: ['cpu'],
     id: 'cpu_ihs',
     parentPartId: 'cpu',
     pinPos: [-0.092, 0.32, -0.03],
@@ -834,6 +841,7 @@ export const SUBPART_DETAILS = {
     funFact: 'وقتی دکمهٔ «باز کردن لایه‌های درونی» را بزنی، این کلاهکِ نقره‌ای از بُردِ سبزِ زیرش جدا می‌شود!'
   },
   cpu_substrate: {
+    photos: ['cpuunder'],
     id: 'cpu_substrate',
     parentPartId: 'cpu',
     pinPos: [-0.092, 0.31, -0.04],
@@ -847,6 +855,7 @@ export const SUBPART_DETAILS = {
     funFact: 'در یک میلی‌متر مربع از تراشهٔ وسطِ این بُرد، ده‌ها میلیون ترانزیستور جا شده است!'
   },
   rear_usb_ports: {
+    photos: ['panel', 'usb'],
     id: 'rear_usb_ports',
     parentPartId: 'case',
     pinPos: [-0.175, 0.30, -0.055],
@@ -860,6 +869,7 @@ export const SUBPART_DETAILS = {
     funFact: 'کابلِ USB هم به ماوس و کیبورد برقِ ۵ ولت می‌دهد و همزمان هزار بار در ثانیه حرکتِ دستت را به مادربرد خبر می‌دهد!'
   },
   rear_gpu_ports: {
+    photos: ['gpuports', 'hdmi', 'dp'],
     id: 'rear_gpu_ports',
     parentPartId: 'case',
     pinPos: [-0.175, 0.20, -0.015],
@@ -873,6 +883,7 @@ export const SUBPART_DETAILS = {
     funFact: 'یک کابلِ DisplayPort می‌تواند در هر ثانیه میلیاردها بیت رنگ را به مانیتور بفرستد تا بازی با نرخ ۱۴۴ فریم بر ثانیه اجرا شود!'
   },
   rear_audio_jacks: {
+    photos: ['panel', 'audio'],
     id: 'rear_audio_jacks',
     parentPartId: 'case',
     pinPos: [-0.175, 0.235, -0.055],
@@ -886,6 +897,7 @@ export const SUBPART_DETAILS = {
     funFact: 'موجِ برقی که از فیشِ سبز بیرون می‌آید، آهنربا و صفحهٔ داخلِ هدفون را دقیقاً هم‌ریتم با آهنگِ بازی می‌لرزاند!'
   },
   rear_lan_port: {
+    photos: ['panel', 'ethernet'],
     id: 'rear_lan_port',
     parentPartId: 'case',
     pinPos: [-0.175, 0.26, -0.055],
@@ -899,6 +911,7 @@ export const SUBPART_DETAILS = {
     funFact: 'کابل می‌تواند اتصال رایانه تا روتر را پایدارتر کند. در بازی آنلاین، دوریِ سرور و شلوغیِ بقیه‌ی راه هم روی پینگ اثر دارند.'
   },
   rear_psu_plug: {
+    photos: ['extpower', 'psu'],
     id: 'rear_psu_plug',
     parentPartId: 'case',
     pinPos: [-0.175, 0.065, 0.01],
@@ -912,6 +925,7 @@ export const SUBPART_DETAILS = {
     funFact: 'حتی روی کلیدِ پاورِ کامپیوتر هم از الفبای صفر و یک (O و I) استفاده شده است!'
   },
   top_front_panel: {
+    photos: ['frontpanel'],
     id: 'top_front_panel',
     parentPartId: 'case',
     pinPos: [0.14, 0.425, 0.04],

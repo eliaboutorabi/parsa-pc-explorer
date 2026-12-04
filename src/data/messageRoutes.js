@@ -13,6 +13,7 @@ export const routeGroups = [
     routes: [
       {
         id: 'wifi',
+        photos: ['router'],
         name: 'وای‌فای خانه',
         scene: 'home',
         stops: [pc, router, friend],
@@ -21,6 +22,7 @@ export const routeGroups = [
       },
       {
         id: 'lan',
+        photos: ['ethernet', 'switch'],
         name: 'کابل شبکه (اترنت)',
         scene: 'wire',
         stops: [pc, ['🔀', 'سوئیچ مدرسه'], ['💻', 'رایانه‌ی دوست']],
@@ -29,6 +31,7 @@ export const routeGroups = [
       },
       {
         id: 'bluetooth',
+        photos: ['bluetooth'],
         name: 'بلوتوث',
         scene: 'home',
         stops: [phone, friend],
@@ -37,6 +40,7 @@ export const routeGroups = [
       },
       {
         id: 'nfc',
+        photos: ['nfc'],
         name: 'تماس نزدیک (NFC)',
         scene: 'home',
         stops: [['🏷️', 'برچسب'], phone],
@@ -45,6 +49,7 @@ export const routeGroups = [
       },
       {
         id: 'usb',
+        photos: ['usb'],
         name: 'کابل USB',
         scene: 'wire',
         stops: [phone, pc],
@@ -53,6 +58,7 @@ export const routeGroups = [
       },
       {
         id: 'infrared',
+        photos: ['infrared'],
         name: 'نور فروسرخ',
         scene: 'light',
         stops: [
@@ -64,6 +70,7 @@ export const routeGroups = [
       },
       {
         id: 'powerline',
+        photos: ['powerline'],
         name: 'شبکه روی سیم برق',
         scene: 'wire',
         stops: [pc, ['🔌', 'مبدل اتاق'], ['🔌', 'مبدل کنار روتر'], router],
@@ -72,6 +79,7 @@ export const routeGroups = [
       },
       {
         id: 'mesh',
+        photos: ['mesh'],
         name: 'شبکه‌ی مش',
         scene: 'home',
         stops: [phone, ['📶', 'گره اول'], ['📶', 'گره دوم'], friend],
@@ -86,6 +94,7 @@ export const routeGroups = [
     routes: [
       {
         id: 'mobile',
+        photos: ['simcard', 'tower'],
         name: 'سیم‌کارت (4G و 5G)',
         scene: 'radio',
         stops: [phone, ['📡', 'دکل موبایل'], ['🏢', 'شبکه‌ی اپراتور'], server],
@@ -94,6 +103,7 @@ export const routeGroups = [
       },
       {
         id: 'ftth',
+        photos: ['fiber'],
         name: 'فیبر تا خانه',
         scene: 'light',
         stops: [pc, ['🏠', 'دستگاه فیبر خانه'], provider, server],
@@ -102,6 +112,7 @@ export const routeGroups = [
       },
       {
         id: 'dsl',
+        photos: ['dsl'],
         name: 'سیم تلفن (DSL)',
         scene: 'wire',
         stops: [pc, ['📟', 'مودم DSL'], ['☎️', 'مرکز مخابرات'], server],
@@ -110,6 +121,7 @@ export const routeGroups = [
       },
       {
         id: 'coax',
+        photos: ['coax'],
         name: 'کابل تلویزیون',
         scene: 'wire',
         stops: [pc, ['📟', 'مودم کابلی'], provider, server],
@@ -118,6 +130,7 @@ export const routeGroups = [
       },
       {
         id: 'fixed',
+        photos: ['fixed'],
         name: 'آنتن ثابت خانه',
         scene: 'radio',
         stops: [pc, ['🏠', 'آنتن روی بام'], ['📡', 'آنتن شرکت'], server],
@@ -126,6 +139,7 @@ export const routeGroups = [
       },
       {
         id: 'satellite',
+        photos: ['dish', 'satellite'],
         name: 'اینترنت ماهواره‌ای',
         scene: 'space',
         stops: [['📡', 'آنتن کاربر'], ['🛰️', 'ماهواره'], ['📡', 'ایستگاه زمینی'], server],
@@ -140,6 +154,7 @@ export const routeGroups = [
     routes: [
       {
         id: 'land',
+        photos: ['fiber'],
         name: 'فیبر زمینی',
         scene: 'land',
         stops: [
@@ -152,6 +167,7 @@ export const routeGroups = [
       },
       {
         id: 'subsea',
+        photos: ['subsea'],
         name: 'کابل زیردریایی',
         scene: 'sea',
         stops: [
@@ -164,6 +180,7 @@ export const routeGroups = [
       },
       {
         id: 'microwave',
+        photos: ['microwave'],
         name: 'رادیو بین دکل‌ها',
         scene: 'radio',
         stops: [
@@ -176,6 +193,7 @@ export const routeGroups = [
       },
       {
         id: 'laser',
+        photos: ['laser'],
         name: 'نور در هوای آزاد',
         scene: 'light',
         stops: [
@@ -187,6 +205,7 @@ export const routeGroups = [
       },
       {
         id: 'mixed',
+        photos: ['router', 'subsea', 'server'],
         name: 'چند راه در یک سفر',
         scene: 'mixed',
         stops: [

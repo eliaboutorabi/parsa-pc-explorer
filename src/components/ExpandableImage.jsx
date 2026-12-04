@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useId } from 'react';
+import React, { useRef, useEffect, useId, useState } from 'react';
 import { Maximize2, X } from 'lucide-react';
 
 /**
@@ -10,6 +10,8 @@ export default function ExpandableImage({
   src,
   alt,
   caption = '',
+  label,
+  credit,
   eager = false,
   hero = false,
   width = 1376,
@@ -17,6 +19,7 @@ export default function ExpandableImage({
 }) {
   const dialogRef = useRef(null);
   const titleId = useId();
+  const [opened, setOpened] = useState(false);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -54,6 +57,7 @@ export default function ExpandableImage({
   const openLightbox = () => {
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) {
+      setOpened(true);
       dialog.showModal();
     }
   };
@@ -81,7 +85,12 @@ export default function ExpandableImage({
         </span>
       </button>
 
-      {caption && <figcaption className="pw-figure-caption">{caption}</figcaption>}
+      {caption && (
+        <figcaption className="pw-figure-caption">
+          {label && <strong>{label}</strong>}
+          {caption}
+        </figcaption>
+      )}
 
       <dialog
         ref={dialogRef}
@@ -106,8 +115,15 @@ export default function ExpandableImage({
             </form>
           </div>
           <div className="pw-lightbox-body">
-            <img src={src} alt={alt} className="pw-lightbox-img" />
+            {opened && <img src={src} alt={alt} className="pw-lightbox-img" />}
             {caption && <p className="pw-lightbox-caption">{caption}</p>}
+            {credit && (
+              <details className="pw-photo-credit">
+                <summary>درباره‌ی این عکس</summary>
+                <div dir="auto"><a href={credit.url}>{credit.title}</a> · <bdi>{credit.author}</bdi></div>
+                <div>نسخه‌ی کوچک‌شده برای کتاب · <a href={credit.licenseUrl || credit.url}><bdi>{credit.license}</bdi></a></div>
+              </details>
+            )}
           </div>
         </div>
       </dialog>

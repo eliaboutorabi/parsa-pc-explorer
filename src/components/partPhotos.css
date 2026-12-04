@@ -1,0 +1,38 @@
+.part-photos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
+  gap: 12px;
+  margin-block: 14px 22px;
+}
+.part-photos .pw-figure {
+  width: 100%;
+  max-width: 400px;
+  margin: 0;
+  justify-self: center;
+}
+.part-photos .pw-figure-trigger {
+  aspect-ratio: 3 / 2;
+  background: var(--color-surface);
+  box-shadow: none;
+}
+.part-photos .pw-figure-img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.part-photos .pw-figure-caption {
+  margin-block-start: 6px;
+  color: var(--color-text-secondary);
+}
+.part-photos .pw-figure-caption strong {
+  display: block;
+  color: var(--color-text);
+}
+.pw-photo-credit {
+  margin-block-start: 12px;
+  font-size: .78rem;
+  overflow-wrap: anywhere;
+  color: var(--color-text);
+}
+.pw-photo-credit summary { cursor: pointer; }
+.pw-photo-credit a { color: inherit; }
