@@ -598,7 +598,9 @@ export const PC_PARTS = [
     actionLabel: 'دیدنِ پروازِ اطلاعات از SSD به رم ⚡',
     views: [
       { id: 'front', label: 'برچسب', pos: [-0.28, 0.59, 0.10], target: [0, 0.23, 0] },
-      { id: 'back', label: 'پشت و پیچ‌ها', pos: [0.07, 0.105, -0.40], target: [0, 0.23, 0] },
+      { id: 'back', label: 'زیر قاب', modelRotation: [-0.50, 0.08, 0.04], pos: [0.085, 0.327, 0.401], target: [0, 0.213, 0],
+        hint: 'چهار سوراخ برای پیچ زیر قاب هست. پیچ‌های کنار قاب را هم می‌توانی باز کنی.',
+        pins: [{ mesh: 'SSD_Underside_M3_Mounts', point: [0.03261, -0.03581, 0.00366], label: 'جای پیچ' }] },
       { id: 'side', label: 'جای دو کابل', photos: ['ssd-connectors'], pos: [-0.009, 0.291, 0.279], target: [0.001, 0.195, 0.095],
         pins: [{ mesh: 'SSD_SATA_GoldPins_22x', point: [0.12425, 0.28850, -0.06305], label: 'داده' }, { mesh: 'SSD_SATA_GoldPins_22x', point: [0.10144, 0.28850, -0.06305], label: 'برق' }] },
       { id: 'inCase', label: 'داخل کیس', pos: [0.19, 0.34, -0.43], target: [0.10, 0.32, -0.06] }
