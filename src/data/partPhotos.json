@@ -1029,5 +1029,17 @@
     "license": "FAL",
     "licenseUrl": "http://artlibre.org/licence/lal/en",
     "large": "eps-board-header-large.webp"
+  },
+  "psu-board": {
+    "name": "داخل یک پاور واقعی",
+    "caption": "قوطی‌های آبی کنار حرف B خازن‌اند. کنار حرف C ترانسِ زرد را می‌بینی. در مدل هم دنبال همین دو شکل بگرد.",
+    "width": 720,
+    "height": 707,
+    "large": "psu-board-large.webp",
+    "title": "ATX power supply interior.jpg",
+    "author": "Alan Liefting",
+    "url": "https://commons.wikimedia.org/wiki/File:ATX_power_supply_interior.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
   }
 }

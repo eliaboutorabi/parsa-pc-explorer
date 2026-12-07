@@ -115,7 +115,8 @@ export default function HardwareActivity({
   const isBoardDetail = currentSubpart?.parentPartId === 'motherboard';
   const beneathModel = isPortDetail || isBoardDetail || currentSubpart?.parentPartId === 'cpu';
   const fanHasLights = selectedPartId === 'cpu_cooler' || selectedPartId === 'case_fans';
-  const inspectingFan = fanHasLights || ['gpu', 'psu'].includes(selectedPartId);
+  const psuFanVisible = selectedPartId === 'psu' && !customCamera?.hideMeshes?.includes('PSU_Internal_120mm_Fan');
+  const inspectingFan = fanHasLights || selectedPartId === 'gpu' || psuFanVisible;
   const inspectingPart = partsTable && viewMode !== 'grid' && currentPart;
 
   const handleReset = () => {
