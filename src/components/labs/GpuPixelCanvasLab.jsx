@@ -7,6 +7,7 @@ import './learningLabs.css';
 import './graphicsLab.css';
 
 const fa = (number) => number.toLocaleString('fa');
+const percent = new Intl.NumberFormat('fa-IR', { style: 'percent', maximumFractionDigits: 1 });
 const tabs = [
   {
     id: 'rgb', label: 'ترکیب سه نور', Icon: Palette,
@@ -35,9 +36,11 @@ const presets = [
 function ColorMixer({ values, setValues }) {
   const selected = presets.find(preset => preset.values.every((v, i) => v === values[i]));
   const hex = '#' + values.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
+  const litChannels = channels.filter((_, i) => values[i] > 0);
+  const colorName = !litChannels.length ? 'سیاه' : selected?.name || (litChannels.length === 1 ? litChannels[0] : 'رنگ دلخواه');
   return (
     <div className="pw-lab-body">
-      <p className="pw-lab-intro">به سه چراغ از نزدیک نگاه کن. با کم و زیاد کردن نور هر چراغ، رنگ خانه‌ی کناری عوض می‌شود. «زرد» را بزن. کدام چراغ خاموش شد؟</p>
+      <p className="pw-lab-intro">«زرد» را بزن و سه چراغ را ببین. کدام چراغ روی صفر درصد است؟ حدس بزن اگر نور سبز را کم کنی، زرد به کدام رنگ نزدیک می‌شود. حالا امتحان کن.</p>
       <div className="graphics-mixer">
         <div className="graphics-lights">
           <figure><div className="pw-subpixel-lens" dir="ltr">
@@ -47,7 +50,7 @@ function ColorMixer({ values, setValues }) {
             </div>)}
           </div><figcaption>سه چراغ از نزدیک</figcaption></figure>
           <figure><div className="pw-rgb-swatch" style={{backgroundColor: hex}}>
-            <span>{selected?.name === 'خاموش' ? 'سیاه' : selected?.name || 'رنگ دلخواه'}</span>
+            <span>{colorName}</span>
           </div><figcaption>رنگی که می‌بینی</figcaption></figure>
         </div>
         <div className="graphics-sliders">
@@ -55,8 +58,9 @@ function ColorMixer({ values, setValues }) {
             <label key={label} className="graphics-channel">
               <span><i aria-hidden="true" />{label}</span>
               <input className="pw-range" type="range" min="0" max="255" value={values[i]} aria-label={'شدت نور ' + label}
+                aria-valuetext={percent.format(values[i] / 255) + '، کد ' + fa(values[i]) + ' از ۲۵۵'}
                 onChange={e => setValues(values.map((v,j) => i === j ? Number(e.target.value) : v))} />
-              <output>{fa(values[i])}</output>
+              <output>{percent.format(values[i] / 255)}</output>
             </label>
           ))}
           <div className="pw-rgb-presets">
@@ -65,7 +69,7 @@ function ColorMixer({ values, setValues }) {
         </div>
       </div>
       <details className="graphics-code"><summary>صفر و یکِ این رنگ را ببین</summary>
-        <p>در این بازی شدت هر نور را با هشت رقم صفر و یک می‌نویسیم. صفر یعنی چراغ خاموش است. ۲۵۵ یعنی چراغ تا آخر روشن است.</p>
+        <p>درصدِ کنار هر لغزنده نشان می‌دهد چقدر بالا رفته است. کامپیوتر همین تنظیم را با یک عدد از ۰ تا ۲۵۵ می‌نویسد. عدد ۰ یعنی خاموش و ۲۵۵ یعنی بالاترین تنظیم. زیر هر عدد، کد هشت‌رقمی‌اش را ببین.</p>
         <div className="graphics-bits">
           {values.map((v, i) => <div key={channels[i]}>
             <strong>{channels[i]} · {fa(v)}</strong>
