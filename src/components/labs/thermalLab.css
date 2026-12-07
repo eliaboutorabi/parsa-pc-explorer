@@ -73,3 +73,8 @@
 .thermal-intake[aria-pressed="true"] { color: var(--color-challenge-text); border-color: var(--color-challenge-border); background: var(--color-challenge-bg); }
 @media (prefers-reduced-motion: reduce) { .thermal-case :is(.moving, .case-flow) { animation: none; } }
 .thermal-case-labels { fill: var(--color-text-secondary); font: 700 12px var(--font-sans); }
+.thermal-hint { padding: .6rem .8rem; border-inline-start: 3px solid var(--color-challenge-border); background: var(--color-challenge-bg); border-radius: .4rem; }
+.thermal-hint > strong { color: var(--color-challenge-text); font-size: .88rem; }
+.thermal-lab .thermal-hint > p { margin: .2rem 0 0; font-size: .88rem; line-height: 1.85; }
+.thermal-hint[data-solved="true"] { border-color: var(--color-primary); background: var(--color-primary-dim); }
+.thermal-hint[data-solved="true"] > strong { color: var(--color-primary); }

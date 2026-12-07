@@ -37,6 +37,18 @@ function roomNoise(speed, fans) {
   return Math.round(10 * Math.log10(background + cooler + caseNoise));
 }
 
+function rescueHint({ workloadId, blocked, paste, noise, fans, target, degrees }) {
+  if (workloadId !== 'heavy') return 'آیا پردازنده موقع بازی هم خنک می‌ماند؟ دوباره «بازی سنگین» را انتخاب کن تا امتحان کنیم.';
+  if (blocked) return 'به جلوی کیس نگاه کن. جلوی فن‌ها پوشیده است. دریچه‌ی هوا را باز کن و ببین پیکان‌های باد چه تغییری می‌کنند.';
+  if (!paste) return 'بین پردازنده و پایه‌ی فلزی کمی هوا مانده است. خمیر را بگذار تا گرما راحت‌تر به پایه برسد.';
+  if (noise > 42) return 'صدای فن‌ها از ۴۲ دسی‌بل بیشتر است. فن پردازنده را کمی آهسته‌تر کن و دوباره صداسنج را ببین.';
+  if (Math.round(target) > 68) return fans < 3
+    ? 'با این تنظیم، پردازنده موقع بازی خنک نمی‌ماند. یک فن کیس دیگر روشن کن و ببین دما به کدام سمت می‌رود.'
+    : 'هر سه فن کیس روشن‌اند. این بار سرعت فنِ خودِ پردازنده را کمی بیشتر کن و دما و صدا را ببین.';
+  if (degrees > 68) return 'تنظیمت مناسب است! چند لحظه به خط دما نگاه کن. پردازنده آرام‌آرام خنک می‌شود.';
+  return 'بازی سنگین هنوز اجرا می‌شود. پردازنده خنک مانده و صداسنج هم ۴۲ دسی‌بل یا کمتر را نشان می‌دهد.';
+}
+
 const initialTemp = operatingTemperature(65, 55, 3, true);
 
 function CoolerDiagram({ speed, paste, temp, running, step, onStep }) {
@@ -167,7 +179,7 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
     [workloadId === 'heavy', 'بازی سنگین'],
     [paste, 'خمیر حرارتی'],
     [!blocked, 'دریچه‌ی باز'],
-    [coolEnough, 'دما تا ۶۸ درجه'],
+    [coolEnough, 'دمای پایدار تا ۶۸ درجه'],
     [noise <= 42, 'صدا تا ۴۲ دسی‌بل'],
   ];
 
@@ -269,14 +281,14 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
       </div>
       <div className="pw-lab-body">
         <div className={`pw-mission-box ${challenge === 'won' ? 'is-solved' : ''}`} id="mission-thermal-rescue">
-          <div className="pw-mission-head" role="status">
+          <div className="pw-mission-head">
             {challenge === 'won' ? <CheckCircle2 size={18} aria-hidden="true" /> : <Puzzle size={18} aria-hidden="true" />}
             <strong>{challenge === 'won' ? 'چالش خنک‌کردن حل شد!' : running ? 'چالش ۹۹ درجه شروع شد' : 'چالش خنک‌کردن بازی'}</strong>
           </div>
-          <p>{challenge === 'won' ? 'تنظیمی پیدا کردی که بازی سنگین را خنک و کم‌صدا نگه می‌دارد.' :
-            running ? 'راه هوای جلو را باز کن، خمیر را بگذار و فن‌ها را تنظیم کن. چند لحظه صبر کن تا دما پایین بیاید و نشانه‌ها تیک بخورند.' :
+          <p>{challenge === 'won' ? 'توانستی موقع بازی سنگین، پردازنده را خنک و فن‌ها را کم‌صدا نگه داری.' :
+            running ? 'بازی سنگین را روشن نگه دار. با تنظیم راه هوا، خمیر و فن‌ها کاری کن که دما از ۶۸ درجه و صدا از ۴۲ دسی‌بل بالاتر نرود.' :
             missionSolved ? 'این چالش را قبلاً حل کرده‌ای. دوباره هم می‌توانی از ۹۹ درجه شروع کنی.' :
-            'از ۹۹ درجه شروع کن. ببین می‌توانی بازی سنگین را هم خنک نگه داری و هم کم‌صدا.'}</p>
+            'پردازنده وسط بازی سنگین به ۹۹ درجه رسیده است. چطور خنکش می‌کنی که فن‌ها هم خیلی صدا نکنند؟'}</p>
           {(running || challenge === 'won') && <div className="thermal-goals" aria-label="هدف‌های چالش">
             {goals.map(([met, title]) =>
               <span key={title} data-met={met}><span className="sr-only">{met ? 'رسیدی به ' : 'هنوز نرسیدی به '}</span>{title}</span>)}
@@ -338,6 +350,10 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
             <button type="button" className={`pw-toggle-row ${paste ? 'is-on' : 'is-off'}`} aria-pressed={paste} onClick={() => editSetting(setPaste, !paste, 'cooler', 1)}>
               <span>خمیر بین پردازنده و خنک‌کننده</span><strong>{paste ? 'هست' : 'نیست'}</strong>
             </button>
+            {challenge !== 'idle' && <aside className="thermal-hint" data-solved={challenge === 'won'}>
+              <strong>{running ? 'سرنخ چالش' : 'چالش را حل کردی!'}</strong>
+              <p role="status">{rescueHint({ workloadId, blocked, paste, noise, fans, target, degrees })}</p>
+            </aside>}
             <TemperatureChart history={history} note={note} onNote={setNote} />
           </div>
         </div>
