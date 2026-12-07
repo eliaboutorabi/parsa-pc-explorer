@@ -1381,8 +1381,6 @@ export default function App() {
                 subtitle="دو سر هر سیم را پیدا کن."
                 initialViewMode="isolated"
                 initialPartId="cables"
-                showSubExplodeToggle={true}
-                subExplodeLabel="جدا کردنِ سرسوکت‌های کابل‌ها"
                 showPartViews={true}
                 theme={theme}
               />

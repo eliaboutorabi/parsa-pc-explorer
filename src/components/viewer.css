@@ -85,6 +85,9 @@
   overflow: hidden;
   background: radial-gradient(ellipse at 52% 42%, #3a4148 0%, #232930 55%, #15191d 100%);
 }
+:root:not(.light) .viewer-canvas[data-cable-inspection] {
+  background: radial-gradient(ellipse at 50% 52%, #667483, #424e5b 62%, #28323e);
+}
 :root.light .tv-canvas-wrap.viewer-canvas {
   background: radial-gradient(ellipse at 52% 42%, #fafaf8 0%, #e1e6ea 63%, #c6cfd6 100%);
 }

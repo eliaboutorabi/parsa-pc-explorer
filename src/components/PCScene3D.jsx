@@ -15,7 +15,7 @@ import ViewerLoading from './ViewerLoading';
 import { partName } from './PartReference';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
-const MODEL_FILE = './parsa_gaming_pc.glb?v=9';
+const MODEL_FILE = './parsa_gaming_pc.glb?v=10';
 const LIGHTING_FILE = './environments/potsdamer-platz.hdr';
 
 export function clearFailedAsset(error) {
@@ -523,25 +523,30 @@ function PCModel({
   // Clone scene per mount so multiple inline chapter stages can coexist cleanly
   const scene = useMemo(() => rawScene.clone(true), [rawScene]);
 
-  const focusSurface = useMemo(() => {
-    if (!inspection?.focusMesh) return null;
-    const mesh = scene.getObjectByName(inspection.focusMesh);
-    if (!mesh) return null;
-    const center = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
-    return { mesh, center: mesh.worldToLocal(center) };
-  }, [scene, inspection?.focusMesh]);
+  const locationPins = useMemo(() => {
+    if (viewMode === 'inCase' && selectedPartId) return [{ label: partName(selectedPartId) }];
+    return (inspection?.pins ?? []).flatMap(pin => {
+      const mesh = scene.getObjectByName(pin.mesh);
+      if (!mesh) return [];
+      const center = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
+      return [{ label: pin.label, mesh, center: mesh.worldToLocal(center) }];
+    });
+  }, [scene, inspection?.pins, viewMode, selectedPartId]);
 
   useLayoutEffect(() => {
-    const hidden = (inspection?.hideMeshes ?? [])
-      .map(name => scene.getObjectByName(name))
-      .filter(node => node?.visible);
-    hidden.forEach(node => { node.visible = false; });
-    return () => hidden.forEach(node => { node.visible = true; });
-  }, [scene, inspection?.hideMeshes]);
+    const hidden = (inspection?.hideMeshes ?? []).map(name => scene.getObjectByName(name));
+    if (inspection?.cablePrefix) {
+      const wires = scene.getObjectByName(PART_BY_ID.cables.groupName);
+      hidden.push(...wires.children.filter(node => !node.name.startsWith(inspection.cablePrefix)));
+    }
+    const visible = hidden.filter(node => node?.visible);
+    visible.forEach(node => { node.visible = false; });
+    return () => visible.forEach(node => { node.visible = true; });
+  }, [scene, inspection?.hideMeshes, inspection?.cablePrefix]);
 
   const startupFrames = useRef(0);
   const topGroupsRef = useRef({});
-  const locationPinRef = useRef(null);
+  const locationPinRefs = useRef([]);
   const subNodesRef = useRef([]);
   const fanBladesRef = useRef([]);
   const gpuFansRef = useRef([]);
@@ -1034,13 +1039,13 @@ function PCModel({
         grp.scale.lerp(grp.userData.restScale, moveStep);
       }
 
-      if (isSelected && locationPinRef.current) {
-        const anchor = locationPinRef.current.position;
-        if (focusSurface) {
-          focusSurface.mesh.localToWorld(anchor.copy(focusSurface.center));
-        } else {
-          grp.localToWorld(anchor.copy(grp.userData.locationPoint));
-        }
+      if (isSelected) {
+        locationPins.forEach((pin, index) => {
+          const anchor = locationPinRefs.current[index]?.position;
+          if (!anchor) return;
+          if (pin.mesh) pin.mesh.localToWorld(anchor.copy(pin.center));
+          else grp.localToWorld(anchor.copy(grp.userData.locationPoint));
+        });
       }
     });
   });
@@ -1067,15 +1072,15 @@ function PCModel({
       <primitive object={scene} />
 
       {/* Pin the label to its physical surface throughout camera and model movement. */}
-      {(viewMode === 'inCase' || focusSurface) && activePartMeta && (
-        <group ref={locationPinRef}>
+      {activePartMeta && locationPins.map((pin, index) => (
+        <group key={pin.label} ref={node => { locationPinRefs.current[index] = node; }}>
           <Html zIndexRange={[30, 0]} pointerEvents="none">
             <div className="tv-location-marker" style={{ '--pin-color': activePartMeta.tone }}>
-              <span className="tv-incase-pin">{focusSurface ? inspection.focusLabel : partName(activePartMeta.id)}</span>
+              <span className="tv-incase-pin">{pin.label}</span>
             </div>
           </Html>
         </group>
-      )}
+      ))}
 
       {/* 3D Part Labels in Knolling Grid Mode */}
       {viewMode === 'grid' &&
@@ -1243,6 +1248,7 @@ export default function PCScene3D({
     <div
       ref={viewportRef}
       className="tv-canvas-wrap viewer-canvas"
+      data-cable-inspection={viewMode === 'isolated' && selectedPartId === 'cables' ? '' : undefined}
       dir="ltr"
       role="group"
       aria-label="نمای سه‌بعدی"
@@ -1331,7 +1337,7 @@ export default function PCScene3D({
           onChange={updateGlass}
           enableDamping
           dampingFactor={0.07}
-          minDistance={0.11}
+          minDistance={viewMode === 'isolated' ? customCamera?.minZoomDistance ?? 0.11 : 0.11}
           maxDistance={2.8}
           maxPolarAngle={Math.PI / 2 + 0.35}
           onStart={() => {

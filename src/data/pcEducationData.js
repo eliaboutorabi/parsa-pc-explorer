@@ -527,7 +527,7 @@ export const PC_PARTS = [
     views: [
       { id: 'front', label: 'دو فن', pos: [-0.025, 0.20, -0.45], target: [0, 0.23, 0] },
       { id: 'back', label: 'پشت کارت', pos: [0.025, 0.35, 0.46], target: [0, 0.23, 0] },
-      { id: 'side', label: 'درگاه‌های تصویر', focusMesh: 'GPU_RearPort_HDMI1_D_Shell', focusLabel: 'HDMI', pos: [-0.45, 0.24, 0.008], target: [-0.146, 0.217, 0.018] },
+      { id: 'side', label: 'درگاه‌های تصویر', pins: [{ mesh: 'GPU_RearPort_HDMI1_D_Shell', label: 'HDMI' }], pos: [-0.45, 0.24, 0.008], target: [-0.146, 0.217, 0.018] },
       { id: 'layers', label: 'لایه‌های جدا', pos: [0.36, 0.91, -0.41], target: [0, 0.20, -0.065] },
       { id: 'inCase', label: 'داخل کیس', pos: [0.36, 0.25, 0.50], target: [-0.04, 0.21, 0.0] }
     ],
@@ -623,9 +623,9 @@ export const PC_PARTS = [
     actionLabel: 'دیدنِ جریانِ انرژی از پاور به قطعات ⚡',
     views: [
       { id: 'front', label: 'بدنهٔ پاور', pos: [0.13, 0.29, 0.43], target: [0, 0.19, 0] },
-      { id: 'back', label: 'کلید و ورودی برق', focusMesh: 'PSU_Switch_IO_Markings', focusLabel: 'کلید', pos: [-0.40, 0.22, 0.17], target: [-0.08, 0.19, 0.048] },
+      { id: 'back', label: 'کلید و ورودی برق', pins: [{ mesh: 'PSU_Switch_IO_Markings', label: 'کلید' }], pos: [-0.40, 0.22, 0.17], target: [-0.08, 0.19, 0.048] },
       { id: 'side', label: 'فن پاور', hideMeshes: ['PSU_ASRock_PRO850B_Chassis', 'PSU_Front_Cable_Exit_Grommet'], pos: [0.06, 0.53, 0.19], target: [0, 0.21, 0] },
-      { id: 'layers', label: 'لایه‌های جدا', focusMesh: 'PSU_Internal_120mm_Fan', focusLabel: 'فن', pos: [0.39, 0.44, 0.67], target: [-0.04, 0.25, 0] },
+      { id: 'layers', label: 'لایه‌های جدا', pins: [{ mesh: 'PSU_Internal_120mm_Fan', label: 'فن' }], pos: [0.39, 0.44, 0.67], target: [-0.04, 0.25, 0] },
       { id: 'inCase', label: 'داخل کیس', pos: [0.36, 0.20, 0.52], target: [-0.08, 0.08, 0.01] }
     ],
     history: {
@@ -719,10 +719,41 @@ export const PC_PARTS = [
     actionType: 'toggleCables',
     actionLabel: 'کشیدنِ سوکت‌ها از جا (مشاهدهٔ پین‌ها) 🔌',
     views: [
-      { id: 'front', label: 'نمای شبکهٔ کابل‌ها از روبرو', pos: [0.16, 0.25, 0.44], target: [0, 0.22, 0] },
-      { id: 'back', label: 'نمای مدیریتِ کابل‌ها از پشت', pos: [-0.18, 0.25, -0.44], target: [0, 0.22, 0] },
-      { id: 'side', label: 'نمای سوکت‌های ۲۴ پین و ۸ پین', pos: [0.38, 0.26, 0.18], target: [0, 0.22, 0] },
-      { id: 'inCase', label: 'جایِ کابل‌ها داخلِ کیس (نمای پرتو ایکس)', pos: [0.38, 0.28, 0.52], target: [0.0, 0.24, -0.04] }
+      { id: 'front', label: 'همهٔ سیم‌ها', pos: [0.15, 0.30, 0.77], target: [0, 0.23, 0] },
+      {
+        id: 'back', label: 'برق مادربرد', cablePrefix: 'Cable_ATX_24Pin_',
+        hint: 'سرِ پهن کابل دو ردیف دوازده‌تایی دارد. این سر به مادربرد وصل می‌شود.',
+        pos: [-0.038, 0.365, -0.134], target: [-0.002, 0.346, -0.027]
+      },
+      {
+        id: 'side', label: 'برق پردازنده', cablePrefix: 'Cable_EPS_8Pin_CPU_',
+        hint: 'دو سرِ چهارپین کنار هم جا می‌گیرند. این کابل کنار پردازنده به مادربرد وصل می‌شود.',
+        pos: [-0.13, 0.409, -0.036], target: [-0.108, 0.393, 0.020], minZoomDistance: 0.035
+      },
+      {
+        id: 'gpuPower', label: 'برق گرافیک', cablePrefix: 'Cable_PCIe_',
+        hint: 'این سرِ کابل یک بخش شش‌پین و یک بخش دوپین دارد. کنار هم برق کارت گرافیک را می‌رسانند.',
+        pos: [-0.030, 0.241, 0.014], target: [-0.007, 0.227, 0.072], minZoomDistance: 0.035
+      },
+      {
+        id: 'ssdPower', label: 'برق و دادهٔ SSD', cablePrefix: 'Cable_SATA_',
+        hint: 'سرِ پهن برق می‌رساند. سرِ باریک داده می‌برد. به خمِ کوچک داخل هر سر نگاه کن.',
+        pins: [
+          { mesh: 'Cable_SATA_Power_SSD_Plug', label: 'برق' },
+          { mesh: 'Cable_SATA_Data_SSD_Plug', label: 'داده' }
+        ],
+        pos: [0.102, 0.353, -0.047], target: [0.090, 0.287, -0.080], minZoomDistance: 0.035
+      },
+      {
+        id: 'sata', label: 'مسیر داده', cablePrefix: 'Cable_SATA_Data_',
+        hint: 'داده از این سیم بین مادربرد و SSD می‌گذرد. سیم برق SSD جداست.',
+        pins: [
+          { mesh: 'Cable_SATA_Data_SSD_Plug', label: 'سرِ SSD' },
+          { mesh: 'Cable_SATA_Data_MB_Plug', label: 'سرِ مادربرد' }
+        ],
+        pos: [0.16, 0.377, 0.126], target: [0.039, 0.275, -0.056]
+      },
+      { id: 'inCase', label: 'داخل کیس', pos: [0.38, 0.28, 0.52], target: [0.0, 0.24, -0.04] }
     ],
     history: {
       thenYear: '۱۹۹۰ میلادی',

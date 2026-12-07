@@ -75,7 +75,7 @@ export default function HardwareActivity({
   const [resetView, setResetView] = useState(0);
   const [activeViewIdx, setActiveViewIdx] = useState(0);
   const defaultCamera = initialCamera ?? (
-    ['cpu_cooler', 'ram', 'ssd', 'gpu', 'psu'].includes(initialPartId) && initialViewMode === 'isolated'
+    ['cpu_cooler', 'ram', 'ssd', 'gpu', 'psu', 'cables'].includes(initialPartId) && initialViewMode === 'isolated'
       ? PC_PARTS.find(part => part.id === initialPartId)?.views?.[0]
       : null
   );
@@ -107,7 +107,7 @@ export default function HardwareActivity({
 
   const currentPart = PC_PARTS.find((p) => p.id === selectedPartId) || null;
   const hasLayersView = currentPart?.views?.some(view => view.id === 'layers');
-  const showLayerButton = showSubExplodeToggle && !hasLayersView;
+  const showLayerButton = showSubExplodeToggle && !hasLayersView && currentPart?.id !== 'cables';
   const currentSubpart = selectedSubpartId
     ? SUBPART_DETAILS[selectedSubpartId]
     : null;
@@ -227,6 +227,8 @@ export default function HardwareActivity({
   let viewHint = 'برای چرخاندن، مدل را بکش.';
   if (viewMode === 'inCase') {
     viewHint = selectedPartId === 'cpu' ? 'خنک‌کننده پنهان شده تا پردازنده را ببینی.' : 'بقیهٔ قطعه‌ها شفاف شده‌اند.';
+  } else if (viewMode === 'isolated' && currentPart?.views?.[activeViewIdx]?.hint) {
+    viewHint = currentPart.views[activeViewIdx].hint;
   } else if (viewMode === 'isolated' && currentPart?.views?.[activeViewIdx]?.id === 'side') {
     if (selectedPartId === 'psu') viewHint = 'قاب مدل کنار رفته تا بتوانی فن را ببینی.';
     if (selectedPartId === 'gpu') viewHint = 'سه درگاه دیسپلی‌پورت و یک درگاه HDMI برای وصل کردن نمایشگر اینجاست.';
@@ -425,7 +427,7 @@ export default function HardwareActivity({
                           {v.id === 'inCase' && (
                             <LocateFixed size={12} aria-hidden="true" />
                           )}
-                          <span>{partsTable || inspectingFan || ['ram', 'ssd', 'gpu', 'psu'].includes(selectedPartId)
+                          <span>{partsTable || inspectingFan || ['ram', 'ssd', 'gpu', 'psu', 'cables'].includes(selectedPartId)
                             ? (v.id === 'inCase' && currentPart.id !== 'case' ? 'داخل کیس' : v.label.replace(/^نمای[ ِ]+/u, '').split(' (')[0])
                             : `${idx + 1}. ${v.label}`}</span>
                         </button>
