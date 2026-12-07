@@ -784,15 +784,16 @@
     "licenseUrl": ""
   },
   "gpuports": {
-    "name": "درگاه‌های تصویر روی کارت",
-    "caption": "به لبه‌ی فلزی کارت نگاه کن. وقتی کارت داخل کیس باشد، سر کابل نمایشگر از بیرون به یکی از همین جاها وصل می‌شود.",
-    "width": 900,
-    "height": 641,
-    "title": "ASUS NVIDIA GeForce 210 silent graphics card with HDMI.JPG",
-    "author": "Joydeep",
-    "url": "https://commons.wikimedia.org/wiki/File:ASUS_NVIDIA_GeForce_210_silent_graphics_card_with_HDMI.JPG",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "name": "دیسپلی‌پورت و HDMI",
+    "caption": "در ردیف پایینِ این کارت نمونه، سه دهانه‌ی سمت چپ دیسپلی‌پورت هستند. هر کدام یک گوشه‌ی کج دارد. دهانه‌ی سمت راست HDMI است و دو گوشه‌ی کج دارد.",
+    "width": 1020,
+    "height": 337,
+    "large": "gpuports-large.webp",
+    "title": "Gigabyte Radeon RX 570 Gaming 4G, external side.jpg (برشِ ردیف پایین)",
+    "author": "Marc Mongenet",
+    "url": "https://commons.wikimedia.org/wiki/File:Gigabyte_Radeon_RX_570_Gaming_4G,_external_side.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
   },
   "cpu-microscope": {
     "name": "تراشه‌ی پردازنده زیر میکروسکوپ",
