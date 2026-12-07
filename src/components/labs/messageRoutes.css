@@ -223,6 +223,8 @@
 }
 
 .route-delivery-bar { justify-content: space-between; flex-wrap: wrap; }
+.route-clock { display: inline-flex; align-items: center; gap: 5px; color: var(--color-text); font-size: .85rem; font-variant-numeric: tabular-nums; }
+.route-comparison { margin: 0; padding-inline-start: .7em; border-inline-start: 3px solid var(--color-primary); color: var(--color-text); font-size: .9rem; }
 .route-playback { flex-wrap: wrap; }
 .route-playback button { font-size: .82rem; min-height: 34px; }
 .route-slot-hint, .route-arrivals { margin: 0; color: var(--color-text-secondary); font-size: .86rem; }

@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CheckCheck, CirclePause, Globe, MapPinned, Play, RotateCcw, Send, StepForward } from 'lucide-react';
+import { CheckCheck, CirclePause, Clock3, Globe, MapPinned, Play, RotateCcw, Send, StepForward } from 'lucide-react';
 import PartPhotos from '../PartPhotos';
 import CenteredSelect from '../CenteredSelect';
 import { messageRouteAnchor, messageRoutes, routeGroups } from '../../data/messageRoutes';
@@ -63,10 +63,11 @@ function nextEvent(tick, finish, chunks, lostIndex, distance) {
   return finish;
 }
 
-function Trip({ route, message, setMessage, tryLoss, setTryLoss }) {
+function Trip({ route, message, setMessage, tryLoss, setTryLoss, lastDelivery }) {
   const [chunks, setChunks] = useState([]);
   const [tick, setTick] = useState(0);
   const [paused, setPaused] = useState(false);
+  const [comparison, setComparison] = useState(null);
   const statusRef = useRef(null);
   const playbackHadFocus = useRef(false);
   const [lostIndex, setLostIndex] = useState(-1);
@@ -79,6 +80,11 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss }) {
   const arrivals = packets.map((_, i) => i).filter(i => packets[i].status === 'arrived')
     .sort((a, b) => arrivalTime(a, lostIndex, distance) - arrivalTime(b, lostIndex, distance));
   const lostStatus = packets[lostIndex]?.status;
+
+  useEffect(() => {
+    if (!started || active) return;
+    lastDelivery.current = { route, message: chunks.join(''), retried: lostIndex >= 0, steps: finish };
+  }, [started, active, lastDelivery, chunks, lostIndex, finish, route]);
 
   useEffect(() => {
     if (!active || paused) return;
@@ -108,6 +114,9 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss }) {
     event.preventDefault();
     if (!message.trim()) return;
     const next = pieces(message);
+    const previous = lastDelivery.current;
+    setComparison(previous && previous.route.id !== route.id && previous.message === next.join('') &&
+      previous.retried === tryLoss ? previous : null);
     setChunks(next);
     setLostIndex(tryLoss ? Math.min(1, next.length - 1) : -1);
     setTick(0);
@@ -150,6 +159,7 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss }) {
           <>
             <div className="route-delivery-bar">
               <h6><CheckCheck size={16} aria-hidden="true" /> روی دستگاه گیرنده</h6>
+              <span className="route-clock"><Clock3 size={15} aria-hidden="true" />زمانِ بازی · {fa(tick)} گام</span>
               {active && <div className="route-playback"
                 onFocus={() => { playbackHadFocus.current = true; }}
                 onBlur={event => {
@@ -165,7 +175,7 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss }) {
                 </button>}
               </div>}
             </div>
-            <p className="route-slot-hint">هر تکه که برسد، دستگاه نوشته‌اش را در خانه‌ی هم‌شماره‌ی آن می‌گذارد.</p>
+            <p className="route-slot-hint">در این بازی رد شدن از هر خطِ نقشه ۸ گام طول می‌کشد. هر تکه که برسد، در خانه‌ی هم‌شماره‌اش می‌نشیند.{active && paused && ' «گام بعدی» ساعت را تا اتفاق بعدی جلو می‌برد.'}</p>
             <ol className="pw-packet-chips" aria-label="خانه‌های شماره‌دار پیام">
               {packets.map((p, i) => (
                 <li key={i} className={`pw-packet-chip is-${p.status}`}>
@@ -184,6 +194,9 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss }) {
           </>
         )}
         <p ref={statusRef} role="status" tabIndex="-1" className="route-trip-status">{status}</p>
+        {started && !active && comparison && <p className="route-comparison">
+          دفعه‌ی پیش همین نوشته از راه «{comparison.route.name}» در {fa(comparison.steps)} گام رسید. این بار از راه «{route.name}» در {fa(finish)} گام رسید.
+        </p>}
       </div>
 
       <div className="route-photos">
@@ -207,6 +220,7 @@ export default function InternetPacketLab() {
   const [routeId, setRouteId] = useState(() => linkedRoute(locationTarget()) || 'wifi');
   const [message, setMessage] = useState('سلام پارسا!');
   const [tryLoss, setTryLoss] = useState(false);
+  const lastDelivery = useRef(null);
   const labRef = useRef(null);
   const group = routeGroups.find((g) => g.routes.some((r) => r.id === routeId));
   const route = group.routes.find((r) => r.id === routeId);
@@ -281,7 +295,8 @@ export default function InternetPacketLab() {
             </CenteredSelect>
           </label>
         </div>
-        <Trip key={routeId} route={route} message={message} setMessage={setMessage} tryLoss={tryLoss} setTryLoss={setTryLoss} />
+        <Trip key={routeId} route={route} message={message} setMessage={setMessage} tryLoss={tryLoss}
+          setTryLoss={setTryLoss} lastDelivery={lastDelivery} />
         <details className="route-note">
           <summary>چرا زمان رسیدن پیام فرق می‌کند؟</summary>
           <p>
