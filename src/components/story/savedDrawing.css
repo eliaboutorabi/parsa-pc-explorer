@@ -60,7 +60,7 @@
   border-color: var(--color-primary);
   color: var(--color-primary-light);
 }
-#play-saved-drawing .sketch-file-actions button:first-child:enabled {
+#play-saved-drawing .sketch-file-actions button:first-child:not([aria-disabled='true']) {
   background: var(--color-primary);
   color: var(--color-primary-ink);
 }
@@ -77,3 +77,31 @@
   .sketch-asleep { font-size: .78rem; gap: 1px; }
   .sketch-asleep svg { width: 18px; }
 }
+
+.sketch-asleep[data-powered='true'] { background: var(--color-bg-tertiary); color: var(--color-text-secondary); }
+#play-saved-drawing .sketch-open-file {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+}
+#play-saved-drawing .sketch-open-file:focus-visible { outline-offset: -3px; }
+.sketch-open-file span {
+  position: absolute;
+  inset-inline-start: 6px;
+  bottom: 6px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 8px;
+  border-radius: 6px;
+  color: var(--color-primary-ink);
+  background: var(--color-primary);
+  font-size: .8rem;
+}
+.sketch-open-file[aria-disabled='true'] { cursor: default; }
+.sketch-open-file[aria-disabled='true'] span { background: var(--color-surface); color: var(--color-text-secondary); }
+#play-saved-drawing .sketch-file-actions button[aria-disabled='true'] { background: var(--color-surface); color: var(--color-text-muted); cursor: default; }

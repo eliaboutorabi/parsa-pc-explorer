@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Cloud, Flower2, Folder, MemoryStick, Power, PowerOff, Save, Sun } from 'lucide-react';
+import { Cloud, Flower2, Folder, FolderOpen, MemoryStick, Power, PowerOff, Save, Sun } from 'lucide-react';
 import { StoryGame } from './StoryGame';
 import SketchPicture from './SketchPicture';
 import './savedDrawing.css';
@@ -21,16 +21,24 @@ function readDrawing() {
 
 export default function SavedDrawing() {
   const [saved, setSaved] = useState(readDrawing);
-  const [working, setWorking] = useState(saved);
+  const [powered, setPowered] = useState(true);
+  const [working, setWorking] = useState(null);
   const [message, setMessage] = useState('');
-  const on = working !== null;
-  const changed = on && tools.some(({ id }) => working.includes(id) !== saved.includes(id));
+  const fileOpen = working !== null;
+  const changed = fileOpen && tools.some(({ id }) => working.includes(id) !== saved.includes(id));
+
+  function openFile() {
+    if (!powered || fileOpen) return;
+    setWorking(saved);
+    setMessage('یک نسخه از فایل به رم آمد. حالا روی نقاشیِ رم یک شکل بگذار.');
+  }
 
   function edit(id) {
     setWorking(current => current.includes(id) ? current.filter(mark => mark !== id) : [...current, id]);
     setMessage('نقاشی روی میزِ رم عوض شد. به فایلِ اس‌اس‌دی هم نگاه کن.');
   }
   function save() {
+    if (!changed) return;
     setSaved(working);
     try {
       localStorage.setItem(fileKey, JSON.stringify(working));
@@ -40,36 +48,47 @@ export default function SavedDrawing() {
     }
   }
   function switchPower() {
-    setWorking(on ? null : saved);
-    setMessage(on ? 'برق قطع شد. رم خالی است. فایلِ روی اس‌اس‌دی هنوز هست.' : 'فایل دوباره باز شد. یک نسخه از نقاشیِ ذخیره‌شده به رم آمد.');
+    setPowered(!powered);
+    setWorking(null);
+    if (powered) {
+      setMessage(changed ? 'برق قطع شد. تغییرهایی که ذخیره نکردی از رم پاک شدند. روی اس‌اس‌دی هنوز نقاشیِ قبلی را می‌بینی.'
+        : 'برق قطع شد. رم خالی است. فایلِ روی اس‌اس‌دی هنوز هست.');
+    } else setMessage('کامپیوتر روشن شد. برای آوردن نقاشی به رم، «باز کردن نقاشی» را بزن.');
   }
   return (
     <StoryGame name="saved-drawing" title="خورشیدت بعد از خاموشی می‌ماند؟"
-      prompt="یکی از شکل‌ها را بزن تا نقاشی‌ات عوض شود. بار اول پیش از ذخیره برقِ بازی را قطع کن و دوباره روشنش کن. بار دوم اول ذخیره کن. چه فرقی می‌بینی؟">
+      searchAliases="ذخیره نقاشی|نقاشی در رم|فایل نقاشی|نقاشی بعد از خاموشی"
+      prompt="نقاشی را از اس‌اس‌دی باز کن و یک شکل به آن اضافه کن. بار اول پیش از ذخیره برقِ بازی را قطع کن. بار دوم اول ذخیره کن. وقتی فایل را دوباره باز می‌کنی، چه فرقی می‌بینی؟">
       <div className="sketch-pair">
         <figure className="sketch-copy">
           <figcaption><MemoryStick size={19} aria-hidden="true" /> نقاشیِ باز در رم</figcaption>
-          {on ? <SketchPicture marks={working} /> : <div className="sketch-asleep"><Power size={26} aria-hidden="true" />رم خالی است</div>}
+          {fileOpen ? <SketchPicture marks={working} /> : <div className="sketch-asleep" data-powered={powered}>
+            {powered ? <MemoryStick size={26} aria-hidden="true" /> : <Power size={26} aria-hidden="true" />}
+            {powered ? 'هنوز نقاشی را باز نکرده‌ای' : 'برق قطع است · رم خالی است'}
+          </div>}
         </figure>
         <figure className="sketch-copy">
           <figcaption><Folder size={19} aria-hidden="true" /> فایلِ ذخیره‌شده در اس‌اس‌دی</figcaption>
-          <SketchPicture marks={saved} />
+          <button type="button" className="sketch-open-file" onClick={openFile} aria-disabled={!powered || fileOpen}>
+            <SketchPicture marks={saved} />
+            <span><FolderOpen size={16} aria-hidden="true" />{fileOpen ? 'فایل باز است' : powered ? 'باز کردن نقاشی' : 'فایل روی اس‌اس‌دی مانده'}</span>
+          </button>
         </figure>
       </div>
       <div className="sketch-controls">
         <div className="sketch-tools" role="group" aria-label="شکل‌های نقاشی">
           {tools.map(({ id, label, icon: Icon }) => (
-            <button key={id} type="button" disabled={!on} aria-pressed={on && working.includes(id)} onClick={() => edit(id)}>
+            <button key={id} type="button" disabled={!fileOpen} aria-pressed={fileOpen && working.includes(id)} onClick={() => edit(id)}>
               <Icon size={17} aria-hidden="true" />{label}
             </button>
           ))}
         </div>
         <div className="sketch-file-actions">
-          <button type="button" disabled={!changed} onClick={save}><Save size={16} aria-hidden="true" />ذخیره کن</button>
-          <button type="button" onClick={switchPower}>{on ? <PowerOff size={16} aria-hidden="true" /> : <Power size={16} aria-hidden="true" />}{on ? 'برق را قطع کن' : 'روشن کن و فایل را باز کن'}</button>
+          <button type="button" disabled={!fileOpen} aria-disabled={!changed} onClick={save}><Save size={16} aria-hidden="true" />ذخیره کن</button>
+          <button type="button" onClick={switchPower}>{powered ? <PowerOff size={16} aria-hidden="true" /> : <Power size={16} aria-hidden="true" />}{powered ? 'برق را قطع کن' : 'کامپیوتر را روشن کن'}</button>
         </div>
       </div>
-      <p className="sketch-status" role="status">{message || 'هر دو تصویر یک خانه را نشان می‌دهند. شکل‌های دلخواهت را به تصویرِ رم اضافه کن.'}</p>
+      <p className="sketch-status" role="status">{message || 'فایلِ خانه و درخت روی اس‌اس‌دی است. «باز کردن نقاشی» را بزن.'}</p>
     </StoryGame>
   );
 }
