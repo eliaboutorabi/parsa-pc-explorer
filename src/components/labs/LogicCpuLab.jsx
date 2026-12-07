@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import './learningLabs.css';
 import {
   GitFork,
   PlusCircle,
@@ -14,47 +15,47 @@ import {
 const GATES = {
   AND: {
     id: 'AND',
-    name: 'دروازهٔ AND (و)',
+    name: 'هر دو · AND',
     rule: 'خروجی فقط وقتی ۱ می‌شود که هم کلید A و هم کلید B روشن باشند!',
     fn: (a, b) => (a && b ? 1 : 0),
   },
   OR: {
     id: 'OR',
-    name: 'دروازهٔ OR (یا)',
+    name: 'یکی یا هر دو · OR',
     rule: 'کافی است حداقل یکی از دو کلید A یا B روشن باشد تا خروجی ۱ شود.',
     fn: (a, b) => (a || b ? 1 : 0),
   },
   XOR: {
     id: 'XOR',
-    name: 'دروازهٔ XOR (فقط یکی)',
+    name: 'فقط یکی · XOR',
     rule: 'خروجی وقتی ۱ است که دو ورودی با هم فرق داشته باشند (یکی ۰ و یکی ۱).',
     fn: (a, b) => (a !== b ? 1 : 0),
   },
   NOT: {
     id: 'NOT',
-    name: 'دروازهٔ NOT (برعکس‌کننده)',
+    name: 'برعکس · NOT',
     rule: 'هر چه به ورودی A بدهی، دقیقاً برعکسش را بیرون می‌دهد! (۰ ← ۱ و ۱ ← ۰)',
     fn: (a) => (a ? 0 : 1),
   },
 };
 
 const CPU_PROGRAM = [
-  { addr: '00', op: 'LOAD 5', desc: 'عدد ۵ را از حافظهٔ رم بردار و داخلِ کشویِ ACC بگذار' },
-  { addr: '01', op: 'ADD 4', desc: 'واحدِ ریاضی (ALU) عدد ۴ را به کشویِ ACC اضافه کند (۵ + ۴ = ۹)' },
-  { addr: '02', op: 'MUL 2', desc: 'حاصل را در ۲ ضرب کن (۹ × ۲ = ۱۸)' },
-  { addr: '03', op: 'SHOW', desc: 'نتیجهٔ نهایی را به صفحهٔ خروجی (مانیتور) بفرست!' },
+  { addr: '00', op: 'LOAD 5', desc: 'پنج ستاره داری. عدد ۵ را در خانه‌ی امتیاز بگذار.' },
+  { addr: '01', op: 'ADD 4', desc: 'چهار ستاره گرفتی. به امتیازت ۴ تا اضافه کن.' },
+  { addr: '02', op: 'MUL 2', desc: 'جایزه گرفتی! امتیازت را دو برابر کن.' },
+  { addr: '03', op: 'SHOW', desc: 'امتیاز آخر را روی نمایشگر نشان بده.' },
 ];
 
 const ACTIVITY_TITLES = {
   gates: 'دو کلید را امتحان کن. چراغ کی روشن می‌شود؟',
-  adder: 'دو کلید روشن داریم. جمعشان چند می‌شود؟',
+  adder: 'این دو کلید روی هم چه عددی می‌سازند؟',
   cpu: 'امتیاز پارسا را قدم به قدم حساب کن.',
 };
 
 const PHASES = [
-  { id: 'fetch', label: '۱. بگیر (Fetch)', detail: 'آدرسِ دستورِ بعدی از حافظهٔ رم روی خطِ داده می‌آید.' },
-  { id: 'decode', label: '۲. بفهم (Decode)', detail: 'واحدِ کنترل کدِ صفر و یکِ دستور را ترجمه می‌کند.' },
-  { id: 'execute', label: '۳. اجرا کن (Execute)', detail: 'واحدِ ریاضی (ALU) محاسبه را انجام می‌دهد و نتیجه را ذخیره می‌کند.' },
+  { id: 'fetch', label: '۱. دستور را بگیر', detail: 'پردازنده دستور بعدی را از حافظه می‌گیرد.' },
+  { id: 'decode', label: '۲. دستور را بخوان', detail: 'پردازنده می‌فهمد دستور چه کاری می‌خواهد.' },
+  { id: 'execute', label: '۳. انجامش بده', detail: 'پردازنده عدد را عوض می‌کند یا به نمایشگر می‌فرستد.' },
 ];
 
 export default function LogicCpuLab({
@@ -103,7 +104,9 @@ export default function LogicCpuLab({
     }
   }, [gateId, inA, inB, gateOut, mode, missionSolved, onMissionComplete]);
 
+  const finished = screenOut !== '—';
   const stepCpu = () => {
+    if (finished) return;
     setTickCount((t) => t + 1);
     if (phaseIdx < 2) {
       setPhaseIdx(phaseIdx + 1);
@@ -119,11 +122,11 @@ export default function LogicCpuLab({
 
     setAcc(nextAcc);
     setScreenOut(nextScreen);
-    setPhaseIdx(0);
     if (pc === 3) {
-      setPc(0);
+      setPhaseIdx(2);
       setAutoRun(false);
     } else {
+      setPhaseIdx(0);
       setPc(pc + 1);
     }
   };
@@ -145,17 +148,17 @@ export default function LogicCpuLab({
   }, [autoRun, mode, clockHz, pc, phaseIdx, acc, screenOut]);
 
   return (
-    <div className="pw-lab">
+    <div className="pw-lab learning-lab logic-lab">
       <div className="pw-lab-header">
         <div className="pw-lab-title-group">
           <span className="pw-lab-kicker">
             <GitFork size={14} aria-hidden="true" />
-            آزمایشگاهِ مدارِ منطقی و مغزِ پردازنده
+            مدار و پردازنده
           </span>
           <h4 className="pw-lab-title">{ACTIVITY_TITLES[mode]}</h4>
         </div>
 
-        <div className="pw-seg-tabs" role="tablist">
+        <div className="pw-seg-tabs" role="tablist" aria-label="آزمایش مدار و پردازنده">
           <button
             type="button"
             role="tab"
@@ -164,7 +167,7 @@ export default function LogicCpuLab({
             onClick={() => setMode('gates')}
           >
             <GitFork size={14} aria-hidden="true" />
-            <span>۱. دروازه‌های منطقی</span>
+            <span>کلید و چراغ</span>
           </button>
           <button
             type="button"
@@ -174,7 +177,7 @@ export default function LogicCpuLab({
             onClick={() => setMode('adder')}
           >
             <PlusCircle size={14} aria-hidden="true" />
-            <span>۲. جمع‌کنندهٔ واقعی</span>
+            <span>جمع دو بیت</span>
           </button>
           <button
             type="button"
@@ -184,7 +187,7 @@ export default function LogicCpuLab({
             onClick={() => setMode('cpu')}
           >
             <Cpu size={14} aria-hidden="true" />
-            <span>۳. چرخهٔ زندهٔ CPU</span>
+            <span>قدم‌های پردازنده</span>
           </button>
         </div>
       </div>
@@ -197,6 +200,7 @@ export default function LogicCpuLab({
                 key={g.id}
                 type="button"
                 className={`pw-pill-btn ${gateId === g.id ? 'is-active' : ''}`}
+                aria-pressed={gateId === g.id}
                 onClick={() => setGateId(g.id)}
               >
                 {g.name}
@@ -211,19 +215,21 @@ export default function LogicCpuLab({
               <button
                 type="button"
                 className={`pw-io-toggle ${inA ? 'is-on' : ''}`}
+                aria-pressed={Boolean(inA)}
                 onClick={() => setInA((v) => (v ? 0 : 1))}
               >
-                <span>ورودی A (درِ کارگاه)</span>
-                <strong dir="ltr">{inA ? '1 (باز / روشن)' : '0 (بسته / خاموش)'}</strong>
+                <span>درِ کارگاه · A</span>
+                <strong>{inA ? '۱ · باز' : '۰ · بسته'}</strong>
               </button>
               {gateId !== 'NOT' && (
                 <button
                   type="button"
                   className={`pw-io-toggle ${inB ? 'is-on' : ''}`}
-                  onClick={() => setInB((v) => (v ? 0 : 1))}
+                  aria-pressed={Boolean(inB)}
+                onClick={() => setInB((v) => (v ? 0 : 1))}
                 >
-                  <span>ورودی B (قفلِ امنیتی)</span>
-                  <strong dir="ltr">{inB ? '1 (فعال / روشن)' : '0 (خاموش)'}</strong>
+                  <span>دزدگیر · B</span>
+                  <strong>{inB ? '۱ · آماده' : '۰ · خاموش'}</strong>
                 </button>
               )}
             </div>
@@ -276,14 +282,14 @@ export default function LogicCpuLab({
             </svg>
 
             <div className={`pw-circuit-result ${gateOut ? 'is-on' : ''}`} dir="rtl">
-              <span>خروجیِ مدار:</span>
-              <strong>{gateOut ? '۱ — برق برقرار شد!' : '۰ — جریان قطع است'}</strong>
+              <span>خروجی مدار</span>
+              <strong>{gateOut ? '۱ · چراغ روشن' : '۰ · چراغ خاموش'}</strong>
             </div>
           </div>
 
           <div
             className={`pw-mission-box ${missionSolved ? 'is-solved' : ''}`}
-            id="mission-logic-alarm"
+            id={initialMode === 'gates' ? 'mission-logic-alarm' : undefined}
           >
             <div className="pw-mission-head">
               {missionSolved ? (
@@ -300,11 +306,11 @@ export default function LogicCpuLab({
             <p>
               {missionSolved ? (
                 <>
-                  آفرین مهندس! با دروازهٔ <strong dir="ltr">AND</strong>، آژیر فقط وقتی به صدا درمی‌آید که <strong>هم</strong> در باز باشد و <strong>هم</strong> قفل فعال باشد! {testedFalseAlarm ? 'حتی حالتِ خطا را هم امتحان کردی!' : ''}
+                  آفرین مهندس! با دروازهٔ <strong dir="ltr">AND</strong>، آژیر فقط وقتی به صدا درمی‌آید که <strong>هم</strong> در باز باشد و <strong>هم</strong> دزدگیر آماده باشد! {testedFalseAlarm ? 'حتی حالتِ خطا را هم امتحان کردی!' : ''}
                 </>
               ) : (
                 <>
-                  می‌خواهیم آژیر فقط زمانی روشن شود (<strong>خروجی ۱</strong>) که <strong>هم در باز باشد (A=1)</strong> و <strong>هم قفل فعال باشد (B=1)</strong>. دروازهٔ درست را انتخاب کن و روشن شدنش را آزمایش کن!
+                  می‌خواهیم آژیر فقط زمانی روشن شود (<strong>خروجی ۱</strong>) که <strong>هم در باز باشد (A=1)</strong> و <strong>هم دزدگیر آماده باشد (B=1)</strong>. دروازهٔ درست را انتخاب کن و روشن شدنش را آزمایش کن!
                 </>
               )}
             </p>
@@ -321,6 +327,7 @@ export default function LogicCpuLab({
               <button
                 type="button"
                 className={`pw-io-toggle ${inA ? 'is-on' : ''}`}
+                aria-pressed={Boolean(inA)}
                 onClick={() => setInA((v) => (v ? 0 : 1))}
               >
                 <span>عددِ اول (بیت A)</span>
@@ -329,6 +336,7 @@ export default function LogicCpuLab({
               <button
                 type="button"
                 className={`pw-io-toggle ${inB ? 'is-on' : ''}`}
+                aria-pressed={Boolean(inB)}
                 onClick={() => setInB((v) => (v ? 0 : 1))}
               >
                 <span>عددِ دوم (بیت B)</span>
@@ -350,7 +358,7 @@ export default function LogicCpuLab({
               <path d="M 209 52 L 325 52" className={`pw-wire ${sumBit ? 'is-live-out' : ''}`} />
               <circle cx="342" cy="52" r="16" className={`pw-lamp ${sumBit ? 'is-lit' : ''}`} />
               <text x="342" y="57" textAnchor="middle" className="pw-lamp-text">{sumBit}</text>
-              <text x="272" y="42" textAnchor="middle" className="pw-wire-caption">یکان (Sum)</text>
+              <text x="272" y="42" textAnchor="middle" className="pw-wire-caption">یکی‌ها</text>
 
               {/* AND Gate -> Carry (twos digit) */}
               <rect x="125" y="102" width="84" height="52" rx="10" className={`pw-gate-chip ${carryBit ? 'is-lit' : ''}`} />
@@ -358,7 +366,7 @@ export default function LogicCpuLab({
               <path d="M 209 128 L 325 128" className={`pw-wire ${carryBit ? 'is-live-out' : ''}`} />
               <circle cx="342" cy="128" r="16" className={`pw-lamp ${carryBit ? 'is-lit' : ''}`} />
               <text x="342" y="133" textAnchor="middle" className="pw-lamp-text">{carryBit}</text>
-              <text x="272" y="118" textAnchor="middle" className="pw-wire-caption">نقلی (Carry = 2)</text>
+              <text x="272" y="118" textAnchor="middle" className="pw-wire-caption">دوتایی‌ها</text>
             </svg>
 
             <div className="pw-adder-equation" dir="ltr">
@@ -368,7 +376,7 @@ export default function LogicCpuLab({
             </div>
           </div>
           <p className="pw-lab-footnote">
-            پردازندهٔ <strong>Intel Core i5-12400F</strong> تو ده‌ها هزار عدد از همین جمع‌کننده‌ها را پشتِ سر هم گذاشته تا در یک چشم‌به‌هم‌زدن اعدادِ ۶۴ بیتی (تا ۱۸ میلیارد میلیارد!) را جمع و ضرب کند!
+            اینجا هر کلید فقط یک بیت دارد. پردازنده برای جمع عددهای بزرگ‌تر، چند مدار جمع را به هم وصل می‌کند. دوتاییِ یک ستون به ستون بعد می‌رود، مثل وقتی که در جمع روی کاغذ یک ده‌تایی را به ستون بعد می‌بری.
           </p>
         </div>
       )}
@@ -376,17 +384,19 @@ export default function LogicCpuLab({
       {mode === 'cpu' && (
         <div className="pw-lab-body">
           <div className="pw-cpu-controls">
-            <button type="button" className="pw-primary-btn" onClick={stepCpu}>
+            <button type="button" className="pw-primary-btn" onClick={stepCpu} disabled={finished}>
               <StepForward size={15} aria-hidden="true" />
-              <span>۱ تپشِ ساعت (قدمِ بعدی)</span>
+              <span>قدم بعدی</span>
             </button>
             <button
               type="button"
               className={`pw-pill-btn ${autoRun ? 'is-active' : ''}`}
+              disabled={finished}
+              aria-pressed={autoRun}
               onClick={() => setAutoRun((v) => !v)}
             >
               {autoRun ? <Pause size={14} /> : <Play size={14} />}
-              <span>{autoRun ? 'توقفِ ساعت' : 'اجرای خودکار'}</span>
+              <span>{autoRun ? 'مکث' : 'اجرای خودکار'}</span>
             </button>
             <button type="button" className="pw-ghost-btn" onClick={resetCpu}>
               <RotateCcw size={14} aria-hidden="true" />
@@ -394,7 +404,7 @@ export default function LogicCpuLab({
             </button>
 
             <label className="pw-slider-inline">
-              <span>سرعتِ ساعت:</span>
+              <span>تپش در ثانیه</span>
               <input
                 type="range"
                 min="1"
@@ -404,7 +414,7 @@ export default function LogicCpuLab({
                 onChange={(e) => setClockHz(Number(e.target.value))}
                 className="pw-range"
               />
-              <strong dir="ltr" className="pw-tabular">{clockHz} Hz</strong>
+              <strong className="pw-tabular">{clockHz.toLocaleString('fa')}</strong>
             </label>
           </div>
 
@@ -413,7 +423,7 @@ export default function LogicCpuLab({
             {PHASES.map((ph, idx) => (
               <div
                 key={ph.id}
-                className={`pw-cpu-phase-pill ${phaseIdx === idx ? 'is-active' : ''}`}
+                className={`pw-cpu-phase-pill ${!finished && phaseIdx === idx ? 'is-active' : ''}`}
               >
                 <strong>{ph.label}</strong>
                 <span>{ph.detail}</span>
@@ -429,7 +439,7 @@ export default function LogicCpuLab({
                 {CPU_PROGRAM.map((ins, idx) => (
                   <div
                     key={ins.addr}
-                    className={`pw-ram-row ${pc === idx ? 'is-current' : ''}`}
+                    className={`pw-ram-row ${!finished && pc === idx ? 'is-current' : ''}`}
                   >
                     <span className="pw-ram-addr">[{ins.addr}]</span>
                     <code>{ins.op}</code>
@@ -438,36 +448,36 @@ export default function LogicCpuLab({
               </div>
             </div>
 
-            <div className={`pw-cpu-unit ${phaseIdx >= 1 ? 'is-lit' : ''}`}>
-              <div className="pw-cpu-unit-title">هستهٔ پردازنده (CPU Core)</div>
+            <div className={`pw-cpu-unit ${!finished && phaseIdx >= 1 ? 'is-lit' : ''}`}>
+              <div className="pw-cpu-unit-title">داخل پردازنده</div>
               <div className="pw-cpu-regs">
                 <div className="pw-reg-box">
-                  <span>دستورِ فعلی (IR)</span>
+                  <span>دستور</span>
                   <code dir="ltr">{CPU_PROGRAM[pc].op}</code>
                 </div>
                 <div className="pw-reg-box is-highlight">
-                  <span>کشویِ محاسبه (ACC)</span>
+                  <span>خانه‌ی امتیاز</span>
                   <strong className="pw-tabular">{acc}</strong>
                 </div>
                 <div className="pw-reg-box">
-                  <span>تعداد تپش‌ها</span>
+                  <span>تپش‌ها</span>
                   <strong className="pw-tabular">{tickCount}</strong>
                 </div>
               </div>
-              <p className="pw-cpu-explain">{CPU_PROGRAM[pc].desc}</p>
+              <p className="pw-cpu-explain">{finished ? 'تمام شد! امتیاز ۱۸ روی نمایشگر است. برای بازی دوباره «از اول» را بزن.' : CPU_PROGRAM[pc].desc}</p>
             </div>
 
             <div className={`pw-cpu-unit ${screenOut !== '—' ? 'is-lit-out' : ''}`}>
               <div className="pw-cpu-unit-title">خروجی (مانیتور)</div>
               <div className="pw-mini-screen">
-                <span className="pw-mini-screen-lbl">RESULT</span>
+                <span className="pw-mini-screen-lbl">امتیاز</span>
                 <strong className="pw-tabular">{screenOut}</strong>
               </div>
             </div>
           </div>
 
           <p className="pw-lab-footnote">
-            الان ساعتِ این شبیه‌ساز روی <strong dir="ltr">{clockHz} Hz</strong> (تپش در ثانیه) است تا چشمت ببیند چه اتفاقی می‌افتد. پردازندهٔ واقعیِ تو (<strong>Intel Core i5-12400F</strong>) سرعتی برابر با <strong dir="ltr">4,400,000,000 Hz (4.4 GHz)</strong> دارد — یعنی بیش از <strong>۵۰۰ میلیون برابر سریع‌تر</strong> از حداکثرِ این اسلایدر!
+            در این بازی هر دستور سه قدم دارد. با «اجرای خودکار» ببین عددِ خانه‌ی امتیاز چه وقت عوض می‌شود. پردازنده‌ی کامپیوترت در یک ثانیه میلیاردها تپش دارد.
           </p>
         </div>
       )}
