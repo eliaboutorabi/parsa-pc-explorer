@@ -261,7 +261,7 @@ const ISOLATED_SHOWCASE = {
   '04_CPU_Intel_i5_12400F_Group':        { slot: [0, 0.23, 0], scale: 3.4, rot: [0.22, 0.26, 0] },
   '03_Motherboard_Gigabyte_H610MK_Group':{ slot: [0, 0.23, 0], scale: 1.35, rot: [0.10, 0.24, 0] },
   '06_RAM_Crucial_32GB_DDR4_Group':      { slot: [0, 0.23, 0], scale: 2.05, rot: [-Math.PI / 2, 0, -Math.PI / 2] },
-  '07_GPU_Gigabyte_RTX5060Ti_Group':     { slot: [0, 0.23, 0], scale: 1.35, rot: [0.26, -0.32, 0] },
+  '07_GPU_Gigabyte_RTX5060Ti_Group':     { slot: [0, 0.23, 0], scale: 1.35, rot: [1.23, 0.12, 0] },
   '08_Storage_Exascend_SSD_256GB_Group': { slot: [0, 0.23, 0], scale: 2.15, rot: [-1.20, Math.PI, 0] },
   '05_CPU_Cooler_Awest_GTAV904_Group':   { slot: [0, 0.23, 0], scale: 1.75, rot: [0.16, -0.92, 0] },
   '09_PSU_ASRock_PRO850B_Group':         { slot: [0, 0.19, 0], scale: 1.32, rot: [0.22, 0.42, 0] },
@@ -516,12 +516,21 @@ function PCModel({
   hideCaseShell,
   viewMode,
   showGridLabels = true,
+  inspection,
   onModelDrawn,
 }) {
   const { scene: rawScene } = useGLTF(MODEL_FILE);
 
   // Clone scene per mount so multiple inline chapter stages can coexist cleanly
   const scene = useMemo(() => rawScene.clone(true), [rawScene]);
+
+  const focusSurface = useMemo(() => {
+    if (!inspection?.focusMesh) return null;
+    const mesh = scene.getObjectByName(inspection.focusMesh);
+    if (!mesh) return null;
+    const center = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
+    return { mesh, center: mesh.worldToLocal(center) };
+  }, [scene, inspection?.focusMesh]);
 
   const startupFrames = useRef(0);
   const topGroupsRef = useRef({});
@@ -1019,8 +1028,11 @@ function PCModel({
 
       if (isSelected && locationPinRef.current) {
         const anchor = locationPinRef.current.position;
-        anchor.copy(grp.userData.locationPoint);
-        grp.localToWorld(anchor);
+        if (focusSurface) {
+          focusSurface.mesh.localToWorld(anchor.copy(focusSurface.center));
+        } else {
+          grp.localToWorld(anchor.copy(grp.userData.locationPoint));
+        }
       }
     });
   });
@@ -1046,12 +1058,12 @@ function PCModel({
     <group onClick={handleGridMeshClick}>
       <primitive object={scene} />
 
-      {/* 3D Floating Location Badge when showing where a part sits inside the ghosted Case */}
-      {viewMode === 'inCase' && activePartMeta && (
+      {/* Pin the label to its physical surface throughout camera and model movement. */}
+      {(viewMode === 'inCase' || focusSurface) && activePartMeta && (
         <group ref={locationPinRef}>
           <Html zIndexRange={[30, 0]} pointerEvents="none">
             <div className="tv-location-marker" style={{ '--pin-color': activePartMeta.tone }}>
-              <span className="tv-incase-pin">{partName(activePartMeta.id)}</span>
+              <span className="tv-incase-pin">{focusSurface ? inspection.focusLabel : partName(activePartMeta.id)}</span>
             </div>
           </Html>
         </group>
@@ -1278,6 +1290,7 @@ export default function PCScene3D({
             hideCaseShell={hideCaseShell}
             viewMode={viewMode}
             showGridLabels={showGridLabels}
+            inspection={viewMode === 'isolated' ? customCamera : null}
             onModelDrawn={markReady}
           />
 

@@ -75,7 +75,7 @@ export default function HardwareActivity({
   const [resetView, setResetView] = useState(0);
   const [activeViewIdx, setActiveViewIdx] = useState(0);
   const defaultCamera = initialCamera ?? (
-    ['cpu_cooler', 'ram', 'ssd'].includes(initialPartId) && initialViewMode === 'isolated'
+    ['cpu_cooler', 'ram', 'ssd', 'gpu'].includes(initialPartId) && initialViewMode === 'isolated'
       ? PC_PARTS.find(part => part.id === initialPartId)?.views?.[0]
       : null
   );
@@ -106,6 +106,8 @@ export default function HardwareActivity({
   }, []);
 
   const currentPart = PC_PARTS.find((p) => p.id === selectedPartId) || null;
+  const hasLayersView = currentPart?.views?.some(view => view.id === 'layers');
+  const showLayerButton = showSubExplodeToggle && !hasLayersView;
   const currentSubpart = selectedSubpartId
     ? SUBPART_DETAILS[selectedSubpartId]
     : null;
@@ -138,10 +140,11 @@ export default function HardwareActivity({
       setViewMode('inCase');
       setSubExplode(false);
       setDoorOpen(true);
-      setCustomCamera({ pos: v.pos, target: v.target });
+      setCustomCamera({ ...v });
     } else {
+      if (hasLayersView) setSubExplode(v.id === 'layers');
       setViewMode('isolated');
-      setCustomCamera({ pos: v.pos, target: v.target });
+      setCustomCamera({ ...v });
     }
   };
 
@@ -183,7 +186,7 @@ export default function HardwareActivity({
         setViewMode('inCase');
         setSubExplode(false);
         setDoorOpen(true);
-        setCustomCamera({ pos: v.pos, target: v.target });
+        setCustomCamera({ ...v });
       }
     }
   }, [currentPart?.id]);
@@ -194,7 +197,7 @@ export default function HardwareActivity({
     setSelectedPartId(partId);
     setSelectedSubpartId(null);
     setActiveViewIdx(0);
-    setCustomCamera(firstView ? { pos: firstView.pos, target: firstView.target } : null);
+    setCustomCamera(firstView ?? null);
     setSubExplode(false);
     setViewMode('isolated');
   };
@@ -225,6 +228,7 @@ export default function HardwareActivity({
   if (viewMode === 'inCase') {
     viewHint = selectedPartId === 'cpu' ? 'خنک‌کننده پنهان شده تا پردازنده را ببینی.' : 'بقیهٔ قطعه‌ها شفاف شده‌اند.';
   } else if (viewMode === 'isolated' && currentPart?.views?.[activeViewIdx]?.id === 'side') {
+    if (selectedPartId === 'gpu') viewHint = 'سه درگاه دیسپلی‌پورت و یک درگاه HDMI برای وصل کردن نمایشگر اینجاست.';
     if (selectedPartId === 'ssd') viewHint = 'جای باریک‌تر برای داده است (۷ تیغه). جای پهن‌تر برای برق است (۱۵ تیغه).';
     if (selectedPartId === 'ram') viewHint = 'روی هر طرف رم ۱۴۴ نوار طلایی هست. شکاف روی لبه را پیدا کن.';
   }
@@ -290,7 +294,7 @@ export default function HardwareActivity({
 
         {/* Clean Compact Control Strip */}
         {(showExplosionSlider ||
-          (showSubExplodeToggle && viewMode !== 'grid') ||
+          (showLayerButton && viewMode !== 'grid') ||
           showCaseControls ||
           (showPartViews && currentPart?.views) ||
           (showSubpartPills && currentPart?.subparts?.length > 0)) && (
@@ -379,10 +383,10 @@ export default function HardwareActivity({
               </div>
             )}
 
-            {(showSubExplodeToggle || (showPartViews && currentPart?.views)) &&
+            {(showLayerButton || (showPartViews && currentPart?.views)) &&
               viewMode !== 'grid' && (
                 <div className="pw-3d-split-row">
-                  {showSubExplodeToggle && (
+                  {showLayerButton && (
                     <button
                       type="button"
                       className={`pw-pill-btn ${subExplode ? 'is-active' : 'is-accent'}`}
@@ -420,7 +424,7 @@ export default function HardwareActivity({
                           {v.id === 'inCase' && (
                             <LocateFixed size={12} aria-hidden="true" />
                           )}
-                          <span>{partsTable || inspectingFan || ['ram', 'ssd'].includes(selectedPartId)
+                          <span>{partsTable || inspectingFan || ['ram', 'ssd', 'gpu'].includes(selectedPartId)
                             ? (v.id === 'inCase' && currentPart.id !== 'case' ? 'داخل کیس' : v.label.replace(/^نمای[ ِ]+/u, '').split(' (')[0])
                             : `${idx + 1}. ${v.label}`}</span>
                         </button>

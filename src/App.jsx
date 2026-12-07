@@ -1292,9 +1292,6 @@ export default function App() {
                 subtitle="لایه‌ها را باز کن تا فن‌ها را بهتر ببینی."
                 initialViewMode="isolated"
                 initialPartId="gpu"
-                initialSubExplode={true}
-                showSubExplodeToggle={true}
-                subExplodeLabel="باز کردنِ ۵ لایهٔ کارت گرافیک"
                 showPartViews={true}
                 theme={theme}
               />

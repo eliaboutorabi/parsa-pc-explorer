@@ -525,10 +525,11 @@ export const PC_PARTS = [
     actionType: 'toggleCables',
     actionLabel: 'جدا کردن / وصل کردنِ کابل برقِ گرافیک 🔌',
     views: [
-      { id: 'front', label: 'نمای روبرو و نشانِ GEFORCE RTX', pos: [0.12, 0.27, 0.36], target: [0, 0.22, 0] },
-      { id: 'back', label: 'نمای زیر و ۲ فنِ چرخانِ Windforce', pos: [0.08, 0.06, 0.34], target: [0, 0.22, 0] },
-      { id: 'side', label: 'نمای پورت‌های HDMI و DisplayPort', pos: [-0.36, 0.24, 0.16], target: [0, 0.22, 0] },
-      { id: 'inCase', label: 'جایِ کارت گرافیک داخلِ کیس (نمای پرتو ایکس)', pos: [0.36, 0.25, 0.50], target: [-0.04, 0.21, 0.0] }
+      { id: 'front', label: 'دو فن', pos: [-0.025, 0.20, -0.45], target: [0, 0.23, 0] },
+      { id: 'back', label: 'پشت کارت', pos: [0.025, 0.35, 0.46], target: [0, 0.23, 0] },
+      { id: 'side', label: 'درگاه‌های تصویر', focusMesh: 'GPU_RearPort_HDMI1_D_Shell', focusLabel: 'HDMI', pos: [-0.45, 0.24, 0.008], target: [-0.146, 0.217, 0.018] },
+      { id: 'layers', label: 'لایه‌های جدا', pos: [0.36, 0.91, -0.41], target: [0, 0.20, -0.065] },
+      { id: 'inCase', label: 'داخل کیس', pos: [0.36, 0.25, 0.50], target: [-0.04, 0.21, 0.0] }
     ],
     history: {
       thenYear: '۱۹۷۲ میلادی',
