@@ -6,9 +6,9 @@ import { messageRouteAnchor, messageRoutes } from '../data/messageRoutes';
 import './bookSearch.css';
 
 const details = {
-  'g-input': 'jump-steps',
-  'g-processing': 'jump-steps',
-  'g-output': 'jump-steps',
+  'g-input': 'jump-input',
+  'g-processing': 'jump-processing',
+  'g-output': 'jump-output',
   'g-binary': 'binary-paint',
   'g-transistor': 'transistor-photos',
   'g-motherboard': 'activity-motherboard',
