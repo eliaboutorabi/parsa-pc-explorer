@@ -63,6 +63,7 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
   });
   const [guesses, setGuesses] = useState(readGuesses);
   const titleRef = useRef(null);
+  const feedbackRef = useRef(null);
   const current = CASES[index];
   const isSolved = shown.includes(current.id);
   const awarded = solvedMissions.includes(MISSION);
@@ -133,6 +134,12 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
       setSolved(previous => saveCases([...previous, current.id]));
       setRound(previous => previous === null ? null : knownCases([...previous, current.id]));
     }
+    requestAnimationFrame(() => {
+      const feedback = feedbackRef.current;
+      if (feedback && feedback.getBoundingClientRect().bottom > window.innerHeight - 12) {
+        feedback.scrollIntoView({ block: 'end', behavior: 'instant' });
+      }
+    });
   }
 
   function visitActivity(chapter, target, button) {
@@ -222,7 +229,7 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
                 </button>
               ))}
             </div>
-            <div className="doctor-feedback" role="status">
+            <div className="doctor-feedback" role="status" ref={feedbackRef}>
               {selected !== null && (
                 <div className={isSolved ? 'is-correct' : 'is-retry'}>
                   <strong>{isSolved ? 'پرونده حل شد!' : 'یک بار دیگر امتحان کن.'}</strong>

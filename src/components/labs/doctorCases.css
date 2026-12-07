@@ -238,6 +238,7 @@
 .doctor-choices .is-correct .doctor-choice-symbol { background: var(--color-primary); color: var(--color-primary-ink); }
 .doctor-choices .is-retry { border-color: var(--color-brass); }
 
+.doctor-feedback { scroll-margin-block-end: .75rem; }
 .doctor-feedback > div { padding: .8rem .9rem; margin-block-start: .7rem; border-radius: .6rem; }
 .doctor-feedback .is-correct { background: var(--color-primary-dim); }
 .doctor-feedback .is-retry { background: var(--color-note-bg); }
