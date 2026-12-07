@@ -31,7 +31,7 @@ function pointOnLeg(points, progress) {
   return interpolate(points[index], points[index + 1], f - index);
 }
 
-function Landscape({ scene }) {
+function Landscape({ scene, shores }) {
   if (scene === 'space') return (
     <>
       <path className="route-ground" d="M0 110Q150 75 300 99T600 94V126H0Z" />
@@ -39,9 +39,12 @@ function Landscape({ scene }) {
         <circle className="route-star" key={x} cx={x} cy={8 + (i * 13) % 37} r={i % 3 ? 1.6 : 2.4} />)}
     </>
   );
-  if (scene === 'sea' || scene === 'mixed') return (
-    <path className="route-water" d="M0 76Q22 67 44 76T88 76T132 76T176 76T220 76T264 76T308 76T352 76T396 76T440 76T484 76T528 76T572 76T616 76V126H0Z" />
-  );
+  const water = <path className="route-water" d="M0 76Q22 67 44 76T88 76T132 76T176 76T220 76T264 76T308 76T352 76T396 76T440 76T484 76T528 76T572 76T616 76V126H0Z" />;
+  if (scene === 'sea') return water;
+  if (shores) return <>
+    <path className="route-ground" d="M0 99L64 80 121 89 169 79 245 93 340 93 425 83 488 93 553 78 600 95V126H0Z" />
+    <svg x={shores[1].x} width={shores[0].x - shores[1].x} height="126" viewBox="0 0 600 126" preserveAspectRatio="none">{water}</svg>
+  </>;
   if (scene === 'radio' || scene === 'land') return (
     <path className="route-ground" d="M0 109 75 78 127 92 223 49 297 94 353 64 407 94 467 73 600 113V126H0Z" />
   );
@@ -62,7 +65,7 @@ export default function MessageRouteMap({ route, packets }) {
   return (
     <div className={`route-map map-${route.scene}`}>
       <svg className="route-drawing" viewBox="0 0 600 126" aria-hidden="true">
-        <Landscape scene={route.scene} />
+        <Landscape scene={route.scene} shores={route.scene === 'mixed' ? points.filter((_, i) => route.stops[i][0] === 'station') : null} />
         {legs.map((leg, i) => {
           const kind = linkMedia[route.links[i]].kind;
           const middle = pointOnLeg(leg, .5);

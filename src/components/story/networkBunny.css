@@ -22,6 +22,8 @@
 .network-bunny-route .network-bunny-arrow { position: absolute; inset-inline-end: -13px; top: 50%; transform: translateY(-50%); color: var(--color-text-secondary); }
 .network-bunny-route li[data-current=true] { background: var(--color-primary-dim); color: var(--color-primary-light); border-color: var(--color-primary); }
 .story-game .network-bunny-clock-note { margin: 7px 0 0; color: var(--color-text-secondary); font-size: .82rem; }
+.network-bunny-packet-link { display: inline-flex; align-items: center; gap: 5px; margin-block-start: 7px; color: var(--color-primary-light); text-underline-offset: .2em; }
+.network-bunny-packet-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
 .network-bunny-actions .network-bunny-jump { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-ink); }
 .network-bunny-actions .network-bunny-jump[aria-disabled='true'], .network-bunny-playback button[aria-disabled='true'] { opacity: .55; cursor: default; }
 .network-bunny-actions label { padding-inline: 3px; font-size: .88rem; cursor: pointer; }

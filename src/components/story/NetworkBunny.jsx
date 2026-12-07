@@ -144,6 +144,14 @@ export default function NetworkBunny() {
       </div>
       <output aria-live={game.paused || !active ? 'polite' : 'off'}>{news}</output>
       <p className="network-bunny-clock-note">هر گام، یک قدم از زمانِ این بازی است. زمانِ واقعیِ رسیدن پیام به فاصله و شلوغی راه هم بستگی دارد.</p>
+      <a id="network-bunny-packet-link" className="network-bunny-packet-link" href={'#message-route-' + (game.path === 'home' ? 'wifi' : 'mixed')}
+        onClick={event => {
+          if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+            window.history.replaceState({ ...window.history.state, bookReturnTo: event.currentTarget.id }, '');
+          }
+        }}>
+        {game.path === 'home' ? 'حالا یک نوشته را در همین خانه بفرست' : 'یک نوشته را تا خانه‌ی دوستی آن‌سوی دریا بفرست'}<ArrowLeft size={15} aria-hidden="true" />
+      </a>
     </StoryGame>
   );
 }

@@ -220,7 +220,12 @@ export default function InternetPacketLab() {
       if (id) setRouteId(id);
       cancelAnimationFrame(frame);
       if (id && target === messageRouteAnchor(id)) {
-        frame = requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: 'start', behavior: 'instant' }));
+        frame = requestAnimationFrame(() => {
+          const header = document.getElementById(target);
+          if (!header?.getClientRects().length) return;
+          header.focus({ preventScroll: true });
+          header.scrollIntoView({ block: 'start', behavior: 'instant' });
+        });
       }
     }
     function revealResult(event) {
@@ -228,6 +233,7 @@ export default function InternetPacketLab() {
       if (id) setRouteId(id);
     }
     lab.addEventListener('book-reveal', revealResult);
+    followHistory();
     window.addEventListener('hashchange', followHistory);
     window.addEventListener('popstate', followHistory);
     return () => {
