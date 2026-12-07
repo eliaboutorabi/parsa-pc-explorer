@@ -1,6 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { CheckCircle2, Flame, Pencil, Puzzle, RotateCcw } from 'lucide-react';
 import CaseAirflowDiagram from './CaseAirflowDiagram';
+import { PartPhoto } from '../PartPhotos';
 import './thermalLab.css';
 
 const WORKLOADS = [
@@ -54,57 +55,75 @@ const initialTemp = operatingTemperature(65, 55, 3, true);
 
 function CoolerDiagram({ speed, paste, temp, running, step, onStep }) {
   const parts = [
-    ['پردازنده', 228, 185, 'بازی که اجرا می‌شود، این تراشه کار می‌کند و گرم می‌شود. گرما از روی آن به سمت پایه‌ی خنک‌کننده می‌رود.'],
-    ['خمیر', 219, 171, paste ? 'این لایه‌ی نازکِ خاکستری، شکاف‌های ریز میان دو سطح فلزی را پر می‌کند. گرما آسان‌تر به پایه می‌رسد.' :
-      'جای خمیر با خط‌چین پیداست. روی دو سطح شکاف‌های ریزِ هوا می‌ماند و گرما سخت‌تر به پایه می‌رسد.'],
-    ['لوله‌ی مسی', 207, 145, 'از پایه‌ی مسی بالا بیا. لوله‌ها گرما را از پایین خنک‌کننده به پره‌های فلزی می‌رسانند.'],
-    ['پره‌های فلزی', 236, 112, 'این تیغه‌های نازک دو روی بزرگ دارند. هوایی که از کنارشان می‌گذرد، از فلز گرما می‌گیرد.'],
-    ['فن و هوا', 80, 37, speed ? 'فن، هوای تازه را از میان پره‌ها می‌راند. پیکان آبی هوای ورودی است. پیکان نارنجی هوای گرم‌تری است که بیرون می‌آید.' :
-      'فن ایستاده و جریان بادِ آن قطع شده است. پره‌ها هنوز کمی گرما به هوای اطراف می‌دهند.'],
+    { label: 'پردازنده', point: [275, 189], surface: [216, 181], photo: 'cpu',
+      note: 'تراشه زیر کلاهک فلزی پردازنده کار می‌کند و گرم می‌شود. گرما از کلاهک بالا می‌رود و به خمیر می‌رسد.' },
+    { label: 'خمیر', point: [251, 161], surface: [208, 170], photo: 'cooler-base',
+      note: paste ? 'این خط نازکِ خاکستری خمیر است. شکاف‌های ریز بین دو سطح فلزی را پر می‌کند تا گرما به پایه برسد.'
+        : 'خمیر برداشته شده است. نقطه‌های روشن، جاهای ریزی هستند که در آن‌ها هوا بین دو سطح گیر می‌کند. گرما سخت‌تر به پایه می‌رسد.' },
+    { label: 'لوله‌ی مسی', point: [202, 145], surface: [191, 135], photo: 'heatsink',
+      note: 'لوله‌ی مسی را از پایه به طرف بالا دنبال کن. گرما در طول لوله به پره‌های فلزی می‌رسد. در عکس، سرهای مسی از بالای پره‌ها پیداست.' },
+    { label: 'پره‌های فلزی', point: [250, 123], surface: [222, 105], photo: 'cooler-fins',
+      note: 'این تیغه‌های نازک دو روی بزرگ دارند. هوا از فاصله‌ی باریک بین دو پره می‌گذرد و از فلز گرما می‌گیرد.' },
+    { label: 'فن و هوا', point: [81, 37], surface: [101, 55], photo: 'cooler-fan-side',
+      note: speed ? 'فن کنار پره‌ها بسته شده است. پیکان آبی هوای ورودی و پیکان نارنجی هوای گرم‌تری را نشان می‌دهد که از طرف دیگر بیرون می‌آید.'
+        : 'فن ایستاده و بادِ آن قطع شده است. پره‌ها هنوز کمی گرما به هوای اطراف می‌دهند.' },
   ];
+  const selected = parts[step];
   const state = Math.round(temp) >= SLOW_AT ? 'hot' : 'normal';
   const arrowLength = 11 + speed * 0.23;
   const airflowDescription = speed ? 'فن هوا را از میان پره‌ها می‌گذراند.' : 'فن روی خنک‌کننده ایستاده است.';
   return (
     <figure className="thermal-figure">
-      <svg aria-label={`برش خنک‌کننده. لوله‌های مسی از پردازنده تا پره‌های فلزی می‌روند. ${airflowDescription}`}
-        role="img" viewBox="0 0 340 204" className="pw-thermal-svg" data-running={running} data-heat={state}>
-        {Array.from({ length: 14 }, (_, i) => <rect key={i} x="117" y={20 + i * 7} width="123" height="4" rx="1.7" fill="#8c9bad" />)}
-        {[128, 157, 190, 220].map(x => (
-          <path key={x} d={`M173 169 Q${x} 169 ${x} 146 V15`} fill="none" stroke="#c48356" strokeWidth="6.5" strokeLinecap="round" />
-        ))}
-        {[157, 190].map(x => <path key={x} d={`M${x - 3} 134l3 -4 3 4`} fill="none" stroke="#ffdf88" strokeWidth="2" />)}
-        <rect x="62" y="25" width="39" height="95" rx="6" fill="#283248" stroke="#66758b" strokeWidth="2" />
-        <g transform="translate(81 72) scale(.28 1)">
-          <circle r="39" fill="#182133" stroke="#7b879b" strokeWidth="3" />
-          <g className={speed ? 'thermal-rotor moving' : 'thermal-rotor'} style={{ '--period': (0.2 + (100 - speed) / 55) + 's' }}>
-            {[0, 72, 144, 216, 288].map(angle => <path key={angle} transform={`rotate(${angle})`} d="M0 -5 Q-16 -25 -10 -33 Q5 -38 14 -26 Q11 -12 4 -4Z" fill="#aec4d6" />)}
+      <div className="thermal-cutaway-stage">
+        <svg aria-label={`برش خنک‌کننده. لوله‌های مسی از پردازنده تا پره‌های فلزی می‌روند. ${airflowDescription}`}
+          role="img" viewBox="0 0 340 204" className="pw-thermal-svg" data-running={running} data-heat={state}>
+          {Array.from({ length: 14 }, (_, i) => <rect key={i} x="117" y={20 + i * 7} width="123" height="4" rx="1.7" fill="#8c9bad" />)}
+          {[128, 157, 190, 220].map(x => (
+            <path key={x} d={`M173 164 Q${x} 164 ${x} 146 V15`} fill="none" stroke="#c48356" strokeWidth="6.5" strokeLinecap="round" />
+          ))}
+          {[157, 190].map(x => <path key={x} d={`M${x - 3} 134l3 -4 3 4`} fill="none" stroke="#ffdf88" strokeWidth="2" />)}
+          <rect x="86" y="25" width="31" height="95" rx="6" fill="#283248" stroke="#66758b" strokeWidth="2" />
+          <g transform="translate(102 72) scale(.28 1)">
+            <circle r="39" fill="#182133" stroke="#7b879b" strokeWidth="3" />
+            <g className={speed ? 'thermal-rotor moving' : 'thermal-rotor'} style={{ '--period': (0.2 + (100 - speed) / 55) + 's' }}>
+              {[0, 72, 144, 216, 288].map(angle => <path key={angle} transform={`rotate(${angle})`} d="M0 -5 Q-16 -25 -10 -33 Q5 -38 14 -26 Q11 -12 4 -4Z" fill="#aec4d6" />)}
+            </g>
+            <circle r="6" fill="#e4eaf1" />
           </g>
-          <circle r="6" fill="#e4eaf1" />
-        </g>
-        {speed > 0 && [42, 72, 102].map(y => (
-          <g key={y} className="thermal-flow" style={{ '--period': (1.9 - speed * 0.012) + 's' }} opacity={0.53 + speed * 0.0047} fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
-            <path d={`M${52 - arrowLength} ${y}h${arrowLength}l-5 -4m5 4-5 4`} stroke="#408fb6" />
-            <path d={`M248 ${y}h${arrowLength}l-5 -4m5 4-5 4`} stroke="#cf8450" />
-          </g>
-        ))}
-        <rect x="123" y="157" width="99" height="10" rx="3" fill="#b97146" />
-        <rect x="127" y="169" width="91" height="5" rx="2" fill={paste ? '#a7b5c3' : 'none'} stroke={paste ? 'none' : '#cb6863'} strokeDasharray="3 2" />
-        <rect x="118" y="177" width="110" height="14" rx="3" className="thermal-chip" />
-        {parts.map(([label, x, y], i) => (
-          <g key={label} className="thermal-marker" data-active={i === step} aria-hidden="true">
-            <circle cx={x} cy={y} r="8" /><text x={x} y={y + 3.5} textAnchor="middle">{fa(i + 1)}</text>
-          </g>
-        ))}
-      </svg>
+          {speed > 0 && [42, 72, 102].map(y => (
+            <g key={y} className="thermal-flow" style={{ '--period': (1.9 - speed * 0.012) + 's' }} opacity={0.53 + speed * 0.0047} fill="none" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round">
+              <path d={`M${76 - arrowLength} ${y}h${arrowLength}l-5 -4m5 4-5 4`} stroke="#408fb6" />
+              <path d={`M248 ${y}h${arrowLength}l-5 -4m5 4-5 4`} stroke="#cf8450" />
+            </g>
+          ))}
+          <rect data-thermal-surface="base" x="123" y="158" width="99" height="11" rx="1.5" fill="#b97146" />
+          <rect data-thermal-surface="interface" data-paste={paste} x="127" y="169" width="91" height="3"
+            fill={paste ? '#aebac4' : '#ae9c87'} />
+          {!paste && <path data-air-pockets="" d="M132 171q2-3 5 0zm13 0q3-3 7 0zm17 0q2-2 5 0zm12 0q3-3 7 0zm18 0q3-3 7 0zm14 0q2-2 5 0z" fill="#f1eadb" />}
+          <rect data-thermal-surface="lid" x="121" y="172" width="105" height="9" rx="1.5" fill="#a8b1bf" />
+          <rect data-thermal-surface="processor" x="118" y="181" width="111" height="8" rx="1.5" className="thermal-chip" />
+          {parts.map(({ label, point: [x, y], surface: [sx, sy] }, i) => (
+            <g key={label} className="thermal-marker" data-active={i === step} aria-hidden="true">
+              <path d={`M${x} ${y}L${sx} ${sy}`} /><circle cx={x} cy={y} r="8" />
+              <text x={x} y={y + 3.5} textAnchor="middle">{fa(i + 1)}</text>
+            </g>
+          ))}
+        </svg>
+        {parts.map(({ label, point: [x, y] }, i) => <button key={label} type="button" tabIndex={-1}
+          className="thermal-hit" style={{ left: `${x / 340 * 100}%`, top: `${y / 204 * 100}%` }}
+          aria-label={label} aria-pressed={i === step} onClick={() => onStep(i)} />)}
+      </div>
       <figcaption>
-        <strong className="thermal-step-title">گرما را از شماره‌ی ۱ دنبال کن</strong>
+        <strong className="thermal-step-title">شماره‌ای روی شکل یا نامش را بزن</strong>
         <div className="thermal-key" role="group" aria-label="ایستگاه‌های راه گرما">
-          {parts.map(([label], i) => <button key={label} type="button" onClick={() => onStep(i)} aria-pressed={i === step}>
+          {parts.map(({ label }, i) => <button key={label} type="button" onClick={() => onStep(i)} aria-pressed={i === step}>
             <b>{fa(i + 1)}</b>{label}
           </button>)}
         </div>
-        <p className="thermal-part-note" role="status">{parts[step][3]}</p>
+        <div className="thermal-part-reading">
+          <p className="thermal-part-note" role="status">{selected.note}</p>
+          <div className="thermal-part-photo"><PartPhoto key={selected.photo} id={selected.photo} /><span aria-hidden="true">عکس واقعی</span></div>
+        </div>
       </figcaption>
     </figure>
   );
