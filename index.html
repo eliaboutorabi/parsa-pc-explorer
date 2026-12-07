@@ -5,12 +5,17 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="color-scheme" content="light dark" />
     <script>
-      try {
-        var s = localStorage.getItem('parsa-color-scheme');
-        if (s === 'light' || s === 'dark') {
-          document.querySelector('meta[name="color-scheme"]').content = s;
+      (() => {
+        let scheme = new URLSearchParams(location.search).get('theme');
+        if (scheme !== 'light' && scheme !== 'dark') {
+          try { scheme = localStorage.getItem('parsa-color-scheme'); } catch {}
         }
-      } catch (e) {}
+        if (scheme !== 'light' && scheme !== 'dark') {
+          scheme = matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+        }
+        document.documentElement.classList.add(scheme);
+        document.querySelector('meta[name="color-scheme"]').content = scheme;
+      })();
     </script>
     <title>کارگاهِ کامپیوترِ پارسا — کتابِ تعاملیِ سه‌بعدی و آزمایشگاهِ سخت‌افزار</title>
     <link rel="preload" href="/fonts/vazirmatn-arabic.woff2" as="font" type="font/woff2" crossorigin />

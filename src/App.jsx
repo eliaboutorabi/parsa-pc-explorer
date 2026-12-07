@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useCallback, useRef } from 'react';
 import { flushSync } from 'react-dom';
 import {
   Menu,
@@ -257,79 +257,45 @@ export default function App() {
     });
   }, []);
 
-  // Sync `<meta name="color-scheme">` and two-state theme override per modern-web-guidance
-  const applySchemeToDocument = useCallback((nextScheme, persist = false) => {
-    const meta = document.querySelector('meta[name="color-scheme"]');
-    const sys = getSystemScheme();
-    if (persist) {
-      try {
-        if (nextScheme === sys) {
-          localStorage.removeItem('parsa-color-scheme');
-          if (meta) meta.content = 'light dark';
-        } else {
-          localStorage.setItem('parsa-color-scheme', nextScheme);
-          if (meta) meta.content = nextScheme;
-        }
-      } catch {
-        if (meta) meta.content = nextScheme;
-      }
-    } else if (meta) {
-      try {
-        const stored = localStorage.getItem('parsa-color-scheme');
-        if (stored === 'light' || stored === 'dark') {
-          meta.content = stored;
-        } else if (params.theme === 'light' || params.theme === 'dark') {
-          meta.content = params.theme;
-        } else {
-          meta.content = 'light dark';
-        }
-      } catch {
-        meta.content = nextScheme;
-      }
-    }
+  useLayoutEffect(() => {
     const root = document.documentElement;
-    root.classList.toggle('light', nextScheme === 'light');
-    root.classList.toggle('dark', nextScheme === 'dark');
-  }, [params.theme]);
+    root.classList.toggle('light', theme === 'light');
+    root.classList.toggle('dark', theme === 'dark');
+    document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', theme);
+  }, [theme]);
 
   useEffect(() => {
-    applySchemeToDocument(theme, false);
-  }, [theme, applySchemeToDocument]);
-
-  // Listen to storage sync across tabs & OS color-scheme changes when following system
-  useEffect(() => {
-    const onStorage = (e) => {
-      if (e.key === PROGRESS_KEY && e.newValue) setProgress(previous => saveProgress(previous));
-      if (e.key === 'parsa-color-scheme') {
-        const next =
-          e.newValue === 'light' || e.newValue === 'dark'
-            ? e.newValue
-            : getSystemScheme();
-        setTheme(next);
-      }
+    const syncScheme = () => setTheme(getInitialColorScheme(readParams().theme));
+    const onStorage = event => {
+      if (event.key === PROGRESS_KEY && event.newValue) setProgress(previous => saveProgress(previous));
+      if (event.key === 'parsa-color-scheme' || event.key === null) syncScheme();
     };
-    const mq = window.matchMedia?.('(prefers-color-scheme: light)');
-    const onSystemChange = () => {
-      try {
-        if (!localStorage.getItem('parsa-color-scheme')) {
-          setTheme(getSystemScheme());
-        }
-      } catch {
-        // ignore
-      }
-    };
+    const query = window.matchMedia('(prefers-color-scheme: light)');
     window.addEventListener('storage', onStorage);
-    mq?.addEventListener?.('change', onSystemChange);
+    window.addEventListener('popstate', syncScheme);
+    query.addEventListener('change', syncScheme);
     return () => {
       window.removeEventListener('storage', onStorage);
-      mq?.removeEventListener?.('change', onSystemChange);
+      window.removeEventListener('popstate', syncScheme);
+      query.removeEventListener('change', syncScheme);
     };
   }, []);
 
   const toggleTheme = () => {
     const next = theme === 'dark' ? 'light' : 'dark';
+    try {
+      if (next === getSystemScheme()) localStorage.removeItem('parsa-color-scheme');
+      else localStorage.setItem('parsa-color-scheme', next);
+    } catch {
+      // The choice still applies to the current page.
+    }
+    const url = new URL(window.location.href);
+    if (url.searchParams.has('theme')) {
+      url.searchParams.delete('theme');
+      window.history.replaceState(window.history.state, '', url);
+      setParams(readParams());
+    }
     setTheme(next);
-    applySchemeToDocument(next, true);
   };
 
   useEffect(() => {
