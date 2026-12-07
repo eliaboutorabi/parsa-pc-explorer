@@ -279,7 +279,7 @@
   },
   "gpu": {
     "name": "کارت گرافیک",
-    "caption": "دو فن روی این کارت پیداست. رایانه تصویر بازی را به کمک تراشه‌ای که زیر خنک‌کننده است می‌سازد.",
+    "caption": "دو فن روی این نمونه‌ی RTX 5060 Ti پیداست. زیرشان یک خنک‌کننده و یک تراشه قرار دارد. تراشه رنگ پیکسل‌های بازی را حساب می‌کند.",
     "width": 900,
     "height": 600,
     "title": "Nvidia GeForce RTX 5060 Ti 16GB, PNY Overclocked Dual Fan, front.jpg",
@@ -870,5 +870,16 @@
     "url": "https://commons.wikimedia.org/wiki/File:SATA_power_cable.jpg",
     "license": "CC BY-SA 3.0",
     "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+  },
+  "gpu-back": {
+    "name": "پشتِ همان کارت گرافیک",
+    "caption": "پشتِ کارت یک صفحه‌ی محافظ دارد. از سوراخ‌های بزرگِ یک سرش، پره‌های یکی از فن‌ها پیدا هستند. در مدل هم «پشت کارت» را ببین.",
+    "width": 1080,
+    "height": 720,
+    "title": "Nvidia GeForce RTX 5060 Ti 16GB, PNY Overclocked Dual Fan, rear.jpg",
+    "author": "FreeMediaKid!",
+    "url": "https://commons.wikimedia.org/wiki/File:Nvidia_GeForce_RTX_5060_Ti_16GB,_PNY_Overclocked_Dual_Fan,_rear.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   }
 }
