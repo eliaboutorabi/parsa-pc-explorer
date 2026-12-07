@@ -854,6 +854,7 @@
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
   },
   "cpu-microscope": {
+    "large": "cpu-microscope-large.webp",
     "name": "تراشه‌ی پردازنده زیر میکروسکوپ",
     "caption": "این عکسِ بزرگ‌شده از تراشه‌ی مدل پردازنده‌ی پارساست. ردیف مستطیل‌های شبیه هم را وسط عکس پیدا کن.",
     "width": 1280,
