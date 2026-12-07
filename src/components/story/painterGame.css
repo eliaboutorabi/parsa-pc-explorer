@@ -1,0 +1,35 @@
+.painter-boards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.painter-team {
+  display: grid;
+  gap: 8px;
+  margin: 0;
+  padding: clamp(10px, 1.5vw, 16px);
+  border: 1px solid var(--color-border);
+  border-radius: 11px;
+  background: var(--color-surface);
+}
+.painter-team figcaption,
+.painter-team figcaption strong,
+.painter-actions button {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.painter-team figcaption { justify-content: space-between; flex-wrap: wrap; }
+.painter-team figcaption strong { color: var(--color-text); font-size: .96rem; }
+.painter-team figcaption span, .painter-team small { color: var(--color-text-secondary); font-size: .85rem; }
+.painter-team .story-paintboard { width: min(100%, 350px); border-width: 1px; border-radius: 4px; overflow: hidden; }
+.painter-team small { text-align: center; }
+.painter-actions { justify-content: flex-start; gap: 8px; }
+.painter-actions .painter-step { background: var(--color-primary); color: var(--color-primary-ink); border-color: var(--color-primary); }
+.painter-actions output { margin: 0; }
+@media (max-width: 540px) {
+  .painter-boards { gap: 5px; }
+  .painter-team { padding: 6px; gap: 4px; }
+  .painter-team .story-paintboard span { font-size: .65rem; line-height: 1; }
+  .painter-actions output { flex-basis: 100%; }
+}

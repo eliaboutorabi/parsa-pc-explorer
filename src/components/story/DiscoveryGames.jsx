@@ -179,74 +179,7 @@ export function EnvelopeGame() {
   );
 }
 
-const paint = [
-  '#8bd5dd',
-  '#8bd5dd',
-  '#ffd469',
-  '#f7bc54',
-  '#8bd5dd',
-  '#8bd5dd',
-  '#8bd5dd',
-  '#8bd5dd',
-  '#8bd5dd',
-  '#b7a3d2',
-  '#8bd5dd',
-  '#719ea1',
-  '#937da8',
-  '#b7a3d2',
-  '#937da8',
-  '#719ea1',
-  '#89b878',
-  '#e69d82',
-  '#89b878',
-  '#619961',
-  '#78a666',
-  '#89b878',
-  '#78a666',
-  '#89b878',
-];
-export function PainterGame() {
-  const [team, setTeam] = useState(1);
-  const [turn, setTurn] = useState(0);
-  const quota = paint.length / team;
-  function start(t) {
-    setTeam(t);
-    setTurn(0);
-  }
-  return (
-    <StoryGame
-      name="painters"
-      title="یک مداد یا چهار مداد؟"
-      prompt="هر نقاش در هر نوبت یک خانه رنگ می‌کند. منظره را یک بار تنها و یک بار گروهی بساز."
-    >
-      <div className="story-paintboard" dir="ltr" aria-label={fa(turn * team) + ' خانه رنگ شده'}>
-        {paint.map((c, i) => {
-          const worker = Math.floor((i % 8) / (8 / team));
-          const local = Math.floor(i / 8) * (8 / team) + ((i % 8) % (8 / team));
-          return (
-            <span key={i} style={{ background: local < turn ? c : undefined }}>
-              {local === turn ? ['✏️', '🖍️', '✏️', '🖍️'][worker] : ''}
-            </span>
-          );
-        })}
-      </div>
-      <div className="story-actions">
-        <button type="button" aria-pressed={team === 1} onClick={() => start(1)}>
-          یک نقاش
-        </button>
-        <button type="button" aria-pressed={team === 4} onClick={() => start(4)}>
-          چهار نقاش
-        </button>
-        <button type="button" disabled={turn === quota} onClick={() => setTurn((t) => t + 1)}>
-          یک نوبت رنگ کن
-        </button>
-      </div>
-      <output>
-        نوبت {fa(turn)} · {fa(team * turn)} از ۲۴ خانه{turn === quota ? ' · منظره کامل شد!' : ''}
-      </output>
-    </StoryGame>
-  );
-}
+export { default as PainterGame } from './PainterGame';
 
 const notes = [262, 330, 392, 523, 392, 330, 294, 262];
 export function SoundDetective() {
