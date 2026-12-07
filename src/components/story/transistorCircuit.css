@@ -1,0 +1,38 @@
+.bridge-comparison {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(250px, .85fr);
+  gap: clamp(12px, 2vw, 22px);
+  align-items: start;
+}
+.bridge-experiment { min-width: 0; }
+.bridge-experiment .story-river { height: clamp(125px, 14vw, 170px); }
+.transistor-circuit {
+  min-width: 0;
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--color-bg);
+  color: var(--color-text);
+  text-align: start;
+}
+.transistor-circuit figcaption { font-size: .88rem; font-weight: 700; }
+.transistor-circuit p { margin: 4px 0 0; color: var(--color-text-secondary); font-size: .81rem; line-height: 1.7; }
+.transistor-schematic { display: block; width: 100%; max-height: 164px; }
+.transistor-schematic path, .transistor-bulb { fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linejoin: round; stroke-linecap: round; }
+.transistor-schematic text {
+  font-family: inherit;
+  font-size: 12px;
+  text-anchor: middle;
+  fill: var(--color-text);
+  stroke: none;
+}
+.transistor-load, .transistor-base, .transistor-filament { color: var(--color-text-secondary); }
+.transistor-base circle, .transistor-load .emitter-arrow { fill: currentColor; }
+.transistor-bulb { fill: var(--color-surface); color: var(--color-text-secondary); }
+.transistor-schematic[data-conducting='true'] .transistor-base { color: var(--color-primary); }
+.transistor-schematic[data-conducting='true'] .transistor-load { color: var(--color-brass); }
+.transistor-schematic[data-conducting='true'] .transistor-bulb { fill: #ffe595; color: #a36f20; }
+.transistor-schematic[data-conducting='true'] .transistor-filament { color: #765616; }
+@media (max-width: 720px) {
+  .bridge-comparison { grid-template-columns: minmax(0, 1fr); }
+}

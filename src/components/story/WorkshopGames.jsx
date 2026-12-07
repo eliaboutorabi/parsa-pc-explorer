@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { StoryGame, fa } from './StoryGame';
+import TransistorCircuit from './TransistorCircuit';
 
 export function LampGame({ two = false }) {
   const [switches, setSwitches] = useState([false, false]);
@@ -83,52 +84,58 @@ export function BridgeGame() {
   return (
     <StoryGame
       name="bridge"
-      title="پل را برای ماشین باز کن"
-      prompt="ماشین منتظر است. اول آن را راه بینداز، بعد ببین پیام برق با پل چه می‌کند."
+      title="پل را پایین بیاور و چراغ را ببین"
+      searchTitle="پل و مدار ترانزیستور" searchAliases="ترانزیستور کلید چراغ جریان پایه مدار transistor"
+      prompt="ماشین را به کنار پل برسان. بعد دکمهٔ فرمان را بزن. ببین یک فرمان در بازی با پل چه می‌کند و در مدار با چراغ چه می‌کند."
     >
-      <div className={'story-scene story-river' + (down ? ' is-down' : '')} aria-hidden="true">
-        <i className="bank left" />
-        <i className="bank right" />
-        <i className="bridge-leaf" />
-        <span className="story-car" ref={car.ref} style={car.style}>
-          🚙
-        </span>
+      <div className="bridge-comparison">
+        <div className="bridge-experiment">
+          <div className={'story-scene story-river' + (down ? ' is-down' : '')} aria-hidden="true">
+            <i className="bank left" />
+            <i className="bank right" />
+            <i className="bridge-leaf" />
+            <span className="story-car" ref={car.ref} style={car.style}>
+              🚙
+            </span>
+          </div>
+          <div className="story-actions">
+            <button
+              type="button"
+              disabled={car.moving}
+              aria-pressed={down}
+              onClick={() => {
+                setDown(!down);
+                if (car.stop === 'wait' && !down) car.drive('end', 500);
+              }}
+            >
+              {down ? 'قطع فرمان و بالا بردن پل' : 'فرستادن فرمان و پایین آوردن پل'}
+            </button>
+            <button
+              type="button"
+              disabled={car.moving || (car.stop === 'wait' && !down)}
+              onClick={() =>
+                car.stop === 'end' ? car.reset() : car.drive(down ? 'end' : 'wait', down ? 500 : 0)
+              }
+            >
+              {car.moving ? 'در راه…' : car.stop === 'end' ? 'ماشین بعدی' : 'حرکت ماشین'}
+            </button>
+          </div>
+          <output>
+            {car.moving
+              ? car.stop === 'wait'
+                ? 'ماشین آرام به کنار آب می‌رسد.'
+                : 'ماشین دارد از پل می‌گذرد.'
+              : car.stop === 'end'
+                ? 'ماشین گذشت! وقتی پل پایین است، راه باز می‌شود.'
+                : car.stop === 'wait'
+                  ? 'ماشین کنار آب ایستاد. پل را پایین بیاور.'
+                  : down
+                    ? 'پل پایین است و راه عبور باز است.'
+                    : 'پل بالا است و راه عبور بسته است.'}
+          </output>
+        </div>
+        <TransistorCircuit conducting={down} />
       </div>
-      <div className="story-actions">
-        <button
-          type="button"
-          disabled={car.moving}
-          aria-pressed={down}
-          onClick={() => {
-            setDown(!down);
-            if (car.stop === 'wait' && !down) car.drive('end', 500);
-          }}
-        >
-          {down ? 'بالا بردن پل' : 'فرستادن پیام؛ پایین آوردن پل'}
-        </button>
-        <button
-          type="button"
-          disabled={car.moving || (car.stop === 'wait' && !down)}
-          onClick={() =>
-            car.stop === 'end' ? car.reset() : car.drive(down ? 'end' : 'wait', down ? 500 : 0)
-          }
-        >
-          {car.moving ? 'در راه…' : car.stop === 'end' ? 'ماشین بعدی' : 'حرکت ماشین'}
-        </button>
-      </div>
-      <output>
-        {car.moving
-          ? car.stop === 'wait'
-            ? 'ماشین آرام به کنار آب می‌رسد.'
-            : 'ماشین دارد از پل می‌گذرد.'
-          : car.stop === 'end'
-            ? 'ماشین گذشت! وقتی پل پایین است، راه باز می‌شود.'
-            : car.stop === 'wait'
-              ? 'ماشین کنار آب ایستاد. پل را پایین بیاور.'
-              : down
-                ? 'پل پایین است و راه عبور باز است.'
-                : 'پل بالا است و راه عبور بسته است.'}
-      </output>
     </StoryGame>
   );
 }
