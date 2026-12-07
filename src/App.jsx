@@ -37,6 +37,7 @@ import ChapterOpening from './components/ChapterOpening';
 import ExpandableImage from './components/ExpandableImage';
 import PartPhotos from './components/PartPhotos';
 import SavedDrawing from './components/story/SavedDrawing';
+import PixelHeart from './components/story/PixelHeart';
 import { LampGame, BridgeGame, CoolingGame, BatteryCar } from './components/story/WorkshopGames';
 import { MessageGame, MotherboardRoles } from './components/story/MotherboardMessages';
 import { LandingGame, MouseGame, EnvelopeGame, PainterGame, SoundDetective } from './components/story/DiscoveryGames';
@@ -1270,7 +1271,8 @@ export default function App() {
             >
               از نزدیک به صفحه نگاه کن. هر تصویر از نقطه‌های ریز رنگی ساخته شده است. اسم هر نقطه «پیکسل» است. کارت گرافیک رنگ این نقطه‌ها را حساب می‌کند.
             </ChapterOpening>
-            <p>روی کاغذ شطرنجی می‌توانی با چند خانه‌ی قرمز یک قلب بکشی. از دور، خانه‌ها کنار هم یک قلب دیده می‌شوند. صفحه‌ی کامپیوتر هم کلی خانه‌ی ریز دارد. برای اینکه آن قلب در بازی به سمت راست برود، رنگ خانه‌های قبلی و خانه‌های کناری عوض می‌شود.</p>
+            <p>به خانه‌های شطرنجی نگاه کن. چند خانه‌ی قرمز کنار هم شکل یک قلب را ساخته‌اند. وقتی قلب راه می‌رود، خانه‌های صفحه سرِ جایشان می‌مانند. رنگ بعضی از آن‌ها عوض می‌شود. خودت یک قدم امتحان کن.</p>
+            <PixelHeart />
             <PartPhotos items={['gpu', 'monitor', 'pixel']} />
             <BunnyGame lesson="pixels" />
 

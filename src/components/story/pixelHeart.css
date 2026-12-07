@@ -1,0 +1,42 @@
+.heart-frames {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 2vw, 24px);
+}
+.heart-frame {
+  margin: 0;
+  padding: clamp(8px, 1.5vw, 16px);
+  border-radius: 10px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.heart-frame figcaption { margin-block-end: 8px; font-weight: 700; }
+.heart-screen {
+  display: grid;
+  grid-template-columns: repeat(13, minmax(0, 1fr));
+  gap: clamp(1px, .2vw, 3px);
+  width: min(100%, 310px);
+  margin-inline: auto;
+  padding: 6px;
+  border-radius: 7px;
+  background: #182335;
+}
+.heart-pixel { display: grid; place-items: center; aspect-ratio: 1; background: #34445b; border-radius: 12%; }
+.heart-pixel.lit, .heart-dot { background: #e54f70; }
+.heart-pixel.lit.changed::after, .heart-dot::after { content: ''; background: white; border-radius: 50%; width: 30%; height: 30%; }
+.heart-pixel.changed:not(.lit), .heart-gap { background: #34445b; outline: 1px dashed #c8d8ed; outline-offset: -2px; }
+.heart-controls, .heart-controls label, .heart-arrows, .heart-controls button, .heart-legend, .heart-legend span {
+  display: flex; align-items: center; gap: 8px;
+}
+.heart-controls { flex-wrap: wrap; margin-block-start: 12px; gap: 10px 18px; }
+.heart-arrows button { color: var(--color-primary-ink); background: var(--color-primary); border-color: var(--color-primary); }
+.heart-arrows button[aria-disabled='true'] { opacity: .55; cursor: default; }
+.heart-controls label { cursor: pointer; font-size: .9rem; }
+.heart-controls input { accent-color: var(--color-primary); width: 1rem; height: 1rem; margin: 0; }
+.heart-controls .heart-restart { margin-inline-start: auto; background: var(--color-surface); border-color: var(--color-border); }
+.pw-chapter .heart-legend { flex-wrap: wrap; gap: 4px 18px; margin: 5px 0 0; font-size: .84rem; color: var(--color-text-secondary); }
+.heart-dot, .heart-gap { display: grid; place-items: center; width: 15px; height: 15px; border-radius: 3px; }
+@media (max-width: 520px) {
+  .heart-controls { gap: 8px; }
+  .heart-controls label { order: 1; flex-basis: 100%; }
+}
