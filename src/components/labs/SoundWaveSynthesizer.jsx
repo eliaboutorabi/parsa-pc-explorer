@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Volume2, VolumeX, Music } from 'lucide-react';
 
 const NOTES = [
@@ -22,78 +22,84 @@ export default function SoundWaveSynthesizer() {
   const [amp, setAmp] = useState(0.65);
   const [retroMode, setRetroMode] = useState(false); // 8-bit square/staircase vs Hi-Fi sine
 
-  const audioCtxRef = useRef(null);
-  const oscRef = useRef(null);
-  const gainRef = useRef(null);
+  const [audioError, setAudioError] = useState(false);
+  const panel = useRef(null);
   const canvasRef = useRef(null);
+  const context = useRef(null);
+  const voice = useRef(null);
+  const request = useRef(0);
 
-  const stopAudio = () => {
-    try {
-      if (oscRef.current) {
-        oscRef.current.stop();
-        oscRef.current.disconnect();
-        oscRef.current = null;
-      }
-      if (gainRef.current) {
-        gainRef.current.disconnect();
-        gainRef.current = null;
-      }
-    } catch {
-      // Safe cleanup
+  const stopAudio = useCallback(() => {
+    ++request.current;
+    const note = voice.current;
+    voice.current = null;
+    if (note) {
+      const now = note.gain.context.currentTime;
+      note.gain.gain.cancelScheduledValues(now);
+      note.gain.gain.setTargetAtTime(0, now, .005);
+      note.osc.stop(now + .03);
     }
     setPlaying(false);
-  };
+  }, []);
 
-  const startAudio = (targetFreq = freq) => {
+  async function startAudio(targetFreq = freq) {
+    const sequence = ++request.current;
+    setAudioError(false);
     try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (!AudioCtx) return;
-      if (!audioCtxRef.current) {
-        audioCtxRef.current = new AudioCtx();
-      }
-      const ctx = audioCtxRef.current;
-      if (ctx.state === 'suspended') {
-        ctx.resume();
-      }
-      if (oscRef.current) {
-        oscRef.current.frequency.setTargetAtTime(targetFreq, ctx.currentTime, 0.02);
+      const Audio = window.AudioContext || window.webkitAudioContext;
+      context.current ||= new Audio();
+      const ctx = context.current;
+      if (ctx.state !== 'running') await ctx.resume();
+      if (sequence !== request.current) return;
+      if (voice.current) {
+        voice.current.osc.frequency.setTargetAtTime(targetFreq, ctx.currentTime, .012);
         return;
       }
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
       osc.type = retroMode ? 'square' : 'sine';
-      osc.frequency.setValueAtTime(targetFreq, ctx.currentTime);
-      gain.gain.setValueAtTime(amp * 0.11, ctx.currentTime);
+      osc.frequency.value = targetFreq;
+      gain.gain.setValueAtTime(0, ctx.currentTime);
+      gain.gain.setTargetAtTime(amp * .11, ctx.currentTime, .008);
       osc.connect(gain);
       gain.connect(ctx.destination);
+      osc.onended = () => { osc.disconnect(); gain.disconnect(); };
       osc.start();
-      oscRef.current = osc;
-      gainRef.current = gain;
+      voice.current = { osc, gain };
       setPlaying(true);
     } catch {
-      setPlaying(false);
+      if (request.current !== sequence) return;
+      stopAudio();
+      setAudioError(true);
     }
-  };
+  }
 
   useEffect(() => {
-    const ctx = audioCtxRef.current;
-    if (oscRef.current && ctx) {
-      oscRef.current.frequency.setTargetAtTime(freq, ctx.currentTime, 0.02);
-      oscRef.current.type = retroMode ? 'square' : 'sine';
-    }
-    if (gainRef.current && ctx) {
-      gainRef.current.gain.setTargetAtTime(amp * 0.11, ctx.currentTime, 0.03);
-    }
+    if (!voice.current) return;
+    const { osc, gain } = voice.current;
+    const now = osc.context.currentTime;
+    osc.frequency.setTargetAtTime(freq, now, .012);
+    osc.type = retroMode ? 'square' : 'sine';
+    gain.gain.setTargetAtTime(amp * .11, now, .012);
   }, [freq, amp, retroMode]);
 
   useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) stopAudio();
+    });
+    observer.observe(panel.current);
+    const onVisibility = () => { if (document.hidden) stopAudio(); };
+    document.addEventListener('visibilitychange', onVisibility);
+    window.addEventListener('pagehide', stopAudio);
     return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', onVisibility);
+      window.removeEventListener('pagehide', stopAudio);
       stopAudio();
-      if (audioCtxRef.current) {
-        audioCtxRef.current.close().catch(() => {});
-      }
+      context.current?.close().catch(() => {});
+      context.current = null;
     };
-  }, []);
+  }, [stopAudio]);
 
   // Synchronized 60fps Canvas: Digital Staircase -> Analog DAC Wave -> Vibrating Speaker & Air Particles
   useEffect(() => {
@@ -107,7 +113,8 @@ export default function SoundWaveSynthesizer() {
     const draw = (now) => {
       const t = now * 0.001;
       const cycles = (freq / 220) * 2.2;
-      const waveAmp = amp * 26;
+      const audibleAmp = playing ? amp : 0;
+      const waveAmp = audibleAmp * 26;
       const phase = t * (playing ? 6.5 : 2.2);
 
       ctx.fillStyle = '#0d0906';
@@ -170,7 +177,7 @@ export default function SoundWaveSynthesizer() {
       ctx.fillText('۲. موجِ برقیِ آنالوگ پس از تراشهٔ DAC (خروج از فیشِ سبز)', 16 + waveW / 2, 104);
 
       // 3. Animated Speaker Magnet + Copper Coil + Vibrating Cone + Air Molecules (Right)
-      const coneOffset = Math.sin(-phase) * (amp * 9);
+      const coneOffset = Math.sin(-phase) * (audibleAmp * 9);
       const spkX = 432;
       const spkY = 104;
 
@@ -198,9 +205,9 @@ export default function SoundWaveSynthesizer() {
           const baseX = spkX + 46 + col * 12;
           const baseY = spkY - 40 + row * 20;
           const displacement =
-            Math.sin(col * (cycles * 0.45) - phase) * (amp * 6.5);
+            Math.sin(col * (cycles * 0.45) - phase) * (audibleAmp * 6.5);
           const density =
-            0.45 + 0.55 * Math.cos(col * (cycles * 0.45) - phase);
+            0.6 + audibleAmp * 0.4 * Math.cos(col * (cycles * 0.45) - phase);
           ctx.fillStyle = `rgba(103, 177, 119, ${Math.max(0.25, density)})`;
           ctx.beginPath();
           ctx.arc(baseX + displacement, baseY, 2.6, 0, Math.PI * 2);
@@ -212,7 +219,7 @@ export default function SoundWaveSynthesizer() {
       ctx.textAlign = 'center';
       ctx.fillText('۳. لرزشِ دیافراگم و مولکول‌های هوا', 506, 20);
 
-      raf = requestAnimationFrame(draw);
+      if (playing) raf = requestAnimationFrame(draw);
     };
 
     raf = requestAnimationFrame(draw);
@@ -220,7 +227,7 @@ export default function SoundWaveSynthesizer() {
   }, [freq, amp, retroMode, playing]);
 
   return (
-    <div className="pw-lab">
+    <div className="pw-lab" ref={panel}>
       <div className="pw-lab-header">
         <div className="pw-lab-title-group">
           <span className="pw-lab-kicker">
@@ -241,6 +248,7 @@ export default function SoundWaveSynthesizer() {
       </div>
 
       <div className="pw-lab-body">
+        {audioError && <p role="status">مرورگر نتوانست صدا را پخش کند. برای امتحان دوباره یک نت را بزن.</p>}
         <canvas
           ref={canvasRef}
           width={620}
