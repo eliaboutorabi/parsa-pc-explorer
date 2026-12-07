@@ -488,33 +488,99 @@
   border: 1px solid #795d411c;
 }
 .story-player {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1px;
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: var(--color-border);
+}
+.song-clue {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 6px;
+  padding: 14px 10px;
+  background: var(--color-surface);
+}
+.song-clue h5 { margin: 0; font-size: .98rem; }
+.song-clue > span { color: var(--color-text-secondary); font-size: .85rem; }
+.song-clue button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.story-beats, .song-level, .song-jack {
   display: flex;
+  height: 54px;
   align-items: center;
   justify-content: center;
-  gap: 18px;
-  background: #353950;
-  color: #ffdaa5;
 }
-.story-player > span {
-  font-size: 28px;
+.story-beats { gap: 4px; direction: ltr; }
+.story-beats i { width: 7px; background: var(--color-border); border-radius: 4px; }
+.story-beats i.current { background: var(--color-primary); }
+.song-level { color: var(--color-primary); }
+.song-level[data-muted='true'] { color: var(--color-text-muted); }
+.song-jack { width: 110px; position: relative; color: var(--color-text-secondary); }
+.song-jack > svg { position: absolute; right: 0; }
+.song-socket {
+  position: absolute;
+  left: 0;
+  width: 17px;
+  height: 30px;
+  border-radius: 4px 1px 1px 4px;
+  background: var(--color-border);
+  border-right: 3px solid var(--color-text-muted);
 }
-.story-beats {
-  display: flex;
-  align-items: center;
-  gap: 3px;
-  direction: ltr;
-  justify-content: center;
+.song-socket::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  right: -3px;
+  width: 4px;
+  height: 9px;
+  transform: translateY(-50%);
+  background: var(--color-text);
 }
-.story-beats i {
-  width: 8px;
-  background: #79778c;
-  border-radius: 4px;
+.song-plug {
+  position: absolute;
+  left: 30px;
+  width: 20px;
+  height: 6px;
+  border-radius: 3px 0 0 3px;
+  background: repeating-linear-gradient(90deg, var(--color-brass) 0 4px, var(--color-bg-secondary) 4px 5px);
+  transition: left .2s;
 }
-.story-beats i.current {
-  background: #ffd880;
+.song-plug b {
+  position: absolute;
+  left: 100%;
+  top: -3px;
+  width: 18px;
+  height: 12px;
+  border-radius: 2px 5px 5px 2px;
+  background: var(--color-text-secondary);
 }
-.works .story-beats i.current {
-  background: #91e5b6;
+.song-plug b::after {
+  content: '';
+  position: absolute;
+  left: 100%;
+  top: 5px;
+  width: 20px;
+  height: 2px;
+  background: var(--color-text-secondary);
+}
+.song-jack[data-connected='true'] .song-plug { left: 0; }
+.song-jack[data-connected='true'] .song-plug b::after { width: 50px; }
+.song-socket { z-index: 1; }
+@media (max-width: 640px) {
+  .story-player { grid-template-columns: 1fr; }
+  .song-clue {
+    grid-template-columns: minmax(80px,1fr) auto;
+    grid-template-rows: auto auto auto;
+    justify-items: start;
+    align-items: center;
+    gap: 2px 6px;
+    padding: 10px 12px;
+  }
+  .song-clue > :nth-child(2) { grid-column: 2; grid-row: 1 / 4; }
+  .song-clue button { margin-top: 4px; }
 }
 .story-light-mix {
   display: flex;

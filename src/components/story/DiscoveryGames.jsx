@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, Mail, PackageOpen, RotateCcw, Send } from 'lucide-react';
+import { ArrowLeft, Check, Headphones, Mail, PackageOpen, Pause, Play, RotateCcw, Send, Volume2, VolumeX } from 'lucide-react';
 import { fa, StoryGame } from './StoryGame';
 
 export function LandingGame() {
@@ -322,50 +322,43 @@ export function SoundDetective() {
       title="پرونده‌ی آهنگ بی‌صدا"
       prompt="آهنگ را پخش کن. از روی نوار پخش، دکمه‌ی صدا و سیم هدفون پیدا کن چرا چیزی نمی‌شنوی."
     >
-      <div className={'story-scene story-player' + (works ? ' works' : '')} ref={panel}>
-        <span aria-hidden="true">🎧</span>
-        <div className="story-beats" aria-hidden="true">
-          {notes.map((n, i) => (
-            <i
-              key={i}
-              className={playing && beat === i ? 'current' : ''}
-              style={{ height: 12 + (n - 250) / 7 }}
-            />
-          ))}
+      <div className="story-player" ref={panel}>
+        <div className="song-clue">
+          <h5>آهنگ</h5>
+          <div className="story-beats" aria-hidden="true">
+            {notes.map((n, i) => (
+              <i key={i} className={playing && beat === i ? 'current' : ''}
+                style={{ height: 12 + (n - 250) / 7 }} />
+            ))}
+          </div>
+          <span>{playing ? 'نوار جلو می‌رود' : 'نوار ایستاده است'}</span>
+          <button type="button" onClick={() => { unlock(); setPlaying(!playing); }}>
+            {playing ? <Pause size={15} /> : <Play size={15} />}
+            {playing ? 'مکث' : 'پخش آهنگ'}
+          </button>
         </div>
-        <span aria-hidden="true">{works ? '🎶' : '🔇'}</span>
-      </div>
-      <div className="story-actions">
-        <button
-          type="button"
-          aria-pressed={playing}
-          onClick={() => {
-            unlock();
-            setPlaying(!playing);
-          }}
-        >
-          {playing ? 'مکث' : 'پخش آهنگ'}
-        </button>
-        <button
-          type="button"
-          aria-pressed={!muted}
-          onClick={() => {
-            unlock();
-            setMuted(!muted);
-          }}
-        >
-          {muted ? 'باز کردن صدا' : 'بستن صدا'}
-        </button>
-        <button
-          type="button"
-          aria-pressed={plugged}
-          onClick={() => {
-            unlock();
-            setPlugged(!plugged);
-          }}
-        >
-          {plugged ? 'جدا کردن هدفون' : 'وصل کردن هدفون'}
-        </button>
+        <div className="song-clue">
+          <h5>صدای برنامه</h5>
+          <div className="song-level" data-muted={muted} aria-hidden="true">
+            {muted ? <VolumeX size={34} /> : <Volume2 size={34} />}
+          </div>
+          <span>{muted ? 'صدا بسته است' : 'صدا باز است'}</span>
+          <button type="button" onClick={() => { unlock(); setMuted(!muted); }}>
+            {muted ? 'باز کردن صدا' : 'بستن صدا'}
+          </button>
+        </div>
+        <div className="song-clue">
+          <h5>هدفون</h5>
+          <div className="song-jack" data-connected={plugged} aria-hidden="true" dir="ltr">
+            <i className="song-socket" />
+            <i className="song-plug"><b /></i>
+            <Headphones size={26} />
+          </div>
+          <span>{plugged ? 'فیش وصل است' : 'فیش بیرون است'}</span>
+          <button type="button" onClick={() => { unlock(); setPlugged(!plugged); }}>
+            {plugged ? 'جدا کردن هدفون' : 'وصل کردن هدفون'}
+          </button>
+        </div>
       </div>
       <output>
         {!playing
