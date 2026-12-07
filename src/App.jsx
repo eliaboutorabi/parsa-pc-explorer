@@ -827,7 +827,7 @@ export default function App() {
                 <h1 className="pw-hero-title">سفر به درون کامپیوتر پارسا</h1>
                 <p>پارسا دکمه را زد. چراغ‌ها روشن شدند. پشت شیشه، یک پنکه‌ی کوچک شروع به چرخیدن کرد. تو هم آن را در عکس می‌بینی؟</p>
                 <p>این جعبه «کیس» نام دارد. بیا ببینیم داخلش چه خبر است!</p>
-                <p>به عکس نگاه کن. روی صفحه یک مکعب آبی می‌بینی. پارسا دستش را روی ماوس گذاشته. اگر در یک برنامه‌ی نقاشی رنگ آبی را انتخاب کند، ماوس انتخابش را خبر می‌دهد. قطعه‌های توی کیس با هم کار می‌کنند تا رنگ تازه روی صفحه پیدا شود.</p>
+                <p>روی صفحه‌ی پارسا یک مکعب آبی می‌بینی؟ تصویرش از نقطه‌های ریز ساخته شده است. تو هم می‌توانی با چند نقطه یک شکل بسازی. «با نقطه‌ها نقاشی کن» را بزن و خانه‌های نقاشی را روشن و خاموش کن.</p>
                 <nav className="pw-story-paths" aria-label="خواندن یا بازی کردن">
                   <a className="cover-reading-link" href={'#' + (bookmark?.id || 'part-1')}
                     onClick={event => {
@@ -843,7 +843,7 @@ export default function App() {
                     onClick={() => { setCoverGameStarted(true); setCoverGameOpen(v => !v); }}>
                     <span aria-hidden="true">🐇</span> {coverGameOpen ? 'بستن بازی خرگوش' : coverGameStarted ? 'ادامه‌ی بازی خرگوش' : 'با خرگوش بپر'}
                   </button>
-                  <button type="button" onClick={() => scrollToChapter('part-7', 'play-painters')}>
+                  <button type="button" onClick={() => scrollToChapter('part-1', 'binary-drawing')}>
                     <span aria-hidden="true">🎨</span> با نقطه‌ها نقاشی کن
                   </button>
                 </nav>
