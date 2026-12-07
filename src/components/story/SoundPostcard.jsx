@@ -38,15 +38,27 @@ function SampleDetail({ clip, cursor, playing, onFindPeak }) {
   const trace = open ? Array.from(clip.samples.subarray(start, start + count), (sample, i) =>
     (i ? 'L' : 'M') + (i * 640 / (count - 1)).toFixed(1) + ',' + (50 - 45 * sample).toFixed(1)
   ).join(' ') : '';
+  const readings = open ? [['اول', 0], ['میانه', Math.floor(count / 2)], ['آخر', count - 1]].map(([label, i]) => ({
+    label, x: i * 640 / (count - 1), value: clip.samples[start + i],
+  })) : [];
   return (
     <details className="postcard-detail" onToggle={event => setOpen(event.currentTarget.open)}>
       <summary>عددهای پشت این صدا را از نزدیک ببین</summary>
       {open && <>
         <p>هر بار که کامپیوتر صدا را اندازه می‌گیرد، یک عدد برمی‌دارد. این خط از روی {count.toLocaleString('fa-IR')} عددِ پشت سر هم در پنج‌هزارمِ ثانیه کشیده شده. خط وسط یعنی صفر.</p>
-        <svg className="postcard-samples" data-start={start} viewBox="0 0 640 100" preserveAspectRatio="none" role="img" aria-label="موجِ پنج‌هزارم ثانیه از صدای انتخاب‌شده">
+        <svg className="postcard-samples" data-start={start} viewBox="-4 0 648 100" preserveAspectRatio="none" role="img" aria-label="موجِ پنج‌هزارم ثانیه از صدای انتخاب‌شده">
           <path className="postcard-guides" d="M0 50H640 M160 0V100 M320 0V100 M480 0V100"/>
           <path className="postcard-trace" d={trace}/>
+          {readings.map(({ label, x, value }) => <circle key={label} className="postcard-sample-point"
+            cx={x} cy={50 - 45 * value} r="3" />)}
         </svg>
+        <div className="postcard-readings" dir="ltr">
+          {readings.map(({ label, value }) => {
+            const n = Math.round(value * 100) || 0;
+            return <span key={label} dir="rtl">{label} <bdi dir="ltr">{n > 0 ? '+' : n < 0 ? '−' : ''}{Math.abs(n).toLocaleString('fa-IR')}</bdi></span>;
+          })}
+        </div>
+        <p>عددِ سه نقطه را روی مقیاسِ <bdi dir="ltr">−۱۰۰</bdi> تا <bdi dir="ltr">+۱۰۰</bdi> می‌بینی. بالای خطِ وسط مثبت است و پایینش منفی.</p>
         <div className="postcard-detail-controls">
           <button type="button" disabled={playing} onClick={onFindPeak}>برو به بلندترین صدا</button>
           <span>با نوارِ زمان، جای دیگری را نگاه کن.</span>
