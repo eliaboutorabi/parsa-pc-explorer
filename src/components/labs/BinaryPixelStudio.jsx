@@ -146,14 +146,42 @@ export default function BinaryPixelStudio({
     event.currentTarget.closest('.pw-pixel-board').querySelector('[data-pixel="' + next + '"]').focus();
   }
 
+  function paintLine(from, to, value) {
+    const x = from % 8;
+    const y = Math.floor(from / 8);
+    const dx = to % 8 - x;
+    const dy = Math.floor(to / 8) - y;
+    const steps = Math.max(Math.abs(dx), Math.abs(dy), 1);
+    setRows(previous => {
+      const next = [...previous];
+      for (let step = 0; step <= steps; step++) {
+        const column = x + Math.round(step * dx / steps);
+        const row = y + Math.round(step * dy / steps);
+        const mask = 1 << (7 - column);
+        next[row] = value ? next[row] | mask : next[row] & ~mask;
+      }
+      return next;
+    });
+  }
+
   function paintAtPointer(event) {
-    if (painting.current?.pointerId !== event.pointerId) return;
-    const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-pixel]');
-    if (!hit || !event.currentTarget.contains(hit)) return;
-    const index = Number(hit.dataset.pixel);
-    if (index === painting.current.last) return;
-    painting.current.last = index;
-    togglePixel(Math.floor(index / 8), index % 8, painting.current.value);
+    const stroke = painting.current;
+    if (stroke?.pointerId !== event.pointerId) return;
+    const board = event.currentTarget;
+    const first = board.querySelector('[data-pixel="0"]').getBoundingClientRect();
+    const last = board.querySelector('[data-pixel="63"]').getBoundingClientRect();
+    const x = event.clientX, y = event.clientY;
+    if (x < first.left || x >= last.right || y < first.top || y >= last.bottom) {
+      stroke.last = null;
+      return;
+    }
+    const column = Math.min(7, Math.floor(8 * (x - first.left) / (last.right - first.left)));
+    const row = Math.min(7, Math.floor(8 * (y - first.top) / (last.bottom - first.top)));
+    const index = row * 8 + column;
+    if (index !== stroke.last) {
+      paintLine(stroke.last ?? index, index, stroke.value);
+      stroke.last = index;
+    }
   }
 
   const bitString = bits.join('');
@@ -166,17 +194,11 @@ export default function BinaryPixelStudio({
     editByte(byteValue ^ (1 << (7 - idx)));
   }
 
-  const togglePixel = (rIdx, cIdx, forceVal = null) => {
-    setRows((prev) =>
-      prev.map((rowByte, r) => {
-        if (r !== rIdx) return rowByte;
-        const mask = 1 << (7 - cIdx);
-        const cur = (rowByte & mask) !== 0 ? 1 : 0;
-        const next = forceVal !== null ? forceVal : cur ? 0 : 1;
-        return next ? rowByte | mask : rowByte & ~mask;
-      })
-    );
-  };
+  function togglePixel(row, column) {
+    setRows(previous => previous.map((byte, index) =>
+      index === row ? byte ^ (1 << (7 - column)) : byte
+    ));
+  }
 
   // Build SVG oscilloscope path for 8 bits
   const wavePath = (() => {
@@ -338,8 +360,9 @@ export default function BinaryPixelStudio({
                           onPointerDown={event => {
                             if (event.button !== 0 || !event.isPrimary) return;
                             event.currentTarget.setPointerCapture(event.pointerId);
-                            painting.current = { pointerId: event.pointerId, value: 1 - bit, last: rIdx * 8 + cIdx };
-                            togglePixel(rIdx, cIdx, 1 - bit);
+                            const index = rIdx * 8 + cIdx;
+                            painting.current = { pointerId: event.pointerId, value: 1 - bit, last: index };
+                            paintLine(index, index, 1 - bit);
                           }}
                           aria-pressed={Boolean(bit)}
                           aria-label={`ردیف ${rIdx + 1} ستون ${cIdx + 1}: ${bit ? 'روشن' : 'خاموش'}`}
