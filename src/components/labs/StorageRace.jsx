@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import useMemoryRaceClock from './useMemoryRaceClock';
+import useRaceClock from '../useRaceClock';
 import FileTransferRace from './FileTransferRace';
 import { Clock3, Cpu, Disc3, HardDrive, MemoryStick, Pause, Play, RotateCcw, StepForward } from 'lucide-react';
 import { PencilGame } from '../story/WorkshopGames';
@@ -14,7 +14,7 @@ const tiers = [
 const finishTime = tiers[tiers.length - 1].duration;
 
 export default function StorageRace({ active, pencilRef, fileRef }) {
-  const { panel, elapsed, running, reduced, seek, play, pause } = useMemoryRaceClock(active, finishTime);
+  const { panel, elapsed, running, reduced, seek, play, pause } = useRaceClock(active, finishTime);
   const [humanScale, setHumanScale] = useState(false);
   const finished = elapsed >= finishTime;
   const arrivals = tiers.filter(tier => elapsed >= tier.duration).length;

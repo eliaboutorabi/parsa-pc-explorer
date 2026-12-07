@@ -1,5 +1,4 @@
 .battery-road {
-  --battery-finish: calc(100% - 76px);
   position: relative;
   height: 99px;
   overflow: hidden;
@@ -14,8 +13,8 @@
   background: repeating-linear-gradient(90deg, #e4d9bd 0 13px, transparent 13px 32px);
 }
 .battery-flag { position: absolute; left: calc(100% - 38px); bottom: 37px; color: var(--color-text); fill: var(--color-brass); }
-.battery-car-token { position: absolute; left: 6%; bottom: 24px; width: 46px; height: 25px; }
-.battery-car-token[data-arrived='true'] { left: var(--battery-finish); }
+.battery-lane { position: absolute; left: 5%; right: 76px; bottom: 24px; height: 25px; }
+.battery-car-token { position: absolute; bottom: 0; width: 46px; height: 25px; }
 .battery-deck, .battery-holder, .battery-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
 .battery-deck { margin-top: 12px; gap: 10px 16px; }
 .story-game .battery-holder button {
@@ -32,3 +31,9 @@
 .battery-actions button { display: inline-flex; align-items: center; gap: 6px; }
 .story-game .battery-actions button:first-child { background: var(--color-primary); color: var(--color-primary-ink); border-color: var(--color-primary); }
 .battery-actions button:last-child { background: transparent; }
+
+.battery-pace { display: flex; align-items: center; flex-wrap: wrap; gap: .5rem .75rem; margin-block: .6rem; }
+.battery-pace label, .battery-pace button { display: inline-flex; align-items: center; gap: .4rem; }
+.battery-pace label { font-size: .86rem; color: var(--color-text-secondary); cursor: pointer; }
+.battery-pace input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--color-primary); }
+.battery-pace button[aria-disabled=true] { opacity: .66; cursor: default; }

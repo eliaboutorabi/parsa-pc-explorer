@@ -1,6 +1,6 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
-export default function useMemoryRaceClock(active, finish) {
+export default function useRaceClock(active, finish) {
   const panel = useRef(null);
   const clock = useRef(0);
   const [elapsed, setElapsed] = useState(0);
@@ -45,16 +45,17 @@ export default function useMemoryRaceClock(active, finish) {
     };
   }, [active, running, finish]);
 
-  function seek(value) {
+  const seek = useCallback(value => {
     setRunning(false);
     clock.current = Math.min(finish, value);
     setElapsed(clock.current);
-  }
+  }, [finish]);
 
-  function play() {
+  const play = useCallback(() => {
     if (clock.current >= finish) seek(0);
     setRunning(true);
-  }
+  }, [finish, seek]);
+  const pause = useCallback(() => setRunning(false), []);
 
-  return { panel, elapsed, running, reduced, seek, play, pause: () => setRunning(false) };
+  return { panel, elapsed, running, reduced, seek, play, pause };
 }

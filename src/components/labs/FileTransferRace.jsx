@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Disc3, Film, Flag, HardDrive, Images, Pause, Play, RotateCcw, StepForward, Truck } from 'lucide-react';
-import useMemoryRaceClock from './useMemoryRaceClock';
+import useRaceClock from '../useRaceClock';
 
 const files = [
   { name: 'آلبوم عکس‌ها', mb: 100, Icon: Images },
@@ -17,7 +17,7 @@ const fa = value => value.toLocaleString('fa-IR');
 export default function FileTransferRace({ active }) {
   const [size, setSize] = useState(files[0].mb);
   const finish = size / drives[1].rate * displayMsPerSecond;
-  const { panel, elapsed, running, reduced, seek, play, pause } = useMemoryRaceClock(active, finish);
+  const { panel, elapsed, running, reduced, seek, play, pause } = useRaceClock(active, finish);
   const finished = elapsed === finish;
   const ssdDone = elapsed >= size / drives[0].rate * displayMsPerSecond;
   const next = () => seek(finished ? stepMs : (Math.floor(elapsed / stepMs) + 1) * stepMs);
