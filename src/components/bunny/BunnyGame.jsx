@@ -76,6 +76,7 @@ function savedRun() {
 function status(run) {
   if (run.phase === 'home') return 'رسیدی به کلبه! می‌توانی دوباره برای ستاره‌ها بازی کنی.';
   if (run.phase === 'bump') return 'پایت به سنگ خورد. پرش بلندتری انتخاب کن و دوباره بپر.';
+  if (run.phase === 'air' && run.nextPower !== null) return 'فرمان رسید! بعد از فرود دوباره می‌پری.';
   if (run.phase === 'air') return run.caught ? 'ستاره را گرفتی!' : 'خرگوش در هواست.';
   if (run.phase === 'land') return 'فرود آمدی! برای سنگ بعدی آماده‌ای؟';
   return 'خرگوش آماده است. برای اولین پرش «بپر» را بزن.';
@@ -99,26 +100,30 @@ function Game({ lesson }) {
   const [inspect, setInspect] = useState(true);
   const airborne = run.phase === 'air';
   const finished = run.phase === 'home';
+  const moving = airborne || (run.phase === 'land' && run.nextPower !== null);
   const pos = position(run);
 
-  // No game clock runs until the child jumps. Stop motion if the reader leaves the game.
+  // Keep the child's play mode when leaving the tab, closing a lesson or scrolling away.
   useEffect(() => {
-    if (!airborne || manual) return;
-    const timer = window.setInterval(() => setRun(tick), 45);
-    const freeze = () => {
-      if (document.hidden) setManual(true);
-    };
+    if (!moving || manual) return;
+    let inView = false;
+    let timer;
+    function syncClock() {
+      window.clearInterval(timer);
+      if (inView && !document.hidden) timer = window.setInterval(() => setRun(tick), 45);
+    }
     const observer = new IntersectionObserver(([entry]) => {
-      if (!entry.isIntersecting) setManual(true);
+      inView = entry.isIntersecting;
+      syncClock();
     });
     observer.observe(panel.current);
-    document.addEventListener('visibilitychange', freeze);
+    document.addEventListener('visibilitychange', syncClock);
     return () => {
-      clearInterval(timer);
+      window.clearInterval(timer);
       observer.disconnect();
-      document.removeEventListener('visibilitychange', freeze);
+      document.removeEventListener('visibilitychange', syncClock);
     };
-  }, [airborne, manual]);
+  }, [moving, manual]);
   useEffect(
     () => () => {
       audio.current?.close().catch(() => {});
@@ -143,9 +148,18 @@ function Game({ lesson }) {
 
   function leap(source) {
     setBag(false);
-    if (finished) return;
-    setInput(airborne ? 'فرمان رسید؛ هنوز در هوایی' : source);
-    setRun((prev) => jump(prev, power));
+    if (finished) {
+      reset();
+      return;
+    }
+    if (airborne && manual && lesson !== 'gate') {
+      setInput('یک قاب جلو');
+      setRun(tick);
+      return;
+    }
+    const buffer = lesson !== 'gate' && run.stop + 1 < TRAIL.length;
+    setInput(airborne ? (buffer ? 'پرش بعدی آماده شد' : 'فرمان رسید؛ هنوز در هوایی') : source);
+    setRun((prev) => jump(prev, power, buffer));
   }
   function openBag(source) {
     setBag((prev) => !prev);

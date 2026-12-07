@@ -16,6 +16,7 @@ export function newRun(stars = 0) {
     lift: 0,
     phase: 'ready',
     power: 1,
+    nextPower: null,
     stars,
     caught: false,
     lastSum: null,
@@ -27,12 +28,17 @@ export function position(run) {
   return { x: STRIDE * (run.stop + t), y: run.lift };
 }
 
-export function jump(run, power) {
-  if (run.phase === 'air' || run.phase === 'home') return run;
-  return { ...run, frame: 0, lift: 0, phase: 'air', power, caught: false };
+export function jump(run, power, buffer = false) {
+  if (run.phase === 'home') return run;
+  if (run.phase === 'air') {
+    if (buffer && run.stop + 1 < TRAIL.length) return { ...run, nextPower: power };
+    return run;
+  }
+  return { ...run, frame: 0, lift: 0, phase: 'air', power, nextPower: null, caught: false };
 }
 
 export function tick(run) {
+  if (run.phase === 'land' && run.nextPower !== null) return jump(run, run.nextPower);
   if (run.phase !== 'air') return run;
   const frame = run.frame + 1;
   const t = frame / HOP_FRAMES;
@@ -40,7 +46,7 @@ export function tick(run) {
   const distance = Math.abs(STRIDE * (t - 0.5));
   const { rock, star } = TRAIL[run.stop];
   if (distance < 10 && lift <= rock) {
-    return { ...run, phase: 'bump', frame: 0, lift: 0 };
+    return { ...run, phase: 'bump', nextPower: null, frame: 0, lift: 0 };
   }
   const caughtNow = !run.caught && distance < 7 && Math.abs(lift + 9 - star) <= 7;
   if (frame === HOP_FRAMES) {
