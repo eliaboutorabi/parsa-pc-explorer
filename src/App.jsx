@@ -17,6 +17,9 @@ import {
   Zap,
   Globe,
   Award,
+  RotateCw,
+  ZoomIn,
+  Maximize,
   ArrowLeft,
   Lightbulb,
   Sparkles,
@@ -70,6 +73,9 @@ const ICON_MAP = {
   Zap,
   Globe,
   Award,
+  RotateCw,
+  ZoomIn,
+  Maximize,
 };
 
 function ChapterIcon({ name, size = 15 }) {
@@ -805,25 +811,22 @@ export default function App() {
               <p className="pw-muted-note">اگر کمک خواستی، یکی از این دو بخش را باز کن.</p>
 
               <details className="pw-details">
-                <summary>چطور مدل را بچرخانم؟</summary>
+                <summary>چطور مدل را بچرخانم و از نزدیک ببینم؟</summary>
                 <div className="pw-details-body">
-                  <div className="pw-flow-strip">
+                  <div className="viewer-help">
                     <div>
-                      <strong>کشیدنِ ماوس</strong>
-                      <span>مدل را بچرخان</span>
+                      <strong><RotateCw size={17} aria-hidden="true" /> چرخاندن</strong>
+                      <span>روی کیس کلیک کن و ماوس را بکش. با یک انگشت هم می‌توانی روی صفحه‌ی لمسی آن را بچرخانی.</span>
                     </div>
-                    <span className="pw-flow-arrow" aria-hidden="true">←</span>
                     <div>
-                      <strong>اسکرول (چرخِ ماوس)</strong>
-                      <span>قطعه را از نزدیک ببین</span>
+                      <strong><ZoomIn size={17} aria-hidden="true" /> نزدیک‌تر دیدن</strong>
+                      <span>دکمه‌ی «+» را بزن یا چرخ ماوس را روی مدل بچرخان. روی ترک‌پد یا صفحه‌ی لمسی، دو انگشت را از هم دور کن.</span>
                     </div>
-                    <span className="pw-flow-arrow" aria-hidden="true">←</span>
                     <div>
-                      <strong>نمای پرتوِ ایکس (گزینهٔ ۴)</strong>
-                      <span>جای قطعه را در کیس ببین</span>
+                      <strong><Maximize size={17} aria-hidden="true" /> دیدن کل مدل</strong>
+                      <span>خیلی نزدیک شدی؟ «نمای کامل» را بزن تا همه‌ی کیس دوباره در کادر جا شود.</span>
                     </div>
                   </div>
-                  <p>با حل کردن هر مأموریت یک نشان می‌گیری. نشان‌هایت را بالای صفحه ببین.</p>
                 </div>
               </details>
 

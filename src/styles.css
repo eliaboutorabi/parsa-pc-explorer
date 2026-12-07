@@ -1192,41 +1192,27 @@ dialog::backdrop {
   line-height: 1.9 !important;
 }
 
-.pw-flow-strip {
+.viewer-help {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 190px), 1fr));
+  gap: 18px;
+  padding-block: 8px;
+}
+
+.viewer-help > div {
+  display: grid;
+  align-content: start;
+  gap: 5px;
+}
+
+.viewer-help strong {
   display: flex;
-  flex-wrap: wrap;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 18px;
-  border-radius: 10px;
-  background: var(--color-bg-secondary);
-  border: 1px solid var(--color-border);
-  margin: 12px 0 14px;
+  gap: 7px;
+  color: var(--color-text);
 }
-
-.pw-flow-strip > div {
-  flex: 1;
-  min-width: 145px;
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-}
-
-.pw-flow-strip strong {
-  font-size: 0.86rem;
-  color: var(--color-brass);
-}
-
-.pw-flow-strip span {
-  font-size: 0.78rem;
-  color: var(--color-text-secondary);
-}
-
-.pw-flow-arrow {
-  color: var(--color-primary);
-  font-weight: 800;
-}
+.viewer-help svg { color: var(--color-brass); }
+.viewer-help span { color: var(--color-text-secondary); line-height: 1.9; }
 
 .pw-callout {
   margin: 22px 0;
