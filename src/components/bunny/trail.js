@@ -19,10 +19,28 @@ export function newRun(stars = 0) {
     power: 1,
     nextPower: null,
     stars,
+    collectedStars: [],
     caught: false,
     lastCaught: false,
     lastSum: null,
   };
+}
+
+// Older checkpoints kept the score but not the identity of each star.
+// null marks a passed stone whose outcome cannot be recovered from that score.
+export function checkpointStars({ stop, stars, collectedStars }) {
+  const inferred = Array(stop).fill(stars === 0 ? false : stars === stop ? true : null);
+  if (!Array.isArray(collectedStars) || collectedStars.length !== stop ||
+      !collectedStars.every(value => value === null || typeof value === 'boolean')) return inferred;
+
+  const known = collectedStars.filter(value => value === true).length;
+  const unknown = collectedStars.filter(value => value === null).length;
+  const remaining = stars - known;
+  if (remaining < 0 || remaining > unknown) return inferred;
+  if (remaining === 0 || remaining === unknown) {
+    return collectedStars.map(value => value ?? (remaining > 0));
+  }
+  return collectedStars;
 }
 
 export function position(run) {
@@ -69,6 +87,7 @@ export function tick(run) {
     return {
       ...run,
       stop,
+      collectedStars: [...run.collectedStars, run.caught],
       lastCaught: run.caught,
       caught: false,
       phase: stop === TRAIL.length ? 'home' : 'land',

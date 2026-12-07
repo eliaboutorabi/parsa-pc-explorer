@@ -23,7 +23,7 @@ import {
 } from 'lucide-react';
 import CenteredSelect from '../CenteredSelect';
 import Meadow from './Meadow';
-import { HOP_FRAMES, TRAIL, jump, newRun, pointsOnJump, position, tick } from './trail';
+import { HOP_FRAMES, TRAIL, checkpointStars, jump, newRun, pointsOnJump, position, tick } from './trail';
 import './bunny.css';
 
 const lessons = {
@@ -71,7 +71,7 @@ function readCheckpoint() {
       item.stars >= 0 &&
       item.stars <= item.stop
     ) {
-      return { stop: item.stop, stars: item.stars };
+      return { stop: item.stop, stars: item.stars, collectedStars: checkpointStars(item) };
     }
   } catch {
     /* Storage may be unavailable. */
@@ -249,7 +249,7 @@ function Game({ lesson, activityId, onClose }) {
     setSaveNote('');
   }
   function save() {
-    const mark = { stop: run.stop, stars: run.stars };
+    const mark = { stop: run.stop, stars: run.stars, collectedStars: run.collectedStars };
     setCheckpoint(mark);
     try {
       localStorage.setItem(saveKey, JSON.stringify(mark));
@@ -265,11 +265,14 @@ function Game({ lesson, activityId, onClose }) {
     setRun({
       ...newRun(checkpoint.stars),
       stop: checkpoint.stop,
+      collectedStars: checkpoint.collectedStars,
       phase: checkpoint.stop === TRAIL.length ? 'home' : 'ready',
     });
     setBag(false);
     setInput('خواندن نشان ذخیره‌شده');
-    setSaveNote(`خرگوش دوباره کنار پرچم است. از ${fa(checkpoint.stop)} سنگ گذشته‌ای و ${fa(checkpoint.stars)} ستاره داری.`);
+    const historyNote = checkpoint.collectedStars.includes(null)
+      ? ' علامت سؤال یعنی نشانِ قدیمی نگفته کدام ستاره را گرفتی.' : '';
+    setSaveNote(`خرگوش دوباره کنار پرچم است. از ${fa(checkpoint.stop)} سنگ گذشته‌ای و ${fa(checkpoint.stars)} ستاره داری.` + historyNote);
   }
   function switchGamePower() {
     reset();

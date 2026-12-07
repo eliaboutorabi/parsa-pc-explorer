@@ -32,6 +32,8 @@ const rabbitColors = {
 };
 const star = ['   a   ', '   y   ', '  ywy  ', 'aywwwya', '  ywy  ', '   y   ', '   a   '];
 const shine = { a: '#ffc05e', y: '#ffdf79', w: '#fff8cf' };
+const unknownStar = [' qqq ', 'q   q', 'q    ', ' qq  ', '  q  ', '     ', '  q  '];
+const unknownInk = { q: '#e0dfee' };
 function paint(ctx, rows, colors, x, y) {
   rows.forEach((row, j) =>
     [...row].forEach((k, i) => {
@@ -125,8 +127,13 @@ function draw(ctx, run, grid, checkpointStop) {
     rect(ctx, '#807489', x - 6, FLOOR - rock + 2, 12, rock - 3);
     rect(ctx, '#aea0ab', x - 4, FLOOR - rock, 8, 3);
     rect(ctx, '#6b6576', x + 3, FLOOR - rock + 5, 5, rock - 5);
-    if (i > run.stop || (i === run.stop && !run.caught))
+    const collected = run.collectedStars[i];
+    if (collected === null) {
+      rect(ctx, '#57566b', x - 4, FLOOR - height - 4, 9, 9);
+      paint(ctx, unknownStar, unknownInk, x - 2, FLOOR - height - 3);
+    } else if (!collected && !(i === run.stop && run.caught)) {
       paint(ctx, star, shine, x - 3, FLOOR - height - 3);
+    }
   });
   if (checkpointStop != null) {
     const flagX = at(checkpointStop * STRIDE) - 6;
