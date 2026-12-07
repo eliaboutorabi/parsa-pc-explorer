@@ -244,6 +244,16 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
         </div>
       </article>
 
+      <div className="doctor-round-control">
+        {round !== null
+          ? <button type="button" className="pw-ghost-btn" onClick={() => { setGuesses({}); setRound(null); openCase(index); }}>
+              <CheckCircle2 size={14} aria-hidden="true" /> برگشت به پرونده‌های من
+            </button>
+          : (solved.length > 0 || awarded) && <button type="button" className="pw-ghost-btn" onClick={() => { setGuesses({}); setRound([]); openCase(0); }}>
+              <RotateCcw size={14} aria-hidden="true" /> تمرین دوباره‌ی پرونده‌ها
+            </button>}
+      </div>
+
       <footer id="doctor-certificate" className="pw-certificate">
         <div className="pw-cert-icon"><Award size={30} aria-hidden="true" /></div>
         <div className="pw-cert-body">
@@ -265,13 +275,6 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
             })}
           </div>
         </div>
-        {round !== null
-          ? <button type="button" className="pw-ghost-btn" onClick={() => { setGuesses({}); setRound(null); openCase(index); }}>
-              <CheckCircle2 size={14} aria-hidden="true" /> برگشت به پرونده‌های من
-            </button>
-          : (solved.length > 0 || awarded) && <button type="button" className="pw-ghost-btn" onClick={() => { setGuesses({}); setRound([]); openCase(0); }}>
-              <RotateCcw size={14} aria-hidden="true" /> دور تازه‌ی تمرین
-            </button>}
       </footer>
     </section>
   );

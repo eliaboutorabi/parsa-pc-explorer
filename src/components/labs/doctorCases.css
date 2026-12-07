@@ -297,3 +297,5 @@
 }
 .doctor-experiment svg { flex-shrink: 0; }
 .doctor-files .doctor-experiment:hover { border-color: var(--color-primary); }
+
+.doctor-round-control:not(:empty) { margin-block: .7rem 0; }
