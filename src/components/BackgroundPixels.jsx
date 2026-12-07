@@ -66,10 +66,10 @@ export default function BackgroundPixels({ theme = 'dark' }) {
     window.addEventListener('pointermove', onPointerMove, { passive: true });
 
     const isDark = theme === 'dark';
-    const rCol = isDark ? 103 : 124;
-    const gCol = isDark ? 177 : 98;
-    const bCol = isDark ? 119 : 66;
-    const ceiling = isDark ? 0.09 : 0.065;
+    const rCol = isDark ? 154 : 103;
+    const gCol = isDark ? 144 : 93;
+    const bCol = isDark ? 201 : 127;
+    const ceiling = isDark ? 0.048 : 0.038;
 
     function frame(now) {
       const t = now * 0.00045;

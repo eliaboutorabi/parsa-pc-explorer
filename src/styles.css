@@ -8,24 +8,24 @@
   color-scheme: light dark;
 
   /* Dark Workshop Palette (Default) */
-  --color-bg: #0d0906;
-  --color-bg-secondary: #130d08;
-  --color-bg-tertiary: #1b130b;
-  --color-surface: #171009;
-  --color-surface-elevated: #20170e;
-  --color-border: #2c2013;
-  --color-border-light: #21180e;
+  --color-bg: #111421;
+  --color-bg-secondary: #191d2b;
+  --color-bg-tertiary: #24293a;
+  --color-surface: #1b2030;
+  --color-surface-elevated: #272d41;
+  --color-border: #394052;
+  --color-border-light: #2c3244;
 
-  --color-text: #eee7db;
-  --color-text-secondary: #b9ac96;
-  --color-text-muted: #7d6f5b;
+  --color-text: #f2f1f6;
+  --color-text-secondary: #c3c3d1;
+  --color-text-muted: #a3a6b9;
 
-  --color-primary: #67b177;
-  --color-primary-light: #97cba1;
-  --color-primary-dim: rgba(103, 177, 119, 0.14);
-  --color-primary-ink: #0a140c;
+  --color-primary: #b5a6ff;
+  --color-primary-light: #d2c6ff;
+  --color-primary-dim: rgba(164, 145, 255, 0.14);
+  --color-primary-ink: #211c32;
 
-  --color-brass: #d4a359;
+  --color-brass: #efb96f;
   --color-brass-dim: rgba(212, 163, 89, 0.14);
   --color-brass-border: rgba(212, 163, 89, 0.36);
 
@@ -34,17 +34,17 @@
   --color-challenge-text: #f0ab99;
   --color-challenge-bg: rgba(213, 114, 95, 0.11);
   --color-challenge-border: rgba(213, 114, 95, 0.42);
-  --color-earned-bright: #69fe92;
+  --color-earned-bright: #88d5b4;
 
   --color-note-bg: rgba(212, 163, 89, 0.08);
   --color-note-border: rgba(212, 163, 89, 0.28);
-  --color-tip-bg: rgba(103, 177, 119, 0.09);
-  --color-tip-border: rgba(103, 177, 119, 0.3);
+  --color-tip-bg: rgba(164, 145, 255, 0.09);
+  --color-tip-border: rgba(164, 145, 255, 0.3);
   --color-important-bg: rgba(224, 122, 95, 0.1);
   --color-important-border: rgba(224, 122, 95, 0.35);
 
-  --panel-glass: rgba(19, 13, 8, 0.88);
-  --header-glass: rgba(13, 9, 6, 0.82);
+  --panel-glass: rgba(22, 26, 40, 0.88);
+  --header-glass: rgba(17, 20, 33, 0.82);
 
   --header-height: 50px;
   --sidebar-width: 254px;
@@ -73,13 +73,13 @@
   --color-border: #dfd5c2;
   --color-border-light: #ebe3d3;
 
-  --color-text: #221b10;
-  --color-text-secondary: #544835;
-  --color-text-muted: #7f735e;
+  --color-text: #26232c;
+  --color-text-secondary: #514b5a;
+  --color-text-muted: #6d6373;
 
-  --color-primary: #3b6f37;
-  --color-primary-light: #2e592b;
-  --color-primary-dim: rgba(59, 111, 55, 0.11);
+  --color-primary: #6550a1;
+  --color-primary-light: #4f3b86;
+  --color-primary-dim: rgba(95, 73, 152, 0.11);
   --color-primary-ink: #ffffff;
 
   --color-brass: #9a5d1c;
@@ -94,8 +94,8 @@
 
   --color-note-bg: #faf3e8;
   --color-note-border: #e4d1b0;
-  --color-tip-bg: #edf4e9;
-  --color-tip-border: #bad1b1;
+  --color-tip-bg: #f1edf7;
+  --color-tip-border: #d3c6e5;
   --color-important-bg: #fdf1ea;
   --color-important-border: #ebb18d;
 
@@ -1483,30 +1483,46 @@ dialog::backdrop {
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
 }
 
-.pw-range {
-  accent-color: var(--color-primary);
+input[type='range'] {
+  appearance: none;
+  height: 28px;
+  min-width: 0;
+  background: transparent;
+  color: var(--color-primary);
   cursor: pointer;
 }
-
-@supports not (accent-color: #67b177) {
-  .pw-range {
-    -webkit-appearance: none;
-    appearance: none;
-    background: transparent;
-  }
-  .pw-range::-webkit-slider-runnable-track {
-    height: 6px;
-    border-radius: 4px;
-    background: var(--color-border);
-  }
-  .pw-range::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    width: 15px;
-    height: 15px;
-    border-radius: 50%;
-    background: var(--color-primary);
-    margin-top: -4.5px;
-  }
+input[type='range']::-webkit-slider-runnable-track {
+  height: 3px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-text-muted) 60%, var(--color-surface));
+}
+input[type='range']::-moz-range-track {
+  height: 3px;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--color-text-muted) 60%, var(--color-surface));
+}
+input[type='range']::-webkit-slider-thumb {
+  appearance: none;
+  margin-top: -5px;
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  border: 2px solid var(--color-surface);
+  background: currentColor;
+  box-shadow: 0 0 0 1px currentColor;
+}
+input[type='range']::-moz-range-thumb {
+  width: 9px;
+  height: 9px;
+  border: 2px solid var(--color-surface);
+  border-radius: 50%;
+  background: currentColor;
+  box-shadow: 0 0 0 1px currentColor;
+}
+input[type='range']:focus-visible {
+  outline: 2px solid var(--color-primary);
+  outline-offset: 2px;
+  border-radius: 6px;
 }
 
 /* ── Museum-Grade 3D Hardware Stage (`HardwareActivity`) ─────────────────── */
