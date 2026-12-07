@@ -503,40 +503,24 @@ dialog {
   color: inherit;
 }
 
-.pw-nav-text {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  gap: 6px;
+.pw-visited-count { font-weight: 500; }
+.pw-nav-row { display: flex; align-items: center; gap: 3px; }
+.pw-nav-row .pw-nav-item { flex: 1; min-inline-size: 0; }
+.pw-nav-label { min-inline-size: 0; line-height: 1.5; }
+.pw-nav-mission {
+  display: grid;
+  flex: none;
+  place-items: center;
+  inline-size: 30px;
+  block-size: 32px;
+  border: 0;
+  border-radius: 7px;
+  cursor: pointer;
+  background: transparent;
+  color: var(--color-text-muted);
 }
-
-.pw-nav-label {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.pw-nav-mission-dot {
-  margin-inline-start: auto;
-  display: inline-flex;
-  align-items: center;
-  color: var(--color-challenge);
-  flex-shrink: 0;
-}
-
-.pw-nav-mission-dot.is-done {
-  color: var(--color-primary);
-}
-
-.pw-rhomboid {
-  width: 6px;
-  height: 6px;
-  transform: rotate(45deg);
-  border: 1.5px solid currentColor;
-  display: inline-block;
-}
+.pw-nav-mission:is(:hover, :focus-visible) { background: var(--color-brass-dim); color: var(--color-brass); }
+.pw-nav-mission[data-earned='true'] { color: var(--color-primary); }
 
 .pw-sidebar-parts {
   margin-top: auto;

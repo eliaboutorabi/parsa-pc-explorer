@@ -27,6 +27,7 @@ import {
   History,
   AlertCircle,
   CheckCircle2,
+  Flag,
   Layers,
   Eye,
   EyeOff,
@@ -223,7 +224,6 @@ export default function App() {
   const coverGame = useRef(null);
   const coverGameButton = useRef(null);
   const [activeSection, setActiveSection] = useState('hero');
-  const [scrollFraction, setScrollFraction] = useState(0);
   const [bookmark, setBookmark] = useState(savedChapter);
 
   useEffect(() => {
@@ -366,14 +366,6 @@ export default function App() {
   // Scroll-spy + Progress persistence
   useEffect(() => {
     const onScroll = () => {
-      const docHeight =
-        document.documentElement.scrollHeight - window.innerHeight;
-      const frac =
-        docHeight > 0
-          ? Math.min(1, Math.max(0, window.scrollY / docHeight))
-          : 0;
-      setScrollFraction(frac);
-
       const offset = window.innerHeight * 0.28;
       let current = params.focus || 'hero';
       for (const ch of CHAPTERS) {
@@ -598,49 +590,35 @@ export default function App() {
         <div className="pw-sidebar-inner">
           {sidebarOpen && (
             <div className="pw-sidebar-head">
-              <span>فهرستِ سفر</span>
-              <span className="pw-tabular">
-                {Math.round(scrollFraction * 100).toLocaleString('fa-IR')}٪
+              <span>فهرست فصل‌ها</span>
+              <span className="pw-visited-count">
+                {progress.visited.filter(id => id !== 'hero').length.toLocaleString('fa-IR')} از {(CHAPTERS.length - 1).toLocaleString('fa-IR')} دیده شده
               </span>
             </div>
           )}
 
-          <nav className="pw-nav-list">
-            {CHAPTERS.map((ch) => {
+          <nav className="pw-nav-list" aria-label="فصل‌ها و مأموریت‌ها">
+            {CHAPTERS.map(ch => {
               const isActive = activeSection === ch.id;
-              const isMissionDone =
-                ch.missionId && progress.missions.includes(ch.missionId);
+              const mission = MISSIONS.find(item => item.id === ch.missionId);
+              const earned = mission && progress.missions.includes(mission.id);
               return (
-                <button
-                  key={ch.id}
-                  type="button"
-                  className={`pw-nav-item ${isActive ? 'is-active' : ''}`}
-                  onClick={() => scrollToChapter(ch.id)}
-                  aria-label={ch.navLabel}
-                  aria-current={isActive ? 'location' : undefined}
-                  title={ch.navLabel}
-                >
-                  <span className="pw-nav-icon">
-                    <ChapterIcon name={ch.icon} size={15} />
-                  </span>
-                  {sidebarOpen && (
-                    <span className="pw-nav-text">
-                      <span className="pw-nav-label">{ch.navLabel}</span>
-                      {ch.missionId && (
-                        <span
-                          className={`pw-nav-mission-dot ${isMissionDone ? 'is-done' : ''}`}
-                          title={isMissionDone ? 'ماموریت حل شد' : 'ماموریت عملی'}
-                        >
-                          {isMissionDone ? (
-                            <CheckCircle2 size={12} />
-                          ) : (
-                            <span className="pw-rhomboid" />
-                          )}
-                        </span>
-                      )}
-                    </span>
+                <div className="pw-nav-row" key={ch.id}>
+                  <button type="button" className={`pw-nav-item ${isActive ? 'is-active' : ''}`}
+                    onClick={() => scrollToChapter(ch.id)} aria-label={ch.navLabel}
+                    aria-current={isActive ? 'location' : undefined} title={ch.partLabel + '، ' + ch.navLabel}>
+                    <span className="pw-nav-icon"><ChapterIcon name={ch.icon} size={15} /></span>
+                    {sidebarOpen && <span className="pw-nav-label">{ch.navLabel}</span>}
+                  </button>
+                  {sidebarOpen && mission && (
+                    <button type="button" className="pw-nav-mission" data-earned={earned}
+                      onClick={() => scrollToChapter(ch.id, mission.id)}
+                      aria-label={(earned ? 'مرور مأموریت ' : 'رفتن به مأموریت ') + mission.shortTitle}
+                      title={(earned ? 'مأموریت انجام شده · ' : 'مأموریت · ') + mission.shortTitle}>
+                      {earned ? <CheckCircle2 size={16} aria-hidden="true"/> : <Flag size={15} aria-hidden="true"/>}
+                    </button>
                   )}
-                </button>
+                </div>
               );
             })}
           </nav>
