@@ -75,8 +75,11 @@ function house(ctx, x) {
 function draw(ctx, run, grid) {
   const width = ctx.canvas.width;
   const pos = position(run);
-  const camera = Math.round(Math.max(0, pos.x - 36));
-  const at = (world) => Math.round(38 + world - camera);
+  const startX = 27;
+  const homeX = TRAIL.length * STRIDE;
+  const endOfTrail = Math.max(0, startX + homeX + 22 - width);
+  const camera = Math.round(Math.min(endOfTrail, Math.max(0, startX + pos.x - width * 0.42)));
+  const at = (world) => Math.round(startX + world - camera);
   const sky = ctx.createLinearGradient(0, 0, 0, FLOOR);
   sky.addColorStop(0, '#343663');
   sky.addColorStop(0.57, '#a58ab1');
@@ -91,7 +94,7 @@ function draw(ctx, run, grid) {
   }
   for (let y = -10; y <= 10; y++) {
     const half = Math.floor(Math.sqrt(100 - y * y));
-    rect(ctx, '#ffdfac', Math.round(width * 0.76) - half, 26 + y, 2 * half + 1, 1);
+    rect(ctx, '#ffdfac', Math.round(width * (width < W ? 0.31 : 0.64)) - half, 26 + y, 2 * half + 1, 1);
   }
   hills(ctx, width, camera * 0.15, 66, 7, '#92749b');
   hills(ctx, width, camera * 0.28, 77, 10, '#725d86');
@@ -114,7 +117,7 @@ function draw(ctx, run, grid) {
     rect(ctx, '#53794e', x, y - 3, 1, 4);
     rect(ctx, i % 3 ? '#fcce86' : '#f7abb0', x - 1, y - 4, 3, 2);
   }
-  house(ctx, at(TRAIL.length * STRIDE + 22));
+  house(ctx, at(homeX + 4));
   TRAIL.forEach(({ rock, star: height }, i) => {
     const x = at(STRIDE * (i + 0.5));
     if (x < -12 || x > width + 12) return;

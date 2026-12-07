@@ -3,7 +3,8 @@ import {
   ArrowUp,
   Backpack,
   ChevronDown,
-  Footprints,
+  Hand,
+  StepForward,
   Grid2X2,
   Pause,
   Play,
@@ -97,7 +98,7 @@ function Game({ lesson }) {
   const audio = useRef(null);
   const panel = useRef(null);
   const inspectId = useId();
-  const [inspect, setInspect] = useState(true);
+  const [inspect, setInspect] = useState(() => ['board', 'score', 'pixels'].includes(lesson));
   const airborne = run.phase === 'air';
   const finished = run.phase === 'home';
   const moving = airborne || (run.phase === 'land' && run.nextPower !== null);
@@ -218,32 +219,34 @@ function Game({ lesson }) {
 
   return (
     <section className="bunny-game" aria-label="بازی پرش خرگوش" onKeyDown={keys} ref={panel}>
-      <div className="bunny-heading">
-        <div className="bunny-emblem" aria-hidden="true">
-          <Rabbit size={24} />
-        </div>
-        <div>
-          <h3>راه خانه‌ی خرگوش</h3>
+      <header className="bunny-heading">
+        <span className="bunny-emblem" aria-hidden="true"><Rabbit size={23} /></span>
+        <div className="bunny-intro">
+          <h3>{lesson === 'trail' ? 'راه خانه‌ی خرگوش' : lessons[lesson][0]}</h3>
           <p>{lessons[lesson][1]}</p>
         </div>
-      </div>
+      </header>
       <div className="bunny-stage">
         <button
           type="button"
           className="bunny-scene"
-          aria-label="دشت خرگوش؛ برای پرش اینجا بزن یا کلید فاصله را فشار بده"
+          aria-label={finished ? 'بازی دوباره' : 'پرش خرگوش با کلیک یا کلید فاصله'}
           onClick={(e) => leap(e.detail ? 'لمس یا کلیک روی دشت' : 'کلید پرش')}
         >
           <Meadow run={run} grid={grid} />
         </button>
         <div className="bunny-hud">
-          <span>
-            <Star size={14} fill="currentColor" /> {fa(run.stars)}
+          <span className="bunny-score" aria-label={fa(run.stars) + ' ستاره'}>
+            <Star size={16} fill="currentColor" /> {fa(run.stars)}
           </span>
-          <span>
-            <Footprints size={14} /> {fa(run.stop)} از ۴ سنگ
-          </span>
+          <span>{fa(run.stop)} از ۴ سنگ</span>
+          <div className="bunny-stones" aria-hidden="true">
+            {TRAIL.map((_, i) => <i key={i} className={i < run.stop ? 'cleared' : ''} />)}
+          </div>
         </div>
+        {finished && !bag && (
+          <div className="bunny-home"><Star size={17} /> به کلبه رسیدی!</div>
+        )}
         {bag && (
           <div className="bunny-bag">
             <Backpack size={19} /> کوله‌ی خرگوش · {fa(run.stars)} ستاره
@@ -252,31 +255,23 @@ function Game({ lesson }) {
       </div>
       <div className="bunny-deck">
         <div className="bunny-actions">
-          {lesson === 'trail' && <button type="button" onClick={() => setInput('روی میز زدی؛ فرمانی به بازی نرسید')}>✋ ضربه روی میز</button>}
           <button
             type="button"
             className="bunny-jump"
-            onClick={() => (finished ? reset() : leap('دکمه‌ی پرش'))}
+            onClick={() => leap('دکمه‌ی پرش')}
           >
-            <ArrowUp size={16} /> {finished ? 'دوباره بازی کن' : 'بپر!'}
+            {finished ? <RotateCcw size={17} /> : <ArrowUp size={18} />}
+            {finished ? 'دوباره بازی کن' : manual && airborne && lesson !== 'gate' ? 'یک قاب جلو' : 'بپر!'}
           </button>
           <label>
-            بلندی پرش{' '}
+            بلندی پرش
             <CenteredSelect value={power} onChange={(e) => setPower(Number(e.target.value))}>
-              {powerNames.map((name, i) => (
-                <option value={i} key={name}>
-                  {name}
-                </option>
-              ))}
+              {powerNames.map((name, i) => <option value={i} key={name}>{name}</option>)}
             </CenteredSelect>
           </label>
-          <button type="button" aria-pressed={manual} onClick={() => setManual((v) => !v)}>
-            {manual ? <Play size={15} /> : <Pause size={15} />}{' '}
-            {manual ? 'حرکت عادی' : 'آهسته و قدم‌به‌قدم'}
-          </button>
-          {manual && (
+          {manual && lesson === 'gate' && (
             <button type="button" disabled={!airborne} onClick={() => setRun(tick)}>
-              یک قاب جلو
+              <StepForward size={15} /> یک قاب جلو
             </button>
           )}
         </div>
@@ -286,17 +281,26 @@ function Game({ lesson }) {
             : manual && airborne ? 'زمان ایستاده. «یک قاب جلو» را بزن.' : status(run)}
         </div>
         <div className="bunny-tools">
+          <button className="bunny-mode" type="button" aria-pressed={manual} onClick={() => setManual((v) => !v)}>
+            {manual ? <Play size={15} /> : <Pause size={15} />}
+            {manual ? 'حرکت عادی' : 'قدم‌به‌قدم'}
+          </button>
+          {lesson === 'trail' && (
+            <button type="button" onClick={() => setInput('روی میز زدی؛ فرمانی به بازی نرسید')}>
+              <Hand size={15} /> ضربه روی میز
+            </button>
+          )}
           <button type="button" aria-pressed={bag} onClick={() => openBag('دکمه‌ی کوله')}>
-            <Backpack size={14} /> کوله
+            <Backpack size={15} /> کوله
           </button>
           <button type="button" aria-pressed={grid} onClick={() => setGrid((v) => !v)}>
-            <Grid2X2 size={14} /> شبکه
+            <Grid2X2 size={15} /> شبکه
           </button>
           <button type="button" aria-pressed={sound} onClick={toggleSound}>
-            {sound ? <Volume2 size={14} /> : <VolumeX size={14} />} صدای فرود
+            {sound ? <Volume2 size={15} /> : <VolumeX size={15} />} صدای فرود
           </button>
           <button type="button" onClick={reset}>
-            <RotateCcw size={14} /> از اول
+            <RotateCcw size={15} /> از اول
           </button>
         </div>
         {lesson === 'memory' && (
@@ -328,7 +332,7 @@ function Game({ lesson }) {
           aria-controls={inspectId}
           onClick={() => setInspect((v) => !v)}
         >
-          زیر پوست بازی چه می‌گذرد؟ <ChevronDown size={16} />
+          پشت صحنه‌ی بازی <ChevronDown size={16} />
         </button>
         {inspect && (
           <div id={inspectId} className="bunny-readings">
