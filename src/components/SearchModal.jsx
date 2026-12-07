@@ -58,13 +58,15 @@ function indexActivities() {
     const chapter = node.closest('.pw-chapter');
     if (!title || !chapter) return null;
     const game = !node.matches('h3');
+    const aliases = (node.dataset.bookAliases || '').split('|').map(normalize).filter(Boolean);
     return indexItem({
       id: 'activity-' + node.id,
       chapterId: chapter.id,
       target: node.id,
       title,
       game,
-      terms: [game && 'بازی آزمایش کارگاه', node.dataset.bookTerms, node.id.replace(/-/g, ' ')].filter(Boolean).join(' '),
+      aliases,
+      terms: [game && 'بازی آزمایش کارگاه', node.dataset.bookTerms, ...aliases, node.id.replace(/-/g, ' ')].filter(Boolean).join(' '),
       description: node.querySelector('.story-prompt, .bunny-intro p')?.textContent,
     });
   }).filter(Boolean);
@@ -97,7 +99,7 @@ function matches(query, activities) {
       else if (entry.description.includes(token)) score += 1;
       else return { entry, score: 0 };
     }
-    if (entry.name === q) score += 12;
+    if (entry.name === q || entry.aliases?.includes(q)) score += 12;
     else if (tokens.length > 1 && (entry.name.includes(q) || entry.terms.includes(q))) score += 8;
     return { entry, score };
   }).filter(hit => hit.score > 0).sort((a, b) => b.score - a.score).map(hit => hit.entry);

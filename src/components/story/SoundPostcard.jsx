@@ -188,6 +188,8 @@ export default function SoundPostcard() {
 
   return (
     <StoryGame name="sound-postcard" title="دو ثانیه صدا را ببین"
+      searchTitle="ضبط صدا با میکروفون"
+      searchAliases="ضبط|ضبط صدا|ضبط صوت|صدای من|میکروفون|میکروفن|کارت پستال صوتی|mic|microphone|record|recording|voice recorder|voice recording|audio recording|sound postcard"
       prompt="سه نت نمونه را پخش کن. کدام نت آرام‌تر است؟ اگر خواستی «با میکروفون ضبط کن» را بزن و دو بار بگو «سلام». صدایت فقط در همین صفحه می‌ماند.">
       <div className="postcard" ref={panel}>
         <div className="postcard-plot" aria-label={mode === 'recording' ? 'بلندی صدای در حال ضبط' : 'بلندی صدا در دو ثانیه'}>

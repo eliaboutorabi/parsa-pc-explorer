@@ -203,7 +203,9 @@ export default function SoundWaveSynthesizer() {
   }
 
   return (
-    <div className="pw-lab learning-lab sound-lab" ref={panel}>
+    <div className="pw-lab learning-lab sound-lab" ref={panel} id="sound-piano"
+      data-book-title="نت زدن با کلیدهای پیانو"
+      data-book-aliases="پیانو|پیانوی مجازی|نت|نت‌ها|نت موسیقی|هرتز|فرکانس|زیر و بمی|piano|note|notes|pitch|Hz|frequency|synthesizer">
       <div className="pw-lab-header">
         <div className="pw-lab-title-group">
           <span className="pw-lab-kicker"><Music size={15} aria-hidden="true" />کارگاه صدا</span>
