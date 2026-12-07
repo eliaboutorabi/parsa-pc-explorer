@@ -13,6 +13,7 @@ const ROOM = 24;
 const SLOW_AT = 92;
 const POWER_REDUCTION = 0.11;
 const SAMPLES = 33;
+const SAMPLE_MS = 250;
 const fa = n => n.toLocaleString('fa-IR');
 
 function operatingTemperature(watts, speed, fans, paste, blocked = false) {
@@ -145,6 +146,7 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
   const [challenge, setChallenge] = useState('idle');
   const [note, setNote] = useState(null);
   const [history, setHistory] = useState([initialTemp]);
+  const clock = useRef({ at: performance.now(), target: initialTemp });
   const panel = useRef(null);
   const freeExperiment = useRef(null);
   const challengeButton = useRef(null);
@@ -177,14 +179,37 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
   }, []);
 
   useEffect(() => {
-    if (!inView) return;
-    const timer = window.setInterval(() => {
+    let timer;
+    function sample() {
+      const ticks = Math.floor((performance.now() - clock.current.at) / SAMPLE_MS);
+      if (!ticks) return;
+      const equilibrium = clock.current.target;
+      clock.current.at += ticks * SAMPLE_MS;
       setHistory(samples => {
         const last = samples[samples.length - 1];
-        return [...samples.slice(1 - SAMPLES), last + (target - last) * 0.18];
+        // Recover the visible eight seconds in at most 33 steps, even after
+        // looking at a photograph or leaving the tab for much longer.
+        const next = samples.slice(Math.max(0, samples.length + ticks - SAMPLES));
+        for (let i = Math.max(1, ticks - SAMPLES + 1); i <= ticks; i++) {
+          next.push(equilibrium + (last - equilibrium) * 0.82 ** i);
+        }
+        return next;
       });
-    }, 250);
-    return () => clearInterval(timer);
+    }
+    function sync() {
+      window.clearInterval(timer);
+      if (!inView || document.hidden) return;
+      sample();
+      timer = window.setInterval(sample, SAMPLE_MS);
+    }
+    sample();
+    clock.current.target = target;
+    sync();
+    document.addEventListener('visibilitychange', sync);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', sync);
+    };
   }, [inView, target]);
 
   useEffect(() => {
@@ -211,6 +236,7 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
     setBlocked(true);
     setView('case');
     setStep(0);
+    clock.current.at = performance.now();
     setHistory([99]);
     setNote(null);
   }
@@ -226,6 +252,7 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
     setBlocked(saved.blocked);
     setView(saved.view);
     setStep(saved.step);
+    clock.current.at = performance.now();
     setHistory(saved.history);
     setNote(saved.note);
     freeExperiment.current = null;
