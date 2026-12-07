@@ -143,7 +143,9 @@ export default function App() {
   const params = useMemoParams();
 
   const [theme, setTheme] = useState(() => getInitialColorScheme(params.theme));
-  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1080);
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth > 1080);
+  const menuButton = useRef(null);
+  const sidebar = useRef(null);
   const [playgroundOpen, setPlaygroundOpen] = useState(params.playground);
   const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
   const panelRef = useRef(null);
@@ -248,6 +250,37 @@ export default function App() {
     applySchemeToDocument(next, true);
   };
 
+  useEffect(() => {
+    const compact = window.matchMedia('(max-width: 1080px)');
+    const resize = () => setSidebarOpen(!compact.matches);
+    compact.addEventListener('change', resize);
+    return () => compact.removeEventListener('change', resize);
+  }, []);
+
+  useEffect(() => {
+    if (!sidebarOpen || !window.matchMedia('(max-width: 1080px)').matches) return;
+    sidebar.current?.querySelector('[aria-current]')?.focus({ preventScroll: true });
+    const dismissOutside = event => {
+      if (!sidebar.current?.contains(event.target) && !menuButton.current?.contains(event.target)) {
+        setSidebarOpen(false);
+      }
+    };
+    const dismissWithEscape = event => {
+      if (event.key === 'Escape' && !event.defaultPrevented) {
+        setSidebarOpen(false);
+        menuButton.current?.focus({ preventScroll: true });
+      }
+    };
+    document.addEventListener('pointerdown', dismissOutside);
+    document.addEventListener('focusin', dismissOutside);
+    document.addEventListener('keydown', dismissWithEscape);
+    return () => {
+      document.removeEventListener('pointerdown', dismissOutside);
+      document.removeEventListener('focusin', dismissOutside);
+      document.removeEventListener('keydown', dismissWithEscape);
+    };
+  }, [sidebarOpen]);
+
   // Scroll-spy + Progress persistence
   useEffect(() => {
     const onScroll = () => {
@@ -322,7 +355,7 @@ export default function App() {
       return;
     }
     if (url.href !== window.location.href) window.history.pushState(null, '', url);
-    if (window.innerWidth < 1080) setSidebarOpen(false);
+    if (window.innerWidth <= 1080) setSidebarOpen(false);
     setActiveSection(id);
     el.tabIndex = -1;
     el.focus({ preventScroll: true });
@@ -386,6 +419,8 @@ export default function App() {
           <button
             type="button"
             className="pw-icon-btn"
+            ref={menuButton}
+            aria-controls="book-contents"
             onClick={() => setSidebarOpen((v) => !v)}
             aria-label="باز و بسته کردن فهرست فصل‌ها"
             aria-expanded={sidebarOpen}
@@ -481,6 +516,8 @@ export default function App() {
 
       {/* ── Right RTL Navigation Sidebar ──────────────────────────────────── */}
       <aside
+        id="book-contents"
+        ref={sidebar}
         className={`pw-sidebar ${sidebarOpen ? 'is-open' : 'is-collapsed'}`}
         aria-label="فهرست فصل‌های کتاب"
       >

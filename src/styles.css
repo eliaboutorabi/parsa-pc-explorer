@@ -453,7 +453,7 @@ dialog {
   font-size: 0.88rem;
   font-weight: 600;
   cursor: pointer;
-  transition: all 0.14s ease;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
   text-align: start;
 }
 
@@ -3201,7 +3201,7 @@ input[type='range']:focus-visible {
   font-size: 0.8rem;
   font-weight: 700;
   cursor: pointer;
-  transition: all 0.14s ease;
+  transition: background-color .14s ease, border-color .14s ease, color .14s ease;
   text-align: start;
 }
 
@@ -3987,9 +3987,11 @@ input[type='range']:focus-visible {
     display: none;
   }
   .pw-sidebar.is-collapsed {
+    visibility: hidden;
     width: 0;
     border: none;
   }
+  .pw-main.with-sidebar,
   .pw-main.with-rail {
     margin-right: 0;
   }
