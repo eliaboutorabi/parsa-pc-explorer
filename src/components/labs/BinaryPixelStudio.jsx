@@ -207,32 +207,12 @@ export default function BinaryPixelStudio({
             bytes={bytes}
             group={group}
             onSelect={setGroup}
+            onToggle={toggleBit}
             onReset={() => {
               setBytes(PORTRAIT_BYTES);
               setGroup(START_GROUP);
             }}
           />
-          {/* 8 tactile bit switches */}
-          <div className="pw-bit-grid" dir="ltr">
-            {bits.map((b, idx) => {
-              const weight = 1 << (7 - idx);
-              return (
-                <button
-                  key={idx}
-                  type="button"
-                  className={`pw-bit-switch ${b ? 'is-on' : ''}`}
-                  onClick={() => toggleBit(idx)}
-                  aria-pressed={Boolean(b)}
-                  aria-label={`بیت با ارزش ${weight}: ${b ? 'روشن ۱' : 'خاموش ۰'}`}
-                >
-                  <span className="pw-bit-weight-tag">{weight}</span>
-                  <span className="pw-bit-led" aria-hidden="true" />
-                  <span className="pw-bit-digit">{b}</span>
-                </button>
-              );
-            })}
-          </div>
-
           {/* Live multi-decoder readout */}
           <div className="pw-decoder-strip">
             <div className="pw-decoder-cell">
