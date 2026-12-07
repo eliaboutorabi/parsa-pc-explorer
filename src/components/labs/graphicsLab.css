@@ -23,11 +23,11 @@
 .graphics-track { border: 1px solid var(--color-border); border-radius: 12px; padding: 13px 20px; background: var(--color-surface); }
 .graphics-track strong { font-size: .92rem; }
 .graphics-rail { margin: 16px 10px 12px; border-radius: 2px; height: 3px; background: var(--color-border); }
-.graphics-rail > div { animation: graphics-travel 4s steps(var(--track-steps),end) infinite alternate; animation-play-state: var(--track-play); }
+.graphics-track-caption { display: flex; align-items: baseline; justify-content: space-between; gap: 7px; }
+.graphics-track-caption small { font-size: .84rem; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 .graphics-rail i { display: block; width: 20px; height: 20px; transform: translate(-50%,-43%); border-radius: 50%; background: #c86559; border: 2px solid color-mix(in srgb,currentColor 30%,transparent); }
 .graphics-track:nth-child(2) i { background: #dba54c; }
 .graphics-track:nth-child(3) i { background: #9986dd; }
-@keyframes graphics-travel { from { transform: translateX(0); } to { transform: translateX(100%); } }
 @media (max-width:760px) { .graphics-mixer { grid-template-columns: minmax(0,1fr); } }
 .graphics-lab .graphics-result { border-inline-start: 3px solid var(--color-primary); padding-inline-start: 12px; color: var(--color-text); margin: 0; }
 .graphics-controls {

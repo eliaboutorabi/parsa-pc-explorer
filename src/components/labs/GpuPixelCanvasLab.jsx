@@ -1,6 +1,7 @@
-import React, { useState, useEffect, useId, useRef } from 'react';
-import { MonitorPlay, Palette, Gauge, Play, Pause } from 'lucide-react';
+import React, { useState, useId } from 'react';
+import { MonitorPlay, Palette, Gauge, Play } from 'lucide-react';
 import PixelRace from './PixelRace';
+import FrameRateTracks from './FrameRateTracks';
 import './learningLabs.css';
 import './graphicsLab.css';
 
@@ -64,31 +65,6 @@ function ColorMixer({ values, setValues }) {
   );
 }
 
-function FrameRateTracks() {
-  const panel = useRef(null);
-  const [visible, setVisible] = useState(false);
-  const [playing, setPlaying] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
-    observer.observe(panel.current);
-    return () => observer.disconnect();
-  }, []);
-  return (
-    <div className="pw-lab-body" ref={panel}>
-      <p className="pw-lab-intro">هر سه توپ هم‌زمان به انتهای راه می‌رسند. توپ اول را در هر ثانیه فقط ده بار می‌بینی. چشم از آن بردار و توپ آخر را دنبال کن. کدام حرکت تکه‌تکه به نظر می‌رسد؟</p>
-      <div className="graphics-tracks" style={{'--track-play': playing && visible ? 'running' : 'paused'}}>
-        {[10,30,60].map(fps => <div key={fps} className="graphics-track" style={{'--track-steps': fps * 4}}>
-          <strong>{fa(fps)} تصویر در ثانیه</strong>
-          <div className="graphics-rail" dir="ltr" aria-hidden="true"><div><i /></div></div>
-        </div>)}
-      </div>
-      <button className="pw-ghost-btn graphics-run" type="button" aria-pressed={playing} onClick={() => setPlaying(!playing)}>
-        {playing ? <Pause size={16} /> : <Play size={16} />}{playing ? 'مکث' : 'حرکت توپ‌ها'}
-      </button>
-    </div>
-  );
-}
-
 export default function GpuPixelCanvasLab() {
   const [tab, setTab] = useState('race');
   const group = useId();
@@ -123,7 +99,7 @@ export default function GpuPixelCanvasLab() {
         <ColorMixer values={values} setValues={setValues} />
       </div>
       <div hidden={tab !== 'fps'} id={group + '-panel-fps'} role="tabpanel" aria-labelledby={group + '-fps'}>
-        <FrameRateTracks />
+        <FrameRateTracks active={tab === 'fps'} />
       </div>
     </div>
   );
