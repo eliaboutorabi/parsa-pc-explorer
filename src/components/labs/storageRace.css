@@ -104,3 +104,32 @@
 .memory-latency { display: grid; gap: .75rem; min-width: 0; }
 .memory-step-btn { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.4rem; padding: .35rem .65rem; border-radius: .45rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: 650 .86rem var(--font-sans); cursor: pointer; }
 .memory-step-btn:disabled { opacity: .55; cursor: default; }
+
+.memory-file-study { padding: .3rem .85rem; border: 1px solid var(--color-border); border-radius: .7rem; background: var(--color-surface); }
+.memory-file-study > summary { padding: .55rem 0; font: 750 1.02rem var(--font-sans); cursor: pointer; }
+.file-transfer { display: grid; gap: .8rem; min-width: 0; padding: .2rem 0 .7rem; }
+.memory-race .file-transfer p { margin: 0; color: var(--color-text-secondary); font-size: .9rem; line-height: 1.85; }
+.file-picks, .file-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.file-picks button { display: inline-flex; align-items: center; flex-wrap: wrap; gap: .35rem; padding: .35rem .65rem; font: inherit; font-size: .88rem; color: var(--color-text); border: 1px solid var(--color-border); background: var(--color-bg); border-radius: .5rem; cursor: pointer; }
+.file-picks button[aria-pressed="true"] { background: var(--color-primary-dim); border-color: var(--color-primary); }
+.file-picks button span, .file-readout small { color: var(--color-text-secondary); font-size: .8rem; }
+.file-tracks { display: grid; grid-template-columns: minmax(7rem, auto) minmax(4rem, 1fr) minmax(7rem, auto); gap: .4rem .65rem; }
+.file-lane { display: grid; grid-column: 1 / -1; grid-template-columns: subgrid; align-items: center; gap: .65rem; padding: .6rem .7rem; border: 1px solid var(--color-border); border-radius: .55rem; background: var(--color-bg); }
+.file-lane-name { display: flex; align-items: center; gap: .4rem; color: var(--color-text); font-size: .94rem; }
+.file-lane-name svg { flex: none; }
+.file-lane-name > span { display: grid; }
+.file-lane-name small { color: var(--color-text-secondary); font-size: .76rem; }
+.file-road { position: relative; height: 2.6rem; min-width: 0; }
+.file-finish-flag { position: absolute; left: 0; top: 0; width: .85rem; height: .85rem; color: var(--color-text-secondary); }
+.file-road-line { position: absolute; bottom: .3rem; inset-inline: 1rem; border-bottom: 2px dashed var(--color-border); }
+.file-road-line::after, .file-road-line::before { content: ''; position: absolute; bottom: -.2rem; inset-inline-start: -.12rem; width: .24rem; height: .6rem; background: var(--color-text-secondary); border-radius: 2px; }
+.file-road-line::after { inset-inline-start: auto; inset-inline-end: -.12rem; }
+.file-road-line > span { display: grid; place-items: center; position: absolute; bottom: 0; width: 1.8rem; color: var(--color-text); transform: translateX(-50%) scaleX(-1); }
+.file-road-line svg { width: 1.65rem; height: 1.65rem; fill: var(--file-color); stroke-width: 1.7; }
+.file-readout { display: grid; gap: .1rem; font-size: .86rem; font-variant-numeric: tabular-nums; }
+.file-actions > span { flex: 1 1 13rem; font-size: .86rem; color: var(--color-text-secondary); }
+.memory-race .file-rate-note { border-inline-start: 3px solid var(--color-border); padding-inline: .6rem; font-size: .82rem; }
+@media (max-width: 760px) {
+  .file-tracks { grid-template-columns: minmax(0, 1fr) auto; }
+  .file-road { grid-column: 1 / -1; grid-row: 2; }
+}

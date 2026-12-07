@@ -34,7 +34,7 @@ const raceTab = 'storage-race';
 
 function linkedMemoryTab() {
   const target = window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section');
-  if (target === 'play-pencil') return { tab: 'race', pencil: true };
+  if (target === 'play-pencil' || target === 'storage-files') return { tab: 'race', activity: target };
   if (target === raceTab) return { tab: 'race' };
   if (target === deskTab) return { tab: 'desk' };
   return {};
@@ -46,24 +46,27 @@ export default function MemoryRaceLab() {
   const powerOn = openAppIds.includes('win');
   const lab = useRef(null);
   const pencil = useRef(null);
+  const files = useRef(null);
 
   useEffect(() => {
-    function revealPencil() {
+    function revealActivity(target) {
       setTab('race');
-      pencil.current.open = true;
+      if (target === 'storage-files') files.current.open = true;
+      if (target === 'play-pencil') pencil.current.open = true;
     }
+    const searchReveal = event => revealActivity(event.detail);
     function followLink() {
       const destination = linkedMemoryTab();
-      if (destination.pencil) revealPencil();
+      if (destination.activity) revealActivity(destination.activity);
       else if (destination.tab) setTab(destination.tab);
     }
     const node = lab.current;
-    node.addEventListener('book-reveal', revealPencil);
+    node.addEventListener('book-reveal', searchReveal);
     window.addEventListener('hashchange', followLink);
     window.addEventListener('popstate', followLink);
     followLink();
     return () => {
-      node.removeEventListener('book-reveal', revealPencil);
+      node.removeEventListener('book-reveal', searchReveal);
       window.removeEventListener('hashchange', followLink);
       window.removeEventListener('popstate', followLink);
     };
@@ -222,7 +225,7 @@ export default function MemoryRaceLab() {
         </div>
       </div>
       <div hidden={tab !== 'race'} id="storage-race-panel" role="tabpanel" aria-labelledby={raceTab}>
-        <StorageRace active={tab === 'race'} pencilRef={pencil} />
+        <StorageRace active={tab === 'race'} pencilRef={pencil} fileRef={files} />
       </div>
     </div>
   );

@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import useMemoryRaceClock from './useMemoryRaceClock';
+import FileTransferRace from './FileTransferRace';
 import { Clock3, Cpu, Disc3, HardDrive, MemoryStick, Pause, Play, RotateCcw, StepForward } from 'lucide-react';
 import { PencilGame } from '../story/WorkshopGames';
 import './storageRace.css';
@@ -12,7 +13,7 @@ const tiers = [
 ];
 const finishTime = tiers[tiers.length - 1].duration;
 
-export default function StorageRace({ active, pencilRef }) {
+export default function StorageRace({ active, pencilRef, fileRef }) {
   const { panel, elapsed, running, reduced, seek, play, pause } = useMemoryRaceClock(active, finishTime);
   const [humanScale, setHumanScale] = useState(false);
   const finished = elapsed >= finishTime;
@@ -65,6 +66,18 @@ export default function StorageRace({ active, pencilRef }) {
             : 'یک نانوثانیه، یک میلیاردمِ ثانیه است. برای دیدن فرق این زمان‌های کوچک، گزینهٔ «هر نانوثانیه را یک ثانیه نشان بده» را بزن.'} زمان‌ها نمونه‌اند. در بازی، فاصلهٔ رسیدن جواب‌ها را کوتاه کرده‌ایم.</p>
         </div>
       </section>
+      <details ref={fileRef} className="memory-file-study" data-book-reveal="memory-workshop">
+        <summary id="storage-files" data-book-title="مسابقه‌ی خواندن یک فایل کامل"
+          data-book-aliases="مسابقه فایل|اندازه فایل|سرعت خواندن فایل|file transfer|file race"
+          data-book-terms="فیلم عکس کامیون اس اس دی هارد خواندن حجم فایل مگابایت انتقال سرعت storage file size throughput"
+          onClick={() => {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('section');
+            url.hash = fileRef.current.open ? 'storage-race' : 'storage-files';
+            window.history.replaceState(window.history.state, '', url);
+          }}>یک فایل کامل کی می‌رسد؟</summary>
+        <FileTransferRace active={active} />
+      </details>
       <details ref={pencilRef} className="memory-pencil" data-book-reveal="memory-workshop">
         <summary>با مداد، مسیر کوتاه و بلند را امتحان کن</summary>
         <PencilGame />
