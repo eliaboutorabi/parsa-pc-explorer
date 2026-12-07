@@ -1,8 +1,10 @@
 import React from 'react';
 import ExpandableImage from './ExpandableImage';
+import photos from '../data/partPhotos.json';
 import './chapterOpening.css';
 
-export default function ChapterOpening({ number, title, src, alt, caption, children }) {
+export default function ChapterOpening({ number, title, src, alt, caption, photoId, children }) {
+  const photo = photos[photoId];
   return (
     <header className="chapter-opening">
       <div className="chapter-opening-copy">
@@ -10,7 +12,11 @@ export default function ChapterOpening({ number, title, src, alt, caption, child
         <h2 className="pw-chapter-title">{title}</h2>
         <p className="pw-lead">{children}</p>
       </div>
-      <ExpandableImage src={src} alt={alt} caption={caption} />
+      <ExpandableImage
+        src={photo ? `./photos/${photoId}.webp` : src}
+        alt={photo?.name ?? alt} caption={photo?.caption ?? caption}
+        width={photo?.width} height={photo?.height} credit={photo}
+      />
     </header>
   );
 }

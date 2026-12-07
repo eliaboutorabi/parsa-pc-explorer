@@ -757,5 +757,49 @@
     "url": "https://commons.wikimedia.org/wiki/File:ASUS_NVIDIA_GeForce_210_silent_graphics_card_with_HDMI.JPG",
     "license": "CC BY-SA 3.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+  },
+  "cpu-microscope": {
+    "name": "تراشه‌ی پردازنده زیر میکروسکوپ",
+    "caption": "این عکسِ بزرگ‌شده از تراشه‌ی مدل پردازنده‌ی پارساست. ردیف مستطیل‌های شبیه هم را وسط عکس پیدا کن.",
+    "width": 1280,
+    "height": 843,
+    "title": "DSC04229-DSC04309 - ZS-DMap-1.jpg",
+    "author": "Fritzchens Fritz",
+    "url": "https://commons.wikimedia.org/wiki/File:DSC04229-DSC04309_-_ZS-DMap-1.jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "cpu-lid": {
+    "name": "پشت کلاهک فلزی",
+    "caption": "مستطیل روشنِ وسط کلاهک روبه‌روی تراشه می‌نشیند. وقتی تراشه گرم می‌شود، گرما از اینجا به کلاهک و بعد به خنک‌کننده می‌رسد.",
+    "width": 1024,
+    "height": 870,
+    "title": "Intel@intel7(10nmESF)@AlderLake@ADL-S(6P+0E)@i5-12400F@SRL5Z DSCx05@VIS.jpg",
+    "author": "Fritzchens Fritz",
+    "url": "https://commons.wikimedia.org/wiki/File:Intel@intel7(10nmESF)@AlderLake@ADL-S(6P%2B0E)@i5-12400F@SRL5Z_DSCx05@VIS.jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "cpu-die": {
+    "name": "زیر کلاهک",
+    "caption": "مستطیل تیره‌ی وسطِ بُرد، خودِ تراشه است. همین‌جا دستورهای بازی انجام می‌شوند.",
+    "width": 1024,
+    "height": 870,
+    "title": "Intel@intel7(10nmESF)@AlderLake@ADL-S(6P+0E)@i5-12400F@SRL5Z DSCx03@VIS.jpg",
+    "author": "Fritzchens Fritz",
+    "url": "https://commons.wikimedia.org/wiki/File:Intel@intel7(10nmESF)@AlderLake@ADL-S(6P%2B0E)@i5-12400F@SRL5Z_DSCx03@VIS.jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "cpu-contacts": {
+    "name": "پشت پردازنده",
+    "caption": "نقطه‌های طلاییِ تخت دورِ لبه‌ها را ببین. وقتی پردازنده در سوکت می‌نشیند، پایه‌های فنری مادربرد به این نقطه‌ها می‌رسند.",
+    "width": 1024,
+    "height": 870,
+    "title": "Intel@intel7(10nmESF)@AlderLake@ADL-S(6P+0E)@i5-12400F@SRL5Z DSCx04@VIS.jpg",
+    "author": "Fritzchens Fritz",
+    "url": "https://commons.wikimedia.org/wiki/File:Intel@intel7(10nmESF)@AlderLake@ADL-S(6P%2B0E)@i5-12400F@SRL5Z_DSCx04@VIS.jpg",
+    "license": "CC0 1.0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
   }
 }
