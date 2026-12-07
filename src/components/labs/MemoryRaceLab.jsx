@@ -7,9 +7,16 @@ import {
   Power,
   Play,
   RotateCcw,
-  Plus,
-  X,
+  Monitor,
+  Blocks,
+  Gamepad2,
+  Globe,
+  Box,
+  Headphones,
+  MemoryStick,
+  ArrowLeftRight,
 } from 'lucide-react';
+import './memoryDesk.css';
 
 const STORAGE_TIERS = [
   {
@@ -47,44 +54,36 @@ const STORAGE_TIERS = [
 ];
 
 const APPS = [
-  { id: 'win', name: 'ویندوز ۱۱ (سیستم‌عامل)', gb: 4, color: '#5c9ad2' },
-  { id: 'mc', name: 'ماینکرفت + شیدر', gb: 6, color: '#67b177' },
-  { id: 'fn', name: 'فورتنایت (دنیای سه‌بعدی)', gb: 9, color: '#a78bfa' },
-  { id: 'chrome', name: 'مرورگر کروم (۲۰ تب)', gb: 5, color: '#d4a359' },
-  { id: 'blender', name: 'بلندر (مدل‌سازی سه‌بعدی)', gb: 7, color: '#e07a5f' },
-  { id: 'discord', name: 'دیسکورد و موسیقی', gb: 2, color: '#64b5f6' },
+  { id: 'win', name: 'ویندوز', gb: 4, color: '#79aef2', icon: Monitor },
+  { id: 'mc', name: 'ماینکرفت', gb: 6, color: '#76b49a', icon: Blocks },
+  { id: 'fn', name: 'فورتنایت', gb: 9, color: '#ac96e2', icon: Gamepad2 },
+  { id: 'chrome', name: 'مرورگر', gb: 5, color: '#dcb475', icon: Globe },
+  { id: 'blender', name: 'بلندر', gb: 7, color: '#e29576', icon: Box },
+  { id: 'discord', name: 'دیسکورد', gb: 2, color: '#75bbc9', icon: Headphones },
 ];
 
-export default function MemoryRaceLab() {
-  const [tab, setTab] = useState('desk'); // 'desk' | 'race'
-  const [openAppIds, setOpenAppIds] = useState(['win', 'mc']);
-  const [powerOn, setPowerOn] = useState(true);
+const RAM_GB = 32;
+const fa = (number) => number.toLocaleString('fa-IR');
 
-  // Race state
+export default function MemoryRaceLab() {
+  const [tab, setTab] = useState('desk');
+  const [openAppIds, setOpenAppIds] = useState(['win', 'mc']);
+  const powerOn = openAppIds.includes('win');
   const [racing, setRacing] = useState(false);
   const [racePct, setRacePct] = useState({ l1: 0, ram: 0, ssd: 0, hdd: 0 });
 
-  const openApps = APPS.filter((a) => openAppIds.includes(a.id));
-  const usedGb = powerOn ? openApps.reduce((sum, a) => sum + a.gb, 0) : 0;
-  const maxGb = 32;
-  const fillPct = Math.min(100, Math.round((usedGb / maxGb) * 100));
+  const openApps = APPS.filter((app) => openAppIds.includes(app.id));
+  const workingSet = openApps.flatMap((app) => Array(app.gb).fill(app));
+  const usedGb = Math.min(RAM_GB, workingSet.length);
+  const pagingGb = workingSet.length - usedGb;
 
-  const toggleApp = (appId) => {
-    if (!powerOn) return;
-    setOpenAppIds((prev) =>
-      prev.includes(appId) ? prev.filter((id) => id !== appId) : [...prev, appId]
-    );
-  };
-
-  const cutPower = () => {
-    setPowerOn(false);
-    setOpenAppIds([]);
-  };
-
-  const restorePower = () => {
-    setPowerOn(true);
-    setOpenAppIds(['win']);
-  };
+  function toggleApp(appId) {
+    if (appId === 'win') return;
+    setOpenAppIds((ids) => {
+      if (!ids.includes('win')) return ids;
+      return ids.includes(appId) ? ids.filter((id) => id !== appId) : [...ids, appId];
+    });
+  }
 
   useEffect(() => {
     if (!racing) return;
@@ -116,12 +115,12 @@ export default function MemoryRaceLab() {
   };
 
   return (
-    <div className="pw-lab">
+    <div className="pw-lab memory-lab">
       <div className="pw-lab-header">
         <div className="pw-lab-title-group">
           <span className="pw-lab-kicker">
             <HardDrive size={14} aria-hidden="true" />
-            آزمایشگاهِ دو حافظه: رم (RAM) در برابرِ اس‌اس‌دی (SSD)
+            آزمایش حافظه
           </span>
           <h4 className="pw-lab-title">وقتی برق می‌رود، چه چیزی در حافظه می‌ماند؟</h4>
         </div>
@@ -135,7 +134,7 @@ export default function MemoryRaceLab() {
             onClick={() => setTab('desk')}
           >
             <Zap size={14} aria-hidden="true" />
-            <span>۱. میزِ کارِ ۳۲ گیگ و قطعِ برق</span>
+            <span>میز کار و قطع برق</span>
           </button>
           <button
             type="button"
@@ -145,125 +144,81 @@ export default function MemoryRaceLab() {
             onClick={() => setTab('race')}
           >
             <Play size={14} aria-hidden="true" />
-            <span>۲. مسابقهٔ سرعتِ حافظه‌ها</span>
+            <span>مسابقهٔ حافظه‌ها</span>
           </button>
         </div>
       </div>
 
       {tab === 'desk' ? (
         <div className="pw-lab-body">
-          <div className="pw-mem-controls">
-            <div className="pw-mem-apps">
-              {APPS.map((app) => {
-                const isOpen = powerOn && openAppIds.includes(app.id);
-                return (
-                  <button
-                    key={app.id}
-                    type="button"
-                    disabled={!powerOn}
-                    className={`pw-app-chip ${isOpen ? 'is-open' : ''}`}
-                    style={{ '--app-color': app.color }}
-                    onClick={() => toggleApp(app.id)}
-                  >
-                    {isOpen ? <X size={13} /> : <Plus size={13} />}
-                    <span>{app.name}</span>
-                    <small dir="ltr">{app.gb} GB</small>
-                  </button>
-                );
-              })}
-            </div>
-
-            {powerOn ? (
-              <button
-                type="button"
-                className="pw-danger-btn"
-                onClick={cutPower}
-              >
-                <PowerOff size={15} aria-hidden="true" />
-                <span>قطعِ ناگهانیِ برق!</span>
-              </button>
-            ) : (
-              <button
-                type="button"
-                className="pw-primary-btn"
-                onClick={restorePower}
-              >
-                <Power size={15} aria-hidden="true" />
-                <span>روشن کردنِ دوبارهٔ کامپیوتر</span>
-              </button>
-            )}
+          <div className="memory-desk-actions">
+            <p>یک برنامه را باز کن و ببین چند خانه از رم را می‌گیرد. دوباره روی آن بزن تا بسته شود.</p>
+            <button type="button" className={powerOn ? 'pw-danger-btn' : 'pw-primary-btn'}
+              onClick={() => setOpenAppIds(powerOn ? [] : ['win'])}>
+              {powerOn ? <PowerOff size={16} /> : <Power size={16} />}
+              {powerOn ? 'برق را قطع کن' : 'کامپیوتر را روشن کن'}
+            </button>
           </div>
-
+          <div className="memory-apps">
+            {APPS.map(({ id, name, gb, color, icon: Icon }) => {
+              const isOpen = openAppIds.includes(id);
+              const isSystem = id === 'win';
+              return (
+                <button key={id} type="button" className="memory-app"
+                  aria-pressed={isOpen} disabled={!powerOn || isSystem}
+                  data-system={isSystem} style={{ '--app-color': color }}
+                  onClick={() => toggleApp(id)}>
+                  <span className="memory-app-icon"><Icon size={18} aria-hidden="true" /></span>
+                  <span className="memory-app-copy"><strong>{name}</strong><small>{fa(gb)} گیگابایت</small></span>
+                  <span className="memory-app-state">{!powerOn ? 'خاموش' : isSystem ? 'سیستم‌عامل' : isOpen ? 'باز است' : 'باز کن'}</span>
+                </button>
+              );
+            })}
+          </div>
           <div className="pw-mem-split">
-            {/* RAM Desk */}
-            <div className={`pw-mem-bay ${!powerOn ? 'is-blackout' : ''}`}>
-              <div className="pw-mem-bay-hdr">
-                <strong>میزِ کارِ موقت — RAM (Crucial 32GB DDR4)</strong>
-                <span className="pw-tabular" dir="ltr">
-                  {usedGb} / {maxGb} GB ({fillPct}%)
-                </span>
-              </div>
-
-              <div className="pw-ram-bar">
-                {powerOn &&
-                  openApps.map((app) => (
-                    <div
-                      key={app.id}
-                      className="pw-ram-segment"
-                      style={{
-                        width: `${Math.min(100, (app.gb / maxGb) * 100)}%`,
-                        backgroundColor: app.color,
-                      }}
-                      title={`${app.name}: ${app.gb} GB`}
-                    >
-                      <span>{app.gb}G</span>
-                    </div>
-                  ))}
-              </div>
-
-              {!powerOn ? (
-                <div className="pw-blackout-msg">
-                  برق قطع شد! تمامِ اطلاعاتِ روی رم در کمتر از یک ثانیه پریدند (چون رم «فرّار / Volatile» است و فقط با برق زنده می‌ماند).
-                </div>
-              ) : usedGb > 28 ? (
-                <div className="pw-ram-warn">
-                  میزِ کارِ ۳۲ گیگابایتی تقریباً پر شد! اگر برنامهٔ بیشتری باز کنی، کامپیوتر مجبور می‌شود به SSD کندتر پناه ببرد!
-                </div>
-              ) : (
-                <p className="pw-mem-desc">
-                  برنامه‌هایی که همین الان باز کرده‌ای از روی SSD کپی شده‌اند و روی این ۲ ماژولِ رم نشسته‌اند تا پردازنده در ۶۰ نانوثانیه به آن‌ها برسد.
-                </p>
-              )}
-            </div>
-
-            {/* SSD Permanent Vault */}
-            <div className="pw-mem-bay is-vault">
-              <div className="pw-mem-bay-hdr">
-                <strong>گاوصندوقِ دائمی — SSD (Exascend 256GB)</strong>
-                <span className="pw-vault-badge">
-                  {powerOn ? 'در حالِ کار' : 'برق قطع است · فایل‌ها ۱۰۰٪ سالم‌اند!'}
-                </span>
-              </div>
-              <div className="pw-vault-grid">
-                {APPS.map((app) => (
-                  <div key={app.id} className="pw-vault-file">
-                    <span
-                      className="pw-vault-dot"
-                      style={{ backgroundColor: app.color }}
-                    />
-                    <span>{app.name}</span>
-                  </div>
+            <div className="memory-bay">
+              <div className="memory-bay-heading"><MemoryStick aria-hidden="true" size={20} /><h5>رم · میز کار</h5></div>
+              <strong className="memory-capacity">{fa(usedGb)} از {fa(RAM_GB)} گیگابایت</strong>
+              <div className="memory-cells" role="img" aria-label={`${fa(usedGb)} خانه پر از ۳۲ خانه`}>
+                {Array.from({ length: RAM_GB }, (_, i) => (
+                  <span key={i} style={{ backgroundColor: workingSet[i]?.color }}
+                    title={workingSet[i]?.name || 'خالی'} />
                 ))}
               </div>
-              <p className="pw-mem-desc">
-                سلول‌های فلشِ داخلِ SSD الکترون‌ها را داخلِ قفس‌های میکروسکوپی حبس می‌کنند؛ پس حتی اگر کابلِ برق را از دیوار بکشی، بازی‌ها و ویندوزت سرِ جایشان می‌مانند!
-              </p>
+              <p>{!powerOn
+                ? 'با قطع برق، رم خالی شد. اگر کارت را ذخیره نکرده باشی، از دست می‌رود.'
+                : 'هر خانه یک گیگابایت است. رنگ هر برنامه را روی میز پیدا کن. ویندوز تا وقتی کامپیوتر روشن است روی میز می‌ماند.'}</p>
             </div>
+            <div className="memory-bay">
+              <div className="memory-bay-heading"><HardDrive aria-hidden="true" size={20} /><h5>اس‌اس‌دی · جای نگهداری</h5></div>
+              <strong className="memory-capacity">۶ برنامهٔ ذخیره‌شده</strong>
+              <div className="memory-files">
+                {APPS.map(({ id, name, color, icon: Icon }) => (
+                  <span key={id}><Icon size={15} aria-hidden="true" style={{ color }} />{name}</span>
+                ))}
+              </div>
+              {pagingGb > 0 && (
+                <div className="memory-paging">
+                  <span style={{ backgroundColor: workingSet[RAM_GB].color }} aria-hidden="true" />
+                  <strong>{fa(pagingGb)} گیگابایت</strong> فضای موقت برای کمک به رم
+                </div>
+              )}
+              <p>{powerOn
+                ? 'نسخهٔ ذخیره‌شدهٔ برنامه اینجا می‌ماند. وقتی آن را باز می‌کنی، رم جای کار به آن می‌دهد.'
+                : 'برق قطع است، اما هر شش برنامه هنوز اینجا هستند. دوباره روشن کن و یک برنامه را باز کن.'}</p>
+            </div>
+          </div>
+          <div className="memory-status" role="status" data-paging={pagingGb > 0}>
+            <ArrowLeftRight size={17} aria-hidden="true" />
+            <span>{pagingGb > 0
+              ? `برنامه‌ها با هم ${fa(workingSet.length)} گیگابایت جا می‌خواهند. رم پر شد! در این بازی ${fa(pagingGb)} گیگابایت روی اس‌اس‌دی جا می‌گیرد. رسیدن به آن کندتر است.`
+              : powerOn ? `${fa(RAM_GB - usedGb)} گیگابایت جا روی رم مانده است. همهٔ برنامه‌ها را باز کن تا ببینی وقتی جا کم می‌آید چه می‌شود.`
+              : 'رم خالی است. برای ادامه، کامپیوتر را روشن کن.'}</span>
           </div>
         </div>
       ) : (
         <div className="pw-lab-body">
-          <p className="pw-lab-intro">فرض کن یک مداد روی میزت هست و مداد دیگری در کشوی اتاق کناری. هر دو کار یکسانی می‌کنند، اما به اولی زودتر می‌رسی. در مسابقه، همه منتظر یک خبرند. دکمه را بزن و ببین خبر از کدام حافظه زودتر می‌رسد.</p>
+          <p className="pw-lab-intro">فرض کن یک مداد روی میزت هست و مداد دیگری در کشوی اتاق کناری. هر دو کار یکسانی می‌کنند، اما به اولی زودتر می‌رسی. در مسابقه، همه منتظر یک خبرند. دکمه را بزن و ببین خبر از کدام حافظه زودتر می‌رسد. زمان‌ها نمونه‌اند. فاصلهٔ بین آن‌ها را برای دیدن مسابقه کوتاه کرده‌ایم.</p>
           <PencilGame />
           <div className="pw-race-top">
             <button
