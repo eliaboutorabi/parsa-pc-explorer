@@ -4,28 +4,12 @@ import { StoryGame } from './StoryGame';
 import SketchPicture from './SketchPicture';
 import './savedDrawing.css';
 
-const fileKey = 'parsa-drawing-file-v1';
+import { fileKey, readDrawing, stampNames } from './drawingFile';
 const tools = [
-  { id: 'sun', label: 'خورشید', icon: Sun },
-  { id: 'cloud', label: 'ابر', icon: Cloud },
-  { id: 'flowers', label: 'گل', icon: Flower2 },
+  { id: 'sun', label: stampNames.sun, icon: Sun },
+  { id: 'cloud', label: stampNames.cloud, icon: Cloud },
+  { id: 'flowers', label: stampNames.flowers, icon: Flower2 },
 ];
-function readDrawing() {
-  try {
-    const stored = JSON.parse(localStorage.getItem(fileKey));
-    // Earlier editions saved only the three stamps.
-    const stamps = Array.isArray(stored) ? stored : stored?.marks;
-    const marks = tools.map(tool => tool.id).filter(id => Array.isArray(stamps) && stamps.includes(id));
-    const strokes = Array.isArray(stored?.strokes) ? stored.strokes.filter(line =>
-      Array.isArray(line) && line.length && line.every(point => Array.isArray(point) && point.length === 2 &&
-        Number.isInteger(point[0]) && point[0] >= 0 && point[0] < 480 &&
-        Number.isInteger(point[1]) && point[1] >= 0 && point[1] < 228)) : [];
-    return { marks, strokes };
-  } catch {
-    return { marks: [], strokes: [] };
-  }
-}
-
 export default function SavedDrawing() {
   const [saved, setSaved] = useState(readDrawing);
   const [powered, setPowered] = useState(true);

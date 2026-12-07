@@ -1,0 +1,29 @@
+.sata-file { margin-block: 1.5rem; padding: clamp(.8rem,2vw,1.4rem); border-radius: .9rem; background: var(--color-bg-secondary); }
+.pw-chapter .sata-file h3 { margin: 0; font-size: 1.15rem; }
+.pw-chapter .sata-file p { font-size: .92rem; line-height: 1.85; margin: .35rem 0 .65rem; }
+.sata-workbench { display: grid; grid-template-columns: minmax(0,1fr) 1.5rem minmax(0,1fr); gap: .65rem; align-items: center; }
+.sata-drive, .sata-readout { min-width: 0; }
+.sata-drive .pw-figure { margin: 0; }
+.sata-drive .pw-figure-trigger, .sata-readout > :last-child { display: block; width: 100%; aspect-ratio: 40/19; overflow: hidden; }
+.sata-drive .pw-figure-img { width: 100%; height: 100%; object-fit: contain; background: var(--color-surface); }
+.sata-drive .pw-figure-caption { display: none; }
+.sata-plugs { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .4rem; margin-top: .35rem; }
+.sata-file button:not(.pw-figure-trigger,.pw-icon-btn) { display: inline-flex; align-items: center; gap: .4rem; border: 1px solid var(--color-border); border-radius: .5rem; padding: .35rem .65rem; background: var(--color-surface); color: var(--color-text); font: 650 .85rem var(--font-sans); cursor: pointer; }
+.sata-file .sata-plugs button { display: grid; text-align: start; grid-template-columns: auto minmax(0,1fr); gap: 0 .4rem; }
+.sata-plugs svg { grid-row: span 2; }
+.sata-plugs strong { display: inline-flex; align-items: baseline; flex-wrap: wrap; gap: .4em; }
+.sata-plugs span, .sata-plugs small { font: 500 .78rem var(--font-sans); color: var(--color-text-secondary); }
+.sata-file .sata-plugs button[aria-pressed=true] { background: var(--color-primary-dim); border-color: var(--color-primary); }
+.sata-flow-arrow { color: var(--color-brass); }
+.sata-flow-arrow[data-ready=false] { visibility: hidden; }
+.sata-readout { border-radius: .6rem; border: 1px solid var(--color-border); overflow: hidden; }
+.pw-chapter .sata-readout h4 { display: flex; align-items: center; gap: .4rem; margin: 0; padding: .35rem .65rem; color: var(--color-text); font-size: .9rem; }
+.sata-readout > .sata-blank { display: flex; justify-content: center; align-items: center; gap: .4rem; background: var(--color-surface); color: var(--color-text-secondary); font-size: .85rem; }
+.sata-file-actions { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin-top: .7rem; }
+.sata-file .sata-file-actions button:first-child { border-color: var(--color-primary); background: var(--color-primary-dim); }
+.sata-file button[aria-disabled=true] { opacity: .65; cursor: default; }
+.pw-chapter .sata-message { margin-bottom: 0; color: var(--color-text-secondary); }
+@media (max-width: 650px) {
+  .sata-workbench { grid-template-columns: 1fr; gap: .3rem; }
+  .sata-flow-arrow { justify-self: center; transform: rotate(-90deg); }
+}

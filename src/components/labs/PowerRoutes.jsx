@@ -2,6 +2,7 @@ import { useId, useRef, useState } from 'react';
 import { ArrowLeft, Cable, Check, CircleHelp, CircuitBoard, Cpu, Gamepad2, HardDrive, Monitor, Pencil, PlugZap, Rabbit, RotateCcw, Unplug } from 'lucide-react';
 import ExpandableImage from '../ExpandableImage';
 import photos from '../../data/partPhotos.json';
+import SataFileBench from './SataFileBench';
 import './powerRoutes.css';
 
 const workloads = [
@@ -109,7 +110,7 @@ export default function PowerRoutes() {
     optionGroup.current?.querySelector('button')?.focus();
   }
 
-  return (
+  return (<>
     <section className="psu-bench" id="power-routes" aria-labelledby={heading}
       data-book-aliases="برق پریز تا قطعه|مصرف قطعات|وات پاور|سیم برق کیس" data-book-terms="پاور منبع تغذیه توان وات برق سیم کابل کابل‌ها ساتا ATX CPU EPS PCI-E PCIe SATA PSU">
       <header>
@@ -185,5 +186,6 @@ export default function PowerRoutes() {
         </details>}
       </div>}
     </section>
-  );
+    <SataFileBench mains={connected} restoreMains={() => setConnected(true)} />
+  </>);
 }

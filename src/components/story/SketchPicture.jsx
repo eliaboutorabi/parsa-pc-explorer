@@ -1,7 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import SketchPen from './SketchPen';
 
-const names = { sun: 'خورشید', cloud: 'ابر', flowers: 'گل' };
+import { stampNames } from './drawingFile';
 
 function drawPicture(ctx, marks) {
   ctx.clearRect(0, 0, 480, 228);
@@ -93,7 +93,7 @@ export default function SketchPicture({ marks, strokes, onDraw }) {
       }
     }
   }, [marks, strokes]);
-  const additions = marks.map(id => names[id]).join(' و ');
+  const additions = marks.map(id => stampNames[id]).join(' و ');
   const description = 'نقاشی خانه و درخت' + (additions ? ' با ' + additions : '') +
     (strokes.length ? `، ${strokes.length.toLocaleString('fa-IR')} خط مداد` : '');
   const paper = <canvas ref={canvas} width="960" height="456" role="img" aria-label={description}>{description}</canvas>;
