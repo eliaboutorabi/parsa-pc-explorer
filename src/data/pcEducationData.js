@@ -728,12 +728,12 @@ export const PC_PARTS = [
       {
         id: 'side', label: 'برق پردازنده', cablePrefix: 'Cable_EPS_8Pin_CPU_',
         hint: 'دو سرِ چهارپین کنار هم جا می‌گیرند. این کابل کنار پردازنده به مادربرد وصل می‌شود.',
-        pos: [-0.13, 0.409, -0.036], target: [-0.108, 0.393, 0.020], minZoomDistance: 0.035
+        pos: [-0.13, 0.409, -0.036], target: [-0.108, 0.393, 0.020]
       },
       {
         id: 'gpuPower', label: 'برق گرافیک', cablePrefix: 'Cable_PCIe_',
         hint: 'این سرِ کابل یک بخش شش‌پین و یک بخش دوپین دارد. کنار هم برق کارت گرافیک را می‌رسانند.',
-        pos: [-0.030, 0.241, 0.014], target: [-0.007, 0.227, 0.072], minZoomDistance: 0.035
+        pos: [-0.030, 0.241, 0.014], target: [-0.007, 0.227, 0.072]
       },
       {
         id: 'ssdPower', label: 'برق و دادهٔ SSD', cablePrefix: 'Cable_SATA_',
@@ -742,7 +742,7 @@ export const PC_PARTS = [
           { mesh: 'Cable_SATA_Power_SSD_Plug', label: 'برق' },
           { mesh: 'Cable_SATA_Data_SSD_Plug', label: 'داده' }
         ],
-        pos: [0.102, 0.353, -0.047], target: [0.090, 0.287, -0.080], minZoomDistance: 0.035
+        pos: [0.102, 0.353, -0.047], target: [0.090, 0.287, -0.080]
       },
       {
         id: 'sata', label: 'مسیر داده', cablePrefix: 'Cable_SATA_Data_',

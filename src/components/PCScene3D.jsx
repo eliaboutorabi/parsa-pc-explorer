@@ -369,6 +369,12 @@ function CameraRig({
   useFrame((_, delta) => {
     const controls = controlsRef.current;
     if (!controls) return;
+    const minDistance = selectedPart?.id === 'cables' ? 0.035 : 0.11;
+    // When leaving a connector close-up, restore the usual limit as the camera
+    // moves out. Raising it ahead of the camera would skip the start of the flight.
+    if (controls.minDistance !== minDistance) {
+      controls.minDistance = Math.min(minDistance, controls.getDistance());
+    }
     if (zoomTarget.current !== null) {
       const distance = controls.getDistance();
       const logStep = Math.log(zoomTarget.current / distance);
@@ -378,7 +384,7 @@ function CameraRig({
       if (finish) zoomTarget.current = null;
     }
     if (!isTransitioningRef.current) return;
-    if (viewMode === 'isolated') {
+    if (viewMode === 'isolated' || viewMode === 'grid') {
       // On an opposite-face preset, a straight line runs through the part and
       // hits OrbitControls.minDistance. Keep radius independent of direction.
       if (transitionTimer.current === 0) {
@@ -1342,7 +1348,7 @@ export default function PCScene3D({
           onChange={updateGlass}
           enableDamping
           dampingFactor={0.07}
-          minDistance={viewMode === 'isolated' ? customCamera?.minZoomDistance ?? 0.11 : 0.11}
+          minDistance={0.11}
           maxDistance={2.8}
           maxPolarAngle={Math.PI / 2 + 0.35}
           onStart={() => {
