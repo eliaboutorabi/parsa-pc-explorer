@@ -38,6 +38,7 @@ import ChapterOpening from './components/ChapterOpening';
 import ExpandableImage from './components/ExpandableImage';
 import PartPhotos from './components/PartPhotos';
 import SavedDrawing from './components/story/SavedDrawing';
+import NetworkBunny from './components/story/NetworkBunny';
 import PixelHeart from './components/story/PixelHeart';
 import { LampGame, BridgeGame, CoolingGame, BatteryCar } from './components/story/WorkshopGames';
 import { MessageGame, MotherboardRoles } from './components/story/MotherboardMessages';
@@ -1478,6 +1479,7 @@ export default function App() {
             <div className="pw-subsection">
               <h3>سفر یک «سلام»</h3>
               <p>وقتی دو دستگاه می‌توانند برای هم پیام بفرستند، یک شبکه داریم. پارسا و دوستش می‌توانند در خانه به یک وای‌فای وصل شوند و با هم خرگوش‌بازی کنند. وقتی خرگوش پارسا می‌پرد، خبر پرش تا دستگاه دوستش می‌رود. برای این بازیِ محلی، خبر از خانه بیرون نمی‌رود.</p>
+              <NetworkBunny />
               <p>حالا اگر دوستش در شهر دیگری باشد چه؟ اینترنت شبکه‌ها را به هم وصل می‌کند. قدم اولِ پیام از گوشی پارسا شاید با وای‌فای تا روتر خانه باشد، یا با موج رادیویی تا دکل موبایل. از آنجا شاید پیام با نور در کابل فیبر تا شهر دوستش برود. در جایی دور از شهر هم یک آنتن می‌تواند پیام را به ماهواره بفرستد تا از آسمان به یک ایستگاه زمینی برسد.</p>
               <p>یک عکس بزرگ را چطور می‌فرستیم؟ در بازیِ پاکت‌ها، تکه‌های عکس را بفرست و ببین چطور دوباره کنار هم می‌نشینند. دستگاه‌ها هم می‌توانند داده را به تکه‌های کوچک‌تری به نام «بسته» تقسیم کنند.</p>
               <EnvelopeGame />
