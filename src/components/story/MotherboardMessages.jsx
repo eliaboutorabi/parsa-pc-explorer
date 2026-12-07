@@ -160,7 +160,7 @@ export function MessageGame() {
           <div className="board-reading" role="status" aria-atomic="true">
             {shown
               ? <><strong>{shown[1]}</strong><p>{shown[2]}</p>{wrong && <p className="board-hint">{path.hint}</p>}</>
-              : <p>خبر حرکت از ماوس می‌آید، فایل عکس روی اس‌اس‌دی است و امتیاز این بازی در رَم مانده است. ببین برای کدام کار، پردازنده باید سراغ رَم برود.</p>}
+              : <p>خبر حرکت از ماوس می‌آید، فایل عکس روی اس‌اس‌دی است و امتیاز این بازی در رَم مانده است. برای دنبال کردن امتیاز، ستاره را انتخاب کن و به عدد داخل رَم نگاه کن.</p>}
           </div>
           <div className="board-next-actions" ref={actionsRef}>
             {(step === 1 || step === 2) && (
