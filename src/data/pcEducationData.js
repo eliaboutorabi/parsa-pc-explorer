@@ -822,7 +822,7 @@ export const SUBPART_DETAILS = {
   },
   atx_24pin: {
     id: 'atx_24pin', parentPartId: 'motherboard',
-    photos: ['atx'],
+    photos: ['atx-board-header', 'atx'],
     title: 'درگاه برق مادربرد',
     cameraPos: [0.146, 0.32, 0.113], cameraTarget: [0.116, 0.3, -0.039],
     pins: [{ mesh: 'MB_Header_ATX_24Pin', label: 'برق مادربرد' }],

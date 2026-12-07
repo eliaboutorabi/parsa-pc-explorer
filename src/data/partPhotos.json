@@ -98,6 +98,17 @@
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
+  "atx-board-header": {
+    "name": "جای کابل برق روی مادربرد",
+    "caption": "زیر شیارهای رَم، دهانهٔ تیرهٔ درگاه برق را پیدا کن. دو ردیف کنار هم دارد. در هر ردیف دوازده خانه هست.",
+    "width": 940,
+    "height": 555,
+    "title": "Gigabyte GA-H87M-D3H motherboard µATX with Intel Socket 1150.jpg (برشِ درگاه برق)",
+    "author": "Smial (talk)",
+    "url": "https://commons.wikimedia.org/wiki/File:Gigabyte_GA-H87M-D3H_motherboard_%C2%B5ATX_with_Intel_Socket_1150.jpg",
+    "license": "FAL",
+    "licenseUrl": "http://artlibre.org/licence/lal/en"
+  },
   "motherboard": {
     "name": "مادربرد",
     "caption": "این تخته‌ی بزرگ چند جور شیار دارد. قطعه‌های کامپیوتر روی همین تخته به هم وصل می‌شوند.",
