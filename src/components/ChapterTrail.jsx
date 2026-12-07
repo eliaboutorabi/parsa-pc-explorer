@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { BookOpen } from 'lucide-react';
+import { Award, BookOpen } from 'lucide-react';
 import { CHAPTERS, MISSIONS } from '../data/courseMeta';
 
-export default function ChapterTrail({ activeSection, progress, onNavigate }) {
+export default function ChapterTrail({ activeSection, progress, onNavigate, onCertificate }) {
   const [browsing, setBrowsing] = useState(null);
   const current = CHAPTERS.find(chapter => chapter.id === activeSection) || CHAPTERS[0];
 
@@ -27,7 +27,11 @@ export default function ChapterTrail({ activeSection, progress, onNavigate }) {
         <strong>{current.partLabel}
           {current.id !== 'hero' && <span className="pw-trail-name">{current.navLabel}</span>}
         </strong>
-        <span>{progress.missions.length.toLocaleString('fa-IR')} از {MISSIONS.length.toLocaleString('fa-IR')} مأموریت</span>
+        <button type="button" className="pw-trail-report" onClick={onCertificate}
+          aria-label={`کارنامه‌ی من، ${progress.missions.length.toLocaleString('fa-IR')} از ${MISSIONS.length.toLocaleString('fa-IR')} نشان`}>
+          <Award size={14} aria-hidden="true" /><span>کارنامه</span>
+          <span>{progress.missions.length.toLocaleString('fa-IR')} از {MISSIONS.length.toLocaleString('fa-IR')}</span>
+        </button>
       </div>
       <div className="pw-thread-nodes" onKeyDown={moveFocus}
         onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setBrowsing(null); }}>

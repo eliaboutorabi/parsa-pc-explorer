@@ -469,6 +469,16 @@ export default function App() {
     positionBelowHeader(el);
   }, [params.focus, playgroundOpen, cheatSheetOpen]);
 
+  function openCertificate() {
+    const currentMission = MISSIONS.find(mission => mission.chapterId === activeSection);
+    scrollToChapter('part-10', 'doctor-certificate');
+    if (!currentMission) return;
+    const badge = document.getElementById('badge-' + currentMission.id);
+    if (!badge) return;
+    badge.focus({ preventScroll: true });
+    window.history.replaceState({ ...window.history.state, bookReturnTo: badge.id }, '');
+  }
+
   useEffect(() => {
     if (!coverGameOpen) return;
     const game = coverGame.current;
@@ -567,7 +577,7 @@ export default function App() {
           </a>
         </div>
 
-        <ChapterTrail activeSection={activeSection} progress={progress} onNavigate={scrollToChapter} />
+        <ChapterTrail activeSection={activeSection} progress={progress} onNavigate={scrollToChapter} onCertificate={openCertificate} />
 
         <div className="pw-header-left">
           <BookSearch onNavigate={scrollToChapter} />
@@ -661,6 +671,10 @@ export default function App() {
               );
             })}
           </nav>
+          <button type="button" className="pw-nav-item pw-nav-report" onClick={openCertificate} title="کارنامه‌ی من" aria-label="کارنامه‌ی من">
+            <span className="pw-nav-icon"><Award size={16} aria-hidden="true" /></span>
+            {sidebarOpen && <span className="pw-nav-label">کارنامه‌ی من</span>}
+          </button>
 
           {sidebarOpen && (
             <div className="pw-sidebar-parts">

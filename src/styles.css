@@ -337,7 +337,13 @@ dialog {
   line-height: 1.2;
   font-size: .73rem;
 }
-.pw-trail-caption > span { color: var(--color-text-muted); }
+.pw-trail-report { appearance: none; display: inline-flex; align-items: center; gap: .3rem; background: none;
+  color: var(--color-primary-light); border: 0; border-radius: .3rem; padding: .13rem .2rem;
+  font: inherit; white-space: nowrap; cursor: pointer; }
+.pw-trail-report:hover { background: var(--color-primary-dim); }
+.pw-trail-report span:last-child { color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.pw-nav-report { margin-block-start: .45rem; }
+@media (min-width: 860px) { .pw-sidebar .pw-nav-report { display: none; } }
 .pw-trail-name {
   padding-inline-start: 8px;
   margin-inline-start: 8px;
