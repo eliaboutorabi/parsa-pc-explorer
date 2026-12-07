@@ -564,6 +564,7 @@ function PCModel({
   const glassDoorPivotRef = useRef(null);
   const ilmRetentionRef = useRef(null);
   const ilmLeverRef = useRef(null);
+  const socketOpening = useRef(0);
   const dimmLatchesRef = useRef([]);
   const frgbMaterialsRef = useRef([]);
   const impellerTexturesRef = useRef([]);
@@ -833,29 +834,16 @@ function PCModel({
     const socketFullyOpen = socketOpen ||
       (viewMode === 'isolated' && selectedPartId === 'motherboard' && subExplode);
     const socketFraction = socketFullyOpen ? 1 : THREE.MathUtils.smoothstep(spread, 0.1, 0.45);
-    const targetSocketAngle = -1.25 * socketFraction;
+    socketOpening.current = THREE.MathUtils.lerp(socketOpening.current, socketFraction, step);
     [ilmRetentionRef.current, ilmLeverRef.current].forEach((mesh) => {
       if (!mesh) return;
-      if (!mesh.userData.socketStored) {
-        mesh.userData.socketRestPos = mesh.position.clone();
-        mesh.userData.socketRestRotX = mesh.rotation.x;
-        mesh.userData.socketStored = true;
-      }
-      const pivotY = 0.294;
-      const pivotZ = -0.064;
-      const restPos = mesh.userData.socketRestPos;
-      const curAngle = THREE.MathUtils.lerp(
-        mesh.userData.curSocketAngle || 0,
-        targetSocketAngle,
-        step
-      );
-      mesh.userData.curSocketAngle = curAngle;
-      const dy = restPos.y - pivotY;
-      const dz = restPos.z - pivotZ;
-      const cosA = Math.cos(curAngle);
-      const sinA = Math.sin(curAngle);
-      mesh.position.y = pivotY + dy * cosA - dz * sinA;
-      mesh.position.z = pivotZ + dy * sinA + dz * cosA;
+      if (mesh.userData.socketRestRotX === undefined) mesh.userData.socketRestRotX = mesh.rotation.x;
+      // The handle and load plate pivot at opposite ends of the socket, both
+      // lifting away from the PCB. Release the handle before raising the plate.
+      const isLever = mesh === ilmLeverRef.current;
+      const curAngle = isLever
+        ? -1.25 * THREE.MathUtils.smoothstep(socketOpening.current, 0, 0.62)
+        : 1.25 * THREE.MathUtils.smoothstep(socketOpening.current, 0.34, 1);
       mesh.rotation.x = mesh.userData.socketRestRotX + curAngle;
     });
 
