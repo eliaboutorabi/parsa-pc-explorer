@@ -135,6 +135,31 @@ export default function HardwareActivity({
     }
   };
 
+  const activeDetailButton = useRef(null);
+
+  const closeDetail = () => {
+    setSelectedSubpartId(null);
+    if (!currentSubpart?.viewId) setCustomCamera(initialCamera);
+    activeDetailButton.current?.focus({ preventScroll: true });
+  };
+
+  const selectDetail = (id, button) => {
+    activeDetailButton.current = button;
+    if (selectedSubpartId === id) {
+      closeDetail();
+      return;
+    }
+    const detail = SUBPART_DETAILS[id];
+    const viewIndex = currentPart.views?.findIndex(view => view.id === detail.viewId) ?? -1;
+    if (viewIndex >= 0) {
+      handleSelectViewPreset(viewIndex, currentPart.views[viewIndex]);
+      setSubExplode(Boolean(detail.openLayers));
+    } else {
+      setCustomCamera(null);
+    }
+    setSelectedSubpartId(id);
+  };
+
   useEffect(() => {
     if (typeof window === 'undefined' || !currentPart?.views) return;
     const params = new URLSearchParams(window.location.search);
@@ -325,6 +350,7 @@ export default function HardwareActivity({
                           setActiveViewIdx(0);
                           setCustomCamera(null);
                         }
+                        setSelectedSubpartId(null);
                         setSubExplode((v) => !v);
                       }}
                     >
@@ -378,15 +404,8 @@ export default function HardwareActivity({
                           key={sp.id}
                           type="button"
                           className={`pw-pill-btn ${isSubActive ? 'is-active' : ''}`}
-                          onClick={() => {
-                            const next = isSubActive ? null : sp.id;
-                            setSelectedSubpartId(next);
-                            if (next) {
-                              setCustomCamera(null);
-                            } else {
-                              setCustomCamera(initialCamera);
-                            }
-                          }}
+                          aria-pressed={isSubActive}
+                          onClick={event => selectDetail(sp.id, event.currentTarget)}
                         >
                           <span>{sp.label}</span>
                         </button>
@@ -435,10 +454,7 @@ export default function HardwareActivity({
                   <strong>{currentSubpart.title}</strong>
                   <button
                     type="button"
-                    onClick={() => {
-                      setSelectedSubpartId(null);
-                      setCustomCamera(initialCamera);
-                    }}
+                    onClick={closeDetail}
                     className="pw-icon-btn"
                     aria-label="بستن توضیح"
                   >
