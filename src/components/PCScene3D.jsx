@@ -15,7 +15,7 @@ import ViewerLoading from './ViewerLoading';
 import { partName } from './PartReference';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
-const MODEL_FILE = './parsa_gaming_pc.glb?v=15';
+const MODEL_FILE = './parsa_gaming_pc.glb?v=16';
 const LIGHTING_FILE = './environments/potsdamer-platz.hdr';
 
 export function clearFailedAsset(error) {
@@ -163,7 +163,7 @@ function getSubNodeExplodeOffset(name) {
   if (name === 'GPU_Rear_DualSlot_IO_Bracket') return [-0.065, 0, 0];
   if (
     name === 'GPU_Heatsink_Fin_Array_Split3Zone' ||
-    name === 'GPU_Copper_Heatpipes_3x'
+    name === 'GPU_Copper_Contact_Plate' || name === 'GPU_Copper_Heatpipes_3x'
   ) {
     return [0, -0.048, 0];
   }
@@ -677,7 +677,7 @@ function PCModel({
         if (viewMode === 'isolated' && selectedPartId && partId === selectedPartId) {
           const cfg = ISOLATED_SHOWCASE[child.name];
           if (cfg) {
-            const targetEuler = new THREE.Euler(...cfg.rot);
+            const targetEuler = new THREE.Euler(...(inspection?.modelRotation ?? cfg.rot));
             const targetQuat = new THREE.Quaternion().setFromEuler(targetEuler);
             const rotatedCenter = child.userData.restCenter
               .clone()
@@ -981,22 +981,14 @@ function PCModel({
             scale: 1.2,
             rot: [0, 0, 0],
           };
-          const targetScale = cfg.scale;
-          const targetEuler = new THREE.Euler(...cfg.rot);
-          const targetQuat = new THREE.Quaternion().setFromEuler(targetEuler);
-          const rotatedCenter = restCenter
-            .clone()
-            .multiplyScalar(targetScale)
-            .applyEuler(targetEuler);
-          const targetPos = new THREE.Vector3(...cfg.slot).sub(rotatedCenter);
-
-          const isoStep = firstFrame ? 1 : Math.min(1, delta * 3.2);
-          grp.position.lerp(targetPos, isoStep);
-          grp.quaternion.slerp(targetQuat, isoStep);
-          grp.scale.lerp(
-            new THREE.Vector3(targetScale, targetScale, targetScale),
-            isoStep
-          );
+          const targetEuler = new THREE.Euler(...(inspection?.modelRotation ?? cfg.rot));
+          const center = restCenter.clone().multiply(grp.scale).applyQuaternion(grp.quaternion).add(grp.position);
+          center.lerp(new THREE.Vector3(...cfg.slot), step);
+          grp.quaternion.slerp(new THREE.Quaternion().setFromEuler(targetEuler), step);
+          grp.scale.lerp(new THREE.Vector3().setScalar(cfg.scale), step);
+          // Turn the board around its visible center while travelling between its two faces.
+          const rotatedCenter = restCenter.clone().multiply(grp.scale).applyQuaternion(grp.quaternion);
+          grp.position.copy(center.sub(rotatedCenter));
         } else {
           // Keep non-selected groups at their assembled rest coordinates while fading out,
           // so when switching to 'inCase' they fade in smoothly right in place!

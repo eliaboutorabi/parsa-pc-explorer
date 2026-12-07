@@ -943,6 +943,18 @@
     "license": "CC BY-SA 3.0",
     "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
   },
+  "gpu-board": {
+    "name": "تراشه و حافظه روی بُرد کارت",
+    "caption": "خنک‌کننده را از یک کارت RTX 5060 Ti برداشته‌اند. مستطیل وسط بُرد آبی خودِ پردازنده‌ی تصویر است. چهار تراشه‌ی تیره‌ی بالای آن و سمت راستش حافظه‌ی کارت هستند.",
+    "width": 760,
+    "height": 611,
+    "large": "gpu-board-large.webp",
+    "title": "RTX5060TI 8G⧸16G首发评测：平平无奇 (wJeKvOgd4sk)-00.01.42.534.png (برش از تصویر)",
+    "author": "极客湾Geekerwan",
+    "url": "https://commons.wikimedia.org/wiki/File:RTX5060TI_8G%E2%A7%B816G%E9%A6%96%E5%8F%91%E8%AF%84%E6%B5%8B%EF%BC%9A%E5%B9%B3%E5%B9%B3%E6%97%A0%E5%A5%87_(wJeKvOgd4sk)-00.01.42.534.png",
+    "license": "CC BY 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by/3.0/"
+  },
   "gpu-back": {
     "name": "پشتِ همان کارت گرافیک",
     "caption": "پشتِ کارت یک صفحه‌ی محافظ دارد. از سوراخ‌های بزرگِ یک سرش، ردیف تیغه‌های فلزیِ خنک‌کننده پیداست. در مدل هم «پشت کارت» را ببین.",
