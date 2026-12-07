@@ -10,7 +10,7 @@ import {
 } from '@react-three/drei';
 import * as THREE from 'three';
 import { Maximize, Minus, Plus } from 'lucide-react';
-import './viewer.css';
+import ViewerLoading from './ViewerLoading';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
 const GROUP_TO_PART_ID = Object.fromEntries(
@@ -238,23 +238,6 @@ const ISOLATED_SHOWCASE = {
   '01_Case_Awest_AV201_Group':           { slot: [0, 0.23, 0], scale: 0.85, rot: [0.12, -0.42, 0] },
 };
 
-function SuspenseHold() {
-  useEffect(() => {
-    let active = true;
-    const ch = new MessageChannel();
-    ch.port1.onmessage = () => {
-      if (active) ch.port2.postMessage(0);
-    };
-    ch.port2.postMessage(0);
-    return () => {
-      active = false;
-      ch.port1.close();
-      ch.port2.close();
-    };
-  }, []);
-  return null;
-}
-
 function CameraRig({
   selectedPart,
   selectedSubpartId,
@@ -270,6 +253,7 @@ function CameraRig({
   zoomTarget,
   motionPreference,
   viewportRef,
+  sceneReady,
   resetView,
   fitRequest,
 }) {
@@ -331,7 +315,16 @@ function CameraRig({
       desiredTarget.current.set(...DEFAULT_CAMERA.target);
     }
     framingDistance.current = desiredPos.current.distanceTo(desiredTarget.current);
-    isTransitioningRef.current = true;
+    // The first visible model opens at its own preset, including an isolated
+    // part selected while the download is pending.
+    if (!sceneReady.current && controlsRef.current) {
+      camera.position.copy(desiredPos.current);
+      controlsRef.current.target.copy(desiredTarget.current);
+      controlsRef.current.update();
+      isTransitioningRef.current = false;
+    } else {
+      isTransitioningRef.current = true;
+    }
     transitionTimer.current = 0;
   }, [
     selectedPart?.id,
@@ -469,12 +462,14 @@ function PCModel({
   hideCaseShell,
   viewMode,
   showGridLabels = true,
+  onModelDrawn,
 }) {
   const { scene: rawScene } = useGLTF('./parsa_gaming_pc.glb?v=5');
 
   // Clone scene per mount so multiple inline chapter stages can coexist cleanly
   const scene = useMemo(() => rawScene.clone(true), [rawScene]);
 
+  const startupFrames = useRef(0);
   const topGroupsRef = useRef({});
   const subNodesRef = useRef([]);
   const fanBladesRef = useRef([]);
@@ -666,7 +661,16 @@ function PCModel({
   }, [scene, rgbEnabled]);
 
   useFrame((state, delta) => {
-    const step = Math.min(1, delta * 7);
+    const firstFrame = startupFrames.current === 0;
+    if (firstFrame) {
+      startupFrames.current = 1;
+      state.invalidate();
+    } else if (startupFrames.current === 1) {
+      // The first frame has drawn the model. Enable input and continuous animation.
+      startupFrames.current = 2;
+      onModelDrawn();
+    }
+    const step = firstFrame ? 1 : Math.min(1, delta * 7);
     const speed = fansSpinning ? fanSpeedMultiplier : 0;
 
     // Continuous 0..1 explosion factor
@@ -798,7 +802,7 @@ function PCModel({
       const nextOpacity = THREE.MathUtils.lerp(
         curOpacity,
         targetOpacity,
-        Math.min(1, delta * fadeRate)
+        firstFrame ? 1 : Math.min(1, delta * fadeRate)
       );
       grp.userData.curOpacity = nextOpacity;
       applyGroupOpacity(grp, nextOpacity);
@@ -877,7 +881,7 @@ function PCModel({
             .applyEuler(targetEuler);
           const targetPos = new THREE.Vector3(...cfg.slot).sub(rotatedCenter);
 
-          const isoStep = Math.min(1, delta * 3.2);
+          const isoStep = firstFrame ? 1 : Math.min(1, delta * 3.2);
           grp.position.lerp(targetPos, isoStep);
           grp.quaternion.slerp(targetQuat, isoStep);
           grp.scale.lerp(
@@ -926,7 +930,7 @@ function PCModel({
 
         // Smooth cinematic flight speed (delta * 2.2) when gliding from isolated showcase into the case
         const moveStep =
-          viewMode === 'inCase' && isSelected
+          !firstFrame && viewMode === 'inCase' && isSelected
             ? Math.min(1, delta * 2.2)
             : step;
 
@@ -1038,6 +1042,12 @@ export default function PCScene3D({
   resetView = 0,
 }) {
   const controlsRef = useRef();
+  const sceneReady = useRef(false);
+  const [ready, setReady] = useState(false);
+  const markReady = useCallback(() => {
+    sceneReady.current = true;
+    setReady(true);
+  }, []);
   const isTransitioningRef = useRef(false);
   const framingDistance = useRef(1);
   const zoomTarget = useRef(null);
@@ -1061,7 +1071,7 @@ export default function PCScene3D({
 
   const requestZoom = useCallback((factor) => {
     const controls = controlsRef.current;
-    if (!controls) return;
+    if (!controls || !sceneReady.current) return;
     isTransitioningRef.current = false;
     fitHandled.current = false;
     const start = zoomTarget.current ?? controls.getDistance();
@@ -1071,7 +1081,7 @@ export default function PCScene3D({
   useEffect(() => {
     const viewport = viewportRef.current;
     function wheel(event) {
-      if (event.target.tagName !== 'CANVAS' || !event.deltaY) return;
+      if (!sceneReady.current || event.target.tagName !== 'CANVAS' || !event.deltaY) return;
       event.preventDefault();
       event.stopPropagation();
       // OrbitControls uses only the wheel direction. Respect high-resolution
@@ -1095,13 +1105,14 @@ export default function PCScene3D({
   const gridCell = isLight ? '#b9c3cc' : '#323b47';
   const gridSection = isLight ? '#9caab5' : '#4b5663';
 
-  return (
+  return <>
     <div
       ref={viewportRef}
       className="tv-canvas-wrap viewer-canvas"
       dir="ltr"
       role="group"
       aria-label="نمای سه‌بعدی"
+      aria-busy={!ready}
       tabIndex={-1}
       onKeyDown={(event) => {
         const distance = controlsRef.current?.getDistance();
@@ -1115,6 +1126,7 @@ export default function PCScene3D({
       }}
     >
       <Canvas
+        frameloop={ready ? 'always' : 'demand'}
         shadows
         dpr={[1, 2]}
         camera={{ position: DEFAULT_CAMERA.pos, fov: 36, near: 0.01, far: 30 }}
@@ -1133,7 +1145,7 @@ export default function PCScene3D({
           intensity={1.1}
           color={isLight ? '#fff8eb' : '#d8e2dc'}
         />
-        <Suspense fallback={<SuspenseHold />}>
+        <Suspense fallback={null}>
           {/* Potsdamer Platz HDRI by Greg Zaal / Poly Haven, CC0. */}
           <Environment files="./environments/potsdamer-platz.hdr" environmentIntensity={isLight ? 0.85 : 0.7} />
 
@@ -1152,6 +1164,7 @@ export default function PCScene3D({
             hideCaseShell={hideCaseShell}
             viewMode={viewMode}
             showGridLabels={showGridLabels}
+            onModelDrawn={markReady}
           />
 
           <ContactShadows
@@ -1178,6 +1191,7 @@ export default function PCScene3D({
 
         <OrbitControls
           ref={controlsRef}
+          enabled={ready}
           target={DEFAULT_CAMERA.target}
           onChange={updateGlass}
           enableDamping
@@ -1208,16 +1222,18 @@ export default function PCScene3D({
           zoomTarget={zoomTarget}
           motionPreference={motionPreference}
           viewportRef={viewportRef}
+          sceneReady={sceneReady}
           resetView={resetView}
           fitRequest={fitRequest}
         />
       </Canvas>
       <div className="viewer-zoom-bar" dir="rtl">
         <div className="viewer-zoom-buttons" role="group" aria-label="اندازه‌ی مدل">
-          <button type="button" aria-label="نزدیک‌تر" title="نزدیک‌تر" onClick={() => requestZoom(0.8)}><Plus size={16} /></button>
-          <button type="button" aria-label="دورتر" title="دورتر" onClick={() => requestZoom(1.25)}><Minus size={16} /></button>
+          <button type="button" disabled={!ready} aria-label="نزدیک‌تر" title="نزدیک‌تر" onClick={() => requestZoom(0.8)}><Plus size={16} /></button>
+          <button type="button" disabled={!ready} aria-label="دورتر" title="دورتر" onClick={() => requestZoom(1.25)}><Minus size={16} /></button>
           <button
             className="viewer-fit"
+            disabled={!ready}
             type="button"
             aria-label="جا دادن مدل در کادر"
             aria-keyshortcuts="Escape"
@@ -1230,5 +1246,6 @@ export default function PCScene3D({
         </div>
       </div>
     </div>
-  );
+    {!ready && <ViewerLoading />}
+  </>;
 }

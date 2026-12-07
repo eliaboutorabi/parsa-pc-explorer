@@ -126,3 +126,49 @@
   .viewer-zoom-buttons button { width: 34px; height: 34px; }
 
 }
+
+.viewer-loading {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  height: 100%;
+  color: var(--color-text);
+  background: radial-gradient(ellipse at center, #353c46, #1a1f27);
+}
+:root.light .viewer-loading { background: radial-gradient(ellipse at center, #fafaf8, #d4dde2); }
+.viewer-loading-card {
+  display: grid;
+  justify-items: center;
+  gap: 12px;
+  margin: 16px;
+  padding: 20px 26px;
+  font-size: .9rem;
+  border-radius: 14px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.viewer-loading-card svg { color: var(--color-primary); }
+.viewer-loading-line {
+  position: relative;
+  display: block;
+  width: 72px;
+  height: 3px;
+  background: var(--color-border);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.viewer-loading-line::after {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 32px;
+  border-radius: inherit;
+  background: var(--color-primary);
+  animation: viewer-loading-travel 1.3s ease-in-out infinite alternate;
+}
+@keyframes viewer-loading-travel { to { transform: translateX(40px); } }
+@media (prefers-reduced-motion: reduce) {
+  .viewer-loading-line::after { animation: none; left: 20px; }
+}
