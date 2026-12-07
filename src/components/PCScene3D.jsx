@@ -219,7 +219,7 @@ const GRID_SHOWCASE = {
   '04_CPU_Intel_i5_12400F_Group':        { slot: [-0.62, 0.35, 0], scale: 3.2, rot: [0.24, 0.28, -0.06] },
   '03_Motherboard_Gigabyte_H610MK_Group':{ slot: [-0.31, 0.35, 0], scale: 0.95, rot: [0.16, 0.28, -0.04] },
   '06_RAM_Crucial_32GB_DDR4_Group':      { slot: [ 0.00, 0.35, 0], scale: 1.75, rot: [0.10, -1.24, -0.03] },
-  '07_GPU_Gigabyte_RTX5060Ti_Group':     { slot: [ 0.31, 0.35, 0], scale: 0.95, rot: [0.32, -0.38, 0.08] },
+  '07_GPU_Gigabyte_RTX5060Ti_Group':     { slot: [ 0.31, 0.35, 0], scale: 0.95, rot: [-1.30, -0.18, 0.04] },
   '08_Storage_Exascend_SSD_256GB_Group': { slot: [ 0.62, 0.35, 0], scale: 1.95, rot: [0.14, 2.82, 0.04] },
   '05_CPU_Cooler_Awest_GTAV904_Group':   { slot: [-0.62, 0.06, 0], scale: 1.25, rot: [0.18, -0.92, 0.04] },
   '09_PSU_ASRock_PRO850B_Group':         { slot: [-0.31, 0.06, 0], scale: 1.05, rot: [0.24, 0.45, -0.06] },
