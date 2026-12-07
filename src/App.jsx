@@ -424,12 +424,13 @@ export default function App() {
     const gestures = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
     const stopFollowing = () => {
       layout.disconnect();
-      gestures.forEach(event => window.removeEventListener(event, stopFollowing));
+      gestures.forEach(event => window.removeEventListener(event, stopFollowing, true));
     };
     positionAtTarget();
     onScroll();
     layout.observe(document.body);
-    gestures.forEach(event => window.addEventListener(event, stopFollowing, { passive: true }));
+    // A key that opened this destination has already passed the window's capture phase.
+    gestures.forEach(event => window.addEventListener(event, stopFollowing, { passive: true, capture: true }));
     const settleTimeout = window.setTimeout(stopFollowing, 5000);
     return () => {
       stopFollowing();
