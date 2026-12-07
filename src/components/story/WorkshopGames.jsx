@@ -135,51 +135,7 @@ export function BridgeGame() {
 
 export { MessageGame } from './MotherboardMessages';
 
-export function CoolingGame() {
-  const [water, setWater] = useState([6, 6]);
-  const dry = water[0] === 0;
-  return (
-    <StoryGame
-      name="towels"
-      title="کدام حوله زودتر خشک می‌شود؟"
-      prompt="هر دو حوله به یک اندازه خیس‌اند. به هر دو یک نوبت باد بزن و قطره‌های باقی‌مانده را بشمار."
-    >
-      <div className="story-scene story-clothesline">
-        {water.map((v, i) => (
-          <div key={i} className="story-washing">
-            <div
-              className={'story-towel ' + (i ? 'spread' : 'folded')}
-              style={{ '--water': v / 6 }}
-            >
-              <i />
-            </div>
-            <span>{i ? 'حوله‌ی باز' : 'حوله‌ی تاخورده'}</span>
-            <b>{fa(v)} قطره</b>
-          </div>
-        ))}
-      </div>
-      <div className="story-actions">
-        <button
-          type="button"
-          disabled={dry}
-          onClick={() => setWater(([a, b]) => [Math.max(0, a - 1), Math.max(0, b - 2)])}
-        >
-          🌬️ یک نوبت باد
-        </button>
-        <button type="button" onClick={() => setWater([6, 6])}>
-          دوباره خیس کن
-        </button>
-      </div>
-      <output>
-        {water[1] === 0
-          ? 'حوله‌ی باز زودتر خشک شد. هوای بیشتری به سطحش رسید.'
-          : water[0] === 6
-            ? 'پیش از وزیدن باد، هر دو شش قطره دارند.'
-            : 'روی طناب، سطح بیشتری از حوله‌ی باز با هوا تماس دارد.'}
-      </output>
-    </StoryGame>
-  );
-}
+export { CoolingGame } from './CoolingGame';
 
 export function BatteryCar() {
   const [cells, setCells] = useState([false, false]);
