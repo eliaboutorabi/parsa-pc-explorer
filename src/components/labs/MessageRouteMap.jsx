@@ -31,6 +31,26 @@ function pointOnLeg(points, progress) {
   return interpolate(points[index], points[index + 1], f - index);
 }
 
+function positionPackets(packets, legs) {
+  const placed = [];
+  packets.forEach(({ progress, status }, index) => {
+    if (status === 'queued' || status === 'arrived') return;
+    const along = progress * legs.length;
+    const leg = Math.min(legs.length - 1, Math.floor(along));
+    const points = legs[leg];
+    const point = pointOnLeg(points, along - leg);
+    const distanceToDevice = Math.min(...[points[0], points.at(-1)].map(p => Math.hypot(point.x - p.x, point.y - p.y)));
+    const lift = Math.min(26, Math.max(0, (32 - distanceToDevice) * 2));
+    // Numbers ride the link. Move only the label when a device or another number occupies its place.
+    const above = point.y - lift;
+    const below = point.y + Math.max(lift, 19);
+    const slots = [above, below, above - 19, below + 19, above - 38].map(y => Math.max(10, Math.min(116, y)));
+    const labelY = slots.find(y => placed.every(other => Math.abs(point.x - other.x) >= 20 || Math.abs(y - other.labelY) >= 18)) ?? slots[0];
+    placed.push({ ...point, index, status, labelY });
+  });
+  return placed;
+}
+
 function Landscape({ scene, shores }) {
   if (scene === 'space') return (
     <>
@@ -61,6 +81,7 @@ export default function MessageRouteMap({ route, packets }) {
     }
     return [start, end];
   });
+  const visiblePackets = positionPackets(packets, legs);
 
   return (
     <div className={`route-map map-${route.scene}`}>
@@ -87,15 +108,19 @@ export default function MessageRouteMap({ route, packets }) {
             </g>
           );
         })}
-        {packets.map(({ progress, status }, i) => {
-          if (status === 'queued' || status === 'arrived') return null;
-          const f = progress * legs.length;
-          const leg = Math.min(legs.length - 1, Math.floor(f));
-          const p = pointOnLeg(legs[leg], f - leg);
+        {visiblePackets.map(({ x, y, labelY, index, status }) => Math.abs(labelY - y) > 8 &&
+          <g key={index} className={`route-packet-pin is-${status}`} transform={`translate(${x} ${y})`}>
+            <line y2={labelY - y} /><circle r="2.5" />
+          </g>
+        )}
+        {visiblePackets.map(({ x, y, labelY, index, status }) => {
+          const offset = labelY - y;
           return (
-            <g key={i} className={`route-envelope is-${status}`} transform={`translate(${p.x} ${Math.max(12, p.y - 22)})`}>
-              <rect x="-9" y="-8" width="18" height="16" rx="4" />
-              <text y="4" textAnchor="middle">{fa(i + 1)}</text>
+            <g key={index} className={`route-envelope is-${status}`} transform={`translate(${x} ${y})`}>
+              <g transform={`translate(0 ${offset})`}>
+                <rect x="-9" y="-8" width="18" height="16" rx="4" />
+                <text y="4" textAnchor="middle">{fa(index + 1)}</text>
+              </g>
             </g>
           );
         })}

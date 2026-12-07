@@ -173,6 +173,8 @@
   font-size: 10px;
 }
 .route-envelope.is-dropped rect { fill: var(--route-lost); }
+.route-packet-pin { fill: var(--color-primary); stroke: var(--color-primary); stroke-width: 1.2; }
+.route-packet-pin.is-dropped { fill: var(--route-lost); stroke: var(--route-lost); }
 
 .route-stops {
   display: grid;
