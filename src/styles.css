@@ -631,83 +631,69 @@ dialog {
 
 .pw-story-cover {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(150px, 32%);
+  grid-template-columns: minmax(0, 1.18fr) minmax(0, .92fr);
   align-items: center;
-  gap: clamp(20px, 4vw, 44px);
-  padding: clamp(20px, 4vw, 42px);
-  margin-bottom: 28px;
-  border-radius: 26px;
-  color: #362546;
-  background: radial-gradient(ellipse at top right, #fff6d6, transparent 65%), #f5e8dc;
-  border: 1px solid #e6c9ad;
+  gap: clamp(24px, 4vw, 64px);
+  padding: clamp(22px, 3.2vw, 48px);
+  margin-bottom: 32px;
+  border: 1px solid var(--color-border);
+  border-radius: 24px;
+  background: radial-gradient(ellipse at top left, var(--cover-wash), transparent 67%), var(--color-surface);
 }
+:root { --cover-wash: #3a354f; }
+:root.light { --cover-wash: #e4def6; }
 
 .pw-story-cover .pw-hero-title {
-  color: #412b58;
-  line-height: 1.55;
+  margin-block: 0 18px;
+  font-size: clamp(2rem, 3.15vw, 3.3rem);
+  line-height: 1.4;
+  text-wrap: balance;
 }
-
 .pw-story-cover .pw-story-copy p {
-  font-size: 1.08rem;
-  color: #483447;
+  color: var(--color-text-secondary);
+  margin-block: 0 10px;
+  font-size: 1rem;
+  line-height: 1.95;
 }
-
-.pw-story-cover .pw-figure {
-  margin: 0;
-}
-
+.pw-story-cover .pw-figure { margin: 0; }
 .pw-story-cover .pw-figure-trigger {
-  border: 4px solid #fff9ed;
-  border-radius: 18px;
-  box-shadow: 0 8px 20px #5538492b;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  box-shadow: 0 12px 32px #10132124;
 }
-
 .pw-story-paths {
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
   gap: 10px;
-  margin-top: 18px;
+  margin-top: 22px;
 }
-
 .pw-story-paths button {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  border: 1px solid #83bbae;
-  border-radius: 12px;
-  background: #c9efde;
-  color: #254137;
   padding: 8px 14px;
+  border: 1px solid transparent;
+  border-radius: 9px;
+  background: var(--color-brass);
+  color: var(--color-bg);
   font: inherit;
+  font-size: .93rem;
   font-weight: 750;
   cursor: pointer;
 }
-
 .pw-story-paths button:nth-child(2) {
-  background: #eadcfb;
-  border-color: #baa3d3;
-  color: #473153;
+  background: var(--color-surface);
+  color: var(--color-text);
+  border-color: var(--color-border);
 }
-
 .pw-story-paths button:is(:hover, :focus-visible) {
-  outline: 2px solid currentColor;
+  outline: 2px solid var(--color-brass);
   outline-offset: 2px;
 }
-
-.pw-story-paths button span {
-  font-size: 1.4em;
-}
-
-@media (max-width: 640px) {
-  .pw-story-cover {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 18px;
-  }
-
-  .pw-story-cover .pw-figure {
-    width: min(100%, 190px);
-    justify-self: center;
-  }
+@media (max-width: 710px) {
+  .pw-story-cover { grid-template-columns: 1fr; gap: 18px; }
+  .pw-story-cover .pw-figure { width: min(100%, 250px); justify-self: center; }
 }
 
 .pw-chapter-title {
