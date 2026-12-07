@@ -153,6 +153,20 @@ function positionBelowHeader(element) {
   window.scrollTo({ top: scrollY + target.getBoundingClientRect().top - headerHeight - 10, behavior: 'instant' });
 }
 
+// Leave room for all four screws when they slide out of the SSD housing.
+const ssdScrewsOnTable = { pos: [0.10, 0.055, -0.56], target: [0, 0.23, 0] };
+
+const workbenchParts = {
+  case: ['جدا کردن پنل‌های کیس', 'بستن پنل‌های کیس'],
+  case_fans: ['فاصله دادن به فن‌ها', 'کنار هم گذاشتن فن‌ها'],
+  cpu: ['برداشتن کلاهک فلزی', 'گذاشتن کلاهک فلزی'],
+  cpu_cooler: ['جدا کردن فن از خنک‌کننده', 'بستن فن خنک‌کننده'],
+  ram: ['فاصله دادن به دو شاخهٔ رم', 'نزدیک کردن دو شاخهٔ رم'],
+  ssd: ['باز کردن پیچ‌های اس‌اس‌دی', 'بستن پیچ‌های اس‌اس‌دی'],
+  gpu: ['جدا کردن لایه‌های کارت', 'بستن لایه‌های کارت'],
+  psu: ['جدا کردن لایه‌های مدل پاور', 'بستن مدل پاور'],
+};
+
 const bookmarkKey = 'parsa-reading-chapter';
 
 function savedChapter() {
@@ -244,9 +258,16 @@ export default function App() {
   // Slide-out Free 3D Playground Drawer State
   const [pgViewMode, setPgViewMode] = useState('assembled');
   const [pgPartId, setPgPartId] = useState(null);
+  const pgReturnPart = useRef(null);
+  const focusGridPart = useCallback(button => {
+    if (button && button.dataset.part === pgReturnPart.current) {
+      pgReturnPart.current = null;
+      button.focus({ preventScroll: true });
+    }
+  }, []);
   const [pgExplode, setPgExplode] = useState(params.explode ? 1 : 0);
   const pgSpreadPercent = Math.round(pgExplode * 100).toLocaleString('fa-IR') + '٪';
-  const [pgSubExplode, setPgSubExplode] = useState(true);
+  const [pgSubExplode, setPgSubExplode] = useState(false);
   const [pgHideCase, setPgHideCase] = useState(false);
   const [pgSocketOpen, setPgSocketOpen] = useState(false);
 
@@ -422,11 +443,22 @@ export default function App() {
   }
 
   const selectedPgPart = PC_PARTS.find(part => part.id === pgPartId);
+  const onPartsTable = pgViewMode === 'isolated';
+  const separationLabels = onPartsTable && workbenchParts[pgPartId];
+  const viewId = pgSocketOpen && pgPartId === 'motherboard' ? 'side'
+    : pgSubExplode ? 'layers' : 'front';
+  const partCamera = pgSubExplode && pgPartId === 'ssd' ? ssdScrewsOnTable
+    : selectedPgPart?.views?.find(view => view.id === viewId);
+
   const selectModel = (partId) => {
+    if (document.activeElement?.closest('#part-workbench .tv-3d-chip')) {
+      panelRef.current?.querySelector('.part-picker select')?.focus({ preventScroll: true });
+    }
+    pgReturnPart.current = null;
     setPgPartId(partId);
     setPgViewMode('isolated');
     setPgSubExplode(false);
-    if (partId === 'case') setPgHideCase(false);
+    setPgSocketOpen(false);
   };
 
   const openPartInPlayground = (partId, fromReference = false) => {
@@ -638,6 +670,7 @@ export default function App() {
             <div className="pw-pill-row">
               <button
                 type="button"
+                aria-pressed={pgViewMode === 'assembled'}
                 className={`pw-pill-btn ${pgViewMode === 'assembled' ? 'is-active' : ''}`}
                 onClick={() => {
                   setPgViewMode('assembled');
@@ -649,8 +682,10 @@ export default function App() {
               </button>
               <button
                 type="button"
+                aria-pressed={pgViewMode === 'grid'}
                 className={`pw-pill-btn ${pgViewMode === 'grid' ? 'is-active' : ''}`}
                 onClick={() => {
+                  pgReturnPart.current = pgPartId;
                   setPgViewMode('grid');
                   setPgPartId(null);
                 }}
@@ -658,30 +693,23 @@ export default function App() {
                 <LayoutGrid size={13} />
                 <span>چیدمانِ ۱۰ قطعه</span>
               </button>
-              <button
-                type="button"
-                className={`pw-pill-btn ${pgHideCase ? 'is-active' : ''}`}
-                onClick={() => setPgHideCase((v) => !v)}
-              >
-                {pgHideCase ? <Eye size={13} /> : <EyeOff size={13} />}
-                <span>{pgHideCase ? 'نمایشِ قاب' : 'مخفیِ قاب'}</span>
-              </button>
-              <button
-                type="button"
-                className={`pw-pill-btn ${pgSocketOpen ? 'is-active' : ''}`}
-                onClick={() => setPgSocketOpen((v) => !v)}
-              >
-                <Cpu size={13} />
-                <span>سوکتِ CPU</span>
-              </button>
-              {pgViewMode === 'isolated' && (
-                <button
-                  type="button"
-                  className={`pw-pill-btn ${pgSubExplode ? 'is-active' : ''}`}
-                  onClick={() => setPgSubExplode((v) => !v)}
-                >
-                  <Layers size={13} />
-                  <span>{pgSubExplode ? 'بستنِ لایه‌ها' : 'باز کردنِ لایه‌ها'}</span>
+              {pgViewMode === 'assembled' && (
+                <button type="button" className={`pw-pill-btn ${pgHideCase ? 'is-active' : ''}`}
+                  aria-pressed={pgHideCase} onClick={() => setPgHideCase(v => !v)}>
+                  {pgHideCase ? <Eye size={13} /> : <EyeOff size={13} />}
+                  <span>{pgHideCase ? 'نمایش قاب کیس' : 'مخفی کردن قاب کیس'}</span>
+                </button>
+              )}
+              {(pgViewMode === 'assembled' || (onPartsTable && pgPartId === 'motherboard')) && (
+                <button type="button" className={`pw-pill-btn ${pgSocketOpen ? 'is-active' : ''}`}
+                  aria-pressed={pgSocketOpen} onClick={() => setPgSocketOpen(v => !v)}>
+                  <Cpu size={13} /><span>{pgSocketOpen ? 'بستن قاب سوکت' : 'باز کردن قاب سوکت'}</span>
+                </button>
+              )}
+              {separationLabels && (
+                <button type="button" className={`pw-pill-btn ${pgSubExplode ? 'is-active' : ''}`}
+                  aria-pressed={pgSubExplode} onClick={() => setPgSubExplode(v => !v)}>
+                  <Layers size={13} /><span>{separationLabels[pgSubExplode ? 1 : 0]}</span>
                 </button>
               )}
             </div>
@@ -732,14 +760,13 @@ export default function App() {
           <div className="pw-side-panel-stage">
             <PCScene3D
               selectedPartId={pgPartId}
-              onSelectPart={(id) => {
-                setPgPartId(id);
-                setPgViewMode('isolated');
-              }}
+              onSelectPart={selectModel}
+              customCamera={onPartsTable ? partCamera : null}
+              onGridLabelMount={focusGridPart}
               explodeAmount={pgViewMode === 'assembled' ? pgExplode : 0}
               subExplode={pgSubExplode}
-              hideCaseShell={pgHideCase}
-              socketOpen={pgSocketOpen}
+              hideCaseShell={pgViewMode === 'assembled' && pgHideCase}
+              socketOpen={pgViewMode !== 'grid' && pgSocketOpen}
               doorOpen={pgSocketOpen}
               viewMode={pgViewMode}
               theme={theme}
