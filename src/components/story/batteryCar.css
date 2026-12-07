@@ -37,3 +37,20 @@
 .battery-pace label { font-size: .86rem; color: var(--color-text-secondary); cursor: pointer; }
 .battery-pace input { width: 1rem; height: 1rem; margin: 0; accent-color: var(--color-primary); }
 .battery-pace button[aria-disabled=true] { opacity: .66; cursor: default; }
+
+.battery-workbench { display: grid; grid-template-columns: 1fr minmax(200px, .82fr); align-items: center; gap: 1rem; margin-block-start: .8rem; }
+.battery-workbench .battery-deck { margin-top: 0; }
+.battery-controls, .battery-circuit { min-width: 0; }
+.battery-circuit { margin: 0; padding: .5rem .7rem .7rem; border-radius: .6rem; background: var(--color-surface); }
+.battery-circuit figcaption { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .15rem .5rem; }
+.battery-circuit figcaption strong { color: var(--color-text); font-size: .92rem; }
+.battery-circuit figcaption span { color: var(--color-text-secondary); font-size: .78rem; }
+.battery-circuit > svg { display: block; width: 100%; height: auto; max-width: 29rem; margin: .1rem auto 0; overflow: visible; }
+.battery-circuit text { fill: var(--color-text-secondary); text-anchor: middle; font: 600 11px var(--font-sans); }
+.battery-trace, .battery-terminal { stroke: var(--color-text-muted); }
+.battery-circuit[data-powered=true] .battery-trace { stroke: var(--color-brass); }
+.battery-terminal { stroke-width: 3; }
+.battery-pivot { fill: var(--color-text-secondary); }
+.battery-empty-cell { fill: none; stroke: var(--color-text-muted); stroke-width: 1.6; stroke-dasharray: 3 3; }
+.battery-arrows { stroke: var(--color-text); }
+@media (max-width: 900px) { .battery-workbench { grid-template-columns: 1fr; gap: .7rem; } }

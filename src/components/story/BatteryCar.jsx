@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FlagTriangleRight, Power, RotateCcw, StepForward } from 'lucide-react';
 import { StoryGame } from './StoryGame';
 import useRaceClock from '../useRaceClock';
+import BatteryCircuit from './BatteryCircuit';
 import './batteryCar.css';
 
 const tripTime = 10000;
@@ -46,8 +47,8 @@ export function BatteryCar({ active }) {
   else if (count === 1) feedback = 'یک باتری در جاست. باتری دوم و کلید روشن لازم‌اند تا موتور بچرخد.';
 
   return (
-    <StoryGame name="batteries" title="با دو باتری تا پرچم برو"
-      prompt="باتری‌ها و کلید موتور دست تو هستند. امتحان کن ماشین با یک باتری چه می‌کند، بعد باتری دوم را بگذار.">
+    <StoryGame name="batteries" title="با دو باتری تا پرچم برو" searchAliases="ماشین باتری‌دار|ماشین اسباب‌بازی|مدار باتری و موتور|راه برق ماشین"
+      prompt="کلید را روشن کن و یک باتری بگذار. زیر ماشین، جای خالی را پیدا کن. باتری دوم را بگذار تا موتور بچرخد. اگر وسط راه یک باتری را برداری چه می‌شود؟">
       <div className="battery-road" ref={panel} aria-hidden="true">
         <FlagTriangleRight className="battery-flag" size={32} />
         <div className="battery-lane"><svg viewBox="0 0 62 32" className="battery-car-token" style={{ left: `${elapsed / tripTime * 100}%` }}>
@@ -57,27 +58,32 @@ export function BatteryCar({ active }) {
           {[16, 46].map(x => <g key={x}><circle cx={x} cy="25" r="6" fill="#343149"/><circle cx={x} cy="25" r="2.6" fill="#c5c8d6"/></g>)}
         </svg></div>
       </div>
-      <div className="battery-deck">
-        <div className="battery-holder" role="group" aria-label="دو جای باتری ماشین">
-          {cells.map((installed, i) => <button key={i} type="button" aria-pressed={installed} onClick={() => setCells(old => old.map((v, n) => i === n ? !v : v))}>
-            <span className="battery-slot" aria-hidden="true">{installed && <i><b>+</b></i>}</span>
-            <span><strong>{i === 0 ? 'باتری اول' : 'باتری دوم'}</strong><small>{installed ? 'در جای خودش' : 'جای خالی'}</small></span>
-          </button>)}
+      <div className="battery-workbench">
+        <div className="battery-controls">
+          <div className="battery-deck">
+            <div className="battery-holder" role="group" aria-label="دو جای باتری ماشین">
+              {cells.map((installed, i) => <button key={i} type="button" aria-pressed={installed} onClick={() => setCells(old => old.map((v, n) => i === n ? !v : v))}>
+                <span className="battery-slot" aria-hidden="true">{installed && <i><b>+</b></i>}</span>
+                <span><strong>{i === 0 ? 'باتری اول' : 'باتری دوم'}</strong><small>{installed ? 'در جای خودش' : 'جای خالی'}</small></span>
+              </button>)}
+            </div>
+            <div className="battery-actions">
+              <button type="button" onClick={toggleSwitch} aria-pressed={closed}>
+                <Power size={16} aria-hidden="true" />{arrived ? 'یک دور دیگر' : closed ? 'کلید را خاموش کن' : 'کلید را روشن کن'}
+              </button>
+              <button type="button" onClick={reset}><RotateCcw size={14} aria-hidden="true" /> از اول</button>
+            </div>
+          </div>
+          <div className="battery-pace">
+            <label><input type="checkbox" checked={manual} onChange={e => setStepChoice(e.target.checked)} />حرکت قدم‌به‌قدم</label>
+            {manual && <button type="button" aria-disabled={!powered} onClick={() => { if (powered) seek(elapsed + tripTime / 4); }}>
+              <StepForward size={15} aria-hidden="true" />یک تکه از راه
+            </button>}
+          </div>
+          <output aria-live="polite">{feedback}</output>
         </div>
-        <div className="battery-actions">
-          <button type="button" onClick={toggleSwitch} aria-pressed={closed}>
-            <Power size={16} aria-hidden="true" />{arrived ? 'یک دور دیگر' : closed ? 'کلید را خاموش کن' : 'کلید را روشن کن'}
-          </button>
-          <button type="button" onClick={reset}><RotateCcw size={14} aria-hidden="true" /> از اول</button>
-        </div>
+        <BatteryCircuit cells={cells} closed={closed} elapsed={elapsed} powered={powered} />
       </div>
-      <div className="battery-pace">
-        <label><input type="checkbox" checked={manual} onChange={e => setStepChoice(e.target.checked)} />حرکت قدم‌به‌قدم</label>
-        {manual && <button type="button" aria-disabled={!powered} onClick={() => { if (powered) seek(elapsed + tripTime / 4); }}>
-          <StepForward size={15} aria-hidden="true" />یک تکه از راه
-        </button>}
-      </div>
-      <output aria-live="polite">{feedback}</output>
     </StoryGame>
   );
 }
