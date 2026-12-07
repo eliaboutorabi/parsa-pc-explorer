@@ -1,5 +1,5 @@
 import StorageRace from './StorageRace';
-import React, { useState, useId } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   HardDrive,
   Zap,
@@ -29,11 +29,53 @@ const APPS = [
 const RAM_GB = 32;
 const fa = (number) => number.toLocaleString('fa-IR');
 
+const deskTab = 'memory-desk';
+const raceTab = 'storage-race';
+
+function linkedMemoryTab() {
+  const target = window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section');
+  if (target === 'play-pencil') return { tab: 'race', pencil: true };
+  if (target === raceTab) return { tab: 'race' };
+  if (target === deskTab) return { tab: 'desk' };
+  return {};
+}
+
 export default function MemoryRaceLab() {
-  const [tab, setTab] = useState('desk');
+  const [tab, setTab] = useState(() => linkedMemoryTab().tab || 'desk');
   const [openAppIds, setOpenAppIds] = useState(['win', 'mc']);
   const powerOn = openAppIds.includes('win');
-  const groupId = useId();
+  const lab = useRef(null);
+  const pencil = useRef(null);
+
+  useEffect(() => {
+    function revealPencil() {
+      setTab('race');
+      pencil.current.open = true;
+    }
+    function followLink() {
+      const destination = linkedMemoryTab();
+      if (destination.pencil) revealPencil();
+      else if (destination.tab) setTab(destination.tab);
+    }
+    const node = lab.current;
+    node.addEventListener('book-reveal', revealPencil);
+    window.addEventListener('hashchange', followLink);
+    window.addEventListener('popstate', followLink);
+    followLink();
+    return () => {
+      node.removeEventListener('book-reveal', revealPencil);
+      window.removeEventListener('hashchange', followLink);
+      window.removeEventListener('popstate', followLink);
+    };
+  }, []);
+
+  function chooseTab(next) {
+    setTab(next);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('section');
+    url.hash = next === 'desk' ? deskTab : raceTab;
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
+  }
 
   const openApps = APPS.filter((app) => openAppIds.includes(app.id));
   const workingSet = openApps.flatMap((app) => Array(app.gb).fill(app));
@@ -61,7 +103,7 @@ export default function MemoryRaceLab() {
   }
 
   return (
-    <div className="pw-lab memory-lab">
+    <div ref={lab} id="memory-workshop" className="pw-lab memory-lab" data-book-title="آزمایش حافظه">
       <div className="pw-lab-header">
         <div className="pw-lab-title-group">
           <span className="pw-lab-kicker">
@@ -77,9 +119,11 @@ export default function MemoryRaceLab() {
             role="tab"
             aria-selected={tab === 'desk'}
             tabIndex={tab === 'desk' ? 0 : -1}
-            id={groupId + '-desk-tab'} aria-controls={groupId + '-desk-panel'}
+            id={deskTab} aria-controls="memory-desk-panel" data-book-title="میز کار و قطع برق"
+            data-book-aliases="وقتی برق می‌رود، چه چیزی در حافظه می‌ماند؟|چقدر جا روی میز رم مانده؟|پر کردن رم|RAM desk"
+            data-book-terms="خالی کردن رم خاموش کردن کامپیوتر برنامه‌ها میز حافظه paging memory desk power RAM full"
             className={`pw-seg-tab ${tab === 'desk' ? 'is-active' : ''}`}
-            onClick={() => setTab('desk')}
+            onFocus={() => setTab('desk')} onClick={() => chooseTab('desk')}
           >
             <Zap size={14} aria-hidden="true" />
             <span>میز کار و قطع برق</span>
@@ -89,9 +133,11 @@ export default function MemoryRaceLab() {
             role="tab"
             aria-selected={tab === 'race'}
             tabIndex={tab === 'race' ? 0 : -1}
-            id={groupId + '-race-tab'} aria-controls={groupId + '-race-panel'}
+            id={raceTab} aria-controls="storage-race-panel" data-book-title="مسابقهٔ حافظه‌ها"
+            data-book-aliases="کدام حافظه زودتر جواب می‌دهد؟|مسابقه حافظه|مسابقه سرعت حافظه|storage race|memory race"
+            data-book-terms="کش رم اس اس دی هارد سرعت جواب زمان تاخیر خواندن latency cache ram ssd hdd"
             className={`pw-seg-tab ${tab === 'race' ? 'is-active' : ''}`}
-            onClick={() => setTab('race')}
+            onFocus={() => setTab('race')} onClick={() => chooseTab('race')}
           >
             <Play size={14} aria-hidden="true" />
             <span>مسابقهٔ حافظه‌ها</span>
@@ -99,7 +145,7 @@ export default function MemoryRaceLab() {
         </div>
       </div>
 
-      <div hidden={tab !== 'desk'} id={groupId + '-desk-panel'} role="tabpanel" aria-labelledby={groupId + '-desk-tab'}>
+      <div hidden={tab !== 'desk'} id="memory-desk-panel" role="tabpanel" aria-labelledby={deskTab}>
         <div className="pw-lab-body">
           <div className="memory-desk-actions">
             <p>یک برنامه را باز کن و ببین چند خانه از رم را می‌گیرد. دوباره روی آن بزن تا بسته شود.</p>
@@ -167,8 +213,8 @@ export default function MemoryRaceLab() {
           </div>
         </div>
       </div>
-      <div hidden={tab !== 'race'} id={groupId + '-race-panel'} role="tabpanel" aria-labelledby={groupId + '-race-tab'}>
-        <StorageRace active={tab === 'race'} />
+      <div hidden={tab !== 'race'} id="storage-race-panel" role="tabpanel" aria-labelledby={raceTab}>
+        <StorageRace active={tab === 'race'} pencilRef={pencil} />
       </div>
     </div>
   );

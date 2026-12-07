@@ -66,6 +66,7 @@ function indexActivities() {
       id: 'activity-' + node.id,
       chapterId: chapter.id,
       target: node.id,
+      revealIn: node.closest('[data-book-reveal]')?.dataset.bookReveal,
       title,
       game,
       aliases,

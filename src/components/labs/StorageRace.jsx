@@ -11,7 +11,7 @@ const tiers = [
 ];
 const finishTime = tiers[tiers.length - 1].duration;
 
-export default function StorageRace({ active }) {
+export default function StorageRace({ active, pencilRef }) {
   const [elapsed, setElapsed] = useState(0);
   const [running, setRunning] = useState(false);
   const [humanScale, setHumanScale] = useState(false);
@@ -89,7 +89,7 @@ export default function StorageRace({ active }) {
           ? 'به زمان‌های کنار قطعه‌ها نگاه کن. اگر کَش به جای یک نانوثانیه یک ثانیه منتظرت بگذارد، انتظار هارد چرخان با همین حساب حدود ۹۳ روز می‌شود!'
           : 'یک نانوثانیه، یک میلیاردمِ ثانیه است. برای دیدن فرق این زمان‌های کوچک، گزینهٔ «هر نانوثانیه را یک ثانیه نشان بده» را بزن.'} زمان‌ها نمونه‌اند. در بازی، فاصلهٔ رسیدن جواب‌ها را کوتاه کرده‌ایم.</p>
       </div>
-      <details className="memory-pencil">
+      <details ref={pencilRef} className="memory-pencil" data-book-reveal="memory-workshop">
         <summary>با مداد، مسیر کوتاه و بلند را امتحان کن</summary>
         <PencilGame />
       </details>
