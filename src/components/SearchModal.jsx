@@ -1,7 +1,7 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
 import { ArrowLeft, BookOpen, Gamepad2, Search, X } from 'lucide-react';
-import { CHAPTERS, GLOSSARY_SEARCH_ITEMS } from '../data/courseMeta';
+import { CHAPTERS, GLOSSARY_SEARCH_ITEMS, MISSIONS } from '../data/courseMeta';
 import { messageRouteAnchor, messageRoutes } from '../data/messageRoutes';
 import './bookSearch.css';
 
@@ -58,7 +58,7 @@ function indexActivities() {
     const heading = node.matches('h3') ? node : node.querySelector('.bunny-launcher, h3, h4');
     const title = node.dataset.bookTitle || heading?.textContent.trim();
     const chapter = node.closest('.pw-chapter');
-    if (!title || !chapter) return null;
+    if (!title || !chapter || MISSIONS.some(mission => mission.id === node.id)) return null;
     const game = !node.matches('h3');
     const aliases = (node.dataset.bookAliases || '').split('|');
     return indexItem({
@@ -83,7 +83,7 @@ function numberedAliases(label, english, number) {
   const numerals = [String(number), String(number).padStart(2, '0')];
   return [
     ...numerals.flatMap(n => [label + ' ' + n, english + ' ' + n]),
-    ...numberWords[number].map(word => label + ' ' + word),
+    ...(numberWords[number] || []).map(word => label + ' ' + word),
   ];
 }
 
@@ -102,7 +102,28 @@ function indexChapters() {
   });
 }
 
+const missionLabels = {
+  'mission-binary-lock': ['قفل رمزی کارگاه', 'قفل دودویی', 'رمز قفل', 'قفل بایت', 'binary lock'],
+  'mission-logic-alarm': ['دزدگیر کارگاه را بساز', 'دزدگیر هوشمند', 'مدار دزدگیر', 'دو کلید را امتحان کن. چراغ کی روشن می‌شود؟', 'logic alarm'],
+  'mission-thermal-rescue': ['چالش خنک‌کردن بازی', 'چالش ۹۹ درجه', 'خنک کردن پردازنده', 'thermal rescue'],
+  'mission-cable-workbench': ['کابل‌کشی پشت کیس', 'یک سیم بردار و جای آن را پیدا کن', 'پشت کیس', 'اتصال کابل', 'cable workbench'],
+  'mission-doctor-pc': ['پرونده‌های کارآگاه پارسا', 'تعمیر کامپیوتر', 'تشخیص عیب', 'عیب‌یابی', 'doctor pc', 'detective repair'],
+};
+
 const entries = [
+  ...MISSIONS.map((mission, index) => {
+    const [title, ...aliases] = missionLabels[mission.id] || [mission.shortTitle];
+    return {
+      id: mission.id, target: mission.id, chapterId: mission.chapterId, game: true, title,
+      aliases: [mission.shortTitle, mission.title, ...aliases, ...numberedAliases('مأموریت', 'mission', index + 1)],
+    };
+  }),
+  {
+    id: 'doctor-certificate', target: 'doctor-certificate', chapterId: 'part-10',
+    title: 'کارنامه‌ی کارگاه پارسا',
+    aliases: ['کارنامه', 'کارنامه پارسا', 'گواهی', 'گواهینامه', 'گواهی پایان کتاب',
+      'گواهی مهندس ارشد سخت‌افزار', 'نشان', 'نشان‌ها', 'نشان‌های من', 'ماموریت‌های من', 'certificate', 'report card'],
+  },
   ...messageRoutes.map(route => ({
     id: messageRouteAnchor(route.id), target: messageRouteAnchor(route.id),
     chapterId: 'part-9', title: route.name, terms: route.terms, game: true,
