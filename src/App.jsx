@@ -115,6 +115,11 @@ function NextChapterBridge({ nextId, label, question, onJump }) {
   );
 }
 
+function positionBelowHeader(element) {
+  const headerHeight = document.querySelector('.pw-header').offsetHeight;
+  window.scrollTo({ top: scrollY + element.getBoundingClientRect().top - headerHeight - 10, behavior: 'instant' });
+}
+
 function getSystemScheme() {
   if (typeof window === 'undefined' || !window.matchMedia) return 'dark';
   return window.matchMedia('(prefers-color-scheme: light)').matches
@@ -283,10 +288,7 @@ export default function App() {
       return () => window.removeEventListener('scroll', onScroll);
     }
 
-    const positionAtTarget = () => {
-      const top = targetEl.getBoundingClientRect().top + window.scrollY - 58;
-      window.scrollTo({ top, behavior: 'instant' });
-    };
+    const positionAtTarget = () => positionBelowHeader(targetEl);
     // Let fonts, images and the mobile sidebar settle without losing the deep link.
     const layout = new ResizeObserver(positionAtTarget);
     const gestures = ['pointerdown', 'touchstart', 'wheel', 'keydown'];
@@ -325,7 +327,7 @@ export default function App() {
     el.tabIndex = -1;
     el.focus({ preventScroll: true });
     // Jump directly so chapters passed on the way aren't marked as visited.
-    window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - 62, behavior: 'instant' });
+    positionBelowHeader(el);
   }, [params.focus]);
 
   const selectedPgPart = PC_PARTS.find(part => part.id === pgPartId);
@@ -369,6 +371,7 @@ export default function App() {
   }, [playgroundOpen, cheatSheetOpen, closePanel]);
 
   const missionsCount = progress.missions.length;
+  const currentChapter = CHAPTERS.find(chapter => chapter.id === activeSection) || CHAPTERS[0];
 
   return (
     <div
@@ -405,7 +408,10 @@ export default function App() {
 
         <nav className="pw-thread-rail" aria-label="مسیر فصل‌های کتاب">
           <div className="pw-trail-caption">
-            <strong>{CHAPTERS.find(ch => ch.id === activeSection)?.partLabel}</strong>
+            <strong>
+              {currentChapter.partLabel}
+              {currentChapter.id !== 'hero' && <span className="pw-trail-name">{currentChapter.navLabel}</span>}
+            </strong>
             <span>{missionsCount.toLocaleString('fa-IR')} از {MISSIONS.length.toLocaleString('fa-IR')} مأموریت</span>
           </div>
           <div className="pw-thread-nodes">
@@ -418,7 +424,6 @@ export default function App() {
                 data-solved={Boolean(ch.missionId && progress.missions.includes(ch.missionId))}
                 aria-current={activeSection === ch.id ? 'step' : undefined}
                 aria-label={ch.partLabel + '، ' + ch.navLabel}
-                title={ch.navLabel}
                 onClick={() => scrollToChapter(ch.id)}
               />
             ))}

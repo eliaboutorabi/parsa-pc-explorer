@@ -196,7 +196,7 @@ dialog {
   z-index: 0;
 }
 
-/* ── Fixed 50px Header & Continuous Thread Rail ──────────────────────────── */
+/* ── Book toolbar and chapter navigation ───────────────────────────────── */
 .pw-header {
   position: fixed;
   top: 0;
@@ -330,12 +330,20 @@ dialog {
   line-height: 1.2;
   font-size: .73rem;
 }
-.pw-trail-caption span { color: var(--color-text-muted); }
+.pw-trail-caption > span { color: var(--color-text-muted); }
+.pw-trail-name {
+  padding-inline-start: 8px;
+  margin-inline-start: 8px;
+  border-inline-start: 1px solid var(--color-border);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+}
 .pw-thread-nodes { display: flex; align-items: center; }
 .pw-thread-node {
+  position: relative;
   flex: 1;
   min-width: 0;
-  height: 20px;
+  height: 24px;
   padding: 7px 2px 3px;
   background: none;
   border: 0;
@@ -353,6 +361,33 @@ dialog {
 .pw-thread-node[aria-current='step']::before,
 .pw-thread-node:hover::before { background: var(--color-primary); height: 6px; }
 .pw-thread-node:focus-visible { outline: 2px solid var(--color-primary); border-radius: 4px; }
+
+.pw-thread-node:is(:hover, :focus-visible)::after {
+  content: attr(aria-label);
+  position: absolute;
+  inset-block-start: 100%;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 5px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  background: var(--color-surface);
+  box-shadow: 0 4px 15px #0002;
+  color: var(--color-text);
+  font-size: .82rem;
+  line-height: 1.6;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+@media (min-width: 1081px) {
+  :root { --header-height: 60px; }
+  .pw-header { padding-inline: 20px; }
+  .pw-header .pw-icon-btn { width: 36px; height: 36px; }
+  .pw-hdr-btn { height: 36px; font-size: .82rem; padding-inline: 12px; }
+  .pw-thread-rail { max-width: 360px; }
+  .pw-trail-caption { font-size: .79rem; }
+}
 
 /* ── Right RTL Sidebar ───────────────────────────────────────────────────── */
 .pw-sidebar {
@@ -3909,6 +3944,11 @@ input[type='range']:focus-visible {
   .pw-side-panel {
     width: 100vw;
   }
+}
+
+@media (min-width: 860px) and (max-width: 1080px) {
+  .pw-thread-rail { display: block; max-width: 240px; }
+  .pw-trail-name { display: none; }
 }
 
 @media (max-width: 780px) {
