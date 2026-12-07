@@ -1,24 +1,53 @@
-.thermal-lab .pw-control-block { gap: 10px; }
-.thermal-lab .pw-control-label { font-size: .86rem; }
-.thermal-lab .pw-thermal-svg, .thermal-lab .pw-temp-chart {
-  background: var(--color-bg);
-}
-.thermal-lab .pw-svg-caption { fill: var(--color-text-secondary); }
-.thermal-lab .pw-slider-head,
-.thermal-lab .pw-toggle-row,
-.thermal-lab .pw-temp-chart-hdr { justify-content: space-between; }
+.thermal-lab .pw-control-block { gap: 7px; }
+.thermal-lab .pw-control-label, .thermal-lab .pw-slider-head label { font-size: .88rem; font-weight: 750; color: var(--color-text); }
+.thermal-lab .pw-lab-title { font-size: 1.08rem; }
+.thermal-lab .pw-thermal-svg, .thermal-lab .pw-temp-chart { background: var(--color-bg); }
+.thermal-lab .pw-slider-head, .thermal-lab .pw-toggle-row, .thermal-lab .pw-temp-chart-hdr { justify-content: space-between; }
 .thermal-lab .pw-workload-grid .pw-pill-btn { justify-content: space-between; gap: 8px; }
+.thermal-lab .pw-workload-grid small { white-space: nowrap; }
+.thermal-lab .pw-thermal-layout { grid-template-columns: minmax(0, .94fr) minmax(0, 1.06fr); }
+.thermal-figure { margin: 0; display: grid; border-radius: 10px; border: 1px solid var(--color-border); background: var(--color-bg); overflow: hidden; }
+.thermal-figure .pw-thermal-svg { border: 0; border-radius: 0; display: block; }
+.thermal-chip { fill: #375f76; stroke: #72a7bc; stroke-width: 2; }
+[data-heat='hot'] .thermal-chip { fill: #b94d36; stroke: #e9a37c; }
+.thermal-marker circle { fill: #fff8e9; stroke: #36303f; stroke-width: 1.2; }
+.thermal-marker text { fill: #292434; font: 800 10px var(--font-sans); }
+.thermal-key, .thermal-case-fans { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; padding: 7px 10px; color: var(--color-text-secondary); font-size: .77rem; }
+.thermal-key span, .thermal-case-fans span { display: inline-flex; align-items: center; gap: 4px; }
+.thermal-key b { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; border-radius: 50%; background: #fff8e9; border: 1px solid #746b70; color: #292434; }
+.thermal-case-fans { border-top: 1px solid var(--color-border); background: var(--color-bg-secondary); }
+.thermal-case-fans > span:first-child { color: var(--color-text); font-weight: 700; }
+.thermal-case-fans [data-on='true'] { color: var(--color-primary-light); }
+.thermal-case-fans [data-on='true'] > svg { animation: thermal-turn 1.9s linear infinite; }
+.thermal-case-fans [data-on='false'] > svg { stroke-dasharray: 2 1; }
+.thermal-rotor.moving { animation: thermal-turn var(--period) linear infinite; }
+.thermal-flow { animation: thermal-flow var(--period) ease-in-out infinite; }
+@keyframes thermal-turn { to { transform: rotate(360deg); } }
+@keyframes thermal-flow { 50% { transform: translateX(3px); } }
+.thermal-figure:has([data-running='false']) :is(.moving, .thermal-flow, .thermal-case-fans svg) { animation-play-state: paused; }
+.thermal-lab .pw-tele-card { padding: 8px 4px; }
+.thermal-lab .pw-tele-card span { color: var(--color-text-secondary); font-size: .77rem; }
+.thermal-lab .pw-tele-card strong { color: var(--color-text); font-size: 1.05rem; }
+.thermal-lab .pw-tele-card.is-danger strong, .thermal-reading[data-hot='true'] { color: var(--color-challenge-text); }
+.thermal-lab .thermal-reading { margin: 0; font-size: .84rem; line-height: 1.75; color: var(--color-text-secondary); }
+.thermal-lab .thermal-reading[data-hot='true'] { color: var(--color-challenge-text); }
+.thermal-lab .pw-temp-chart-hdr { color: var(--color-text-secondary); align-items: center; font-size: .78rem; }
+.thermal-lab .pw-temp-chart-hdr strong { color: var(--color-text); }
+.thermal-plot { max-width: 380px; margin-inline: auto; }
+.thermal-gridline line { stroke: var(--color-border); }
+.thermal-limit line { stroke: var(--color-challenge); stroke-dasharray: 4 3; }
+.thermal-gridline text, .thermal-limit text { fill: var(--color-text-secondary); font: 600 10px var(--font-sans); }
+.thermal-limit text { fill: var(--color-challenge-text); }
+.thermal-time { display: flex; direction: ltr; justify-content: space-between; padding-inline: 8% 3%; color: var(--color-text-secondary); font-size: .72rem; }
+.thermal-time span { direction: rtl; }
+.thermal-note { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; border-top: 1px solid var(--color-border); padding-top: 8px; margin-top: 7px; }
+.thermal-note button, .thermal-free { display: inline-flex; align-items: center; justify-content: center; gap: 5px; padding: 4px 9px; border: 1px solid var(--color-border); border-radius: 6px; color: var(--color-text); background: var(--color-surface); font: inherit; font-size: .78rem; cursor: pointer; }
+.thermal-note span { flex: 1 1 150px; font-size: .78rem; color: var(--color-text-secondary); }
+.thermal-free { align-self: flex-start; }
 .thermal-goals { display: flex; gap: 7px; flex-wrap: wrap; }
-.thermal-goals span {
-  display: inline-flex;
-  gap: 5px;
-  align-items: center;
-  padding: 3px 9px;
-  border-radius: 6px;
-  border: 1px solid var(--color-border);
-  background: var(--color-surface);
-  font-size: .78rem;
-}
-.thermal-goals span::before { content: '○'; }
+.thermal-goals > span { display: inline-flex; gap: 5px; align-items: center; padding: 3px 9px; border-radius: 6px; border: 1px solid var(--color-border); background: var(--color-surface); font-size: .78rem; }
+.thermal-goals > span::before { content: '○'; }
 .thermal-goals [data-met='true']::before { content: '✓'; color: var(--color-primary-light); }
 .thermal-lab .pw-mission-box small { color: var(--color-text-secondary); }
+@media (max-width: 780px) { .thermal-lab .pw-thermal-layout { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .thermal-lab :is(.thermal-rotor, .thermal-flow, .thermal-case-fans svg) { animation: none; } }
