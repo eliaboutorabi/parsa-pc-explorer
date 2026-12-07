@@ -137,68 +137,7 @@ export { MessageGame } from './MotherboardMessages';
 
 export { CoolingGame } from './CoolingGame';
 
-export function BatteryCar() {
-  const [cells, setCells] = useState([false, false]);
-  const car = useCarRide();
-  const arrived = car.stop === 'end' && !car.moving;
-  const [tried, setTried] = useState(false);
-  const ready = cells.every(Boolean);
-  return (
-    <StoryGame
-      name="batteries"
-      title="ماشین کوچک پارسا"
-      prompt="این ماشین دو باتری می‌خواهد. باتری‌ها را یکی‌یکی جا بزن و هر بار موتور را امتحان کن."
-    >
-      <div className="story-scene story-road" aria-hidden="true">
-        <span className="story-car" ref={car.ref} style={car.style}>
-          🚗
-        </span>
-        <span className="story-flag">🏁</span>
-      </div>
-      <div className="story-actions">
-        {cells.map((v, i) => (
-          <button
-            type="button"
-            key={i}
-            disabled={car.moving}
-            aria-pressed={v}
-            onClick={() => {
-              setCells((prev) => prev.map((a, k) => (i === k ? !a : a)));
-              car.reset();
-              setTried(false);
-            }}
-          >
-            {v ? '🔋' : '▢'} باتری {fa(i + 1)}
-          </button>
-        ))}
-        <button
-          type="button"
-          disabled={car.moving}
-          onClick={() => {
-            if (arrived) {
-              car.reset();
-              setTried(false);
-            } else {
-              setTried(true);
-              if (ready) car.drive('end');
-            }
-          }}
-        >
-          {car.moving ? 'در راه…' : arrived ? 'برگشت به شروع' : 'روشن کردن موتور'}
-        </button>
-      </div>
-      <output>
-        {car.moving
-          ? 'ماشین آرام به طرف پرچم می‌رود.'
-          : arrived
-            ? 'ماشین به پرچم رسید. دو باتری با هم برق موتور را رساندند.'
-            : tried
-              ? 'موتور راه نیفتاد. هر دو جای باتری باید پر باشند.'
-              : fa(cells.filter(Boolean).length) + ' باتری در ماشین است.'}
-      </output>
-    </StoryGame>
-  );
-}
+export { BatteryCar } from './BatteryCar';
 
 export function PencilGame() {
   const [place, setPlace] = useState('desk');

@@ -1,0 +1,34 @@
+.battery-road {
+  --battery-finish: calc(100% - 76px);
+  position: relative;
+  height: 99px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(to bottom, var(--color-primary-dim), var(--color-bg) 51%, #af9376 51% 57%, #595b6d 57% 95%, #a58b72 95%);
+}
+.battery-road::before {
+  content: '';
+  position: absolute;
+  inset: auto 2% 14px;
+  height: 2px;
+  background: repeating-linear-gradient(90deg, #e4d9bd 0 13px, transparent 13px 32px);
+}
+.battery-flag { position: absolute; left: calc(100% - 38px); bottom: 37px; color: var(--color-text); fill: var(--color-brass); }
+.battery-car-token { position: absolute; left: 6%; bottom: 24px; width: 46px; height: 25px; }
+.battery-car-token[data-arrived='true'] { left: var(--battery-finish); }
+.battery-deck, .battery-holder, .battery-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
+.battery-deck { margin-top: 12px; gap: 10px 16px; }
+.story-game .battery-holder button {
+  display: flex; align-items: center; gap: 12px; padding: 7px 13px;
+  background: var(--color-surface); color: var(--color-text); border-color: var(--color-border);
+  text-align: start;
+}
+.story-game .battery-holder button[aria-pressed=true] { border-color: var(--color-primary); background: var(--color-primary-dim); }
+.battery-holder button strong, .battery-holder button small { display: block; }
+.battery-holder button small { color: var(--color-text-secondary); font-weight: 500; }
+.battery-slot { width: 41px; height: 20px; position: relative; border: 1.5px dashed var(--color-text-muted); border-radius: 4px; direction: ltr; }
+.battery-slot i { position: absolute; inset: 2px; border-radius: 3px; background: linear-gradient(90deg,#694f7d 0 74%,#e7a968 74%); box-shadow: inset 0 -3px #312a4033; }
+.battery-slot b { position: absolute; right: 0; top: 50%; transform: translateY(-50%); color: #332438; font: 700 12px sans-serif; }
+.battery-actions button { display: inline-flex; align-items: center; gap: 6px; }
+.story-game .battery-actions button:first-child { background: var(--color-primary); color: var(--color-primary-ink); border-color: var(--color-primary); }
+.battery-actions button:last-child { background: transparent; }
