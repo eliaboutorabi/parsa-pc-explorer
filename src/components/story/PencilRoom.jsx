@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Hand, RotateCcw } from 'lucide-react';
+import { Footprints, Hand, RotateCcw } from 'lucide-react';
 import { StoryGame, fa } from './StoryGame';
 import './pencilRoom.css';
 
@@ -13,7 +13,7 @@ const messages = {
   drawer: ['دفتر روی میز باز است. این بار مداد توی کشوی اتاق کناری است.', 'از کنار میز راه افتادی.', 'از در گذشتی و به اتاق کناری رسیدی.', 'کشو را باز کردی و مداد را برداشتی.', 'با چهار حرکت، یک ستاره در دفترت کشیدی.'],
 };
 
-function drawRoom(canvas, far, step, last) {
+function drawRoom(canvas, far, step, inked) {
   const ctx = canvas.getContext('2d');
   if (!ctx) return;
   ctx.setTransform(2, 0, 0, 2, 0, 0);
@@ -53,7 +53,7 @@ function drawRoom(canvas, far, step, last) {
   shape('M28 71q15 -6 31 -1q15 -8 32 -5l9 12q-22 -1 -36 7q-16 -7 -32 -3Z', '#8977a0', '#695979', 1.2);
   shape('M29 69q15 -6 30 0q15 -8 31 -5l7 10q-18 0 -33 7q-17 -6 -31 -3Z', '#fff6dd', '#997d63', 1);
   shape('M59 69l5 12m-28 -10q10 -2 16 0m-14 3q7 -2 15 0', null, '#b9aaaa', .8);
-  if (step === last) shape('M76 66l2.2 3 5 -1 -2.7 3.1 2 2.4 -5.2 -.3 -3.8 2.4 .5 -3.6 -3 -1.6 4.1 -1.2Z', '#d08b41', '#78513c', 1);
+  if (inked) shape('M76 66l2.2 3 5 -1 -2.7 3.1 2 2.4 -5.2 -.3 -3.8 2.4 .5 -3.6 -3 -1.6 4.1 -1.2Z', '#d08b41', '#78513c', 1);
   // A stack of drawers with a lower, pull-out pencil tray.
   rect(382, 67, 73, 52, darkWood); rect(386, 71, 65, 46, wood);
   rect(379, 63, 79, 6, '#a4745f'); rect(389, 119, 5, 6, darkWood); rect(445, 119, 5, 6, darkWood);
@@ -76,11 +76,21 @@ export default function PencilGame() {
   const [place, setPlace] = useState('desk');
   const [step, setStep] = useState(0);
   const [tried, setTried] = useState({});
+  const [inked, setInked] = useState(false);
   const far = place === 'drawer', route = routes[place], last = route.length - 1;
   const finished = step === last;
   // Lift the hand beside the book so the new star can be seen.
-  const [x, y] = finished ? [20, 48] : route[step];
-  useEffect(() => { drawRoom(canvas.current, far, step, last); }, [far, step, last]);
+  const [x, y] = finished ? (inked ? [20, 48] : [15, 51]) : route[step];
+  useEffect(() => {
+    if (!finished || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      setInked(finished);
+      return;
+    }
+    // Let the returning pencil reach the page before putting ink on it.
+    const timer = setTimeout(() => setInked(true), 460);
+    return () => clearTimeout(timer);
+  }, [finished]);
+  useEffect(() => { drawRoom(canvas.current, far, step, finished && inked); }, [far, step, finished, inked]);
   function next() {
     if (step + 1 === last) setTried(previous => ({ ...previous, [place]: true }));
     setStep(finished ? 0 : step + 1);
@@ -100,7 +110,7 @@ export default function PencilGame() {
           {label}{tried[id] && <small>{fa(routes[id].length - 1)} حرکت</small>}
         </button>)}
       <button type="button" className="pencil-next" onClick={next}>
-        {finished ? <RotateCcw size={16} /> : <ArrowLeft size={16} />}{action}
+        {finished ? <RotateCcw size={16} /> : <Footprints size={16} />}{action}
       </button>
     </div>
     <output>قدم {fa(step)} · {messages[place][step]}{finished && tried.desk && tried.drawer && ' مدادِ روی میز دو حرکت زودتر رسید.'}</output>
