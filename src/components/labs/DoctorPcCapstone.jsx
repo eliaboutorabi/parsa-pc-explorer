@@ -48,12 +48,12 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
     const linked = linkedCase();
     return linked >= 0 ? linked : Math.max(0, CASES.findIndex(({ id }) => !shown.includes(id)));
   });
-  const [guess, setGuess] = useState(null);
+  const [guesses, setGuesses] = useState({});
   const titleRef = useRef(null);
   const current = CASES[index];
   const isSolved = shown.includes(current.id);
   const awarded = solvedMissions.includes(MISSION);
-  const selected = isSolved ? current.answer : guess;
+  const selected = isSolved ? current.answer : guesses[current.id] ?? null;
   const { Icon } = current;
 
   useEffect(() => {
@@ -61,7 +61,6 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
       const next = linkedCase();
       if (next >= 0) {
         setIndex(next);
-        setGuess(null);
       }
     }
     function followRecord(event) {
@@ -99,7 +98,6 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
     url.hash = CASES[next].id;
     if (url.href !== window.location.href) window.history.pushState(null, '', url);
     setIndex(next);
-    setGuess(null);
     requestAnimationFrame(() => {
       const title = titleRef.current;
       if (!title) return;
@@ -112,11 +110,16 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
 
   function choose(choice) {
     if (isSolved) return;
-    setGuess(choice);
+    setGuesses(previous => ({ ...previous, [current.id]: choice }));
     if (choice === current.answer) {
       setSolved(previous => saveCases([...previous, current.id]));
       setRound(previous => previous === null ? null : knownCases([...previous, current.id]));
     }
+  }
+
+  function visitActivity(chapter, target, button) {
+    window.history.replaceState({ ...window.history.state, bookReturnTo: button.id }, '');
+    onNavigate(chapter, target);
   }
 
   const nextUnsolved = CASES.findIndex(({ id }, i) => i > index && !shown.includes(id));
@@ -143,7 +146,7 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
       <nav className="doctor-file-nav" aria-label="انتخاب پرونده">
         {CASES.map(({ id, label, Icon: CaseIcon }, i) => (
           <button type="button" key={id} id={id} data-book-title={'پرونده‌ی ' + label} data-book-terms={CASES[i].title}
-            onFocus={() => { if (linkedCase() === i && index !== i) { setIndex(i); setGuess(null); } }} aria-current={i === index ? 'step' : undefined}
+            onFocus={() => { if (linkedCase() === i && index !== i) setIndex(i); }} aria-current={i === index ? 'step' : undefined}
             aria-label={`پرونده‌ی ${fa(i + 1)}، ${label}${shown.includes(id) ? '، حل شده' : ''}`}
             onClick={() => openCase(i)}>
             <CaseIcon size={16} aria-hidden="true" />
@@ -181,6 +184,10 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
                 ))}
               </dl>
             </details>
+            <button type="button" className="doctor-experiment" id={'experiment-' + current.id}
+              onClick={event => visitActivity(current.experiment.chapter, current.experiment.target, event.currentTarget)}>
+              <Wrench size={15} aria-hidden="true" />{current.experiment.label}<ArrowLeft size={14} aria-hidden="true" />
+            </button>
           </aside>
 
           <div className="doctor-answer">
@@ -210,6 +217,7 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
                 {nextLabel}<ArrowLeft size={16} aria-hidden="true" />
               </button>
               <button type="button" className="pw-ghost-btn" onClick={() => {
+                setGuesses(previous => ({ ...previous, [current.id]: null }));
                 setRound(previous => previous === null ? [] : previous.filter(id => id !== current.id));
                 openCase(index);
               }}><RotateCcw size={14} aria-hidden="true" /> تمرین از همین پرونده</button>
@@ -233,20 +241,17 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
               return <button key={mission.id} type="button" id={'badge-' + mission.id}
                 className={'pw-cert-badge' + (done ? ' is-done' : '')}
                 aria-label={mission.shortTitle + (done ? '، نشان گرفته شده' : '، هنوز باز است')}
-                onClick={event => {
-                  window.history.replaceState({ ...window.history.state, bookReturnTo: event.currentTarget.id }, '');
-                  onNavigate(mission.chapterId, mission.id);
-                }}>
+                onClick={event => visitActivity(mission.chapterId, mission.id, event.currentTarget)}>
                 <StatusIcon size={14} aria-hidden="true" />{mission.shortTitle}
               </button>;
             })}
           </div>
         </div>
         {round !== null
-          ? <button type="button" className="pw-ghost-btn" onClick={() => { setRound(null); openCase(index); }}>
+          ? <button type="button" className="pw-ghost-btn" onClick={() => { setGuesses({}); setRound(null); openCase(index); }}>
               <CheckCircle2 size={14} aria-hidden="true" /> برگشت به پرونده‌های من
             </button>
-          : (solved.length > 0 || awarded) && <button type="button" className="pw-ghost-btn" onClick={() => { setRound([]); openCase(0); }}>
+          : (solved.length > 0 || awarded) && <button type="button" className="pw-ghost-btn" onClick={() => { setGuesses({}); setRound([]); openCase(0); }}>
               <RotateCcw size={14} aria-hidden="true" /> دور تازه‌ی تمرین
             </button>}
       </footer>

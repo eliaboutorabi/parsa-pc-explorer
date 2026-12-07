@@ -192,7 +192,7 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
   }
 
   return (
-    <div ref={panel} className="pw-lab thermal-lab">
+    <div id="cooling-lab" ref={panel} className="pw-lab thermal-lab">
       <div className="pw-lab-header">
         <div className="pw-lab-title-group">
           <span className="pw-lab-kicker"><Flame size={14} aria-hidden="true" />آزمایش خنک‌کردن</span>
