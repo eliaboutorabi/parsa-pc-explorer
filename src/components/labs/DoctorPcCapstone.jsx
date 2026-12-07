@@ -7,41 +7,97 @@ import './doctorCases.css';
 
 const STORAGE_KEY = 'parsa-solved-cases-v1';
 const MISSION = 'mission-doctor-pc';
+const ROUND_KEY = 'parsa-doctor-practice';
 const fa = (n) => n.toLocaleString('fa-IR');
+
+function knownCases(value) {
+  return Array.isArray(value) ? CASES.filter(({ id }) => value.includes(id)).map(({ id }) => id) : null;
+}
 
 function readSolvedCases() {
   try {
-    const stored = JSON.parse(localStorage.getItem(STORAGE_KEY));
-    if (!Array.isArray(stored)) return [];
-    return CASES.filter(({ id }) => stored.includes(id)).map(({ id }) => id);
+    return knownCases(JSON.parse(localStorage.getItem(STORAGE_KEY))) || [];
   } catch {
     return [];
   }
 }
 
+function saveCases(ids) {
+  const merged = knownCases([...readSolvedCases(), ...ids]);
+  try {
+    const record = JSON.stringify(merged);
+    if (localStorage.getItem(STORAGE_KEY) !== record) localStorage.setItem(STORAGE_KEY, record);
+  } catch {
+    // Case records are still available for this visit.
+  }
+  return merged;
+}
+
+function linkedCase() {
+  return CASES.findIndex(({ id }) => '#' + id === window.location.hash);
+}
+
 export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplete }) {
   const [solved, setSolved] = useState(readSolvedCases);
-  const [index, setIndex] = useState(() => Math.max(0, CASES.findIndex(({ id }) => !solved.includes(id))));
+  const [round, setRound] = useState(() => {
+    try { return knownCases(JSON.parse(sessionStorage.getItem(ROUND_KEY))); }
+    catch { return null; }
+  });
+  const shown = round ?? solved;
+  const [index, setIndex] = useState(() => {
+    const linked = linkedCase();
+    return linked >= 0 ? linked : Math.max(0, CASES.findIndex(({ id }) => !shown.includes(id)));
+  });
   const [guess, setGuess] = useState(null);
   const titleRef = useRef(null);
   const current = CASES[index];
-  const isSolved = solved.includes(current.id);
+  const isSolved = shown.includes(current.id);
+  const awarded = solvedMissions.includes(MISSION);
   const selected = isSolved ? current.answer : guess;
   const { Icon } = current;
 
   useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(solved));
-    } catch {
-      // The session remains playable when the browser disables storage.
+    function followLink() {
+      const next = linkedCase();
+      if (next >= 0) {
+        setIndex(next);
+        setGuess(null);
+      }
     }
-  }, [solved]);
+    function followRecord(event) {
+      if (event.key === STORAGE_KEY && event.newValue) setSolved(previous => saveCases(previous));
+    }
+    window.addEventListener('hashchange', followLink);
+    window.addEventListener('storage', followRecord);
+    return () => {
+      window.removeEventListener('hashchange', followLink);
+      window.removeEventListener('storage', followRecord);
+    };
+  }, []);
 
   useEffect(() => {
-    if (solved.length >= 4 && !solvedMissions.includes(MISSION)) onMissionComplete?.(MISSION);
-  }, [solved.length, solvedMissions, onMissionComplete]);
+    try {
+      if (round === null) sessionStorage.removeItem(ROUND_KEY);
+      else sessionStorage.setItem(ROUND_KEY, JSON.stringify(round));
+    } catch {
+      // Private browsing can keep the practice round in memory.
+    }
+  }, [round]);
+
+  useEffect(() => {
+    if (solved.length >= 4 && !awarded) onMissionComplete?.(MISSION);
+  }, [solved.length, awarded, onMissionComplete]);
 
   function openCase(next) {
+    const url = new URL(window.location.href);
+    if (next !== index && ['', '#part-10', '#doctor-files-title', '#' + MISSION].includes(url.hash)) {
+      // Make Back return to the case the child was reading before the first switch.
+      url.hash = current.id;
+      window.history.replaceState(window.history.state, '', url);
+    }
+    url.searchParams.delete('section');
+    url.hash = CASES[next].id;
+    if (url.href !== window.location.href) window.history.pushState(null, '', url);
     setIndex(next);
     setGuess(null);
     requestAnimationFrame(() => {
@@ -49,7 +105,8 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
       if (!title) return;
       title.focus({ preventScroll: true });
       const { top, bottom } = title.getBoundingClientRect();
-      if (top < 65 || bottom > window.innerHeight) title.scrollIntoView({ block: 'start', behavior: 'instant' });
+      const header = document.querySelector('.pw-header');
+      if (top < header.offsetHeight || bottom > window.innerHeight) title.scrollIntoView({ block: 'start', behavior: 'instant' });
     });
   }
 
@@ -57,37 +114,41 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
     if (isSolved) return;
     setGuess(choice);
     if (choice === current.answer) {
-      setSolved((previous) => previous.includes(current.id) ? previous : [...previous, current.id]);
+      setSolved(previous => saveCases([...previous, current.id]));
+      setRound(previous => previous === null ? null : knownCases([...previous, current.id]));
     }
   }
 
-  const firstUnsolved = CASES.findIndex(({ id }) => !solved.includes(id));
-  const atEnd = index === CASES.length - 1;
-  const nextIndex = atEnd ? Math.max(0, firstUnsolved) : index + 1;
-  const nextLabel = atEnd ? (firstUnsolved === -1 ? 'مرور از پرونده‌ی اول' : 'رفتن به پرونده‌ی باز') : 'پرونده‌ی بعدی';
+  const nextUnsolved = CASES.findIndex(({ id }, i) => i > index && !shown.includes(id));
+  const firstUnsolved = CASES.findIndex(({ id }) => !shown.includes(id));
+  const nextIndex = nextUnsolved >= 0 ? nextUnsolved : firstUnsolved >= 0 ? firstUnsolved : (index + 1) % CASES.length;
+  const nextLabel = firstUnsolved >= 0 ? 'رفتن به پرونده‌ی باز' : nextIndex === 0 ? 'مرور از پرونده‌ی اول' : 'مرور پرونده‌ی بعدی';
 
   return (
-    <section className="doctor-files" aria-labelledby="doctor-files-title">
+    <section className="doctor-files" id={MISSION} data-book-terms="کارآگاه پرونده کارنامه تشخیص عیب‌یابی تعمیر نشان doctor detective repair" aria-labelledby="doctor-files-title">
       <header className="doctor-files-header">
         <div>
           <span className="doctor-files-label"><Wrench size={15} aria-hidden="true" /> مأموریت پنجم</span>
           <h3 id="doctor-files-title">پرونده‌های کارآگاه پارسا</h3>
-          <p>چهار پرونده را حل کن تا نشان کارآگاه را بگیری.</p>
+          <p>{round !== null ? 'دور تمرین است. پرونده‌هایی که قبلاً حل کرده‌ای در کارنامه‌ات می‌مانند.'
+            : awarded ? 'نشان کارآگاه را گرفته‌ای. یک پرونده را باز کن تا سرنخ‌هایش را مرور کنی.'
+              : 'چهار پرونده را حل کن تا نشان کارآگاه را بگیری.'}</p>
         </div>
         <div className="doctor-progress" aria-live="polite">
-          <strong>{fa(solved.length)} از {fa(CASES.length)}</strong>
-          <span>پرونده حل شده</span>
+          <strong>{fa(shown.length)} از {fa(CASES.length)}</strong>
+          <span>{round === null ? 'ثبت‌شده در کارنامه' : 'حل‌شده در این تمرین'}</span>
         </div>
       </header>
 
       <nav className="doctor-file-nav" aria-label="انتخاب پرونده">
         {CASES.map(({ id, label, Icon: CaseIcon }, i) => (
-          <button type="button" key={id} aria-current={i === index ? 'step' : undefined}
-            aria-label={`پرونده‌ی ${fa(i + 1)}، ${label}${solved.includes(id) ? '، حل شده' : ''}`}
+          <button type="button" key={id} id={id} data-book-title={'پرونده‌ی ' + label} data-book-terms={CASES[i].title}
+            onFocus={() => { if (linkedCase() === i && index !== i) { setIndex(i); setGuess(null); } }} aria-current={i === index ? 'step' : undefined}
+            aria-label={`پرونده‌ی ${fa(i + 1)}، ${label}${shown.includes(id) ? '، حل شده' : ''}`}
             onClick={() => openCase(i)}>
             <CaseIcon size={16} aria-hidden="true" />
             {label}
-            {solved.includes(id) && <Check className="doctor-nav-check" size={13} aria-hidden="true" />}
+            {shown.includes(id) && <Check className="doctor-nav-check" size={13} aria-hidden="true" />}
           </button>
         ))}
       </nav>
@@ -123,10 +184,10 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
           </aside>
 
           <div className="doctor-answer">
-            <h5>{current.question}</h5>
-            <div className="doctor-choices">
+            <h5 id="doctor-question">{current.question}</h5>
+            <div className="doctor-choices" role="group" aria-labelledby="doctor-question">
               {current.choices.map(([text], i) => (
-                <button key={text} type="button" aria-disabled={isSolved || undefined}
+                <button key={text} type="button" aria-pressed={i === selected} aria-disabled={isSolved || undefined} tabIndex={isSolved && i !== current.answer ? -1 : undefined}
                   className={i === selected ? (isSolved ? 'is-correct' : 'is-retry') : undefined}
                   onClick={() => choose(i)}>
                   <span className="doctor-choice-symbol" aria-hidden="true">
@@ -144,9 +205,15 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
                 </div>
               )}
             </div>
-            {isSolved && <button type="button" className="doctor-next" onClick={() => openCase(nextIndex)}>
-              {nextLabel}<ArrowLeft size={16} aria-hidden="true" />
-            </button>}
+            {isSolved && <div className="doctor-followup">
+              <button type="button" className="doctor-next" onClick={() => openCase(nextIndex)}>
+                {nextLabel}<ArrowLeft size={16} aria-hidden="true" />
+              </button>
+              <button type="button" className="pw-ghost-btn" onClick={() => {
+                setRound(previous => previous === null ? [] : previous.filter(id => id !== current.id));
+                openCase(index);
+              }}><RotateCcw size={14} aria-hidden="true" /> تمرین از همین پرونده</button>
+            </div>}
           </div>
         </div>
       </article>
@@ -167,11 +234,13 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
             ))}
           </div>
         </div>
-        {(solved.length > 0 || guess !== null) && (
-          <button type="button" className="pw-ghost-btn" onClick={() => { setSolved([]); openCase(0); }}>
-            <RotateCcw size={14} aria-hidden="true" /> تمرین دوباره‌ی پرونده‌ها
-          </button>
-        )}
+        {round !== null
+          ? <button type="button" className="pw-ghost-btn" onClick={() => { setRound(null); openCase(index); }}>
+              <CheckCircle2 size={14} aria-hidden="true" /> برگشت به پرونده‌های من
+            </button>
+          : (solved.length > 0 || awarded) && <button type="button" className="pw-ghost-btn" onClick={() => { setRound([]); openCase(0); }}>
+              <RotateCcw size={14} aria-hidden="true" /> دور تازه‌ی تمرین
+            </button>}
       </footer>
     </section>
   );

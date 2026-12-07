@@ -274,3 +274,6 @@
   .doctor-files .doctor-files-header { gap: .65rem; }
   .doctor-evidence .part-photos { margin-block-end: .6rem; }
 }
+
+.doctor-followup { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin-block-start: .7rem; }
+.doctor-files .doctor-followup button { margin: 0; font-size: .87rem; }
