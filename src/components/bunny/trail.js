@@ -19,6 +19,7 @@ export function newRun(stars = 0) {
     nextPower: null,
     stars,
     caught: false,
+    lastCaught: false,
     lastSum: null,
   };
 }
@@ -54,6 +55,7 @@ export function tick(run) {
     return {
       ...run,
       stop,
+      lastCaught: run.caught,
       caught: false,
       phase: stop === TRAIL.length ? 'home' : 'land',
       frame: 0,

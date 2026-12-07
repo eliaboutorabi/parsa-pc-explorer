@@ -445,7 +445,7 @@ export default function App() {
   useEffect(() => {
     if (!coverGameOpen) return;
     const game = coverGame.current;
-    game.querySelector('.bunny-jump')?.focus({ preventScroll: true });
+    game.querySelector('.bunny-desk[data-first-action], .bunny-jump')?.focus({ preventScroll: true });
     if (game.getBoundingClientRect().top > window.innerHeight / 3) positionBelowHeader(game);
   }, [coverGameOpen]);
 

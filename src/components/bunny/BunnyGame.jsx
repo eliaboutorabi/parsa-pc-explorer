@@ -25,7 +25,7 @@ import { HOP_FRAMES, TRAIL, jump, newRun, position, tick } from './trail';
 import './bunny.css';
 
 const lessons = {
-  trail: ['پرش خرگوش', 'اول روی میز ضربه بزن و جای خرگوش را ببین. بعد «بپر» را بزن. از چهار سنگ بگذر و ستاره‌ها را تا کلبه جمع کن.'],
+  trail: ['پرش خرگوش', 'اول «ضربه روی میز» را بزن. خرگوش تکان خورد؟ بعد «بپر» را بزن. بلندی پرش را با جای ستاره جور کن تا در راه کلبه ستاره بگیری.'],
   gate: [
     'قانون پرش را امتحان کن',
     'وقتی خرگوش در هواست، دوباره «بپر» را بزن. برای یک پرش تازه، هم فرمان لازم است و هم پای خرگوش باید روی زمین باشد.',
@@ -54,6 +54,7 @@ const lessons = {
 const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 const powerNames = ['کوتاه', 'میانه', 'بلند'];
 const saveKey = 'parsa-bunny-checkpoint-v1';
+const deskTap = 'ضربه به میز، بدون فرمان پرش';
 
 function readCheckpoint() {
   try {
@@ -83,6 +84,22 @@ function status(run) {
   if (run.phase === 'land') return 'فرود آمدی! برای سنگ بعدی آماده‌ای؟';
   if (run.stop > 0) return 'از اینجا ادامه بده. برای سنگ بعدی «بپر» را بزن.';
   return 'خرگوش آماده است. برای اولین پرش «بپر» را بزن.';
+}
+
+function trailStatus(run, input) {
+  if (run.phase === 'home') return `به کلبه رسیدی و ${fa(run.stars)} از ۴ ستاره را گرفتی. برای یک دور تازه «دوباره بازی کن» را بزن.`;
+  if (input === deskTap) {
+    return run.phase === 'air'
+      ? 'تَق! میز فرمان تازه‌ای نفرستاد. خرگوش همان پرش قبلی را ادامه می‌دهد.'
+      : 'تَق! با ضربه به میز، پرشی شروع نشد. حالا «بپر» را امتحان کن.';
+  }
+  if (run.phase === 'ready') return 'دکمه‌ی «ضربه روی میز» را امتحان کن و جای خرگوش را ببین.';
+  if (run.phase === 'land' && run.nextPower === null) {
+    return run.lastCaught
+      ? 'از سنگ گذشتی و ستاره را گرفتی! حالا به بلندی ستاره‌ی بعدی نگاه کن.'
+      : 'از سنگ گذشتی. این بار ستاره جا ماند. برای ستاره‌ی بعدی بلندی پرش را انتخاب کن.';
+  }
+  return status(run);
 }
 
 function Game({ lesson, activityId, onClose }) {
@@ -315,6 +332,12 @@ function Game({ lesson, activityId, onClose }) {
       </div>
       <div className="bunny-deck" hidden={writing}>
         <div className="bunny-actions">
+          {lesson === 'trail' && (
+            <button className="bunny-desk" type="button" data-first-action={run.phase === 'ready' && input !== deskTap ? '' : undefined}
+              onClick={() => setInput(deskTap)}>
+              <Hand size={16} aria-hidden="true" /> ضربه روی میز
+            </button>
+          )}
           <button
             type="button"
             className="bunny-jump"
@@ -336,20 +359,13 @@ function Game({ lesson, activityId, onClose }) {
           )}
         </div>
         <div className="bunny-message" role="status">
-          {input === 'روی میز زدی؛ فرمانی به بازی نرسید' && !airborne
-            ? 'تَق! خرگوش همان‌جا ماند. حالا دکمه‌ی پرش را امتحان کن.'
-            : manual && airborne ? 'زمان ایستاده. «یک قاب جلو» را بزن.' : status(run)}
+          {manual && airborne ? 'زمان ایستاده. «یک قاب جلو» را بزن.' : lesson === 'trail' ? trailStatus(run, input) : status(run)}
         </div>
         <div className="bunny-tools">
           <button className="bunny-mode" type="button" aria-pressed={manual} onClick={() => setManual((v) => !v)}>
             {manual ? <Play size={15} /> : <Pause size={15} />}
             {manual ? 'حرکت عادی' : 'قدم‌به‌قدم'}
           </button>
-          {lesson === 'trail' && (
-            <button type="button" onClick={() => setInput('روی میز زدی؛ فرمانی به بازی نرسید')}>
-              <Hand size={15} /> ضربه روی میز
-            </button>
-          )}
           <button type="button" aria-pressed={bag} onClick={() => openBag('دکمه‌ی کوله')}>
             <Backpack size={15} /> کوله
           </button>
