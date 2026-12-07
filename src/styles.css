@@ -559,7 +559,7 @@ dialog {
 }
 
 .pw-chapter-inner {
-  max-width: 820px;
+  max-width: 1024px;
   margin: 0 auto;
 }
 
@@ -655,7 +655,7 @@ dialog {
 }
 
 .pw-chapter-title {
-  font-size: clamp(1.45rem, 2.6vw, 2rem);
+  font-size: clamp(1.85rem, 3vw, 2.9rem);
   font-weight: 850;
   line-height: 1.35;
   margin: 0 0 16px;
@@ -692,7 +692,7 @@ dialog {
 }
 
 .pw-subsection {
-  margin-top: 38px;
+  margin-top: clamp(44px, 5vw, 80px);
 }
 
 .pw-subsection h3 {
@@ -703,6 +703,38 @@ dialog {
   line-height: 1.45;
 }
 
+.pw-chapter-inner > p, .pw-subsection > p {
+  max-inline-size: 74ch;
+  font-size: clamp(1rem, 1.18vw, 1.13rem);
+  line-height: 1.95;
+  text-wrap: pretty;
+}
+.pw-chapter-inner > .pw-lead { color: var(--color-text); }
+.pw-subsection > h3 {
+  border-block-start: 1px solid var(--color-border);
+  padding-block-start: clamp(22px, 3vw, 38px);
+  font-size: clamp(1.5rem, 2.2vw, 2rem);
+  margin-block-end: 16px;
+  text-wrap: balance;
+  scroll-margin-block-start: 62px;
+}
+.pw-reading-subtitle {
+  margin-block: 32px 10px;
+  font-size: 1.3rem;
+  color: var(--color-text);
+}
+.pw-binary-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr);
+  gap: clamp(14px, 2vw, 26px);
+  align-items: start;
+  margin-block: 20px 30px;
+}
+.pw-binary-pair > .story-game, .pw-binary-pair > .part-photos { margin: 0; }
+.pw-binary-pair .part-photos .pw-figure-trigger { aspect-ratio: 2.5 / 1; }
+@media (max-width: 640px) {
+  .pw-binary-pair { grid-template-columns: 1fr; }
+}
 /* ── Uncropped Museum Illustrations & Native <dialog> Lightbox ───────────── */
 .pw-figure {
   margin: 24px 0 28px;
