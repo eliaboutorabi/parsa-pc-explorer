@@ -234,11 +234,13 @@ export default function App() {
   }, []);
 
   const [theme, setTheme] = useState(() => getInitialColorScheme(params.theme));
-  const [sidebarOpen, setSidebarOpen] = useState(() => !window.matchMedia(compactBook).matches);
+  const [compactLayout, setCompactLayout] = useState(() => window.matchMedia(compactBook).matches);
+  const [sidebarOpen, setSidebarOpen] = useState(!compactLayout);
   const desktopContentsOpen = useRef(true);
   const menuButton = useRef(null);
   const sidebar = useRef(null);
   const [playgroundOpen, setPlaygroundOpen] = useState(params.playground);
+  const workbenchCoversBook = compactLayout && playgroundOpen;
   const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
   const panelRef = useRef(null);
   const panelOpener = useRef(null);
@@ -336,9 +338,13 @@ export default function App() {
     const compact = window.matchMedia(compactBook);
     const resize = () => {
       const open = !compact.matches && desktopContentsOpen.current;
-      if (!open && sidebar.current?.contains(document.activeElement)) {
+      const fullDesk = compact.matches && document.getElementById('part-workbench');
+      if (fullDesk && document.activeElement?.closest('main, #book-contents')) {
+        fullDesk.querySelector('.pw-side-panel-hdr button')?.focus({ preventScroll: true });
+      } else if (!open && sidebar.current?.contains(document.activeElement)) {
         menuButton.current?.focus({ preventScroll: true });
       }
+      setCompactLayout(compact.matches);
       setSidebarOpen(open);
     };
     compact.addEventListener('change', resize);
@@ -348,9 +354,13 @@ export default function App() {
 
   function toggleContents() {
     const compact = window.matchMedia(compactBook).matches;
-    if (!compact) desktopContentsOpen.current = !sidebarOpen;
-    flushSync(() => setSidebarOpen(!sidebarOpen));
-    if (compact && !sidebarOpen) {
+    const open = workbenchCoversBook || !sidebarOpen;
+    if (!compact) desktopContentsOpen.current = open;
+    flushSync(() => {
+      if (workbenchCoversBook) setPlaygroundOpen(false);
+      setSidebarOpen(open);
+    });
+    if (compact && open) {
       sidebar.current?.querySelector('[aria-current]')?.focus({ preventScroll: true });
     }
   }
@@ -609,6 +619,7 @@ export default function App() {
       {/* ── Right RTL Navigation Sidebar ──────────────────────────────────── */}
       <aside
         id="book-contents"
+        inert={workbenchCoversBook ? '' : undefined}
         ref={sidebar}
         className={`pw-sidebar ${sidebarOpen ? 'is-open' : 'is-collapsed'}`}
         aria-label="فهرست فصل‌های کتاب"
@@ -817,6 +828,7 @@ export default function App() {
       {/* ── Main Scrollable Interactive Book (<main>) ─────────────────────── */}
       <main
         id="main-content"
+        inert={workbenchCoversBook ? '' : undefined}
         className={`pw-main ${sidebarOpen ? 'with-sidebar' : 'with-rail'} ${
           playgroundOpen ? 'with-playground' : ''
         } ${params.focus ? 'with-focus' : ''}`}
