@@ -68,7 +68,7 @@ export default function PixelHeart() {
       <output>{frame.steps
         ? `قلب به ${frame.now > frame.before ? 'راست' : 'چپ'} رفت. ${fa(changed)} خانه قرمز شد و ${fa(changed)} خانه به رنگ زمینه برگشت.`
         : 'الان هر دو تصویر یکی است. با دکمه‌ها یا کلیدهای چپ و راست یک قدم برو.'}</output>
-      {trace && frame.steps > 0 && <p className="heart-legend"><span><i className="heart-dot"/>تازه قرمز شده</span><span><i className="heart-gap"/>به رنگ زمینه برگشته</span></p>}
+      <p className="heart-legend"><span><i className="heart-dot"/>تازه قرمز شده</span><span><i className="heart-gap"/>به رنگ زمینه برگشته</span></p>
     </StoryGame>
   );
 }
