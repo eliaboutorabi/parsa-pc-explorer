@@ -45,9 +45,9 @@
   cursor: pointer;
 }
 .story-game button[aria-pressed='true'] {
-  background: #cbe6d9;
-  color: #214236;
-  border-color: #72a78e;
+  background: var(--color-primary-dim);
+  color: var(--color-primary-light);
+  border-color: var(--color-primary);
 }
 .story-game button:disabled {
   opacity: 0.55;
