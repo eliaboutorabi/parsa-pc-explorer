@@ -8,15 +8,17 @@ import {
   Sparkles,
   Power,
 } from 'lucide-react';
+import CablePlug from './CablePlug';
+import './cableBench.css';
 
 const CABLES = [
-  { id: 'keyboard', label: 'کابلِ کیبورد (USB-A)', short: 'کیبورد', color: '#60a5fa' },
-  { id: 'mouse', label: 'کابلِ ماوسِ نوری (USB-A)', short: 'ماوس', color: '#38bdf8' },
-  { id: 'monitor', label: 'کابلِ مانیتور (DisplayPort / HDMI)', short: 'مانیتور', color: '#f59e0b' },
-  { id: 'headphone', label: 'فیشِ هدفون / اسپیکر (سبز)', short: 'هدفون', color: '#4ade80' },
-  { id: 'mic', label: 'فیشِ میکروفون (صورتی)', short: 'میکروفون', color: '#f472b6' },
-  { id: 'ethernet', label: 'کابلِ اینترنتِ مودم (RJ-45 LAN)', short: 'اینترنت LAN', color: '#a78bfa' },
-  { id: 'power', label: 'کابلِ برقِ ۲۲۰ ولتِ شهر', short: 'برق ۲۲۰V', color: '#e07a5f' },
+  { id: 'keyboard', label: 'صفحه‌کلید', type: 'USB-A', plug: 'usb', active: 'تایپ آماده است', color: '#82b6ea' },
+  { id: 'mouse', label: 'ماوس', type: 'USB-A', plug: 'usb', active: 'ماوس آماده است', color: '#83c9db' },
+  { id: 'monitor', label: 'مانیتور', type: 'HDMI', plug: 'hdmi', active: 'تصویر دارد', color: '#e5b770' },
+  { id: 'headphone', label: 'هدفون', type: 'فیش سبز', plug: 'jack', active: 'خروجی صدا آماده است', color: '#81c79f' },
+  { id: 'mic', label: 'میکروفون', type: 'فیش صورتی', plug: 'jack', active: 'ورودی صدا آماده است', color: '#e6a4c7' },
+  { id: 'ethernet', label: 'کابل شبکه', type: 'RJ-45', plug: 'lan', active: 'به شبکه وصل است', color: '#b9a0ec' },
+  { id: 'power', label: 'کابل برق', type: 'IEC C13', plug: 'iec', active: 'برق می‌رسد', color: '#df9780' },
 ];
 
 const MB_MAIN_PORTS = [
@@ -73,10 +75,10 @@ const MB_AUDIO_PORTS = [
 ];
 
 const GPU_PORT = {
-  id: 'gpu_dp',
-  title: 'DisplayPort / HDMI',
+  id: 'gpu_hdmi',
+  title: 'HDMI کارت گرافیک',
   sub: 'خروجیِ تصویرِ RTX 5060 Ti',
-  kind: 'gpu',
+  kind: 'hdmi',
   tint: '#f59e0b',
   accepts: ['monitor'],
 };
@@ -84,7 +86,7 @@ const GPU_PORT = {
 const PSU_PORT = {
   id: 'psu_iec',
   title: 'ورودیِ سه‌شاخه برق (IEC)',
-  sub: 'برقِ ۲۲۰ ولتِ شهر',
+  sub: 'جای کابل برقِ کیس',
   kind: 'iec',
   tint: '#e07a5f',
   accepts: ['power'],
@@ -138,29 +140,6 @@ function PortIcon({ kind, tint, plugged }) {
     );
   }
 
-  if (kind === 'gpu') {
-    return (
-      <svg viewBox="0 0 58 18" className="pw-port-icon is-wide" aria-hidden="true">
-        {/* 3x DisplayPort + 1x HDMI silhouette matching RTX 5060 Ti */}
-        {[2, 16, 30].map((x) => (
-          <polygon
-            key={x}
-            points={`${x},3 ${x + 11},3 ${x + 11},11 ${x + 9},14 ${x},14`}
-            fill={fillInner}
-            stroke={stroke}
-            strokeWidth="1.35"
-          />
-        ))}
-        <polygon
-          points="44,3 56,3 56,10 53.5,14 46.5,14 44,10"
-          fill={fillInner}
-          stroke={stroke}
-          strokeWidth="1.35"
-        />
-      </svg>
-    );
-  }
-
   // IEC C14 3-prong power socket
   return (
     <svg viewBox="0 0 34 24" className="pw-port-icon is-iec" aria-hidden="true">
@@ -177,25 +156,58 @@ function PortIcon({ kind, tint, plugged }) {
   );
 }
 
-/**
- * Hands-On Engineering Mission 4: Wire all 7 real cables onto Parsa's actual PC rear panel!
- * Built as a crisp responsive HTML/CSS hardware blueprint with SVG connector icons so
- * Persian labels NEVER clip or overflow at any viewport width.
- */
 export default function CableWorkbenchMission({
   missionSolved = false,
   onMissionComplete,
 }) {
   const [selectedCableId, setSelectedCableId] = useState('monitor');
   const [connected, setConnected] = useState({}); // portId -> cableId
+  const [psuSwitchOn, setPsuSwitchOn] = useState(true);
+  const [running, setRunning] = useState(false);
   const [feedback, setFeedback] = useState({
     type: 'info',
-    text: 'یک کابل از سینیِ ابزارِ سمتِ راست انتخاب کن و بعد روی درگاهِ درستش در پشتِ کیس کلیک کن!',
+    text: 'یک کابل را انتخاب کن. شکل سرِ آن را ببین و روی جای درستش در پشت کیس بزن.',
   });
 
   const connectedCableIds = Object.values(connected);
   const allConnected = connectedCableIds.length === CABLES.length;
   const powerPlugged = Boolean(connected.psu_iec);
+
+  const hasPicture = running && Boolean(connected.gpu_hdmi);
+
+  function togglePower() {
+    if (!powerPlugged || !psuSwitchOn) {
+      setFeedback({ type: 'warn', text: !powerPlugged
+        ? 'برق به کیس نمی‌رسد. اول کابل برق را به پاور وصل کن.'
+        : 'کلید پاور در پشت کیس روی ۰ است. آن را روی ۱ بگذار و دکمهٔ جلوی کیس را بزن.' });
+      return;
+    }
+    setRunning(!running);
+    setFeedback({ type: 'info', text: running
+      ? 'کامپیوتر خاموش شد. کابل‌هایی که وصل کرده‌ای سر جای خود هستند.'
+      : 'کامپیوتر روشن شد. برای دیدن تصویر، کابل مانیتور باید به کارت گرافیک وصل باشد.' });
+  }
+
+  function chooseCable(cable) {
+    const port = Object.keys(connected).find((id) => connected[id] === cable.id);
+    setSelectedCableId(cable.id);
+    if (!port) return;
+    const remaining = { ...connected };
+    delete remaining[port];
+    setConnected(remaining);
+    if (cable.id === 'power') setRunning(false);
+    setFeedback({ type: 'info', text: cable.id === 'power' && running
+      ? 'برق قطع شد و کامپیوتر خاموش شد.'
+      : `کابل «${cable.label}» جدا شد. می‌توانی دوباره وصلش کنی.` });
+  }
+
+  function togglePsu() {
+    setPsuSwitchOn(!psuSwitchOn);
+    if (psuSwitchOn) setRunning(false);
+    setFeedback({ type: 'info', text: psuSwitchOn
+      ? 'کلید پشت کیس روی ۰ است. برق به قطعه‌ها نمی‌رسد.'
+      : 'کلید پشت کیس روی ۱ است. برای روشن شدن، کابل برق و دکمهٔ جلوی کیس را امتحان کن.' });
+  }
 
   useEffect(() => {
     if (allConnected && !missionSolved) {
@@ -207,7 +219,7 @@ export default function CableWorkbenchMission({
     if (!selectedCableId) {
       setFeedback({
         type: 'info',
-        text: 'ابتدا یکی از کابل‌های وصل‌نشده را از فهرست انتخاب کن.',
+        text: 'همهٔ کابل‌ها وصل هستند. برای جدا کردن یکی، روی کابل آن در فهرست بزن.',
       });
       return;
     }
@@ -219,7 +231,7 @@ export default function CableWorkbenchMission({
     if (port.id === 'mb_hdmi_trap' && cable.id === 'monitor') {
       setFeedback({
         type: 'warn',
-        text: 'تلهٔ معروفِ گیمرها! پردازندهٔ Intel i5-12400F تو گرافیکِ داخلی ندارد (حرف F در آخرش یعنی بدون گرافیک داخلی!). اگر مانیتور را به HDMI مادربرد بزنی صفحه سیاه می‌ماند — باید به درگاهِ افقیِ کارت گرافیکِ RTX 5060 Ti در پایین‌تر وصلش کنی!',
+        text: 'سرِ کابل به این درگاه می‌خورد، اما پردازندهٔ پارسا تصویر نمی‌سازد. برای دیدن تصویر، HDMI کارت گرافیک را پیدا کن.',
       });
       return;
     }
@@ -261,8 +273,8 @@ export default function CableWorkbenchMission({
         type: 'ok',
         text:
           remaining.length === 0
-            ? 'بی‌نظیر بود پارسا! هر ۷ کابل در جای دقیقِ مهندسی‌شان نشستند و کامپیوتر با موفقیت روشن شد (POST OK)!'
-            : `عالی! «${cable.label}» با یک کلیکِ محکم داخلِ «${port.title}» قفل شد. (${Object.keys(nextConnected).length} از ۷)`,
+            ? 'هر هفت کابل سر جای خودشان هستند! حالا می‌توانی یک کابل را جدا کنی و نتیجه را ببینی.'
+            : `«${cable.label}» به «${port.title}» وصل شد. برای جدا کردن، دوباره روی کابل بزن.`,
       });
     } else {
       setFeedback({
@@ -274,6 +286,8 @@ export default function CableWorkbenchMission({
 
   const resetWorkbench = () => {
     setConnected({});
+    setRunning(false);
+    setPsuSwitchOn(true);
     setSelectedCableId('monitor');
     setFeedback({
       type: 'info',
@@ -298,7 +312,8 @@ export default function CableWorkbenchMission({
             : port.tint || '#8a7d68',
         }}
         onClick={() => handlePortClick(port)}
-        aria-label={`${port.title} — ${port.sub}`}
+        data-port={port.id}
+        aria-label={`${port.title}، ${pluggedCable ? pluggedCable.label + ' وصل است' : port.sub}`}
       >
         <PortIcon
           kind={port.kind}
@@ -307,10 +322,10 @@ export default function CableWorkbenchMission({
         />
         <span className="pw-port-copy">
           <span className="pw-port-title">
-            {pluggedCable ? `✓ ${pluggedCable.short}` : port.title}
+            {port.title}
           </span>
           <span className="pw-port-sub">
-            {pluggedCable ? 'متصل و قفل شد' : port.sub}
+            {pluggedCable ? `✓ ${pluggedCable.label} وصل است` : port.sub}
           </span>
         </span>
       </button>
@@ -319,7 +334,7 @@ export default function CableWorkbenchMission({
 
   return (
     <div
-      className={`pw-lab is-challenge-lab ${allConnected || missionSolved ? 'is-solved' : ''}`}
+      className={`pw-lab cable-lab is-challenge-lab ${allConnected || missionSolved ? 'is-solved' : ''}`}
       id="mission-cable-workbench"
     >
       <div className="pw-lab-header">
@@ -330,7 +345,7 @@ export default function CableWorkbenchMission({
             ) : (
               <Puzzle size={14} aria-hidden="true" />
             )}
-            ماموریت ۴ · کارگاهِ کابل‌کشیِ واقعیِ پشتِ کیس
+            مأموریت ۴ · پشتِ کیس
           </span>
           <h4 className="pw-lab-title">یک سیم بردار و جای آن را پیدا کن.</h4>
         </div>
@@ -346,7 +361,7 @@ export default function CableWorkbenchMission({
           {/* Cable Tool Tray */}
           <div className="pw-cable-tray">
             <span className="pw-control-label">
-              ۱. کابل را انتخاب کن ({connectedCableIds.length} از {CABLES.length} وصل شده):
+              کابل‌ها · {connectedCableIds.length.toLocaleString('fa-IR')} از ۷ وصل است
             </span>
             <div className="pw-cable-list">
               {CABLES.map((cable) => {
@@ -356,24 +371,25 @@ export default function CableWorkbenchMission({
                   <button
                     key={cable.id}
                     type="button"
-                    disabled={isDone}
+                    data-cable={cable.id}
+                    aria-pressed={isSelected}
+                    aria-label={`${cable.label}، ${cable.type}، ${isDone ? 'جدا کن' : 'انتخاب کن'}`}
                     className={`pw-cable-item ${isSelected ? 'is-selected' : ''} ${isDone ? 'is-done' : ''}`}
                     style={{ '--cable-color': cable.color }}
-                    onClick={() => setSelectedCableId(cable.id)}
+                    onClick={() => chooseCable(cable)}
                   >
-                    <span className="pw-cable-swatch" />
-                    <span className="pw-cable-name">{cable.label}</span>
-                    {isDone ? (
-                      <CheckCircle2 size={15} className="pw-done-icon" />
-                    ) : (
-                      <Cable size={14} opacity={0.65} />
-                    )}
+                    <CablePlug kind={cable.plug} />
+                    <span className="cable-item-name"><strong>{cable.label}</strong><small dir="auto">{cable.type}</small></span>
+                    <span className="cable-item-state">{isDone
+                      ? (cable.id === 'power' || running ? cable.active : 'وصل است')
+                      : isSelected ? 'انتخاب شده' : ''}</span>
+                    {isDone && <CheckCircle2 size={15} aria-hidden="true" />}
                   </button>
                 );
               })}
             </div>
 
-            <div className={`pw-wb-feedback is-${feedback.type}`}>
+            <div role="status" className={`pw-wb-feedback is-${feedback.type}`}>
               {feedback.type === 'warn' ? (
                 <AlertTriangle size={16} aria-hidden="true" />
               ) : feedback.type === 'ok' ? (
@@ -383,18 +399,29 @@ export default function CableWorkbenchMission({
               )}
               <span>{feedback.text}</span>
             </div>
+            <div className="cable-test">
+              <div className="cable-display" data-picture={hasPicture} aria-label={hasPicture ? 'مانیتور تصویر دارد' : 'مانیتور بدون تصویر'}>
+                <span className="cable-screen" /><span className="cable-screen-base" />
+              </div>
+              <div>
+                <strong>{hasPicture ? 'تصویر روی مانیتور آمد' : running ? 'کیس روشن است، مانیتور تصویر ندارد' : 'کیس خاموش است'}</strong>
+                <button type="button" className="pw-pill-btn cable-power" onClick={togglePower} aria-pressed={running}>
+                  <Power size={15} aria-hidden="true" />{running ? 'خاموش کن' : 'دکمهٔ جلوی کیس را بزن'}
+                </button>
+              </div>
+            </div>
           </div>
 
           {/* Crisp Responsive HTML/CSS Rear Panel Hardware Blueprint */}
           <div className="pw-rear-blueprint">
             <div className="pw-rear-blueprint-bar">
-              <span>۲. نقشهٔ پشتِ کیس (AWEST GT-AV201)</span>
-              <span className={`pw-post-led ${allConnected ? 'is-ok' : ''}`}>
-                {allConnected ? 'POST OK · روشن' : 'آمادهٔ اتصال'}
+              <span>پشتِ کیس پارسا</span>
+              <span className={`pw-post-led ${running ? 'is-ok' : ''}`}>
+                {running ? 'روشن' : 'خاموش'}
               </span>
             </div>
 
-            <div className={`pw-rear-chassis ${allConnected ? 'is-powered' : ''}`}>
+            <div className={`pw-rear-chassis ${running ? 'is-powered' : ''}`}>
               {/* Top Zone: Vertical Motherboard I/O Shield + Rear 120mm Exhaust Fan */}
               <div className="pw-chassis-top">
                 <div className="pw-chassis-zone pw-io-shield">
@@ -410,7 +437,7 @@ export default function CableWorkbenchMission({
                 </div>
 
                 <div className="pw-rear-fan-bay" aria-hidden="true">
-                  <div className={`pw-fan-grille ${allConnected ? 'is-spinning' : ''}`}>
+                  <div className={`pw-fan-grille ${running ? 'is-spinning' : ''}`}>
                     <svg viewBox="0 0 88 88" className="pw-fan-svg">
                       <circle cx="44" cy="44" r="40" fill="#0c0805" stroke="currentColor" strokeWidth="2" />
                       <circle cx="44" cy="44" r="29" fill="none" stroke="currentColor" strokeWidth="1" opacity="0.45" />
@@ -450,15 +477,11 @@ export default function CableWorkbenchMission({
                 </div>
                 <div className="pw-psu-row">
                   {renderPortButton(PSU_PORT, 'is-psu-port')}
-                  <div
-                    className={`pw-psu-rocker ${powerPlugged ? 'is-on' : ''}`}
-                    title="کلیدِ ۰ و ۱ منبع تغذیه"
-                  >
-                    <Power size={13} aria-hidden="true" />
-                    <span dir="ltr" className="pw-rocker-glyph">
-                      {powerPlugged ? 'I · روشن' : 'O / I'}
-                    </span>
-                  </div>
+                  <button type="button" className={`pw-psu-rocker ${psuSwitchOn ? 'is-on' : ''}`}
+                    onClick={togglePsu} aria-pressed={psuSwitchOn} aria-label="کلید منبع تغذیه">
+                    <Power size={14} aria-hidden="true" />
+                    <span>{psuSwitchOn ? 'کلید روی ۱' : 'کلید روی ۰'}</span>
+                  </button>
                 </div>
               </div>
             </div>
