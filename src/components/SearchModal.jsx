@@ -1,6 +1,8 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { ArrowLeft, BookOpen, Gamepad2, Search, X } from 'lucide-react';
 import { CHAPTERS, GLOSSARY_SEARCH_ITEMS } from '../data/courseMeta';
+import { messageRouteAnchor, messageRoutes } from '../data/messageRoutes';
 import './bookSearch.css';
 
 const details = {
@@ -69,6 +71,11 @@ function indexActivities() {
 }
 
 const entries = [
+  ...messageRoutes.map(route => ({
+    id: messageRouteAnchor(route.id), target: messageRouteAnchor(route.id),
+    chapterId: 'part-9', title: route.name, terms: route.terms, game: true,
+    revealIn: 'message-routes',
+  })),
   ...glossary,
   ...CHAPTERS.map(ch => ({
     id: ch.id, chapterId: ch.id, title: ch.navLabel,
@@ -122,6 +129,12 @@ export default function BookSearch({ onNavigate }) {
 
   function choose(item) {
     setOpen(false);
+    if (item.revealIn) {
+      // Reveal the chosen experiment before the book navigates to its heading.
+      flushSync(() => document.getElementById(item.revealIn)?.dispatchEvent(
+        new CustomEvent('book-reveal', { detail: item.target }),
+      ));
+    }
     onNavigate(item.chapterId, item.target);
   }
 

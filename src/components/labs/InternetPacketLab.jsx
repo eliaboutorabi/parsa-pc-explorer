@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from 'react';
 import { CheckCheck, CirclePause, Globe, MapPinned, Play, RotateCcw, Send, StepForward } from 'lucide-react';
 import PartPhotos from '../PartPhotos';
 import CenteredSelect from '../CenteredSelect';
-import { routeGroups } from '../../data/messageRoutes';
+import { messageRouteAnchor, messageRoutes, routeGroups } from '../../data/messageRoutes';
 import MessageRouteMap from './MessageRouteMap';
 import './messageRoutes.css';
 
@@ -180,15 +180,63 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss }) {
   );
 }
 
+function linkedRoute(target) {
+  if (!target || target === 'message-routes' || target === 'part-9') return 'wifi';
+  return messageRoutes.find(route => messageRouteAnchor(route.id) === target)?.id;
+}
+
+function locationTarget() {
+  return window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section');
+}
+
 export default function InternetPacketLab() {
-  const [routeId, setRouteId] = useState('wifi');
+  const [routeId, setRouteId] = useState(() => linkedRoute(locationTarget()) || 'wifi');
   const [message, setMessage] = useState('سلام پارسا!');
   const [tryLoss, setTryLoss] = useState(false);
+  const labRef = useRef(null);
   const group = routeGroups.find((g) => g.routes.some((r) => r.id === routeId));
   const route = group.routes.find((r) => r.id === routeId);
+
+  useEffect(() => {
+    const lab = labRef.current;
+    let frame;
+    function followHistory() {
+      const target = locationTarget();
+      const id = linkedRoute(target);
+      if (id) setRouteId(id);
+      cancelAnimationFrame(frame);
+      if (id && target === messageRouteAnchor(id)) {
+        frame = requestAnimationFrame(() => document.getElementById(target)?.scrollIntoView({ block: 'start', behavior: 'instant' }));
+      }
+    }
+    function revealResult(event) {
+      const id = linkedRoute(event.detail);
+      if (id) setRouteId(id);
+    }
+    lab.addEventListener('book-reveal', revealResult);
+    window.addEventListener('hashchange', followHistory);
+    window.addEventListener('popstate', followHistory);
+    return () => {
+      cancelAnimationFrame(frame);
+      lab.removeEventListener('book-reveal', revealResult);
+      window.removeEventListener('hashchange', followHistory);
+      window.removeEventListener('popstate', followHistory);
+    };
+  }, []);
+
+  function chooseRoute(id) {
+    setRouteId(id);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('section');
+    url.hash = messageRouteAnchor(id);
+    if (url.href !== window.location.href) window.history.pushState(null, '', url);
+  }
   return (
-    <div className="pw-lab message-route-lab" id="message-routes">
-      <div className="pw-lab-header">
+    <div className="pw-lab message-route-lab" id="message-routes" ref={labRef}
+      onFocus={event => {
+        if (event.target === event.currentTarget && locationTarget() === 'message-routes') setRouteId('wifi');
+      }}>
+      <div className="pw-lab-header" id={messageRouteAnchor(routeId)} tabIndex="-1" aria-label={route.name}>
         <div className="pw-lab-title-group">
           <span className="pw-lab-kicker">
             <Globe size={14} aria-hidden="true" /> سفر یک پیام
@@ -201,14 +249,14 @@ export default function InternetPacketLab() {
           <div className="route-groups" role="group" aria-label="کجای سفر را ببینیم؟">
             {routeGroups.map(g => (
               <button key={g.id} type="button" aria-pressed={g.id === group.id}
-                onClick={() => { if (g.id !== group.id) setRouteId(g.routes[0].id); }}>
+                onClick={() => { if (g.id !== group.id) chooseRoute(g.routes[0].id); }}>
                 {g.title}
               </button>
             ))}
           </div>
           <label className="route-picker">
             <span><MapPinned size={15} aria-hidden="true" /> راه پیام</span>
-            <CenteredSelect value={routeId} onChange={e => setRouteId(e.target.value)}>
+            <CenteredSelect value={routeId} onChange={e => chooseRoute(e.target.value)}>
               {group.routes.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
             </CenteredSelect>
           </label>

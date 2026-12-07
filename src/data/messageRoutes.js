@@ -33,6 +33,7 @@ export const routeGroups = [
     routes: [
       {
         id: 'wifi',
+        terms: 'wifi wi-fi wireless وایفای وای فای شبکه بی سیم روتر خانه',
         links: ['wifi', 'wifi'],
         photos: ['router'],
         name: 'وای‌فای خانه',
@@ -43,6 +44,7 @@ export const routeGroups = [
       },
       {
         id: 'lan',
+        terms: 'ethernet lan rj45 اترنت شبکه محلی سوئیچ سوییچ کابل شبکه',
         links: ['ethernet', 'ethernet'],
         photos: ['ethernet', 'switch'],
         name: 'کابل شبکه (اترنت)',
@@ -53,6 +55,7 @@ export const routeGroups = [
       },
       {
         id: 'bluetooth',
+        terms: 'bluetooth بلوتوث بلوتوس انتقال بی سیم نزدیک',
         links: ['bluetooth'],
         photos: ['bluetooth'],
         name: 'بلوتوث',
@@ -63,6 +66,7 @@ export const routeGroups = [
       },
       {
         id: 'nfc',
+        terms: 'nfc near field communication ان اف سی برچسب تماس نزدیک',
         links: ['nearField'],
         photos: ['nfc'],
         name: 'تماس نزدیک (NFC)',
@@ -73,6 +77,7 @@ export const routeGroups = [
       },
       {
         id: 'usb',
+        terms: 'USB یو اس بی سیم انتقال فایل',
         links: ['usbwire'],
         photos: ['usb'],
         name: 'کابل USB',
@@ -83,6 +88,7 @@ export const routeGroups = [
       },
       {
         id: 'infrared',
+        terms: 'infrared ir مادون قرمز فروسرخ چشم نوری',
         links: ['infrared'],
         photos: ['infrared'],
         name: 'نور فروسرخ',
@@ -96,6 +102,7 @@ export const routeGroups = [
       },
       {
         id: 'powerline',
+        terms: 'powerline plc internet over power سیم کشی شبکه برق پریز پاورلاین',
         links: ['ethernet', 'powerline', 'ethernet'],
         photos: ['powerline'],
         name: 'شبکه روی سیم برق',
@@ -106,6 +113,7 @@ export const routeGroups = [
       },
       {
         id: 'mesh',
+        terms: 'mesh شبکه مش گره بی سیم',
         links: ['wifi', 'wifi', 'wifi'],
         photos: ['mesh'],
         name: 'شبکه‌ی مش',
@@ -122,6 +130,7 @@ export const routeGroups = [
     routes: [
       {
         id: 'mobile',
+        terms: 'mobile cellular LTE SIM 4G 5G سیمکارت سیم کارت اینترنت همراه موبایل دکل',
         links: ['mobile', 'fiber', 'internet'],
         photos: ['simcard', 'tower'],
         name: 'سیم‌کارت (4G و 5G)',
@@ -132,6 +141,7 @@ export const routeGroups = [
       },
       {
         id: 'ftth',
+        terms: 'ftth fiber fibre to the home فیبر نوری خانگی تار شیشه',
         links: ['wifi', 'fiber', 'internet'],
         photos: ['fiber'],
         name: 'فیبر تا خانه',
@@ -142,6 +152,7 @@ export const routeGroups = [
       },
       {
         id: 'dsl',
+        terms: 'dsl adsl vdsl دی اس ال سیم مسی تلفن مودم',
         links: ['ethernet', 'phoneLine', 'internet'],
         photos: ['dsl'],
         name: 'سیم تلفن (DSL)',
@@ -152,6 +163,7 @@ export const routeGroups = [
       },
       {
         id: 'coax',
+        terms: 'coax coaxial cable modem docsis کواکسیال کواکسی کابل تلویزیون',
         links: ['ethernet', 'coax', 'internet'],
         photos: ['coax'],
         name: 'کابل تلویزیون',
@@ -162,6 +174,7 @@ export const routeGroups = [
       },
       {
         id: 'fixed',
+        terms: 'fixed wireless access fwa اینترنت بی سیم ثابت آنتن بام',
         links: ['ethernet', 'radio', 'internet'],
         photos: ['fixed'],
         name: 'آنتن ثابت خانه',
@@ -172,6 +185,7 @@ export const routeGroups = [
       },
       {
         id: 'satellite',
+        terms: 'satellite starlink ماهواره ماهواره ای دیش استارلینک',
         links: ['radio', 'radio', 'internet'],
         photos: ['dish', 'satellite'],
         name: 'اینترنت ماهواره‌ای',
@@ -188,6 +202,7 @@ export const routeGroups = [
     routes: [
       {
         id: 'land',
+        terms: 'terrestrial fiber fibre backbone فیبر نوری روی خشکی بین شهری زمینی',
         links: ['fiber', 'fiber'],
         photos: ['fiber'],
         name: 'فیبر زمینی',
@@ -202,6 +217,7 @@ export const routeGroups = [
       },
       {
         id: 'subsea',
+        terms: 'subsea submarine undersea cable کابل زیر دریایی زیر دریا زیردریا زیر آب اقیانوس',
         links: ['subsea', 'subsea'],
         photos: ['subsea'],
         name: 'کابل زیردریایی',
@@ -216,6 +232,7 @@ export const routeGroups = [
       },
       {
         id: 'microwave',
+        terms: 'microwave radio relay مایکروویو ریزموج رله رادیویی دکل',
         links: ['microwave', 'microwave'],
         photos: ['microwave'],
         name: 'رادیو بین دکل‌ها',
@@ -230,6 +247,7 @@ export const routeGroups = [
       },
       {
         id: 'laser',
+        terms: 'laser free space optics fso لیزر نور آزاد پیوند نوری هوایی',
         links: ['laser'],
         photos: ['laser'],
         name: 'نور در هوای آزاد',
@@ -243,6 +261,7 @@ export const routeGroups = [
       },
       {
         id: 'mixed',
+        terms: 'mixed hybrid routes ترکیبی چند راه چند مسیر سفر دور',
         links: ['wifi', 'fiber', 'subsea', 'internet'],
         photos: ['router', 'subsea', 'server'],
         name: 'چند راه در یک سفر',
@@ -260,3 +279,6 @@ export const routeGroups = [
     ],
   },
 ];
+
+export const messageRouteAnchor = id => 'message-route-' + id;
+export const messageRoutes = routeGroups.flatMap(group => group.routes);
