@@ -207,11 +207,14 @@ export default function CableWorkbenchMission({
   const [psuSwitchOn, setPsuSwitchOn] = useState(initial.psuSwitchOn);
   const [running, setRunning] = useState(initial.running);
   const [packet, setPacket] = useState('idle');
-  const [feedback, setFeedback] = useState({
-    type: 'info',
-    text: Object.keys(initial.connected).length
-      ? 'کابل‌هایی که وصل کردی سر جای خودشان هستند. می‌توانی آزمایشت را ادامه بدهی.'
-      : 'یک کابل را انتخاب کن. شکل سرِ آن را ببین و روی جای درستش در پشت کیس بزن.',
+  const [feedback, setFeedback] = useState(() => {
+    const previous = Object.entries(initial.connected);
+    const wrong = previous.find(([id, cable]) => !portsById[id].accepts.includes(cable));
+    if (wrong) return { type: 'warn', text: portsById[wrong[0]].mismatch };
+    if (previous.length === CABLES.length) return { type: 'ok', text: 'هر هفت کابل هنوز وصل‌اند. یکی را جدا کن و ببین کدام وسیله از کار می‌افتد.' };
+    return { type: 'info', text: previous.length
+      ? 'اتصال‌هایی که ساخته بودی اینجا هستند. می‌توانی آزمایشت را ادامه بدهی.'
+      : 'یک کابل را انتخاب کن. شکل سرِ آن را ببین و روی جای درستش در پشت کیس بزن.' };
   });
 
   const connectedCableIds = Object.values(connected);
@@ -296,20 +299,18 @@ export default function CableWorkbenchMission({
   }, [allConnected, missionSolved, onMissionComplete]);
 
   const handlePortClick = (port) => {
-    if (!selectedCableId) {
-      setFeedback({
-        type: 'info',
-        text: 'همهٔ کابل‌ها وصل هستند. برای جدا کردن یکی، روی کابل آن در فهرست بزن.',
-      });
+    const occupant = CABLES.find(item => item.id === connected[port.id]);
+    if (occupant && (!selectedCableId || occupant.id === selectedCableId)) {
+      chooseCable(occupant);
       return;
     }
-
-    const cable = CABLES.find((c) => c.id === selectedCableId);
-    if (!cable) return;
-
-    if (connected[port.id] && connected[port.id] !== cable.id) {
-      const occupant = CABLES.find(item => item.id === connected[port.id]);
+    if (occupant) {
       setFeedback({ type: 'warn', text: `«${occupant.label}» این‌جا وصل است. برای خالی کردن این درگاه، کابلش را در فهرست بزن.` });
+      return;
+    }
+    const cable = CABLES.find(item => item.id === selectedCableId);
+    if (!cable) {
+      setFeedback({ type: 'info', text: 'این درگاه خالی است. برای جدا کردن یک کابل، سرِ وصل‌شده‌اش یا نامش را بزن.' });
       return;
     }
 
@@ -338,7 +339,7 @@ export default function CableWorkbenchMission({
     setSelectedCableId(nextCable?.id ?? null);
     setFeedback({ type: 'ok', text: nextCable
       ? `«${cable.label}» به «${port.title}» وصل شد. حالا جای «${nextCable.label}» را پیدا کن.`
-      : 'هر هفت کابل سر جای خودشان هستند! حالا می‌توانی یک کابل را جدا کنی و نتیجه را ببینی.' });
+      : 'هر هفت کابل درست وصل شدند! سرِ یکی از کابل‌ها را روی کیس بزن تا جدا شود. ببین چه چیزی عوض می‌شود.' });
 
   };
 
@@ -378,7 +379,7 @@ export default function CableWorkbenchMission({
         data-port={port.id}
         title={port.title}
         data-fit={fit}
-        aria-label={`${port.title}، ${connectionText || port.sub}`}
+        aria-label={`${port.title}، ${connectionText || port.sub}${pluggedCable && (!selectedCableId || pluggedCable.id === selectedCableId) ? '، برای جدا کردن بزن' : ''}`}
       >
         <span className="cable-port-art" data-seated={Boolean(pluggedCable)}>
           {pluggedCable
@@ -409,18 +410,19 @@ export default function CableWorkbenchMission({
 
   return (
     <div
-      className={`pw-lab cable-lab is-challenge-lab ${allConnected || missionSolved ? 'is-solved' : ''}`}
+      className={`pw-lab cable-lab is-challenge-lab ${allConnected ? 'is-solved' : ''}`}
       id="mission-cable-workbench"
     >
       <div className="pw-lab-header">
         <div className="pw-lab-title-group">
           <span className="pw-lab-kicker is-challenge">
-            {allConnected || missionSolved ? (
+            {allConnected ? (
               <CheckCircle2 size={14} aria-hidden="true" />
             ) : (
               <Puzzle size={14} aria-hidden="true" />
             )}
             مأموریت ۴ · پشتِ کیس
+            {missionSolved && !allConnected && <small>نشان این مأموریت را داری</small>}
           </span>
           <h4 className="pw-lab-title">یک سیم بردار و جای آن را پیدا کن.</h4>
         </div>
