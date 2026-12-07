@@ -1,8 +1,9 @@
-import React, { useEffect, useState } from 'react';
-import { Globe, Send } from 'lucide-react';
+import React, { useEffect, useRef, useState } from 'react';
+import { CheckCheck, CirclePause, Globe, MapPinned, Play, RotateCcw, Send, StepForward } from 'lucide-react';
 import PartPhotos from '../PartPhotos';
 import CenteredSelect from '../CenteredSelect';
 import { routeGroups } from '../../data/messageRoutes';
+import MessageRouteMap from './MessageRouteMap';
 import './messageRoutes.css';
 
 const HOP = 8;
@@ -10,8 +11,12 @@ const STAGGER = 4;
 const RETRY_WAIT = 4;
 const fa = (n) => n.toLocaleString('fa-IR');
 
+const splitter = typeof Intl.Segmenter === 'function'
+  ? new Intl.Segmenter('fa', { granularity: 'grapheme' })
+  : null;
+
 function pieces(text) {
-  const letters = Array.from(text.trim() || 'سلام پارسا!');
+  const letters = splitter ? Array.from(splitter.segment(text.trim()), ({ segment }) => segment) : Array.from(text.trim());
   const size = Math.max(2, Math.ceil(letters.length / 4));
   const result = [];
   for (let i = 0; i < letters.length; i += size) result.push(letters.slice(i, i + size).join(''));
@@ -32,88 +37,6 @@ function packetAt(tick, index, retry, distance) {
     : { progress: 1, status: 'arrived' };
 }
 
-function RouteMap({ route, packets }) {
-  const count = route.stops.length;
-  const points = route.stops.map((_, i) => {
-    const middle = i > 0 && i < count - 1;
-    let y = 60;
-    if (route.scene === 'space') y = i === 1 ? 23 : 84;
-    else if (route.scene === 'sea' || route.scene === 'mixed')
-      y = route.stops[i][0] === '🌊' ? 88 : 51;
-    else if (middle && route.scene === 'radio') y = 29;
-    return { x: 600 - ((i + 0.5) * 600) / count, y };
-  });
-  const wave = route.scene === 'sea' || route.scene === 'mixed';
-  return (
-    <div className={'route-map map-' + route.scene}>
-      <svg viewBox="0 0 600 116" aria-hidden="true">
-        {wave && (
-          <path
-            d="M0 72 Q50 60 100 72 T200 72 T300 72 T400 72 T500 72 T600 72 V116 H0Z"
-            fill="#3990a5"
-          />
-        )}
-        {route.scene === 'radio' && (
-          <path d="M0 116 160 79 205 98 334 42 408 86 455 60 600 107V116Z" fill="#a1bea5" />
-        )}
-        {route.scene === 'space' && (
-          <g fill="#ffe3a2">
-            {[32, 97, 167, 235, 310, 389, 478, 538].map((x, i) => (
-              <circle key={x} cx={x} cy={10 + ((i * 17) % 43)} r="2" />
-            ))}
-          </g>
-        )}
-        <polyline
-          points={points.map((p) => p.x + ',' + p.y).join(' ')}
-          fill="none"
-          stroke={route.scene === 'space' ? '#eedb97' : '#427478'}
-          strokeWidth="4"
-          strokeDasharray="5 4"
-        />
-        {route.stops.map(([icon, label], i) => (
-          <g key={i} transform={`translate(${points[i].x} ${points[i].y})`}>
-            <circle r="19" fill="#fff6df" stroke="#9a927b" strokeWidth="1.5" />
-            <text textAnchor="middle" y="7" fontSize="22">
-              {icon}
-            </text>
-          </g>
-        ))}
-        {packets.map(({ progress, status }, i) => {
-          if (status === 'queued' || status === 'arrived') return null;
-          const f = progress * (count - 1),
-            leg = Math.min(count - 2, Math.floor(f)),
-            fraction = f - leg;
-          const a = points[leg],
-            b = points[leg + 1];
-          return (
-            <g
-              key={i}
-              transform={`translate(${a.x + (b.x - a.x) * fraction} ${a.y + (b.y - a.y) * fraction - 15})`}
-            >
-              <rect
-                x="-10"
-                y="-10"
-                width="20"
-                height="17"
-                rx="5"
-                fill={status === 'dropped' ? '#b34251' : '#493654'}
-              />
-              <text textAnchor="middle" y="3" fill="white" fontSize="13">
-                {fa(i + 1)}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-      <ol className="route-stops" style={{ gridTemplateColumns: `repeat(${count},minmax(0,1fr))` }}>
-        {route.stops.map(([, label], i) => (
-          <li key={i}>{label}</li>
-        ))}
-      </ol>
-    </div>
-  );
-}
-
 const states = {
   queued: 'منتظر',
   flying: 'در راه',
@@ -122,106 +45,126 @@ const states = {
   arrived: 'رسید',
 };
 
-function Trip({ route, message, setMessage }) {
+function nextEvent(tick, finish, chunks, lostIndex, distance) {
+  // Stop when a packet leaves, arrives at a station, is lost or is sent again.
+  for (let t = tick + 1; t < finish; t++) {
+    if (chunks.some((_, i) => {
+      const previous = packetAt(t - 1, i, i === lostIndex, distance);
+      const current = packetAt(t, i, i === lostIndex, distance);
+      return previous.status !== current.status ||
+        (previous.progress !== current.progress && Math.round(current.progress * distance) % HOP === 0);
+    })) return t;
+  }
+  return finish;
+}
+
+function Trip({ route, message, setMessage, tryLoss, setTryLoss }) {
   const [chunks, setChunks] = useState([]);
   const [tick, setTick] = useState(0);
   const [paused, setPaused] = useState(false);
-  const [retry, setRetry] = useState(false);
+  const statusRef = useRef(null);
+  const playbackHadFocus = useRef(false);
+  const [lostIndex, setLostIndex] = useState(-1);
   const distance = (route.stops.length - 1) * HOP;
-  const lostIndex = Math.min(1, chunks.length - 1);
-  const finish = chunks.length
-    ? Math.max(
-        ...chunks.map(
-          (_, i) =>
-            i * STAGGER +
-            distance +
-            (retry && i === lostIndex ? Math.floor(distance / 2) + RETRY_WAIT : 0),
-        ),
-      )
-    : 0;
+  const finish = chunks.reduce((last, _, i) => Math.max(last, i * STAGGER + distance +
+    (i === lostIndex ? Math.floor(distance / 2) + RETRY_WAIT : 0)), 0);
+  const started = chunks.length > 0;
   const active = tick < finish;
-  const packets = chunks.map((chunk, i) => ({
-    chunk,
-    ...packetAt(tick, i, retry && i === lostIndex, distance),
-  }));
+  const isTag = route.id === 'nfc';
+  const packets = chunks.map((chunk, i) => ({ chunk, ...packetAt(tick, i, i === lostIndex, distance) }));
+  const delivered = packets.filter(({ status }) => status === 'arrived').length;
+  const lostStatus = packets[lostIndex]?.status;
+
   useEffect(() => {
     if (!active || paused) return;
-    const timer = setInterval(() => setTick((t) => Math.min(t + 1, finish)), 150);
+    const timer = setInterval(() => setTick(t => Math.min(t + 1, finish)), 150);
     return () => clearInterval(timer);
   }, [active, paused, finish]);
-  function send() {
-    setChunks(pieces(message));
+
+  useEffect(() => {
+    if (started && !active && playbackHadFocus.current && document.activeElement === document.body) {
+      statusRef.current?.focus({ preventScroll: true });
+    }
+    if (!active) playbackHadFocus.current = false;
+  }, [started, active]);
+
+  function send(event) {
+    event.preventDefault();
+    if (!message.trim()) return;
+    const next = pieces(message);
+    setChunks(next);
+    setLostIndex(tryLoss ? Math.min(1, next.length - 1) : -1);
     setTick(0);
     setPaused(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
+
+  let status = '';
+  if (started) {
+    if (!active) status = `پیام رسید! «${chunks.join('')}»`;
+    else if (lostStatus === 'dropped') status = `تکه‌ی ${fa(lostIndex + 1)} در راه گم شد.`;
+    else if (lostStatus === 'retransmitting') status = `فرستنده تکه‌ی ${fa(lostIndex + 1)} را دوباره فرستاد.`;
+    else status = `${fa(delivered)} از ${fa(chunks.length)} تکه به مقصد رسیده است.`;
+  }
+
   return (
     <>
-      <h4 className="route-title">{route.name}</h4>
-      <p className="pw-lab-intro">{route.story}</p>
-      <RouteMap route={route} packets={packets} />
-      <div className="pw-net-bar">
-        <input
-          className="pw-text-input pw-net-input"
-          value={message}
-          maxLength={32}
-          aria-label="پیام برای فرستادن"
-          onChange={(e) => setMessage(e.target.value)}
-          placeholder="سلام دوست من"
-        />
-        <button className="pw-primary-btn" type="button" onClick={send} disabled={active}>
-          <Send size={15} /> {chunks.length && !active ? 'دوباره بفرست' : 'پیام را بفرست'}
-        </button>
+      <div className="route-story">
+        <h5>{route.name}</h5>
+        <p>{route.story}</p>
       </div>
-      <div className="route-playback">
-        {active && (
+      <MessageRouteMap route={route} packets={packets} />
+      <form className="route-console" onSubmit={send}>
+        <label htmlFor="route-message">{isTag ? 'نوشته‌ی روی برچسب' : 'پیام پارسا'}</label>
+        <div className="route-compose">
+          <input id="route-message" className="pw-text-input" value={message} maxLength={32}
+            dir="auto" onChange={e => setMessage(e.target.value)} placeholder="سلام دوست من" />
+          <button className="pw-primary-btn" type="submit" disabled={!message.trim()}>
+            {started ? <RotateCcw size={16} aria-hidden="true" /> : <Send size={16} aria-hidden="true" />}
+            {isTag ? (started ? 'دوباره بخوان' : 'برچسب را بخوان') : (started ? 'دوباره بفرست' : 'پیام را بفرست')}
+          </button>
+        </div>
+        <label className="route-loss-option">
+          <input type="checkbox" checked={tryLoss} onChange={e => setTryLoss(e.target.checked)} />
+          در سفر بعد یک تکه گم شود
+        </label>
+      </form>
+
+      <div className={`route-receipt${started ? ' has-trip' : ''}`}>
+        {started && (
           <>
-            <button type="button" className="pw-ghost-btn" onClick={() => setPaused((v) => !v)}>
-              {paused ? 'ادامه‌ی سفر' : 'مکث'}
-            </button>
-            {paused && (
-              <button
-                type="button"
-                className="pw-ghost-btn"
-                onClick={() => setTick((t) => Math.min(t + HOP, finish))}
-              >
-                یک قدم جلو
-              </button>
-            )}
+            <div className="route-delivery-bar">
+              <h6><CheckCheck size={16} aria-hidden="true" /> تکه‌های پیام</h6>
+              {active && <div className="route-playback"
+                onFocus={() => { playbackHadFocus.current = true; }}
+                onBlur={event => {
+                  if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) playbackHadFocus.current = false;
+                }}>
+                <button type="button" className="pw-ghost-btn" onClick={() => setPaused(v => !v)}>
+                  {paused ? <Play size={14} aria-hidden="true" /> : <CirclePause size={14} aria-hidden="true" />}
+                  {paused ? 'ادامه' : 'مکث'}
+                </button>
+                {paused && <button type="button" className="pw-ghost-btn"
+                  onClick={() => setTick(t => nextEvent(t, finish, chunks, lostIndex, distance))}>
+                  <StepForward size={14} aria-hidden="true" /> گام بعدی
+                </button>}
+              </div>}
+            </div>
+            <ol className="pw-packet-chips" aria-label="تکه‌های پیام به ترتیب">
+              {packets.map((p, i) => (
+                <li key={i} className={`pw-packet-chip is-${p.status}`}>
+                  <strong>{fa(i + 1)}</strong><bdi>{p.chunk}</bdi><span>{states[p.status]}</span>
+                </li>
+              ))}
+            </ol>
           </>
         )}
-        <label>
-          <input
-            type="checkbox"
-            checked={retry}
-            disabled={active}
-            onChange={(e) => {
-              setRetry(e.target.checked);
-              setChunks([]);
-              setTick(0);
-            }}
-          />{' '}
-          امتحان کن اگر یک تکه نرسد
-        </label>
+        <p ref={statusRef} role="status" tabIndex="-1" className="route-trip-status">{status}</p>
       </div>
-      {chunks.length > 0 && (
-        <div className="pw-net-packets">
-          <div className="pw-packet-chips">
-            {packets.map((p, i) => (
-              <div key={i} className={'pw-packet-chip is-' + p.status}>
-                <strong>{fa(i + 1)}</strong>
-                <bdi>{p.chunk}</bdi>
-                <span>{states[p.status]}</span>
-              </div>
-            ))}
-          </div>
-          {!active && (
-            <div className="pw-net-arrived" role="status">
-              پیام در مقصد کامل شد: <strong>«{chunks.join('')}»</strong>
-            </div>
-          )}
-        </div>
-      )}
-      <PartPhotos items={route.photos} />
+
+      <div className="route-photos">
+        <h6>از نزدیک ببین</h6>
+        <PartPhotos items={route.photos} />
+      </div>
     </>
   );
 }
@@ -229,6 +172,7 @@ function Trip({ route, message, setMessage }) {
 export default function InternetPacketLab() {
   const [routeId, setRouteId] = useState('wifi');
   const [message, setMessage] = useState('سلام پارسا!');
+  const [tryLoss, setTryLoss] = useState(false);
   const group = routeGroups.find((g) => g.routes.some((r) => r.id === routeId));
   const route = group.routes.find((r) => r.id === routeId);
   return (
@@ -242,42 +186,32 @@ export default function InternetPacketLab() {
         </div>
       </div>
       <div className="pw-lab-body">
-        <div className="route-groups" role="group" aria-label="کجای سفر را ببینیم؟">
-          {routeGroups.map((g) => (
-            <button
-              key={g.id}
-              className="pw-seg-tab"
-              type="button"
-              aria-pressed={g.id === group.id}
-              onClick={() => {
-                if (g.id !== group.id) setRouteId(g.routes[0].id);
-              }}
-            >
-              {g.title}
-            </button>
-          ))}
-        </div>
-        <label className="route-picker">
-          یک راه انتخاب کن{' '}
-          <CenteredSelect value={routeId} onChange={(e) => setRouteId(e.target.value)}>
-            {group.routes.map((r) => (
-              <option key={r.id} value={r.id}>
-                {r.name}
-              </option>
+        <div className="route-controls">
+          <div className="route-groups" role="group" aria-label="کجای سفر را ببینیم؟">
+            {routeGroups.map(g => (
+              <button key={g.id} type="button" aria-pressed={g.id === group.id}
+                onClick={() => { if (g.id !== group.id) setRouteId(g.routes[0].id); }}>
+                {g.title}
+              </button>
             ))}
-          </CenteredSelect>
-        </label>
-        <Trip key={routeId} route={route} message={message} setMessage={setMessage} />
+          </div>
+          <label className="route-picker">
+            <span><MapPinned size={15} aria-hidden="true" /> راه پیام</span>
+            <CenteredSelect value={routeId} onChange={e => setRouteId(e.target.value)}>
+              {group.routes.map(r => <option key={r.id} value={r.id}>{r.name}</option>)}
+            </CenteredSelect>
+          </label>
+        </div>
+        <Trip key={routeId} route={route} message={message} setMessage={setMessage} tryLoss={tryLoss} setTryLoss={setTryLoss} />
         <details className="route-note">
           <summary>چرا زمان رسیدن پیام فرق می‌کند؟</summary>
           <p>
-            بسته‌ها را در بازی آهسته می‌بینی تا بتوانی دنبالشان کنی. در دنیای واقعی، بلندی راه،
+            بسته‌ها را در بازی آهسته می‌بینی تا بتوانی دنبالشان کنی. خط «شبکه‌های اینترنت» چند دستگاه و راهِ بین آن‌ها را یک‌جا نشان می‌دهد. در دنیای واقعی، بلندی راه،
             شلوغی شبکه و دستگاه‌های بین راه روی زمان رسیدن اثر می‌گذارند. «پینگ» زمان رفتن یک پیام
             آزمایشی و برگشتن جوابش است.
           </p>
           <p>
-            برای دیدن یک نمونه از رساندن مطمئن پیام، گزینه‌ی «اگر یک تکه نرسد» را روشن کن. این بار
-            یکی از تکه‌ها در راه گم می‌شود. فرستنده دوباره آن را می‌فرستد تا نوشته کامل برسد.
+            اینجا هر تکه با چند حرف نشان داده می‌شود تا خواندنش آسان باشد. دستگاه‌های واقعی داده را با عددها می‌فرستند و هر راه، قانون خودش را دارد. در این بازی اگر تکه‌ای نرسد، فرستنده همان تکه را دوباره می‌فرستد. در بعضی بازی‌های آنلاین، به‌جای صبر کردن برای پیام قبلی، جای تازه‌ی بازیکن را می‌فرستند.
           </p>
         </details>
       </div>

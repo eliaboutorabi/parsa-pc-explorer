@@ -1,0 +1,118 @@
+import React from 'react';
+import {
+  Antenna, ArrowLeft, AudioWaveform, Building2, Cable, CircleDot, Laptop, Lightbulb, MapPin,
+  Network, Plug, Radio, RadioReceiver, RadioTower, Router, Satellite, SatelliteDish,
+  ScanLine, Server, Smartphone, Tag, Waves,
+} from 'lucide-react';
+import { linkMedia } from '../../data/messageRoutes';
+
+const devices = {
+  laptop: Laptop, phone: Smartphone, server: Server, router: Router, building: Building2,
+  switch: Network, tag: Tag, infrared: ScanLine, plug: Plug, antenna: Antenna, modem: RadioReceiver,
+  tower: RadioTower, dish: SatelliteDish, satellite: Satellite, station: MapPin, repeater: AudioWaveform,
+};
+const mediumIcons = { radio: Radio, near: CircleDot, wire: Cable, light: Lightbulb, fiber: Waves, network: Network };
+const fa = (n) => n.toLocaleString('fa-IR');
+
+function stopHeight(route, i) {
+  if (route.scene === 'space') return i === 1 ? 30 : 92;
+  if (route.scene === 'sea') return i === 1 ? 93 : 55;
+  if (route.scene === 'radio' && i > 0 && i < route.stops.length - 1) return 42;
+  return 59;
+}
+
+function interpolate(a, b, t) {
+  return { x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t };
+}
+
+function pointOnLeg(points, progress) {
+  const f = progress * (points.length - 1);
+  const index = Math.min(points.length - 2, Math.floor(f));
+  return interpolate(points[index], points[index + 1], f - index);
+}
+
+function Landscape({ scene }) {
+  if (scene === 'space') return (
+    <>
+      <path className="route-ground" d="M0 110Q150 75 300 99T600 94V126H0Z" />
+      {[22, 83, 158, 239, 310, 382, 467, 552].map((x, i) =>
+        <circle className="route-star" key={x} cx={x} cy={8 + (i * 13) % 37} r={i % 3 ? 1.6 : 2.4} />)}
+    </>
+  );
+  if (scene === 'sea' || scene === 'mixed') return (
+    <path className="route-water" d="M0 76Q22 67 44 76T88 76T132 76T176 76T220 76T264 76T308 76T352 76T396 76T440 76T484 76T528 76T572 76T616 76V126H0Z" />
+  );
+  if (scene === 'radio' || scene === 'land') return (
+    <path className="route-ground" d="M0 109 75 78 127 92 223 49 297 94 353 64 407 94 467 73 600 113V126H0Z" />
+  );
+  return <path className="route-ground" d="M0 95H56V79L74 68 92 79V95H168V81H190V95H392V78L410 65 429 78V95H510V79H528V95H600V126H0Z" />;
+}
+
+export default function MessageRouteMap({ route, packets }) {
+  const count = route.stops.length;
+  const points = route.stops.map((_, i) => ({ x: 600 - (i + .5) * 600 / count, y: stopHeight(route, i) }));
+  const legs = route.links.map((medium, i) => {
+    const start = points[i], end = points[i + 1];
+    if (medium === 'subsea' && route.scene === 'mixed') {
+      return [start, { ...interpolate(start, end, .23), y: 96 }, { ...interpolate(start, end, .77), y: 96 }, end];
+    }
+    return [start, end];
+  });
+
+  return (
+    <div className={`route-map map-${route.scene}`}>
+      <svg className="route-drawing" viewBox="0 0 600 126" aria-hidden="true">
+        <Landscape scene={route.scene} />
+        {legs.map((leg, i) => {
+          const kind = linkMedia[route.links[i]].kind;
+          const middle = pointOnLeg(leg, .5);
+          const next = pointOnLeg(leg, .51);
+          const angle = Math.atan2(next.y - middle.y, next.x - middle.x) * 180 / Math.PI;
+          return (
+            <g key={i} className={`route-link medium-${kind}`}>
+              <polyline points={leg.map(p => `${p.x},${p.y}`).join(' ')} />
+              <path d="M-3 -3L1 0 -3 3" transform={`translate(${middle.x} ${middle.y}) rotate(${angle})`} />
+            </g>
+          );
+        })}
+        {route.stops.map(([symbol], i) => {
+          const Icon = devices[symbol] || Server;
+          return (
+            <g className="route-node" key={i} transform={`translate(${points[i].x} ${points[i].y})`}>
+              <circle r="18.5" />
+              <Icon x="-10.5" y="-10.5" width="21" height="21" strokeWidth="1.8" />
+            </g>
+          );
+        })}
+        {packets.map(({ progress, status }, i) => {
+          if (status === 'queued' || status === 'arrived') return null;
+          const f = progress * legs.length;
+          const leg = Math.min(legs.length - 1, Math.floor(f));
+          const p = pointOnLeg(legs[leg], f - leg);
+          return (
+            <g key={i} className={`route-envelope is-${status}`} transform={`translate(${p.x} ${Math.max(12, p.y - 22)})`}>
+              <rect x="-9" y="-8" width="18" height="16" rx="4" />
+              <text y="4" textAnchor="middle">{fa(i + 1)}</text>
+            </g>
+          );
+        })}
+      </svg>
+      <ol className="route-stops" aria-label="ایستگاه‌ها به ترتیب سفر" style={{ '--stops': count }}>
+        {route.stops.map(([, label], i) => {
+          const medium = linkMedia[route.links[i]];
+          const Icon = medium ? mediumIcons[medium.kind] : null;
+          return (
+            <li key={label}>
+              <strong>{label}</strong>
+              {medium
+                ? <span className={`route-hop medium-${medium.kind}`}>
+                    <Icon size={13} aria-hidden="true" /><span className="sr-only">از راه </span>{medium.label}<span className="sr-only"> به {route.stops[i + 1][1]}</span><ArrowLeft size={12} aria-hidden="true" />
+                  </span>
+                : <span className="route-end">مقصد</span>}
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  );
+}
