@@ -15,7 +15,7 @@ import ViewerLoading from './ViewerLoading';
 import { partName } from './PartReference';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
-const MODEL_FILE = './parsa_gaming_pc.glb?v=8';
+const MODEL_FILE = './parsa_gaming_pc.glb?v=9';
 const LIGHTING_FILE = './environments/potsdamer-platz.hdr';
 
 export function clearFailedAsset(error) {
@@ -614,7 +614,8 @@ function PCModel({
               baseDepthWrite:
                 c.depthWrite !== undefined ? Boolean(c.depthWrite) : true,
               isFRGB,
-              preserveFanFinish: isFRGB || c.name === 'Mat_PSU_Fan_Charcoal' || c.name.startsWith('Mat_Fan_Hub_') ||
+              preserveFanFinish: isFRGB || c.name === 'Mat_PSU_Fan_Charcoal' ||
+                c.name === 'Mat_GPU_Fan_Graphite' || c.name.startsWith('Mat_Fan_Hub_') ||
                 ((partId === 'cpu_cooler' || partId === 'case_fans') && c.name === 'Mat_Case_ABS_Plastic_Black'),
             };
             if (isFRGB) {
