@@ -1096,20 +1096,56 @@ export default function PCScene3D({
 
   useEffect(() => {
     const viewport = viewportRef.current;
+    let gestureScale = null;
+    let touchCount = 0;
     function wheel(event) {
-      if (!sceneReady.current || event.target.tagName !== 'CANVAS' || !event.deltaY) return;
+      if (!sceneReady.current || !event.deltaY) return;
       event.preventDefault();
       event.stopPropagation();
-      // OrbitControls uses only the wheel direction. Respect high-resolution
-      // trackpad deltas, mouse line/page units and browser pinch-wheel events.
+      // A trackpad may also send a ctrl-wheel during a native gesture.
+      if (event.ctrlKey && gestureScale !== null) return;
       const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1;
       const sensitivity = event.ctrlKey ? 0.009 : 0.0015;
       const logDistance = THREE.MathUtils.clamp(event.deltaY * unit * sensitivity, -2, 2);
       viewport.focus({ preventScroll: true });
       requestZoom(Math.exp(logDistance));
     }
-    viewport.addEventListener('wheel', wheel, { capture: true, passive: false });
-    return () => viewport.removeEventListener('wheel', wheel, true);
+    function countTouches(event) {
+      touchCount = event.targetTouches.length;
+    }
+    function startGesture(event) {
+      if (!sceneReady.current) return;
+      event.preventDefault();
+      gestureScale = event.scale || 1;
+      viewport.focus({ preventScroll: true });
+    }
+    function changeGesture(event) {
+      if (gestureScale === null) return;
+      event.preventDefault();
+      if (!(event.scale > 0)) return;
+      // Safari trackpads report cumulative scale. Direct finger pinches are
+      // already handled by OrbitControls through the touch pointers.
+      if (touchCount === 0) requestZoom(gestureScale / event.scale);
+      gestureScale = event.scale;
+    }
+    function endGesture(event) {
+      if (gestureScale === null) return;
+      event.preventDefault();
+      gestureScale = null;
+    }
+    const listeners = [
+      ['wheel', wheel], ['gesturestart', startGesture],
+      ['gesturechange', changeGesture], ['gestureend', endGesture],
+    ];
+    for (const [name, handler] of listeners) {
+      viewport.addEventListener(name, handler, { capture: true, passive: false });
+    }
+    const touches = ['touchstart', 'touchend', 'touchcancel'];
+    for (const name of touches) viewport.addEventListener(name, countTouches, { capture: true, passive: true });
+    return () => {
+      for (const [name, handler] of listeners) viewport.removeEventListener(name, handler, true);
+      for (const name of touches) viewport.removeEventListener(name, countTouches, true);
+    };
   }, [requestZoom]);
 
   const selectedPart = useMemo(
