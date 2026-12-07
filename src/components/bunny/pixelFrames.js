@@ -7,7 +7,7 @@ export function compareFrames(before, now) {
   const top = clamp((now.feet.y + before.feet.y - 15 - height) / 2, now.image.height - height);
   const a = before.image.data;
   const b = now.image.data;
-  let changes = 0, strongest = 0, sample = null;
+  let changes = 0, strongest = 0, sample = null, edge = null;
 
   // Mark one easily seen change in both views, without changing the sampled colors.
   for (let y = 0; y < height; y++) {
@@ -16,11 +16,16 @@ export function compareFrames(before, now) {
       const difference = Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
       if (!difference) continue;
       changes++;
+      if (x === 0 || y === 0 || x === width - 1 || y === height - 1) {
+        edge ??= { x, y };
+        continue;
+      }
       if (difference > strongest) {
         strongest = difference;
         sample = { x, y };
       }
     }
   }
-  return { before: before.image, now: now.image, left, top, width, height, changes, sample };
+  const cameraMoved = before.feet.camera !== now.feet.camera;
+  return { before: before.image, now: now.image, left, top, width, height, changes, sample: sample || edge, cameraMoved };
 }

@@ -157,7 +157,7 @@ function draw(ctx, run, grid, checkpointStop) {
     for (let gy = FLOOR % 8; gy < H; gy += 8) rect(ctx, '#ffffff40', 0, gy, width, 1);
     rect(ctx, '#ffea8e', x, y, 2, 2);
   }
-  return { x, y };
+  return { x, y, camera };
 }
 
 function snapshot(ctx, run, feet) {
