@@ -170,6 +170,7 @@ const workbenchParts = {
 };
 
 const bookmarkKey = 'parsa-reading-chapter';
+const compactBook = '(max-width: 1080px)';
 
 function savedChapter() {
   try {
@@ -209,7 +210,7 @@ export default function App() {
       document.querySelector('.pw-lightbox-dialog[open]')?.close();
       const targetParams = readParams();
       setCheatSheetOpen(false);
-      if (targetParams.playground || window.matchMedia('(max-width: 1080px)').matches) {
+      if (targetParams.playground || window.matchMedia(compactBook).matches) {
         setPlaygroundOpen(targetParams.playground);
       }
       setParams(targetParams);
@@ -233,7 +234,8 @@ export default function App() {
   }, []);
 
   const [theme, setTheme] = useState(() => getInitialColorScheme(params.theme));
-  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth > 1080);
+  const [sidebarOpen, setSidebarOpen] = useState(() => !window.matchMedia(compactBook).matches);
+  const desktopContentsOpen = useRef(true);
   const menuButton = useRef(null);
   const sidebar = useRef(null);
   const [playgroundOpen, setPlaygroundOpen] = useState(params.playground);
@@ -330,16 +332,31 @@ export default function App() {
     setTheme(next);
   };
 
-  useEffect(() => {
-    const compact = window.matchMedia('(max-width: 1080px)');
-    const resize = () => setSidebarOpen(!compact.matches);
+  useLayoutEffect(() => {
+    const compact = window.matchMedia(compactBook);
+    const resize = () => {
+      const open = !compact.matches && desktopContentsOpen.current;
+      if (!open && sidebar.current?.contains(document.activeElement)) {
+        menuButton.current?.focus({ preventScroll: true });
+      }
+      setSidebarOpen(open);
+    };
     compact.addEventListener('change', resize);
+    resize();
     return () => compact.removeEventListener('change', resize);
   }, []);
 
+  function toggleContents() {
+    const compact = window.matchMedia(compactBook).matches;
+    if (!compact) desktopContentsOpen.current = !sidebarOpen;
+    flushSync(() => setSidebarOpen(!sidebarOpen));
+    if (compact && !sidebarOpen) {
+      sidebar.current?.querySelector('[aria-current]')?.focus({ preventScroll: true });
+    }
+  }
+
   useEffect(() => {
-    if (!sidebarOpen || !window.matchMedia('(max-width: 1080px)').matches) return;
-    sidebar.current?.querySelector('[aria-current]')?.focus({ preventScroll: true });
+    if (!sidebarOpen || !window.matchMedia(compactBook).matches) return;
     const dismissOutside = event => {
       if (!sidebar.current?.contains(event.target) && !menuButton.current?.contains(event.target)) {
         setSidebarOpen(false);
@@ -419,7 +436,7 @@ export default function App() {
     url.searchParams.delete('section');
     url.hash = targetId;
     const changeFocus = params.focus && params.focus !== id;
-    const closeWorkbench = playgroundOpen && window.matchMedia('(max-width: 1080px)').matches;
+    const closeWorkbench = playgroundOpen && window.matchMedia(compactBook).matches;
     if (closeWorkbench) url.searchParams.delete('playground');
     if (changeFocus) {
       if (id === 'hero') url.searchParams.delete('focus');
@@ -434,7 +451,7 @@ export default function App() {
         setReferencePart(null);
       });
     }
-    if (window.innerWidth <= 1080) setSidebarOpen(false);
+    if (window.matchMedia(compactBook).matches) setSidebarOpen(false);
     setActiveSection(id);
     focusBookTarget(el);
     // Jump directly so chapters passed on the way aren't marked as visited.
@@ -518,7 +535,7 @@ export default function App() {
             className="pw-icon-btn"
             ref={menuButton}
             aria-controls="book-contents"
-            onClick={() => setSidebarOpen((v) => !v)}
+            onClick={toggleContents}
             aria-label="باز و بسته کردن فهرست فصل‌ها"
             aria-expanded={sidebarOpen}
           >
