@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Award, Check, CheckCircle2, ChevronDown, Circle, Fingerprint, RotateCcw, Search, Wrench } from 'lucide-react';
 import { MISSIONS } from '../../data/courseMeta';
-import PartPhotos from '../PartPhotos';
+import CasePhotoClues from './CasePhotoClues';
 import { CASES } from './doctorCases';
 import './doctorCases.css';
 
@@ -193,7 +193,7 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
 
           <aside className="doctor-evidence" aria-label="عکس‌ها و گزارش پرونده">
             <h5><Search size={16} aria-hidden="true" /> از نزدیک ببین</h5>
-            <PartPhotos items={current.photos} />
+            <CasePhotoClues photos={current.photos} />
             <details className="doctor-report">
               <summary>گزارش فنی این پرونده <ChevronDown size={15} aria-hidden="true" /></summary>
               <dl>

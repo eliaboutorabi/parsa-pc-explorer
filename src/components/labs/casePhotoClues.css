@@ -1,0 +1,20 @@
+.doctor-evidence .case-photo-controls {
+  display: flex; flex-wrap: wrap; align-items: center; gap: .3rem;
+  margin-block: .55rem .45rem;
+}
+.doctor-evidence .case-photo-controls button {
+  padding: .25rem .6rem; min-height: 32px; border: 1px solid var(--color-border);
+  border-radius: .5rem; color: var(--color-text-secondary); background: var(--color-surface);
+  font-size: .83rem; line-height: 1.55;
+}
+.doctor-evidence .case-photo-controls button[aria-pressed='true'] {
+  border-color: var(--color-primary); color: var(--color-primary-light); background: var(--color-primary-dim);
+}
+.doctor-evidence .case-photo-clues .part-photos {
+  display: block; margin: .45rem 0 .8rem;
+}
+.doctor-evidence .case-photo-clues .pw-figure { max-width: 33rem; }
+.doctor-evidence .case-photo-clues .pw-figure-trigger {
+  aspect-ratio: 1.8; max-height: 15rem;
+}
+.doctor-evidence .case-photo-clues .pw-figure-caption { font-size: .88rem; line-height: 1.8; }
