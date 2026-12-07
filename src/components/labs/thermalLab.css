@@ -51,3 +51,8 @@
 .thermal-lab .pw-mission-box small { color: var(--color-text-secondary); }
 @media (max-width: 780px) { .thermal-lab .pw-thermal-layout { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .thermal-lab :is(.thermal-rotor, .thermal-flow, .thermal-case-fans svg) { animation: none; } }
+
+.thermal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
+.thermal-actions > button { min-height: 2.35rem; align-self: stretch; font: 650 .88rem var(--font-sans); }
+.thermal-actions .thermal-free { padding-inline: .8rem; }
+.thermal-lab .is-solved .pw-challenge-trigger-btn { color: var(--color-primary); border-color: var(--color-primary); background: var(--color-primary-dim); }

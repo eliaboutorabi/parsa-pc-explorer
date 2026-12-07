@@ -1,5 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { AlertTriangle, CheckCircle2, Fan, Flame, Pencil, Puzzle } from 'lucide-react';
+import { CheckCircle2, Fan, Flame, Pencil, Puzzle, RotateCcw } from 'lucide-react';
 import './thermalLab.css';
 
 const WORKLOADS = [
@@ -132,6 +132,8 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
   const [note, setNote] = useState(null);
   const [history, setHistory] = useState([initialTemp]);
   const panel = useRef(null);
+  const freeExperiment = useRef(null);
+  const challengeButton = useRef(null);
   const [inView, setInView] = useState(false);
   const speedId = useId();
   const fansId = useId();
@@ -144,6 +146,7 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
   const power = Math.round(workload.watts * (1 - Math.min(0.85, throttle)));
   const coolEnough = degrees <= 68 && Math.round(target) <= 68;
   const running = challenge === 'active';
+  const ChallengeIcon = challenge === 'idle' ? Flame : RotateCcw;
   const goals = [
     [workloadId === 'heavy', 'بازی سنگین'],
     [paste, 'خمیر حرارتی'],
@@ -177,18 +180,33 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
   }, [running, workloadId, paste, coolEnough, noise, missionSolved, onMissionComplete]);
 
   function editSetting(update, value) {
-    if (challenge === 'won') setChallenge('idle');
+    if (challenge === 'won') setChallenge('active');
     update(value);
   }
 
-  function setExperiment(hot) {
-    setChallenge(hot ? 'active' : 'idle');
-    setWorkloadId(hot ? 'heavy' : 'minecraft');
-    setSpeed(hot ? 12 : 55);
-    setFans(hot ? 0 : 3);
-    setPaste(!hot);
-    setHistory([hot ? 99 : initialTemp]);
+  function startChallenge() {
+    if (challenge === 'idle') freeExperiment.current = { workloadId, speed, fans, paste, history, note };
+    setChallenge('active');
+    setWorkloadId('heavy');
+    setSpeed(12);
+    setFans(0);
+    setPaste(false);
+    setHistory([99]);
     setNote(null);
+  }
+
+  function resumeExperiment() {
+    const saved = freeExperiment.current;
+    if (!saved) return;
+    setChallenge('idle');
+    setWorkloadId(saved.workloadId);
+    setSpeed(saved.speed);
+    setFans(saved.fans);
+    setPaste(saved.paste);
+    setHistory(saved.history);
+    setNote(saved.note);
+    freeExperiment.current = null;
+    challengeButton.current?.focus({ preventScroll: true });
   }
 
   return (
@@ -198,11 +216,30 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
           <span className="pw-lab-kicker"><Flame size={14} aria-hidden="true" />آزمایش خنک‌کردن</span>
           <h4 className="pw-lab-title">باد بیشتر چه اثری روی دما دارد؟</h4>
         </div>
-        <button type="button" className="pw-challenge-trigger-btn" onClick={() => setExperiment(true)}>
-          <AlertTriangle size={14} aria-hidden="true" />{running ? 'چالش را از اول شروع کن' : 'شروع چالش ۹۹ درجه'}
-        </button>
       </div>
       <div className="pw-lab-body">
+        <div className={`pw-mission-box ${challenge === 'won' ? 'is-solved' : ''}`} id="mission-thermal-rescue">
+          <div className="pw-mission-head" role="status">
+            {challenge === 'won' ? <CheckCircle2 size={18} aria-hidden="true" /> : <Puzzle size={18} aria-hidden="true" />}
+            <strong>{challenge === 'won' ? 'چالش خنک‌کردن حل شد!' : running ? 'چالش ۹۹ درجه شروع شد' : 'چالش خنک‌کردن بازی'}</strong>
+          </div>
+          <p>{challenge === 'won' ? 'تنظیمی پیدا کردی که بازی سنگین را خنک و کم‌صدا نگه می‌دارد.' :
+            running ? 'خمیر را بگذار و فن‌ها را تنظیم کن. چند لحظه صبر کن تا دماسنج پایین بیاید و هر چهار نشانه تیک بخورد.' :
+            missionSolved ? 'این چالش را قبلاً حل کرده‌ای. دوباره هم می‌توانی از ۹۹ درجه شروع کنی.' :
+            'از ۹۹ درجه شروع کن. ببین می‌توانی بازی سنگین را هم خنک نگه داری و هم کم‌صدا.'}</p>
+          {(running || challenge === 'won') && <div className="thermal-goals" aria-label="هدف‌های چالش">
+            {goals.map(([met, title]) =>
+              <span key={title} data-met={met}><span className="sr-only">{met ? 'رسیدی به ' : 'هنوز نرسیدی به '}</span>{title}</span>)}
+          </div>}
+          <div className="thermal-actions">
+            <button ref={challengeButton} type="button" className="pw-challenge-trigger-btn" onClick={startChallenge}>
+              <ChallengeIcon size={15} aria-hidden="true" />
+              {running ? 'چالش را از اول شروع کن' : challenge === 'won' ? 'چالش را دوباره بازی کن' : 'شروع چالش ۹۹ درجه'}
+            </button>
+            {challenge !== 'idle' && <button type="button" className="thermal-free" onClick={resumeExperiment}>برگشت به آزمایش خودم</button>}
+          </div>
+          <small>عددها برای این مدل حساب می‌شوند. دمای اتاق ۲۴ درجه است و خط قرمزِ مدل روی ۹۲ درجه است.</small>
+        </div>
         <div className="pw-thermal-layout">
           <div className="pw-thermal-visual">
             <CoolerDiagram speed={speed} paste={paste} temp={temp} fans={fans} running={inView} />
@@ -242,22 +279,6 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
             </button>
             <TemperatureChart history={history} note={note} onNote={setNote} />
           </div>
-        </div>
-        <div className={`pw-mission-box ${challenge === 'won' ? 'is-solved' : ''}`} id="mission-thermal-rescue">
-          <div className="pw-mission-head" role="status">
-            {challenge === 'won' ? <CheckCircle2 size={18} aria-hidden="true" /> : <Puzzle size={18} aria-hidden="true" />}
-            <strong>{challenge === 'won' ? 'چالش خنک‌کردن حل شد!' : running ? 'چالش ۹۹ درجه شروع شد' : 'چالش خنک‌کردن بازی'}</strong>
-          </div>
-          <p>{challenge === 'won' ? 'تنظیمی پیدا کردی که بازی سنگین را خنک و کم‌صدا نگه می‌دارد.' :
-            running ? 'خمیر را بگذار و فن‌ها را تنظیم کن. چند لحظه صبر کن تا دماسنج پایین بیاید و هر چهار نشانه تیک بخورد.' :
-            missionSolved ? 'این چالش را قبلاً حل کرده‌ای. دوباره هم می‌توانی از ۹۹ درجه شروع کنی.' :
-            'از ۹۹ درجه شروع کن. ببین می‌توانی بازی سنگین را هم خنک نگه داری و هم کم‌صدا.'}</p>
-          {(running || challenge === 'won') && <div className="thermal-goals" aria-label="هدف‌های چالش">
-            {goals.map(([met, title]) =>
-              <span key={title} data-met={met}><span className="sr-only">{met ? 'رسیدی به ' : 'هنوز نرسیدی به '}</span>{title}</span>)}
-          </div>}
-          {challenge !== 'idle' && <button type="button" className="thermal-free" onClick={() => { setExperiment(false); document.getElementById(speedId)?.focus(); }}>برگشت به آزمایش آزاد</button>}
-          <small>عددها برای این مدل حساب می‌شوند. دمای اتاق ۲۴ درجه است و خط قرمزِ مدل روی ۹۲ درجه است.</small>
         </div>
       </div>
     </div>
