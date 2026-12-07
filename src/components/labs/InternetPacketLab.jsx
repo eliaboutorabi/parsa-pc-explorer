@@ -78,7 +78,18 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss }) {
   useEffect(() => {
     if (!active || paused) return;
     const timer = setInterval(() => setTick(t => Math.min(t + 1, finish)), 150);
-    return () => clearInterval(timer);
+    const pause = () => setPaused(true);
+    const visibility = () => { if (document.hidden) pause(); };
+    const observer = new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) pause(); });
+    observer.observe(statusRef.current.closest('.message-route-lab'));
+    document.addEventListener('visibilitychange', visibility);
+    window.addEventListener('pagehide', pause);
+    return () => {
+      clearInterval(timer);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', visibility);
+      window.removeEventListener('pagehide', pause);
+    };
   }, [active, paused, finish]);
 
   useEffect(() => {
