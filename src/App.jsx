@@ -204,6 +204,9 @@ export default function App() {
   useEffect(() => {
     let frame;
     function onHistory(event) {
+      // An enlarged photo makes the rest of the document inert, even if its
+      // chapter becomes hidden during Back or Forward navigation.
+      document.querySelector('.pw-lightbox-dialog[open]')?.close();
       const targetParams = readParams();
       setParams(targetParams);
       cancelAnimationFrame(frame);
