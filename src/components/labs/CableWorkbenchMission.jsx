@@ -7,8 +7,10 @@ import {
   Puzzle,
   Sparkles,
   Power,
+  Monitor,
+  Router,
 } from 'lucide-react';
-import CablePlug from './CablePlug';
+import CablePlug, { SeatedPlug } from './CablePlug';
 import './cableBench.css';
 
 const CABLES = [
@@ -125,12 +127,12 @@ function loadWorkbench() {
   }
 }
 
-function PortIcon({ kind, tint, plugged }) {
-  const stroke = plugged ? '#0d0906' : tint || '#c6bba5';
-  const fillInner = plugged ? 'rgba(13,9,6,0.22)' : '#0b0805';
+function PortIcon({ kind, tint }) {
+  const stroke = tint || '#c6bba5';
+  const fillInner = '#0b0805';
 
   if (kind === 'usb2' || kind === 'usb3') {
-    const tongue = plugged ? '#0d0906' : kind === 'usb3' ? '#38bdf8' : '#78716c';
+    const tongue = kind === 'usb3' ? '#38bdf8' : '#78716c';
     return (
       <svg viewBox="0 0 32 16" className="pw-port-icon" aria-hidden="true">
         <rect x="1.5" y="1.5" width="29" height="13" rx="2.5" fill={fillInner} stroke={stroke} strokeWidth="1.6" />
@@ -166,8 +168,6 @@ function PortIcon({ kind, tint, plugged }) {
       <svg viewBox="0 0 28 24" className="pw-port-icon is-sq" aria-hidden="true">
         <rect x="2" y="2" width="24" height="20" rx="2.5" fill={fillInner} stroke={stroke} strokeWidth="1.6" />
         <path d="M 8 18 L 8 11 L 11 11 L 11 8 L 17 8 L 17 11 L 20 11 L 20 18 Z" fill="none" stroke={stroke} strokeWidth="1.5" />
-        <rect x="4" y="4" width="3.5" height="2.5" rx="0.6" fill={plugged ? '#0d0906' : '#4ade80'} />
-        <rect x="20.5" y="4" width="3.5" height="2.5" rx="0.6" fill={plugged ? '#0d0906' : '#f59e0b'} />
       </svg>
     );
   }
@@ -176,7 +176,7 @@ function PortIcon({ kind, tint, plugged }) {
     return (
       <svg viewBox="0 0 22 22" className="pw-port-icon is-round" aria-hidden="true">
         <circle cx="11" cy="11" r="8.5" fill={fillInner} stroke={stroke} strokeWidth="2.4" />
-        <circle cx="11" cy="11" r="3.6" fill={plugged ? '#0d0906' : '#050403'} stroke={stroke} strokeWidth="1" />
+        <circle cx="11" cy="11" r="3.6" fill="#050403" stroke={stroke} strokeWidth="1" />
       </svg>
     );
   }
@@ -206,6 +206,7 @@ export default function CableWorkbenchMission({
   const [connected, setConnected] = useState(initial.connected); // portId -> cableId
   const [psuSwitchOn, setPsuSwitchOn] = useState(initial.psuSwitchOn);
   const [running, setRunning] = useState(initial.running);
+  const [packet, setPacket] = useState('idle');
   const [feedback, setFeedback] = useState({
     type: 'info',
     text: Object.keys(initial.connected).length
@@ -219,6 +220,28 @@ export default function CableWorkbenchMission({
   const powerPlugged = Boolean(connected.psu_iec);
 
   const hasPicture = running && Boolean(connected.gpu_hdmi);
+  const linkUp = running && connected.lan_rj45 === 'ethernet';
+  const transferring = packet === 'outbound' || packet === 'inbound';
+
+  useEffect(() => {
+    if (!linkUp) {
+      setPacket('idle');
+      return;
+    }
+    if (packet !== 'outbound' && packet !== 'inbound') return;
+    const timer = window.setTimeout(() => setPacket(packet === 'outbound' ? 'inbound' : 'received'), 800);
+    return () => window.clearTimeout(timer);
+  }, [linkUp, packet]);
+
+  function testNetwork() {
+    if (!linkUp) {
+      setFeedback({ type: 'warn', text: !connected.lan_rj45
+        ? 'پیام راهی تا روتر ندارد. کابل شبکه را به درگاه شبکه وصل کن.'
+        : 'کابل شبکه وصل است. اول کیس را روشن کن تا بتواند پیام بفرستد.' });
+      return;
+    }
+    if (!transferring) setPacket('outbound');
+  }
 
   useEffect(() => {
     try {
@@ -321,6 +344,7 @@ export default function CableWorkbenchMission({
 
   const resetWorkbench = () => {
     setConnected({});
+    setPacket('idle');
     setRunning(false);
     setPsuSwitchOn(true);
     setSelectedCableId('monitor');
@@ -356,11 +380,14 @@ export default function CableWorkbenchMission({
         data-fit={fit}
         aria-label={`${port.title}، ${connectionText || port.sub}`}
       >
-        <PortIcon
-          kind={port.kind}
-          tint={port.tint}
-          plugged={fit === 'correct'}
-        />
+        <span className="cable-port-art" data-seated={Boolean(pluggedCable)}>
+          {pluggedCable
+            ? <SeatedPlug kind={pluggedCable.plug} color={pluggedCable.color} socketColor={port.tint} />
+            : <PortIcon kind={port.kind} tint={port.tint} />}
+          {port.kind === 'lan' && <span className="cable-network-lamps" aria-hidden="true">
+            <i data-lit={linkUp} /><i data-lit={linkUp && transferring} />
+          </span>}
+        </span>
         <span className="pw-port-copy">
           <span className="pw-port-title">
             {compactLabel || port.title}
@@ -459,6 +486,17 @@ export default function CableWorkbenchMission({
                   <Power size={15} aria-hidden="true" />{running ? 'خاموش کن' : 'دکمهٔ جلوی کیس را بزن'}
                 </button>
               </div>
+            </div>
+            <div className="cable-network-test" data-link={linkUp}>
+              <div className="cable-network-path" data-phase={linkUp ? packet : 'idle'} aria-hidden="true">
+                <span><Monitor size={22} />کیس</span>
+                <i><b /></i>
+                <span><Router size={22} />روتر</span>
+              </div>
+              <span role="status">{!linkUp ? 'راه پیام بسته است.' : packet === 'outbound' ? 'پیام از کیس به روتر می‌رود.'
+                : packet === 'inbound' ? 'پاسخ از روتر برمی‌گردد.' : packet === 'received' ? 'پاسخ رسید! کیس و روتر با هم حرف زدند.'
+                : 'راه شبکه باز است. یک پیام امتحانی بفرست.'}</span>
+              <button type="button" className="pw-pill-btn" aria-disabled={transferring || undefined} onClick={testNetwork}>فرستادن پیام به روتر</button>
             </div>
           </div>
 

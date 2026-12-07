@@ -52,3 +52,22 @@ export default function CablePlug({ kind }) {
     </svg>
   );
 }
+
+export function SeatedPlug({ kind, color, socketColor }) {
+  // Only the outer sleeve is visible once the metal tip sits inside the socket.
+  const round = kind === 'jack';
+  return (
+    <svg className="cable-seated-plug" viewBox="0 0 40 25" aria-hidden="true">
+      {round ? <circle cx="13" cy="12" r="9.5" fill="#161e27" stroke={socketColor} strokeWidth="2.6" /> :
+        <rect x="1" y="2" width={kind === 'lan' ? 23 : 26} height="19" rx="3" fill="#101723" stroke="#aab9c8" />}
+      {round ? <ellipse cx="13" cy="12" rx="7" ry="6.5" fill={color} stroke="#222e3e" /> : <>
+        <path d={kind === 'hdmi' ? 'M4 5h18v9l-3 3H7l-3-3z' : kind === 'iec' ? 'M5 7l3-3h10l4 4v10H5z' : 'M4 5h17v12H4z'}
+          fill={color} stroke="#263444" strokeWidth="1.2" />
+        {kind === 'lan' && <path d="M7 6h10l-2-3H9z" fill="#d2dde7" />}
+      </>}
+      <path d="M13 12c5 0 7 9 18 9h8" fill="none" stroke="#111820" strokeWidth={round ? 4 : 6} />
+      <path d="M13 11c5 0 7 9 18 9h8" fill="none" stroke={color} strokeOpacity=".85" strokeWidth="1.6" />
+      <path d="M12 10l7 2-2 4-6-3z" fill={color} stroke="#24303b" strokeWidth=".8" />
+    </svg>
+  );
+}
