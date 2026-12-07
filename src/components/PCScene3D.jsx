@@ -1078,7 +1078,8 @@ export default function PCScene3D({
           color={isLight ? '#fff8eb' : '#d8e2dc'}
         />
         <Suspense fallback={<SuspenseHold />}>
-          <Environment preset="city" environmentIntensity={isLight ? 0.85 : 0.7} />
+          {/* Potsdamer Platz HDRI by Greg Zaal / Poly Haven, CC0. */}
+          <Environment files="./environments/potsdamer-platz.hdr" environmentIntensity={isLight ? 0.85 : 0.7} />
 
           <PCModel
             selectedPartId={selectedPartId}
