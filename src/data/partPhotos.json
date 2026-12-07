@@ -269,14 +269,15 @@
   },
   "ram": {
     "name": "رو و پشت یک رَم",
-    "caption": "هر دو عکس یک رَم را نشان می‌دهند. بریدگی کوچک روی لبه‌ی طلایی کمک می‌کند رَم از جهت درست در شیار مادربرد جا بگیرد.",
+    "large": "ram-large.webp",
+    "caption": "بالا روی یک شاخه‌ی رم را می‌بینی و پایین پشت همان شاخه را. عکس را بزرگ کن. خط‌های باریک و نقطه‌های ریز پایین، روی بُرد سبز هستند. نقشِ پشت رم در مدل از همین عکس گرفته شده است.",
     "width": 900,
     "height": 561,
     "title": "DDR4 DIMM 4GB -2133 IMGP5813 smial wp.jpg",
-    "author": "smial",
+    "author": "Rainer Knäpper (smial)",
     "url": "https://commons.wikimedia.org/wiki/File:DDR4_DIMM_4GB_-2133_IMGP5813_smial_wp.jpg",
-    "license": "FAL",
-    "licenseUrl": "http://artlibre.org/licence/lal/en"
+    "license": "Free Art License",
+    "licenseUrl": "https://artlibre.org/licence/lal/en/"
   },
   "ssd": {
     "name": "اس‌اس‌دی و دو جای کابل",
