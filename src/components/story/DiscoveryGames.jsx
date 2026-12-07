@@ -2,32 +2,6 @@ import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Check, Headphones, Mail, PackageOpen, Pause, Play, RotateCcw, Send, Volume2, VolumeX } from 'lucide-react';
 import { fa, StoryGame } from './StoryGame';
 
-export function LandingGame() {
-  const [spot, setSpot] = useState(0);
-  return (
-    <StoryGame
-      name="landing"
-      title="رد پای خرگوش"
-      prompt="یک بار بپر. برای پرش بعدی، بازی کدام خانه را به یاد می‌آورد؟"
-    >
-      <div className="story-footpath" dir="ltr">
-        {[0, 1, 2, 3].map((i) => (
-          <div key={i}>
-            <span aria-hidden="true">{i === spot ? '🐇' : i < spot ? '🐾' : '·'}</span>
-            {fa(i)}
-          </div>
-        ))}
-      </div>
-      <div className="story-actions">
-        <button type="button" onClick={() => setSpot(spot === 3 ? 0 : spot + 1)}>
-          {spot === 3 ? 'از اول' : 'یک خانه بپر'}
-        </button>
-        <output>جای خرگوش در حافظه: {fa(spot)}</output>
-      </div>
-    </StoryGame>
-  );
-}
-
 export { default as MouseGame } from './MouseGame';
 
 const packetOrder = [2, 0, 3, 1];

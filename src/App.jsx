@@ -43,7 +43,7 @@ import SoundPostcard from './components/story/SoundPostcard';
 import PixelHeart from './components/story/PixelHeart';
 import { LampGame, BridgeGame, CoolingGame, BatteryCar } from './components/story/WorkshopGames';
 import { MessageGame, MotherboardRoles } from './components/story/MotherboardMessages';
-import { LandingGame, MouseGame, EnvelopeGame, PainterGame, SoundDetective } from './components/story/DiscoveryGames';
+import { MouseGame, EnvelopeGame, PainterGame, SoundDetective } from './components/story/DiscoveryGames';
 import JumpSteps from './components/story/JumpSteps';
 import BunnyGame from './components/bunny/BunnyGame';
 import { PartReference, partName } from './components/PartReference';
@@ -950,7 +950,6 @@ export default function App() {
               <h3>یک پرش، چهار کار</h3>
 
               <JumpSteps />
-              <LandingGame />
             </div>
 
             <div className="pw-subsection">

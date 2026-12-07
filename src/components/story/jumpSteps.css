@@ -30,20 +30,54 @@
 .jump-card > button:is(:hover,[aria-pressed="true"]) { background: var(--color-primary-dim); }
 .jump-card small { display: block; color: var(--color-text-secondary); font-size: .8rem; }
 .jump-index { margin-inline-start: auto; color: var(--color-text-muted); font-variant-numeric: tabular-nums; }
-.jump-step-detail {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 12px 24px;
+.jump-workbench {
+  display: grid;
+  grid-template-columns: minmax(0, .95fr) minmax(0, 1.05fr);
+  gap: 12px;
   margin-top: 12px;
-  padding: 18px 22px;
-  border-inline-start: 3px solid var(--color-primary);
+}
+.jump-workbench .story-game { margin: 0; border-color: var(--color-border); }
+.jump-footpath { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+.jump-footpath > span {
+  display: grid;
+  justify-items: center;
+  padding-block: 3px;
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
   border-radius: 8px;
   background: var(--color-surface);
 }
-.jump-step-detail > div { flex: 1 1 360px; }
-.jump-step-detail h4 { margin: 0 0 6px; }
-.jump-step-detail p { margin: 0 0 8px; }
-.jump-step-detail output { font-size: .84rem; color: var(--color-primary); }
+.jump-footpath > .is-here {
+  background: var(--color-primary-dim);
+  border-color: var(--color-primary);
+  color: var(--color-primary-light);
+}
+.jump-footpath > span > span { display: grid; place-items: center; height: 33px; font-size: 1.55rem; line-height: 1; }
+.jump-footpath b { font-size: .78rem; font-variant-numeric: tabular-nums; }
+.jump-workbench .jump-advance {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 10px;
+  color: var(--color-primary-ink);
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+}
+.jump-step-detail {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 16px 18px;
+  border: 1px solid var(--color-border);
+  border-inline-start: 3px solid var(--color-primary);
+  border-radius: 12px;
+  background: var(--color-surface);
+}
+.jump-step-detail h4 { margin: 0 0 5px; }
+.pw-chapter .jump-step-detail p { margin: 0 0 6px; font-size: .93rem; line-height: 1.8; }
+.jump-step-detail output { font-size: .87rem; font-weight: 700; color: var(--color-primary-light); }
+@media (max-width: 740px) { .jump-workbench { grid-template-columns: 1fr; } }
 @media (max-width: 850px) { .jump-cards { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 420px) { .jump-card > button { gap: 6px; padding: 8px; } }

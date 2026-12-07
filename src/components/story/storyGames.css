@@ -187,23 +187,6 @@
   transform: translateX(-45%);
   transition: left 0.4s;
 }
-.story-footpath {
-  display: flex;
-  background: #d6ecdb;
-  border-radius: 8px;
-  padding: 6px;
-}
-.story-footpath div {
-  flex: 1;
-  display: grid;
-  text-align: center;
-  color: #465640;
-  border-bottom: 2px solid #7ba171;
-  font-size: 0.84rem;
-}
-.story-footpath span {
-  font-size: 1.4rem;
-}
 .story-post {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(34px, 7vw, 92px) minmax(0, 1fr);
