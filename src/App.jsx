@@ -138,7 +138,7 @@ export default function App() {
   const params = useMemoParams();
 
   const [theme, setTheme] = useState(() => getInitialColorScheme(params.theme));
-  const [sidebarOpen, setSidebarOpen] = useState(true);
+  const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth >= 1080);
   const [playgroundOpen, setPlaygroundOpen] = useState(params.playground);
   const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
   const panelRef = useRef(null);
@@ -245,10 +245,6 @@ export default function App() {
 
   // Scroll-spy + Progress persistence
   useEffect(() => {
-    if (window.innerWidth < 1080) {
-      setSidebarOpen(false);
-    }
-
     const onScroll = () => {
       const docHeight =
         document.documentElement.scrollHeight - window.innerHeight;
@@ -259,7 +255,7 @@ export default function App() {
       setScrollFraction(frac);
 
       const offset = window.innerHeight * 0.28;
-      let current = 'hero';
+      let current = params.focus || 'hero';
       for (const ch of CHAPTERS) {
         const el = document.getElementById(ch.id);
         if (
@@ -280,11 +276,12 @@ export default function App() {
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    onScroll();
-
-    const targetId = params.section || window.location.hash.replace('#', '');
-    const targetEl = targetId && document.getElementById(targetId);
-    if (!targetEl) return () => window.removeEventListener('scroll', onScroll);
+    const targetId = window.location.hash.slice(1) || params.section || params.focus;
+    const targetEl = document.getElementById(targetId);
+    if (!targetEl?.getClientRects().length) {
+      onScroll();
+      return () => window.removeEventListener('scroll', onScroll);
+    }
 
     const positionAtTarget = () => {
       const top = targetEl.getBoundingClientRect().top + window.scrollY - 58;
@@ -298,6 +295,7 @@ export default function App() {
       gestures.forEach(event => window.removeEventListener(event, stopFollowing));
     };
     positionAtTarget();
+    onScroll();
     layout.observe(document.body);
     gestures.forEach(event => window.addEventListener(event, stopFollowing, { passive: true }));
     const settleTimeout = window.setTimeout(stopFollowing, 5000);
@@ -306,19 +304,29 @@ export default function App() {
       window.clearTimeout(settleTimeout);
       window.removeEventListener('scroll', onScroll);
     };
-  }, [params.section]);
+  }, [params.focus]);
 
   const scrollToChapter = useCallback((id, targetId = id) => {
-    setActiveSection(id);
     const el = document.getElementById(targetId);
-    if (el) {
-      const top = el.getBoundingClientRect().top + window.scrollY - 62;
-      window.scrollTo({ top, behavior: 'smooth' });
+    if (!el) return;
+
+    const url = new URL(window.location.href);
+    url.searchParams.delete('section');
+    url.hash = targetId;
+    if (params.focus && params.focus !== id) {
+      if (id === 'hero') url.searchParams.delete('focus');
+      else url.searchParams.set('focus', id);
+      window.location.assign(url);
+      return;
     }
-    if (window.innerWidth < 1080) {
-      setSidebarOpen(false);
-    }
-  }, []);
+    if (url.href !== window.location.href) window.history.pushState(null, '', url);
+    if (window.innerWidth < 1080) setSidebarOpen(false);
+    setActiveSection(id);
+    el.tabIndex = -1;
+    el.focus({ preventScroll: true });
+    // Jump directly so chapters passed on the way aren't marked as visited.
+    window.scrollTo({ top: window.scrollY + el.getBoundingClientRect().top - 62, behavior: 'instant' });
+  }, [params.focus]);
 
   const selectedPgPart = PC_PARTS.find(part => part.id === pgPartId);
   const selectModel = (partId) => {
@@ -476,7 +484,7 @@ export default function App() {
             <div className="pw-sidebar-head">
               <span>فهرستِ سفر</span>
               <span className="pw-tabular">
-                {Math.round(scrollFraction * 100)}٪
+                {Math.round(scrollFraction * 100).toLocaleString('fa-IR')}٪
               </span>
             </div>
           )}
@@ -492,6 +500,8 @@ export default function App() {
                   type="button"
                   className={`pw-nav-item ${isActive ? 'is-active' : ''}`}
                   onClick={() => scrollToChapter(ch.id)}
+                  aria-label={ch.navLabel}
+                  aria-current={isActive ? 'location' : undefined}
                   title={ch.navLabel}
                 >
                   <span className="pw-nav-icon">
@@ -694,7 +704,7 @@ export default function App() {
         {/* ══════════════════════════════════════════════════════════════════
             HERO: Signature Workshop Opening & Full 468-Piece 3D Explosion
            ══════════════════════════════════════════════════════════════════ */}
-        <section id="hero" className="pw-chapter pw-hero-section">
+        <section id="hero" className={`pw-chapter pw-hero-section ${params.focus === 'hero' ? 'is-focused' : ''}`}>
           <div className="pw-chapter-inner">
             <div className="pw-story-cover">
               <div className="pw-story-copy">
@@ -1477,6 +1487,6 @@ function useMemoParams() {
     socket: sp.get('socket') === '1',
     playground: sp.get('playground') === '1',
     section: sp.get('section') || '',
-    focus: sp.get('focus') || '',
+    focus: CHAPTERS.find(chapter => chapter.id === sp.get('focus'))?.id || '',
   };
 }

@@ -110,7 +110,6 @@
 }
 
 html {
-  scroll-behavior: smooth;
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans);
@@ -550,6 +549,7 @@ dialog {
 }
 
 .pw-chapter {
+  scroll-margin-block-start: calc(var(--header-height) + 12px);
   padding: 52px 26px 56px;
   border-bottom: 1px solid var(--color-border-light);
 }

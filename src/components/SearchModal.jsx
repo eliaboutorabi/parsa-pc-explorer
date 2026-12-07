@@ -91,22 +91,7 @@ export default function BookSearch({ onNavigate }) {
 
   function choose(item) {
     setOpen(false);
-    const destination = document.getElementById(item.target || item.chapterId);
-    if (destination && !destination.getClientRects().length) {
-      // A shared single-chapter URL may hide the selected chapter.
-      const url = new URL(window.location.href);
-      if (item.chapterId === 'hero') url.searchParams.delete('focus');
-      else url.searchParams.set('focus', item.chapterId);
-      url.searchParams.delete('section');
-      url.hash = destination.id;
-      window.location.assign(url);
-      return;
-    }
     onNavigate(item.chapterId, item.target);
-    if (destination) {
-      destination.tabIndex = -1;
-      destination.focus({ preventScroll: true });
-    }
   }
 
   useEffect(() => {
