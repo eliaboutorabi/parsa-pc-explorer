@@ -782,7 +782,7 @@ export default function App() {
             </div>
 
             <div id="cover-bunny" ref={coverGame} hidden={!coverGameOpen}>
-              {coverGameOpen && <BunnyGame expanded />}
+              {coverGameOpen && <BunnyGame expanded activityId={null} />}
             </div>
 
             <HardwareActivity

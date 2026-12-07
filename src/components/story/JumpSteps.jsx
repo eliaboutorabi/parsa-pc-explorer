@@ -26,7 +26,7 @@ export default function JumpSteps() {
   const [active, setActive] = useState(0);
   const step = steps[active];
   return (
-    <div className="jump-steps">
+    <div className="jump-steps" id="jump-steps">
       <div className="jump-cards" role="group" aria-label="چهار مرحله‌ی یک پرش">
         {steps.map(({ title, part, photo, icon: Icon }, i) => (
           <article className="jump-card" data-current={i === active} key={photo}>

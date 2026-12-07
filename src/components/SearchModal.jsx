@@ -1,9 +1,13 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { ArrowLeft, BookOpen, Search, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Gamepad2, Search, X } from 'lucide-react';
 import { CHAPTERS, GLOSSARY_SEARCH_ITEMS } from '../data/courseMeta';
 import './bookSearch.css';
 
 const details = {
+  'g-input': 'jump-steps',
+  'g-processing': 'jump-steps',
+  'g-output': 'jump-steps',
+  'g-binary': 'binary-paint',
   'g-transistor': 'transistor-photos',
   'g-motherboard': 'activity-motherboard',
   'g-cpu': 'activity-cpu',
@@ -34,27 +38,50 @@ const glossary = GLOSSARY_SEARCH_ITEMS.map(item => ({
   terms: item.term + ' ' + item.keywords,
   description: item.summary,
 }));
+function indexItem(item) {
+  return {
+    ...item,
+    chapter: CHAPTERS.find(ch => ch.id === item.chapterId).partLabel,
+    name: normalize(item.title),
+    terms: normalize(item.terms),
+    description: normalize(item.description || ''),
+  };
+}
+
+function indexActivities() {
+  const nodes = document.querySelectorAll('.story-game[id], .bunny-game[id], .bunny-insert[id], .pw-lab[id], .pw-subsection > h3[id]');
+  return Array.from(nodes, node => {
+    const heading = node.matches('h3') ? node : node.querySelector('.bunny-launcher, h3, h4');
+    const chapter = node.closest('.pw-chapter');
+    if (!heading || !chapter) return null;
+    const game = !node.matches('h3');
+    return indexItem({
+      id: 'activity-' + node.id,
+      chapterId: chapter.id,
+      target: node.id,
+      title: heading.textContent.trim(),
+      game,
+      terms: game ? 'بازی آزمایش کارگاه' : '',
+      description: node.querySelector('.story-prompt, .bunny-intro p')?.textContent,
+    });
+  }).filter(Boolean);
+}
+
 const entries = [
   ...glossary,
   ...CHAPTERS.map(ch => ({
     id: ch.id, chapterId: ch.id, title: ch.navLabel,
     terms: ch.partLabel, description: '',
   })),
-].map(item => ({
-  ...item,
-  chapter: CHAPTERS.find(ch => ch.id === item.chapterId).partLabel,
-  name: normalize(item.title),
-  terms: normalize(item.terms),
-  description: normalize(item.description),
-}));
+].map(indexItem);
 const suggestions = ['g-transistor', 'part-1', 'g-cpu', 'g-internet']
   .map(id => entries.find(item => item.id === id));
 
-function matches(query) {
+function matches(query, activities) {
   const q = normalize(query);
   if (!q) return suggestions;
   const tokens = q.split(' ');
-  return entries.map(entry => {
+  return [...entries, ...activities].map(entry => {
     let score = 0;
     for (const token of tokens) {
       if (entry.name.includes(token)) score += 6;
@@ -71,14 +98,16 @@ export default function BookSearch({ onNavigate }) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
+  const [activities, setActivities] = useState([]);
   const container = useRef(null);
   const input = useRef(null);
   const trigger = useRef(null);
   const listId = useId();
-  const results = matches(query);
+  const results = matches(query, activities);
   const selected = results[index];
 
   function show() {
+    setActivities(indexActivities());
     setQuery('');
     setIndex(0);
     setOpen(true);
@@ -172,7 +201,7 @@ export default function BookSearch({ onNavigate }) {
             {results.map((item, i) => (
               <li key={item.id} id={listId + item.id} role="option" aria-selected={i === index}
                 onMouseDown={event => event.preventDefault()} onClick={() => choose(item)}>
-                <BookOpen size={15} aria-hidden="true" />
+                {item.game ? <Gamepad2 size={15} aria-hidden="true" /> : <BookOpen size={15} aria-hidden="true" />}
                 <span>{item.title}</span><small>{item.chapter}</small>
                 <ArrowLeft size={14} aria-hidden="true" />
               </li>

@@ -83,7 +83,7 @@ function status(run) {
   return 'خرگوش آماده است. برای اولین پرش «بپر» را بزن.';
 }
 
-function Game({ lesson }) {
+function Game({ lesson, activityId }) {
   const [run, setRun] = useState(() => newRun(lesson === 'score' ? 5 : 0));
   const [power, setPower] = useState(1);
   const [manual, setManual] = useState(
@@ -218,7 +218,7 @@ function Game({ lesson }) {
       : 'پا روی زمین است';
 
   return (
-    <section className="bunny-game" aria-label="بازی پرش خرگوش" onKeyDown={keys} ref={panel}>
+    <section id={activityId} className="bunny-game" aria-label="بازی پرش خرگوش" onKeyDown={keys} ref={panel}>
       <header className="bunny-heading">
         <span className="bunny-emblem" aria-hidden="true"><Rabbit size={23} /></span>
         <div className="bunny-intro">
@@ -365,12 +365,12 @@ function Game({ lesson }) {
   );
 }
 
-export default function BunnyGame({ lesson = 'trail', expanded = false }) {
+export default function BunnyGame({ lesson = 'trail', expanded = false, activityId = 'bunny-' + lesson }) {
   const [open, setOpen] = useState(expanded);
   const [started, setStarted] = useState(expanded);
-  if (expanded) return <Game lesson={lesson} />;
+  if (expanded) return <Game lesson={lesson} activityId={activityId} />;
   return (
-    <div className="bunny-insert">
+    <div id={activityId} className="bunny-insert">
       <button
         type="button"
         className="bunny-launcher"
