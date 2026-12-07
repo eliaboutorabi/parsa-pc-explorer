@@ -428,19 +428,27 @@ export default function App() {
     url.searchParams.delete('section');
     url.hash = targetId;
     const changeFocus = params.focus && params.focus !== id;
+    const closeWorkbench = playgroundOpen && window.matchMedia('(max-width: 1080px)').matches;
+    if (closeWorkbench) url.searchParams.delete('playground');
     if (changeFocus) {
       if (id === 'hero') url.searchParams.delete('focus');
       else url.searchParams.set('focus', id);
     }
     if (url.href !== window.location.href || window.history.state?.bookReturnTo) window.history.pushState(null, '', url);
-    // Reveal the next chapter before focusing a search result inside it.
-    if (changeFocus) flushSync(() => setParams(readParams()));
+    if (changeFocus || closeWorkbench || cheatSheetOpen) {
+      flushSync(() => {
+        if (changeFocus) setParams(readParams());
+        if (closeWorkbench) setPlaygroundOpen(false);
+        if (cheatSheetOpen) setCheatSheetOpen(false);
+        setReferencePart(null);
+      });
+    }
     if (window.innerWidth <= 1080) setSidebarOpen(false);
     setActiveSection(id);
     focusBookTarget(el);
     // Jump directly so chapters passed on the way aren't marked as visited.
     positionBelowHeader(el);
-  }, [params.focus]);
+  }, [params.focus, playgroundOpen, cheatSheetOpen]);
 
   useEffect(() => {
     if (!coverGameOpen) return;
