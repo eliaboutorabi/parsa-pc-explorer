@@ -41,10 +41,25 @@ const GATES = {
   NOT: {
     id: 'NOT',
     name: 'برعکس · NOT',
-    rule: 'هر چه به ورودی A بدهی، دقیقاً برعکسش را بیرون می‌دهد! (۰ ← ۱ و ۱ ← ۰)',
+    rule: 'اگر ورودی ۰ باشد، خروجی ۱ می‌شود. اگر ورودی ۱ باشد، خروجی ۰ می‌شود. دایرهٔ کوچک روی نوک مثلث، نشانهٔ برعکس شدن است.',
     fn: (a) => (a ? 0 : 1),
   },
 };
+
+function GateSymbol({ gate, x, y, width, height, on }) {
+  const outline = gate === 'AND' ? 'M3 4H57C81 4 97 18 97 38S81 72 57 72H3Z'
+    : gate === 'NOT' ? 'M3 4 79 38 3 72Z'
+    : 'M5 4Q36 38 5 72Q61 76 97 38Q62 0 5 4Z';
+  const chip = `pw-gate-chip ${on ? 'is-lit' : ''}`;
+  return (
+    <svg x={x} y={y} width={width} height={height} viewBox="0 0 100 76" preserveAspectRatio="none" aria-hidden="true">
+      {gate === 'XOR' && <path d="M0 4Q31 38 0 72" className={`logic-xor-arc ${on ? 'is-lit' : ''}`} />}
+      <path d={outline} className={chip} />
+      <text x={gate === 'NOT' ? 29 : 46} y="44" textAnchor="middle" className="pw-gate-label">{gate}</text>
+      {gate === 'NOT' && <circle cx="88" cy="38" r="8" className={chip} />}
+    </svg>
+  );
+}
 
 const fa = n => n.toLocaleString('fa');
 const CPU_PROGRAM = [
@@ -309,13 +324,13 @@ export default function LogicCpuLab({
             >
               {/* Wire A */}
               <path
-                d={gateId === 'NOT' ? 'M 10 75 L 135 75' : 'M 10 42 L 95 42 L 135 58'}
+                d={gateId === 'NOT' ? 'M 10 75 L 135 75' : 'M 10 42 L 95 42 L 150 58'}
                 className={`pw-wire ${inA ? 'is-live' : ''}`}
               />
               {/* Wire B */}
               {gateId !== 'NOT' && (
                 <path
-                  d="M 10 108 L 95 108 L 135 92"
+                  d="M 10 108 L 95 108 L 150 92"
                   className={`pw-wire ${inB ? 'is-live' : ''}`}
                 />
               )}
@@ -324,18 +339,7 @@ export default function LogicCpuLab({
                 d="M 225 75 L 340 75"
                 className={`pw-wire ${gateOut ? 'is-live-out' : ''}`}
               />
-              {/* Gate Chip */}
-              <rect
-                x="130"
-                y="36"
-                width="96"
-                height="78"
-                rx="14"
-                className={`pw-gate-chip ${gateOut ? 'is-lit' : ''}`}
-              />
-              <text x="178" y="81" textAnchor="middle" className="pw-gate-label">
-                {gateId}
-              </text>
+              <GateSymbol gate={gateId} x="130" y="36" width="97" height="78" on={gateOut} />
               {/* Output Lamp */}
               <circle
                 cx="336"
@@ -440,23 +444,21 @@ export default function LogicCpuLab({
 
             <svg viewBox="0 0 380 175" className="pw-circuit-svg" role="img" aria-label="مدار جمع‌کننده نیمه با XOR و AND">
               {/* Split A to XOR and AND */}
-              <path d="M 10 42 L 125 42" className={`pw-wire ${inA ? 'is-live' : ''}`} />
+              <path d="M 10 42 L 143 42" className={`pw-wire ${inA ? 'is-live' : ''}`} />
               <path d="M 65 42 L 65 118 L 125 118" className={`pw-wire ${inA ? 'is-live' : ''}`} />
               {/* Split B to XOR and AND */}
               <path d="M 10 138 L 125 138" className={`pw-wire ${inB ? 'is-live' : ''}`} />
-              <path d="M 88 138 L 88 64 L 125 64" className={`pw-wire ${inB ? 'is-live' : ''}`} />
+              <path d="M 88 138 V 124 M 88 112 V 64 H 143" className={`pw-wire ${inB ? 'is-live' : ''}`} />
 
-              {/* XOR Gate -> Sum (ones digit) */}
-              <rect x="125" y="26" width="84" height="52" rx="10" className={`pw-gate-chip ${sumBit ? 'is-lit' : ''}`} />
-              <text x="167" y="57" textAnchor="middle" className="pw-gate-label">XOR</text>
+              <circle cx="65" cy="42" r="4" className={`logic-junction ${inA ? 'is-live' : ''}`} />
+              <circle cx="88" cy="138" r="4" className={`logic-junction ${inB ? 'is-live' : ''}`} />
+              <GateSymbol gate="XOR" x="124" y="26" width="87" height="52" on={sumBit} />
               <path d="M 209 52 L 325 52" className={`pw-wire ${sumBit ? 'is-live-out' : ''}`} />
               <circle cx="342" cy="52" r="16" className={`pw-lamp ${sumBit ? 'is-lit' : ''}`} />
               <text x="342" y="57" textAnchor="middle" className="pw-lamp-text">{sumBit}</text>
               <text x="272" y="42" textAnchor="middle" className="pw-wire-caption">یکی‌ها</text>
 
-              {/* AND Gate -> Carry (twos digit) */}
-              <rect x="125" y="102" width="84" height="52" rx="10" className={`pw-gate-chip ${carryBit ? 'is-lit' : ''}`} />
-              <text x="167" y="133" textAnchor="middle" className="pw-gate-label">AND</text>
+              <GateSymbol gate="AND" x="123" y="102" width="88" height="52" on={carryBit} />
               <path d="M 209 128 L 325 128" className={`pw-wire ${carryBit ? 'is-live-out' : ''}`} />
               <circle cx="342" cy="128" r="16" className={`pw-lamp ${carryBit ? 'is-lit' : ''}`} />
               <text x="342" y="133" textAnchor="middle" className="pw-lamp-text">{carryBit}</text>

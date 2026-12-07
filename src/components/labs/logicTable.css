@@ -42,3 +42,8 @@
   .logic-checks { grid-template-columns: minmax(0, 1fr); }
   .logic-states th, .logic-states td { padding-inline: 4px; }
 }
+
+.logic-xor-arc { fill: none; stroke: var(--color-text-muted); stroke-width: 2.5; }
+.logic-xor-arc.is-lit { stroke: var(--color-primary); }
+.logic-junction { fill: var(--color-text-muted); }
+.logic-junction.is-live { fill: var(--color-brass); }
