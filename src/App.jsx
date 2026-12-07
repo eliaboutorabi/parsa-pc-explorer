@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import {
   Menu,
   X,
@@ -36,6 +36,8 @@ import { LampGame, BridgeGame, MessageGame, CoolingGame, BatteryCar } from './co
 import { LandingGame, MouseGame, EnvelopeGame, PainterGame, SoundDetective } from './components/story/DiscoveryGames';
 import JumpSteps from './components/story/JumpSteps';
 import BunnyGame from './components/bunny/BunnyGame';
+import { PartReference, partName } from './components/PartReference';
+import CenteredSelect from './components/CenteredSelect';
 import BookSearch from './components/SearchModal';
 import BinaryPixelStudio from './components/labs/BinaryPixelStudio';
 import LogicCpuLab from './components/labs/LogicCpuLab';
@@ -138,6 +140,10 @@ export default function App() {
   const [sidebarOpen, setSidebarOpen] = useState(true);
   const [playgroundOpen, setPlaygroundOpen] = useState(params.playground);
   const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
+  const panelRef = useRef(null);
+  const panelOpener = useRef(null);
+  const returnToReference = useRef(null);
+  const [referencePart, setReferencePart] = useState(null);
   const [coverGameOpen, setCoverGameOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
   const [scrollFraction, setScrollFraction] = useState(0);
@@ -313,13 +319,45 @@ export default function App() {
     }
   }, []);
 
-  const openPartInPlayground = (partId) => {
+  const selectedPgPart = PC_PARTS.find(part => part.id === pgPartId);
+  const selectModel = (partId) => {
     setPgPartId(partId);
     setPgViewMode('isolated');
     setPgSubExplode(false);
+    if (partId === 'case') setPgHideCase(false);
+  };
+
+  const openPartInPlayground = (partId, fromReference = false) => {
+    if (!fromReference) panelOpener.current = document.activeElement;
+    setReferencePart(fromReference ? partId : null);
+    selectModel(partId);
     setCheatSheetOpen(false);
     setPlaygroundOpen(true);
   };
+
+  const closePanel = useCallback(() => {
+    setCheatSheetOpen(false);
+    setPlaygroundOpen(false);
+    setReferencePart(null);
+    const opener = panelOpener.current || document.querySelector('.pw-header .is-playground');
+    opener?.focus({ preventScroll: true });
+  }, []);
+
+  useEffect(() => {
+    const panel = panelRef.current;
+    if (!panel) return;
+    const returnRow = returnToReference.current && document.getElementById('reference-' + returnToReference.current);
+    (returnRow || panel.querySelector('.pw-side-panel-hdr button'))?.focus({ preventScroll: !returnRow });
+    returnToReference.current = null;
+    const escape = event => {
+      if (event.key === 'Escape' && !event.defaultPrevented && event.target.tagName !== 'SELECT') {
+        event.preventDefault();
+        closePanel();
+      }
+    };
+    panel.addEventListener('keydown', escape);
+    return () => panel.removeEventListener('keydown', escape);
+  }, [playgroundOpen, cheatSheetOpen, closePanel]);
 
   const missionsCount = progress.missions.length;
 
@@ -384,8 +422,13 @@ export default function App() {
           <button
             type="button"
             className={`pw-hdr-btn is-playground ${playgroundOpen ? 'is-active' : ''}`}
-            onClick={() => {
-              setPlaygroundOpen((v) => !v);
+            aria-label="میز سه‌بعدی"
+            aria-expanded={playgroundOpen}
+            aria-controls={playgroundOpen ? 'part-workbench' : undefined}
+            onClick={event => {
+              panelOpener.current = event.currentTarget;
+              setReferencePart(null);
+              setPlaygroundOpen(v => !v);
               setCheatSheetOpen(false);
             }}
           >
@@ -396,8 +439,13 @@ export default function App() {
           <button
             type="button"
             className={`pw-hdr-btn is-cheatsheet ${cheatSheetOpen ? 'is-active' : ''}`}
-            onClick={() => {
-              setCheatSheetOpen((v) => !v);
+            aria-label="شناسنامهٔ قطعه‌ها"
+            aria-expanded={cheatSheetOpen}
+            aria-controls={cheatSheetOpen ? 'part-reference' : undefined}
+            onClick={event => {
+              panelOpener.current = event.currentTarget;
+              setReferencePart(null);
+              setCheatSheetOpen(v => !v);
               setPlaygroundOpen(false);
             }}
           >
@@ -473,7 +521,7 @@ export default function App() {
           {sidebarOpen && (
             <div className="pw-sidebar-parts">
               <div className="pw-sidebar-parts-hdr">
-                پرشِ سریع به هر قطعه در میزِ سه‌بعدی
+                قطعه‌ها روی میز سه‌بعدی
               </div>
               <div className="pw-sidebar-parts-grid">
                 {PC_PARTS.map((p) => (
@@ -481,13 +529,14 @@ export default function App() {
                     key={p.id}
                     type="button"
                     className="pw-part-mini-pill"
+                    aria-pressed={playgroundOpen && pgViewMode === 'isolated' && pgPartId === p.id}
                     onClick={() => openPartInPlayground(p.id)}
                   >
                     <span
                       className="pw-part-dot"
                       style={{ backgroundColor: p.tone }}
                     />
-                    <span>{p.shortName}</span>
+                    <span>{partName(p.id)}</span>
                   </button>
                 ))}
               </div>
@@ -498,16 +547,16 @@ export default function App() {
 
       {/* ── Slide-Out Free 3D Hardware Playground Drawer ──────────────────── */}
       {playgroundOpen && (
-        <aside className="pw-side-panel" aria-label="میز سه‌بعدی آزاد">
+        <aside id="part-workbench" className="pw-side-panel" ref={panelRef} aria-label="میز سه‌بعدی آزاد">
           <div className="pw-side-panel-hdr">
             <div>
-              <strong>میزِ سه‌بعدیِ آزاد — ۴۶۸ قطعه</strong>
-              <span>بچرخان، منفجر کن یا هر قطعه را تک‌تک باز کن</span>
+              <strong>{pgViewMode === 'isolated' && selectedPgPart ? partName(pgPartId) : 'میز سه‌بعدی قطعه‌ها'}</strong>
+              <span>برای چرخاندن مدل، روی آن بکش.</span>
             </div>
             <button
               type="button"
               className="pw-icon-btn"
-              onClick={() => setPlaygroundOpen(false)}
+              onClick={closePanel}
               aria-label="بستن میز سه‌بعدی"
             >
               <X size={17} />
@@ -584,25 +633,28 @@ export default function App() {
               </label>
             )}
 
-            <div className="pw-pg-part-strip">
-              {PC_PARTS.map((p) => (
-                <button
-                  key={p.id}
-                  type="button"
-                  className={`pw-pill-btn ${
-                    pgViewMode === 'isolated' && pgPartId === p.id
-                      ? 'is-active'
-                      : ''
-                  }`}
-                  onClick={() => {
-                    setPgPartId(p.id);
-                    setPgViewMode('isolated');
-                  }}
-                >
-                  {p.shortName}
-                </button>
-              ))}
-            </div>
+            <label className="part-picker">
+              <span>قطعه‌ی روی میز</span>
+              <CenteredSelect value={pgViewMode === 'isolated' ? pgPartId || '' : ''}
+                onChange={event => selectModel(event.target.value)}>
+                <option value="" disabled>یک قطعه انتخاب کن</option>
+                {PC_PARTS.map(part => <option key={part.id} value={part.id}>{partName(part.id)}</option>)}
+              </CenteredSelect>
+            </label>
+            {pgViewMode === 'isolated' && selectedPgPart && (
+              <details className="part-specs" key={selectedPgPart.id}>
+                <summary>مدل و کار این قطعه</summary>
+                <bdi dir="ltr">{selectedPgPart.modelName}</bdi>
+                <p>{selectedPgPart.whatItDoes}</p>
+              </details>
+            )}
+            {referencePart && (
+              <button type="button" className="part-reference-back" onClick={() => {
+                returnToReference.current = referencePart;
+                setPlaygroundOpen(false);
+                setCheatSheetOpen(true);
+              }}><BookOpen size={14} aria-hidden="true" /> بازگشت به شناسنامهٔ قطعه‌ها</button>
+            )}
           </div>
 
           <div className="pw-side-panel-stage">
@@ -612,8 +664,8 @@ export default function App() {
                 setPgPartId(id);
                 setPgViewMode('isolated');
               }}
-              exploded={pgExplode > 0.85}
-              explodeAmount={pgExplode}
+              exploded={pgViewMode === 'assembled' && pgExplode > 0.85}
+              explodeAmount={pgViewMode === 'assembled' ? pgExplode : 0}
               subExplode={pgSubExplode}
               hideCaseShell={pgHideCase}
               socketOpen={pgSocketOpen}
@@ -627,46 +679,8 @@ export default function App() {
 
       {/* ── Slide-Out Hardware Cheat Sheet Drawer ─────────────────────────── */}
       {cheatSheetOpen && (
-        <aside className="pw-cheatsheet-panel" aria-label="شناسنامه ۱۰ قطعه">
-          <div className="pw-side-panel-hdr">
-            <div>
-              <strong>شناسنامهٔ سریعِ ۱۰ قطعهٔ کامپیوترِ پارسا</strong>
-              <span>روی هر قطعه کلیک کن تا در میزِ سه‌بعدی باز شود</span>
-            </div>
-            <button
-              type="button"
-              className="pw-icon-btn"
-              onClick={() => setCheatSheetOpen(false)}
-              aria-label="بستن شناسنامه"
-            >
-              <X size={17} />
-            </button>
-          </div>
-          <div className="pw-cheatsheet-list">
-            {PC_PARTS.map((part) => (
-              <button
-                key={part.id}
-                type="button"
-                className="pw-cheatsheet-card"
-                onClick={() => openPartInPlayground(part.id)}
-              >
-                <div className="pw-cs-top">
-                  <span
-                    className="pw-cs-badge"
-                    style={{ backgroundColor: part.tone }}
-                  >
-                    {part.shortName}
-                  </span>
-                  <strong>{part.kidTitle}</strong>
-                </div>
-                <div className="pw-cs-model" dir="ltr">
-                  {part.modelName}
-                </div>
-                <p>{part.whatItDoes}</p>
-              </button>
-            ))}
-          </div>
-        </aside>
+        <PartReference panelRef={panelRef} onClose={closePanel}
+          onSelect={partId => openPartInPlayground(partId, true)} />
       )}
 
       {/* ── Main Scrollable Interactive Book (<main>) ─────────────────────── */}
