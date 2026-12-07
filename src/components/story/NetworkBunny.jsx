@@ -1,9 +1,20 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Laptop, Pause, Play, RotateCcw, Router, Smartphone, StepForward } from 'lucide-react';
+import { ArrowLeft, Globe, Laptop, Pause, Play, RotateCcw, Router, Smartphone, StepForward } from 'lucide-react';
 import Meadow from '../bunny/Meadow';
-import { HOP_FRAMES, TRAIL, jump, newRun, tick } from '../bunny/trail';
+import { HOP_FRAMES, jump, newRun, position, tick } from '../bunny/trail';
 import { fa, StoryGame } from './StoryGame';
 import './networkBunny.css';
+
+const parsa = { Icon: Laptop, name: 'رایانه‌ی پارسا', at: 0 };
+const homeRouter = { Icon: Router, name: 'روتر خانه‌ی پارسا', at: 3 };
+const friend = { Icon: Smartphone, name: 'گوشی دوستش' };
+const paths = {
+  home: [parsa, homeRouter, { ...friend, at: 5 }],
+  away: [parsa, homeRouter, { Icon: Globe, name: 'شبکه‌های اینترنت', at: 7 },
+    { Icon: Router, name: 'روتر خانه‌ی دوست', at: 11 }, { ...friend, at: 13 }],
+};
+const queueWait = 10;
+const arrivalAt = (station, queued) => station.at + (queued && station.at > homeRouter.at ? queueWait : 0);
 
 function jumpFrames(start, power) {
   const frames = [jump(start, power)];
@@ -12,16 +23,18 @@ function jumpFrames(start, power) {
 }
 
 const initial = () => ({
-  frames: [newRun()], time: 0, delay: 0,
+  frames: [newRun()], time: 0, delay: 0, path: 'home', queued: false,
   paused: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
 });
 
 function Screen({ label, Icon, run }) {
+  const pos = position(run);
   return (
     <figure className="network-bunny-screen">
       <figcaption><Icon size={17} aria-hidden="true"/>{label}</figcaption>
       <Meadow run={run} />
-      <small>{run.phase === 'air' ? 'در هوا' : run.phase === 'home' ? 'رسید به خانه' : 'روی زمین'} · جای خرگوش {fa(run.stop)} از {fa(TRAIL.length)}</small>
+      <small><span>{run.phase === 'home' ? 'رسید به کلبه' : pos.y ? 'در هوا' : 'روی زمین'}</span>
+        <span>جلو {fa(Math.round(pos.x))} · بالا {fa(pos.y)} پیکسل</span></small>
     </figure>
   );
 }
@@ -63,50 +76,74 @@ export default function NetworkBunny() {
     };
   }, [active, finish, game.paused]);
 
-  function sendJump(power) {
-    if (active || done) return;
+  const stops = paths[game.path];
+  function choosePath(path) {
+    if (active || path === game.path) return;
+    // Both screens keep their landing place. The next message uses the chosen route.
+    setGame(s => ({ ...s, path, frames: [source], time: 0, delay: 0 }));
+  }
+  function sendJump(power, start = source) {
+    if (active || start.phase === 'home') return;
     setGame({
-      before: source,
-      frames: jumpFrames(source, power),
+      before: start, power, path: game.path, queued: busyRouter,
+      frames: jumpFrames(start, power),
       time: 1,
-      delay: busyRouter ? 15 : 5,
+      delay: arrivalAt(stops.at(-1), busyRouter),
       paused: game.paused,
     });
   }
 
-  const atRouter = game.time >= 3 && game.time < game.delay - 2;
-  let news = 'هر دو خرگوش آماده‌اند. بلندی پرش را انتخاب کن.';
-  if (last && !active) news = done ? 'هر دو به خانه رسیدند! یک بار دیگر با مسیر شلوغ یا خلوت بازی کن.' : 'حالا هر دو خرگوش در یک جا هستند. یک پرش دیگر بفرست.';
-  else if (active && game.time < 3) news = 'خرگوش پارسا پرید. پیامِ پرش با وای‌فای به طرف روتر می‌رود.';
-  else if (active && atRouter) news = 'پیام به روتر رسیده و پشت پیام‌های دیگر منتظر است. به خرگوش دوستت نگاه کن.';
-  else if (active && game.time < game.delay) news = 'روتر پیام را برای دوست پارسا فرستاد. خرگوش او هنوز روی زمین است.';
-  else if (active) news = 'پیام رسید. دستگاهِ دوست پارسا همان پرش را کمی دیرتر نشان می‌دهد.';
+  const station = last ? stops.findLastIndex(stop => game.time >= arrivalAt(stop, game.queued)) : -1;
+  let news = 'دوست پارسا کجاست؟ مسیر را انتخاب کن و یک پرش بفرست.';
+  if (!last && done) news = 'هر دو خرگوش کنار کلبه‌اند. برای مقایسهٔ دو راه «همان پرش دوباره» را بزن.';
+  else if (last && !active) news = done ? 'هر دو خرگوش به کلبه رسیدند! می‌توانی همین پرش را از راه دیگری بفرستی.' : 'هر دو خرگوش دوباره در یک جایند. برای مقایسه، مسیر را عوض کن و «همان پرش دوباره» را بزن.';
+  else if (active && station === 0) news = 'رایانه‌ی پارسا فرمان پرش را با وای‌فای به روتر خانه می‌فرستد. کدام خرگوش زودتر پرید؟';
+  else if (active && station === 1 && game.queued && game.time < homeRouter.at + queueWait) news = 'خبر پرش در روتر پارسا پشت پیام‌های دیگر منتظر است. خرگوشِ دوستش هنوز روی زمین است.';
+  else if (active && station === stops.length - 1) news = 'خبر پرش به گوشی رسید. گوشی همان پرش را از همین‌جا شروع می‌کند.';
+  else if (active && game.path === 'home') news = 'روتر با وای‌فایِ همین خانه خبر را به گوشی می‌فرستد. پیام از خانه بیرون نمی‌رود.';
+  else if (active && station === 1) news = 'دوستش در شهر دیگری است. روتر پارسا خبرِ پرش را به شبکه‌های اینترنت می‌فرستد.';
+  else if (active && station === 2) news = 'دستگاه‌های بین راه خبر را دست‌به‌دست می‌کنند تا به روتر خانه‌ی دوستش برسد.';
+  else if (active) news = 'خبر به روتر خانه‌ی دوست رسید. حالا با وای‌فایِ آن خانه به گوشی می‌رود.';
 
-  const station = !active ? -1 : game.time < 3 ? 0 : game.time < game.delay ? 1 : 2;
   return (
     <StoryGame name="network-bunny" title="یک پرش روی دو صفحه"
-      prompt="پارسا و دوستش روی یک وای‌فای بازی می‌کنند. یک پرش بفرست و ببین اول کدام خرگوش می‌پرد. اینجا سفر پیام را آهسته می‌بینی.">
+      searchAliases="بازی دونفره|بازی دو نفره|تاخیر شبکه|تأخیر شبکه|بازی خرگوش در شبکه|network latency|multiplayer"
+      prompt="اول وقتی دوستش مهمان پارساست یک پرش بفرست. بعد دوستش را به خانه‌ی خودش ببر و همان پرش را تکرار کن. خبرِ پرش در کدام راه دیرتر می‌رسد؟">
+      <fieldset className="network-bunny-destination" disabled={active}>
+        <legend>دوست پارسا کجاست؟</legend>
+        {[['home', 'مهمانِ پارسا'], ['away', 'در شهر دیگر']].map(([id, label]) => <label key={id}>
+          <input type="radio" name="network-bunny-destination" value={id} checked={game.path === id} onChange={() => choosePath(id)} />{label}
+        </label>)}
+      </fieldset>
       <div className="network-bunny-screens" ref={screens}>
         <Screen label="رایانه‌ی پارسا" Icon={Laptop} run={source} />
         <Screen label="گوشی دوستش" Icon={Smartphone} run={destination} />
       </div>
-      <div className="network-bunny-route" aria-label="مسیر پیام">
-        <span data-current={station === 0}><Laptop size={16} aria-hidden="true"/>پارسا</span>
-        <ArrowLeft size={15} aria-hidden="true"/><span data-current={station === 1}><Router size={16} aria-hidden="true"/>روتر</span>
-        <ArrowLeft size={15} aria-hidden="true"/><span data-current={station === 2}><Smartphone size={16} aria-hidden="true"/>دوستش</span>
+      <div className="network-bunny-route-heading">
+        <h5>راهِ خبر پرش</h5>
+        <span>{last ? (game.time < game.delay ? `گام ${fa(game.time)} · پیام در راه است` : `پیام در گام ${fa(game.delay)} رسید`) : 'آماده‌ی فرستادن'}</span>
       </div>
+      <ol className="network-bunny-route" aria-label="ایستگاه‌های پیامِ پرش" style={{ '--stops': stops.length }}>
+        {stops.map(({ Icon, name }, i) => <li key={name} data-current={station === i}>
+          <Icon size={19} aria-hidden="true" /><span>{name}</span>
+          {i < stops.length - 1 && <ArrowLeft className="network-bunny-arrow" size={14} aria-hidden="true" />}
+        </li>)}
+      </ol>
       <div className="network-bunny-actions">
-        <button type="button" className="network-bunny-jump" aria-disabled={active || done} onClick={() => sendJump(1)}>پرش معمولی</button>
-        <button type="button" className="network-bunny-jump" aria-disabled={active || done} onClick={() => sendJump(2)}>پرش بلند</button>
+        <button type="button" className="network-bunny-jump" tabIndex={active || done ? -1 : undefined} aria-disabled={active || done} onClick={() => sendJump(1)}>پرش معمولی</button>
+        <button type="button" className="network-bunny-jump" tabIndex={active || done ? -1 : undefined} aria-disabled={active || done} onClick={() => sendJump(2)}>پرش بلند</button>
         <label><input type="checkbox" checked={busyRouter} onChange={e => setBusyRouter(e.target.checked)}/>روتر در پرش بعد شلوغ باشد</label>
       </div>
       <div className="network-bunny-playback">
-        <button type="button" aria-disabled={!active} onClick={() => active && setGame(s => ({ ...s, paused: !s.paused }))}>
+        <button type="button" aria-disabled={!active} tabIndex={active ? undefined : -1} onClick={() => active && setGame(s => ({ ...s, paused: !s.paused }))}>
           {game.paused || !active ? <Play size={14} aria-hidden="true"/> : <Pause size={14} aria-hidden="true"/>}{game.paused || !active ? 'ادامه' : 'مکث'}</button>
-        <button type="button" aria-disabled={!active} onClick={() => active && setGame(s => ({ ...s, paused: true, time: Math.min(s.time + 1, finish) }))}><StepForward size={15} aria-hidden="true"/>یک گام</button>
-        <button type="button" onClick={() => setGame({ ...initial(), paused: game.paused })}><RotateCcw size={14} aria-hidden="true"/>از اول</button>
+        <button type="button" aria-disabled={!active} tabIndex={active ? undefined : -1} onClick={() => active && setGame(s => ({ ...s, paused: true, time: Math.min(s.time + 1, finish) }))}><StepForward size={15} aria-hidden="true"/>یک گام</button>
+        {game.before && <button type="button" aria-disabled={active} tabIndex={active ? -1 : undefined} onClick={() => sendJump(game.power, game.before)}>
+          <RotateCcw size={14} aria-hidden="true"/>همان پرش دوباره</button>}
+        <button type="button" onClick={() => setGame({ ...initial(), path: game.path, paused: game.paused })}><RotateCcw size={14} aria-hidden="true"/>از اول</button>
       </div>
-      <output>{news}</output>
+      <output aria-live={game.paused || !active ? 'polite' : 'off'}>{news}</output>
+      <p className="network-bunny-clock-note">هر گام، یک قدم از زمانِ این بازی است. زمانِ واقعیِ رسیدن پیام به فاصله و شلوغی راه هم بستگی دارد.</p>
     </StoryGame>
   );
 }
