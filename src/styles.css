@@ -190,9 +190,15 @@ dialog {
 
 .tv-bg-pixels {
   position: fixed;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  top: 0;
+  left: 0;
+  image-rendering: pixelated;
+  /* Leave two transparent CSS pixels between neighboring 11px squares. */
+  mask-image: linear-gradient(to right, #000 11px, transparent 11px),
+    linear-gradient(to bottom, #000 11px, transparent 11px);
+  mask-size: 13px 13px;
+  mask-position: left top;
+  mask-composite: intersect;
   pointer-events: none;
   z-index: 0;
 }
