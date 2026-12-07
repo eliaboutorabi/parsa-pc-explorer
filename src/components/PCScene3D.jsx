@@ -436,6 +436,7 @@ function ensureGroupOutline(grp, hexColor) {
     if (
       child.isMesh &&
       child.geometry &&
+      !child.material?.userData?.preserveFanFinish &&
       child.name !== '__outline_helper__'
     ) {
       const edgesGeo = new THREE.EdgesGeometry(child.geometry, 26);
@@ -586,6 +587,8 @@ function PCModel({
               baseDepthWrite:
                 c.depthWrite !== undefined ? Boolean(c.depthWrite) : true,
               isFRGB,
+              preserveFanFinish: isFRGB || c.name.startsWith('Mat_Fan_Hub_') ||
+                ((partId === 'cpu_cooler' || partId === 'case_fans') && c.name === 'Mat_Case_ABS_Plastic_Black'),
             };
             if (isFRGB) {
               frgbMats.push({
@@ -869,7 +872,7 @@ function PCModel({
         });
         const mats = grp.userData.groupMaterials || [];
         mats.forEach((mat) => {
-          if (!mat.userData.isFRGB && mat.emissive) {
+          if (!mat.userData.preserveFanFinish && mat.emissive) {
             mat.emissive.set(partMeta?.tone || '#fbbf24');
             mat.emissiveIntensity = 0.22 + 0.18 * pulse;
           }
@@ -884,7 +887,7 @@ function PCModel({
         if (grp.userData.wasGlowing) {
           const mats = grp.userData.groupMaterials || [];
           mats.forEach((mat) => {
-            if (!mat.userData.isFRGB && mat.emissive) {
+            if (!mat.userData.preserveFanFinish && mat.emissive) {
               mat.emissive.setRGB(0, 0, 0);
               mat.emissiveIntensity = 0;
             }

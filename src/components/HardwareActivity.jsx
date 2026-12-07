@@ -9,6 +9,7 @@ import {
   Cpu,
   Cable,
   Sparkles,
+  Fan,
   Microscope,
   LayoutGrid,
   X,
@@ -18,6 +19,8 @@ import PartPhotos from './PartPhotos';
 import { partName } from './PartReference';
 import PCScene3D from './LazyPCScene';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
+
+const defaultFanMotion = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /**
  * Refined, museum-grade inline 3D Hardware Inspection Stage.
@@ -66,7 +69,7 @@ export default function HardwareActivity({
   const [doorOpen, setDoorOpen] = useState(initialDoorOpen);
   const [socketOpen, setSocketOpen] = useState(initialSocketOpen);
   const [cablesUnplugged, setCablesUnplugged] = useState(initialCablesUnplugged);
-  const [fansSpinning] = useState(true);
+  const [fansSpinning, setFansSpinning] = useState(defaultFanMotion);
   const [fanSpeedMultiplier] = useState(1.2);
   const [rgbEnabled, setRgbEnabled] = useState(true);
   const [resetView, setResetView] = useState(0);
@@ -102,6 +105,7 @@ export default function HardwareActivity({
     ? SUBPART_DETAILS[selectedSubpartId]
     : null;
 
+  const inspectingFan = selectedPartId === 'cpu_cooler' || selectedPartId === 'case_fans';
   const inspectingPart = partsTable && viewMode !== 'grid' && currentPart;
 
   const handleReset = () => {
@@ -117,6 +121,7 @@ export default function HardwareActivity({
     setSocketOpen(initialSocketOpen);
     setCablesUnplugged(initialCablesUnplugged);
     setRgbEnabled(true);
+    setFansSpinning(defaultFanMotion());
     setActiveViewIdx(0);
     setCustomCamera(initialCamera);
   };
@@ -207,6 +212,19 @@ export default function HardwareActivity({
 
   const spreadPercent = Math.round(explodeAmount * 100).toLocaleString('fa-IR') + '٪';
   const cleanSubLabel = subExplodeLabel.replace(/^[^\u0600-\u06FFa-zA-Z0-9]+/, '').trim();
+
+  const lightButton = (
+    <button
+      type="button"
+      className={`pw-pill-btn ${rgbEnabled ? 'is-active' : ''}`}
+      aria-label="چراغ فن"
+      aria-pressed={rgbEnabled}
+      onClick={() => setRgbEnabled(on => !on)}
+    >
+      <Sparkles size={14} aria-hidden="true" />
+      <span>{rgbEnabled ? 'چراغ فن روشن' : 'چراغ فن خاموش'}</span>
+    </button>
+  );
 
   return (
     <div
@@ -325,14 +343,22 @@ export default function HardwareActivity({
                   <Cable size={13} aria-hidden="true" />
                   <span>{cablesUnplugged ? 'وصل کردنِ کابل‌ها' : 'جدا کردنِ سوکت‌ها'}</span>
                 </button>
+                {lightButton}
+              </div>
+            )}
+
+            {inspectingFan && !showCaseControls && (
+              <div className="pw-pill-row" role="group" aria-label="کنترل فن">
+                {lightButton}
                 <button
                   type="button"
-                  className={`pw-pill-btn ${rgbEnabled ? 'is-active' : ''}`}
-                  aria-pressed={rgbEnabled}
-                  onClick={() => setRgbEnabled((v) => !v)}
+                  className={`pw-pill-btn ${fansSpinning ? 'is-active' : ''}`}
+                  aria-label="چرخش فن"
+                  aria-pressed={fansSpinning}
+                  onClick={() => setFansSpinning(turning => !turning)}
                 >
-                  <Sparkles size={13} aria-hidden="true" />
-                  <span>{rgbEnabled ? 'نورِ فن‌ها: روشن' : 'نورِ فن‌ها: خاموش'}</span>
+                  <Fan size={14} aria-hidden="true" />
+                  <span>{fansSpinning ? 'فن می‌چرخد' : 'فن ایستاده'}</span>
                 </button>
               </div>
             )}
