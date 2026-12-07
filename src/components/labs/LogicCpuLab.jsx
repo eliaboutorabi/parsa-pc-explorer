@@ -143,6 +143,7 @@ export default function LogicCpuLab({
   const autoRun = clock.running;
   const finished = clock.tick === LAST_TICK;
   const rate = PLAY_RATES[rateIndex];
+  const rateLabel = rate < 1 ? 'هر ۲ ثانیه یک قدم' : fa(rate) + ' قدم در ثانیه';
 
   const gate = GATES[gateId];
   const gateOut = gate.fn(inA, inB);
@@ -480,20 +481,23 @@ export default function LogicCpuLab({
       {mode === 'cpu' && (
         <div className="pw-lab-body" role="tabpanel" id={groupId + '-cpu-panel'} aria-labelledby={groupId + '-cpu-tab'} ref={cpuPanel}>
           <div className="pw-cpu-controls">
-            <button type="button" className="pw-primary-btn" onClick={stepCpu} disabled={finished}>
+            <button type="button" className="pw-primary-btn" onClick={finished ? undefined : stepCpu}
+              aria-disabled={finished} tabIndex={finished ? -1 : undefined}>
               <ChevronLeft size={15} aria-hidden="true" />
               <span>قدم بعدی</span>
             </button>
-            <button type="button" className="pw-pill-btn cpu-back" disabled={clock.tick === 0}
-              onClick={() => setClock(current => ({ tick: Math.max(0, current.tick - 1), running: false }))}>
+            <button type="button" className="pw-pill-btn cpu-back" aria-disabled={clock.tick === 0}
+              tabIndex={clock.tick === 0 ? -1 : undefined}
+              onClick={clock.tick === 0 ? undefined : () => setClock(current => ({ tick: Math.max(0, current.tick - 1), running: false }))}>
               <ChevronRight size={15} aria-hidden="true" />قدم قبل
             </button>
             <button
               type="button"
               className={`pw-pill-btn cpu-autoplay ${autoRun ? 'is-active' : ''}`}
-              disabled={finished}
+              aria-disabled={finished}
+              tabIndex={finished ? -1 : undefined}
               aria-pressed={autoRun}
-              onClick={() => setClock(current => ({ ...current, running: !current.running }))}
+              onClick={finished ? undefined : () => setClock(current => ({ ...current, running: !current.running }))}
             >
               {autoRun ? <Pause size={14} /> : <Play size={14} />}
               <span>{autoRun ? 'مکث' : 'اجرای خودکار'}</span>
@@ -512,10 +516,11 @@ export default function LogicCpuLab({
                 step="1"
                 value={rateIndex}
                 aria-label="سرعت نمایش قدم‌ها"
+                aria-valuetext={rateLabel}
                 onChange={(e) => setRateIndex(Number(e.target.value))}
                 className="pw-range"
               />
-              <strong className="pw-tabular">{rate < 1 ? 'هر ۲ ثانیه یک قدم' : fa(rate) + ' قدم در ثانیه'}</strong>
+              <strong className="pw-tabular">{rateLabel}</strong>
             </label>
           </div>
 

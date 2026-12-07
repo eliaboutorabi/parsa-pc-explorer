@@ -1,4 +1,5 @@
 .logic-lab .pw-cpu-controls { gap: 7px 9px; }
+.logic-lab .pw-cpu-controls button[aria-disabled='true'] { opacity: .48; cursor: default; }
 .logic-lab .pw-cpu-controls .pw-slider-inline { margin-inline-start: auto; }
 .logic-lab .pw-cpu-controls .pw-slider-inline strong { min-width: 8em; }
 .cpu-step-record {
