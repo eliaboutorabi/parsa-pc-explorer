@@ -64,7 +64,7 @@ export function CoolingGame() {
         })}
       </div>
 
-      <div className="towel-controls">
+      <div className="cooling-round-controls">
         <button type="button" aria-disabled={round === 6} onClick={() => setRound(value => Math.min(6, value + 1))}>
           <Wind size={17} aria-hidden="true" /> یک نوبت باد
         </button>

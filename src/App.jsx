@@ -45,6 +45,7 @@ import NetworkBunny from './components/story/NetworkBunny';
 import SoundPostcard from './components/story/SoundPostcard';
 import PixelHeart from './components/story/PixelHeart';
 import { LampGame, BridgeGame, CoolingGame, BatteryCar } from './components/story/WorkshopGames';
+import FinCoolingGame from './components/story/FinCoolingGame';
 import { MessageGame, MotherboardRoles } from './components/story/MotherboardMessages';
 import { MouseGame, EnvelopeGame, PainterGame, SoundDetective } from './components/story/DiscoveryGames';
 import JumpSteps from './components/story/JumpSteps';
@@ -1185,6 +1186,7 @@ export default function App() {
             </ChapterOpening>
             <p>فن هوا را از میان پره‌های نازک فلزی می‌گذراند. چرا این همه پره؟ به یک حوله‌ی خیس فکر کن. وقتی آن را باز می‌کنی، هوا به جای بیشتری از پارچه می‌رسد. هر پره دو روی فلزی دارد. هوا از کنار این سطح‌ها می‌گذرد و از فلز گرما می‌گیرد. با دو حوله امتحان کن.</p>
             <CoolingGame />
+            <FinCoolingGame />
 
             <div className="pw-subsection cooler-photo-study">
               <h3>گرما چطور از پردازنده به هوا می‌رسد؟</h3>
