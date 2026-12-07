@@ -15,7 +15,7 @@ import ViewerLoading from './ViewerLoading';
 import { partName } from './PartReference';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
-const MODEL_FILE = './parsa_gaming_pc.glb?v=10';
+const MODEL_FILE = './parsa_gaming_pc.glb?v=11';
 const LIGHTING_FILE = './environments/potsdamer-platz.hdr';
 
 export function clearFailedAsset(error) {
@@ -174,7 +174,8 @@ function getSubNodeExplodeOffset(name) {
   if (name === 'GPU_Windforce_Hawk_Fan_Right') return [0.02, -0.145, 0.015];
 
   // 8. Exascend 256GB SATA SSD & mounting screws
-  if (name === 'SSD_Side_Mounting_Screws_4x') return [0.055, 0, 0.055];
+  if (name.startsWith('SSD_Side_Mounting_Screw_Left_')) return [-0.029, 0, 0];
+  if (name.startsWith('SSD_Side_Mounting_Screw_Right_')) return [0.029, 0, 0];
 
   // 9. ASRock PRO-850B 850W PSU true top-to-bottom internal assembly:
   //    Top:    Steel enclosure and its perforated fan intake
@@ -871,6 +872,10 @@ function PCModel({
       obj.position.x = THREE.MathUtils.lerp(obj.position.x, tx, step);
       obj.position.y = THREE.MathUtils.lerp(obj.position.y, ty, step);
       obj.position.z = THREE.MathUtils.lerp(obj.position.z, tz, step);
+      if (obj.name.startsWith('SSD_Side_Mounting_Screw_')) {
+        const outwardTurns = THREE.MathUtils.clamp((obj.position.x - rest.x) / 0.012, -1, 1);
+        obj.rotation.x = obj.userData.subRestRot.x + outwardTurns * 2 * Math.PI;
+      }
     });
 
     // 5. Position, rotate, scale, fade, and outline the 10 top-level groups
