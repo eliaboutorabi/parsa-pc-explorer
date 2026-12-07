@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './learningLabs.css';
 import {
   GitFork,
@@ -39,12 +39,46 @@ const GATES = {
   },
 };
 
+const fa = n => n.toLocaleString('fa');
 const CPU_PROGRAM = [
-  { addr: '00', op: 'LOAD 5', desc: 'پنج ستاره داری. عدد ۵ را در خانه‌ی امتیاز بگذار.' },
-  { addr: '01', op: 'ADD 4', desc: 'چهار ستاره گرفتی. به امتیازت ۴ تا اضافه کن.' },
-  { addr: '02', op: 'MUL 2', desc: 'جایزه گرفتی! امتیازت را دو برابر کن.' },
-  { addr: '03', op: 'SHOW', desc: 'امتیاز آخر را روی نمایشگر نشان بده.' },
+  { op: 'LOAD', operand: 5, meaning: 'با پنج ستاره شروع کن.' },
+  { op: 'ADD', operand: 4, meaning: 'چهار ستاره به امتیاز اضافه کن.' },
+  { op: 'MUL', operand: 2, meaning: 'امتیاز را دو برابر کن.' },
+  { op: 'SHOW', meaning: 'امتیاز را روی نمایشگر نشان بده.' },
 ];
+
+function command(instruction) {
+  return [instruction.op, instruction.operand].filter(value => value !== undefined).join(' ');
+}
+
+// Each snapshot shows the instruction and values after one completed action.
+const CPU_FRAMES = [{ pc: null, phase: null, score: 0, output: null,
+  message: 'دستورها در حافظه آماده‌اند. «قدم بعدی» را بزن تا اولین دستور وارد پردازنده شود.' }];
+for (const [pc, instruction] of CPU_PROGRAM.entries()) {
+  const previous = CPU_FRAMES[CPU_FRAMES.length - 1];
+  const loaded = { pc, score: previous.score, output: previous.output };
+  CPU_FRAMES.push({ ...loaded, phase: 0, message: `دستور ردیف ${fa(pc + 1)} از حافظه به پردازنده رسید. امتیاز هنوز ${fa(loaded.score)} است.` });
+  CPU_FRAMES.push({ ...loaded, phase: 1, message: 'پردازنده فهمید باید چه کند. «' + instruction.meaning + '»' });
+  let score = loaded.score, output = loaded.output;
+  let message;
+  if (instruction.op === 'LOAD') {
+    score = instruction.operand;
+    message = `پردازنده ${fa(score)} را در خانه‌ی امتیاز گذاشت.`;
+  } else if (instruction.op === 'ADD') {
+    score += instruction.operand;
+    message = `به ${fa(loaded.score)} ستاره، ${fa(instruction.operand)} تا اضافه شد. حالا ${fa(score)} ستاره داری.`;
+  } else if (instruction.op === 'MUL') {
+    score *= instruction.operand;
+    message = `امتیاز ${fa(loaded.score)}، ${fa(instruction.operand)} برابر شد. عدد ${fa(score)} در خانه‌ی امتیاز است.`;
+  } else {
+    output = score;
+    message = `تمام شد! پردازنده امتیاز ${fa(score)} را برای نمایش فرستاد.`;
+  }
+  CPU_FRAMES.push({ pc, phase: 2, score, output, message });
+}
+
+const LAST_TICK = CPU_FRAMES.length - 1;
+const PLAY_RATES = [.5, 1, 2, 3, 4, 5, 6, 7, 8];
 
 const ACTIVITY_TITLES = {
   gates: 'دو کلید را امتحان کن. چراغ کی روشن می‌شود؟',
@@ -71,14 +105,14 @@ export default function LogicCpuLab({
   // Track mission 2: prove AND alarm works (select AND, test both on -> output 1)
   const [testedFalseAlarm, setTestedFalseAlarm] = useState(false);
 
-  // Mini-CPU State
-  const [pc, setPc] = useState(0); // instruction index 0..3
-  const [phaseIdx, setPhaseIdx] = useState(0); // 0 fetch, 1 decode, 2 execute
-  const [acc, setAcc] = useState(0);
-  const [screenOut, setScreenOut] = useState('—');
-  const [tickCount, setTickCount] = useState(0);
-  const [autoRun, setAutoRun] = useState(false);
-  const [clockHz, setClockHz] = useState(2);
+  const cpuPanel = useRef(null);
+  const [clock, setClock] = useState({ tick: 0, running: false });
+  const [rateIndex, setRateIndex] = useState(0);
+  const frame = CPU_FRAMES[clock.tick];
+  const instruction = CPU_PROGRAM[frame.pc];
+  const autoRun = clock.running;
+  const finished = clock.tick === LAST_TICK;
+  const rate = PLAY_RATES[rateIndex];
 
   const gate = GATES[gateId];
   const gateOut = gate.fn(inA, inB);
@@ -104,48 +138,45 @@ export default function LogicCpuLab({
     }
   }, [gateId, inA, inB, gateOut, mode, missionSolved, onMissionComplete]);
 
-  const finished = screenOut !== '—';
-  const stepCpu = () => {
-    if (finished) return;
-    setTickCount((t) => t + 1);
-    if (phaseIdx < 2) {
-      setPhaseIdx(phaseIdx + 1);
-      return;
-    }
-    // Execute current instruction at end of phase 2
-    let nextAcc = acc;
-    let nextScreen = screenOut;
-    if (pc === 0) nextAcc = 5;
-    else if (pc === 1) nextAcc = acc + 4;
-    else if (pc === 2) nextAcc = acc * 2;
-    else if (pc === 3) nextScreen = String(acc);
+  function setActivity(next) {
+    setClock(current => current.running ? { ...current, running: false } : current);
+    setMode(next);
+  }
 
-    setAcc(nextAcc);
-    setScreenOut(nextScreen);
-    if (pc === 3) {
-      setPhaseIdx(2);
-      setAutoRun(false);
-    } else {
-      setPhaseIdx(0);
-      setPc(pc + 1);
-    }
-  };
+  function stepCpu() {
+    setClock(current => ({ tick: Math.min(LAST_TICK, current.tick + 1), running: false }));
+  }
 
-  const resetCpu = () => {
-    setAutoRun(false);
-    setPc(0);
-    setPhaseIdx(0);
-    setAcc(0);
-    setScreenOut('—');
-    setTickCount(0);
-  };
+  function resetCpu() {
+    setClock({ tick: 0, running: false });
+  }
 
   useEffect(() => {
-    if (!autoRun || mode !== 'cpu') return;
-    const ms = Math.max(120, Math.round(1000 / clockHz));
-    const timer = setTimeout(stepCpu, ms);
-    return () => clearTimeout(timer);
-  }, [autoRun, mode, clockHz, pc, phaseIdx, acc, screenOut]);
+    if (!autoRun) return;
+    const timer = setInterval(() => {
+      setClock(current => {
+        if (!current.running) return current;
+        const tick = Math.min(LAST_TICK, current.tick + 1);
+        return { tick, running: tick < LAST_TICK };
+      });
+    }, 1000 / rate);
+    return () => clearInterval(timer);
+  }, [autoRun, rate]);
+
+  useEffect(() => {
+    if (!autoRun) return;
+    const stop = () => setClock(current => ({ ...current, running: false }));
+    const watchTab = () => { if (document.hidden) stop(); };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (!entry.isIntersecting) stop();
+    });
+    observer.observe(cpuPanel.current);
+    document.addEventListener('visibilitychange', watchTab);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', watchTab);
+    };
+  }, [autoRun]);
 
   return (
     <div className="pw-lab learning-lab logic-lab">
@@ -164,7 +195,7 @@ export default function LogicCpuLab({
             role="tab"
             aria-selected={mode === 'gates'}
             className={`pw-seg-tab ${mode === 'gates' ? 'is-active' : ''}`}
-            onClick={() => setMode('gates')}
+            onClick={() => setActivity('gates')}
           >
             <GitFork size={14} aria-hidden="true" />
             <span>کلید و چراغ</span>
@@ -174,7 +205,7 @@ export default function LogicCpuLab({
             role="tab"
             aria-selected={mode === 'adder'}
             className={`pw-seg-tab ${mode === 'adder' ? 'is-active' : ''}`}
-            onClick={() => setMode('adder')}
+            onClick={() => setActivity('adder')}
           >
             <PlusCircle size={14} aria-hidden="true" />
             <span>جمع دو بیت</span>
@@ -184,7 +215,7 @@ export default function LogicCpuLab({
             role="tab"
             aria-selected={mode === 'cpu'}
             className={`pw-seg-tab ${mode === 'cpu' ? 'is-active' : ''}`}
-            onClick={() => setMode('cpu')}
+            onClick={() => setActivity('cpu')}
           >
             <Cpu size={14} aria-hidden="true" />
             <span>قدم‌های پردازنده</span>
@@ -382,7 +413,7 @@ export default function LogicCpuLab({
       )}
 
       {mode === 'cpu' && (
-        <div className="pw-lab-body">
+        <div className="pw-lab-body" ref={cpuPanel}>
           <div className="pw-cpu-controls">
             <button type="button" className="pw-primary-btn" onClick={stepCpu} disabled={finished}>
               <StepForward size={15} aria-hidden="true" />
@@ -393,7 +424,7 @@ export default function LogicCpuLab({
               className={`pw-pill-btn ${autoRun ? 'is-active' : ''}`}
               disabled={finished}
               aria-pressed={autoRun}
-              onClick={() => setAutoRun((v) => !v)}
+              onClick={() => setClock(current => ({ ...current, running: !current.running }))}
             >
               {autoRun ? <Pause size={14} /> : <Play size={14} />}
               <span>{autoRun ? 'مکث' : 'اجرای خودکار'}</span>
@@ -404,17 +435,18 @@ export default function LogicCpuLab({
             </button>
 
             <label className="pw-slider-inline">
-              <span>تپش در ثانیه</span>
+              <span>سرعت نمایش</span>
               <input
                 type="range"
-                min="1"
-                max="8"
+                min="0"
+                max={PLAY_RATES.length - 1}
                 step="1"
-                value={clockHz}
-                onChange={(e) => setClockHz(Number(e.target.value))}
+                value={rateIndex}
+                aria-label="سرعت نمایش قدم‌ها"
+                onChange={(e) => setRateIndex(Number(e.target.value))}
                 className="pw-range"
               />
-              <strong className="pw-tabular">{clockHz.toLocaleString('fa')}</strong>
+              <strong className="pw-tabular">{rate < 1 ? 'هر ۲ ثانیه یک قدم' : fa(rate) + ' قدم در ثانیه'}</strong>
             </label>
           </div>
 
@@ -423,7 +455,7 @@ export default function LogicCpuLab({
             {PHASES.map((ph, idx) => (
               <div
                 key={ph.id}
-                className={`pw-cpu-phase-pill ${!finished && phaseIdx === idx ? 'is-active' : ''}`}
+                className={`pw-cpu-phase-pill ${frame.phase === idx ? 'is-active' : ''}`}
               >
                 <strong>{ph.label}</strong>
                 <span>{ph.detail}</span>
@@ -433,45 +465,45 @@ export default function LogicCpuLab({
 
           {/* Mini-Computer Visual Architecture */}
           <div className="pw-cpu-board">
-            <div className={`pw-cpu-unit ${phaseIdx === 0 ? 'is-lit' : ''}`}>
+            <div className={`pw-cpu-unit ${frame.phase === 0 ? 'is-lit' : ''}`}>
               <div className="pw-cpu-unit-title">حافظهٔ رم (RAM)</div>
               <div className="pw-ram-list" dir="ltr">
                 {CPU_PROGRAM.map((ins, idx) => (
                   <div
-                    key={ins.addr}
-                    className={`pw-ram-row ${!finished && pc === idx ? 'is-current' : ''}`}
+                    key={ins.op}
+                    className={`pw-ram-row ${frame.pc === idx ? 'is-current' : ''}`}
                   >
-                    <span className="pw-ram-addr">[{ins.addr}]</span>
-                    <code>{ins.op}</code>
+                    <span className="pw-ram-addr">{fa(idx + 1)}</span>
+                    <code>{command(ins)}</code>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className={`pw-cpu-unit ${!finished && phaseIdx >= 1 ? 'is-lit' : ''}`}>
+            <div className={`pw-cpu-unit ${frame.phase !== null && !finished ? 'is-lit' : ''}`}>
               <div className="pw-cpu-unit-title">داخل پردازنده</div>
               <div className="pw-cpu-regs">
                 <div className="pw-reg-box">
                   <span>دستور</span>
-                  <code dir="ltr">{CPU_PROGRAM[pc].op}</code>
+                  <code dir="ltr">{instruction ? command(instruction) : '—'}</code>
                 </div>
                 <div className="pw-reg-box is-highlight">
                   <span>خانه‌ی امتیاز</span>
-                  <strong className="pw-tabular">{acc}</strong>
+                  <strong className="pw-tabular">{fa(frame.score)}</strong>
                 </div>
                 <div className="pw-reg-box">
                   <span>تپش‌ها</span>
-                  <strong className="pw-tabular">{tickCount}</strong>
+                  <strong className="pw-tabular">{fa(clock.tick)}</strong>
                 </div>
               </div>
-              <p className="pw-cpu-explain">{finished ? 'تمام شد! امتیاز ۱۸ روی نمایشگر است. برای بازی دوباره «از اول» را بزن.' : CPU_PROGRAM[pc].desc}</p>
+              <p className="pw-cpu-explain">{frame.message}</p>
             </div>
 
-            <div className={`pw-cpu-unit ${screenOut !== '—' ? 'is-lit-out' : ''}`}>
+            <div className={`pw-cpu-unit ${frame.output !== null ? 'is-lit-out' : ''}`}>
               <div className="pw-cpu-unit-title">خروجی (مانیتور)</div>
               <div className="pw-mini-screen">
                 <span className="pw-mini-screen-lbl">امتیاز</span>
-                <strong className="pw-tabular">{screenOut}</strong>
+                <strong className="pw-tabular">{frame.output === null ? '—' : fa(frame.output)}</strong>
               </div>
             </div>
           </div>
