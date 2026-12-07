@@ -352,32 +352,30 @@ function Game({ lesson, activityId }) {
         >
           پشت صحنه‌ی بازی <ChevronDown size={16} />
         </button>
-        {inspect && (
-          <div id={inspectId} className="bunny-readings">
-            <div>
-              <strong>ورودی</strong>
-              <span>{input}</span>
-            </div>
-            <div>
-              <strong>پردازش</strong>
-              <span>{calculation}</span>
-            </div>
-            <div>
-              <strong>حافظه</strong>
-              <span>
-                {run.lastSum === null
-                  ? fa(run.stars) + ' ستاره'
-                  : fa(run.lastSum) + ' به‌علاوه‌ی ۱ شد ' + fa(run.lastSum + 1)}
-              </span>
-            </div>
-            <div>
-              <strong>خروجی</strong>
-              <span>
-                جلو {fa(Math.round(pos.x))} · بالا {fa(pos.y)} پیکسل
-              </span>
-            </div>
+        <div id={inspectId} className="bunny-readings" hidden={!inspect}>
+          <div>
+            <strong>ورودی</strong>
+            <span>{input}</span>
           </div>
-        )}
+          <div>
+            <strong>پردازش</strong>
+            <span>{calculation}</span>
+          </div>
+          <div>
+            <strong>حافظه</strong>
+            <span>
+              {run.lastSum === null
+                ? fa(run.stars) + ' ستاره'
+                : fa(run.lastSum) + ' به‌علاوه‌ی ۱ شد ' + fa(run.lastSum + 1)}
+            </span>
+          </div>
+          <div>
+            <strong>خروجی</strong>
+            <span>
+              جلو {fa(Math.round(pos.x))} · بالا {fa(pos.y)} پیکسل
+            </span>
+          </div>
+        </div>
       </div>
     </section>
   );

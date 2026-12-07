@@ -240,7 +240,7 @@
   font-weight: 700;
 }
 .bunny-inspect-toggle[aria-expanded=true] svg { transform: rotate(180deg); }
-.bunny-readings {
+.bunny-readings:not([hidden]) {
   display: grid;
   grid-template-columns: repeat(4,minmax(0,1fr));
   gap: 14px;
