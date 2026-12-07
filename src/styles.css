@@ -1539,7 +1539,6 @@ input[type='range']:focus-visible {
 .pw-3d-card {
   margin: 24px 0;
   border-radius: 14px;
-  border: 1px solid var(--color-border);
   background: var(--color-bg-secondary);
   overflow: hidden;
   box-shadow: 0 16px 40px rgba(0, 0, 0, 0.28);
@@ -3799,7 +3798,6 @@ input[type='range']:focus-visible {
   z-index: 55;
   background: var(--panel-glass);
   backdrop-filter: blur(24px) saturate(1.4);
-  border-right: 1px solid var(--color-border);
   display: flex;
   flex-direction: column;
   box-shadow: 16px 0 42px rgba(0, 0, 0, 0.4);
@@ -3811,6 +3809,7 @@ input[type='range']:focus-visible {
 
 .pw-cheatsheet-panel {
   width: min(390px, 92vw);
+  border-right: 1px solid var(--color-border);
 }
 
 .pw-side-panel-hdr {
