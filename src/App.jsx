@@ -1088,11 +1088,10 @@ export default function App() {
                 id="activity-motherboard"
                 badge="مدل سه‌بعدی"
                 title="مادربرد"
-                subtitle="با ذره‌بین، جای پردازنده را پیدا کن."
+                subtitle="یک بخش را انتخاب کن تا جای آن را روی مادربرد ببینی."
                 initialViewMode="isolated"
                 initialPartId="motherboard"
                 showSubExplodeToggle={true}
-                subExplodeLabel="باز کردنِ اهرمِ سوکت و لایه‌های مادربرد"
                 showPartViews={true}
                 showSubpartPills={true}
                 theme={theme}

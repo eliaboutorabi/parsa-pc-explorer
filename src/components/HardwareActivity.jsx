@@ -75,7 +75,7 @@ export default function HardwareActivity({
   const [resetView, setResetView] = useState(0);
   const [activeViewIdx, setActiveViewIdx] = useState(0);
   const defaultCamera = initialCamera ?? (
-    ['cpu_cooler', 'ram', 'ssd', 'gpu', 'psu', 'cables'].includes(initialPartId) && initialViewMode === 'isolated'
+    ['motherboard', 'cpu_cooler', 'ram', 'ssd', 'gpu', 'psu', 'cables'].includes(initialPartId) && initialViewMode === 'isolated'
       ? PC_PARTS.find(part => part.id === initialPartId)?.views?.[0]
       : null
   );
@@ -113,6 +113,8 @@ export default function HardwareActivity({
     : null;
 
   const isPortDetail = currentSubpart?.parentPartId === 'case';
+  const isBoardDetail = currentSubpart?.parentPartId === 'motherboard';
+  const beneathModel = isPortDetail || isBoardDetail;
   const inspectingFan = selectedPartId === 'cpu_cooler' || selectedPartId === 'case_fans';
   const inspectingPart = partsTable && viewMode !== 'grid' && currentPart;
 
@@ -143,6 +145,7 @@ export default function HardwareActivity({
       setCustomCamera(v);
     } else if (v.id === 'inCase' || v.inCase) {
       setViewMode('inCase');
+      if (selectedPartId === 'motherboard') setSocketOpen(false);
       setSubExplode(false);
       setDoorOpen(true);
       setCustomCamera({ ...v });
@@ -157,7 +160,7 @@ export default function HardwareActivity({
 
   const closeDetail = () => {
     setSelectedSubpartId(null);
-    if (partsTable && isPortDetail) handleSelectViewPreset(activeViewIdx, currentPart.views[activeViewIdx]);
+    if ((partsTable && isPortDetail) || isBoardDetail) handleSelectViewPreset(activeViewIdx, currentPart.views[activeViewIdx]);
     else if (!currentSubpart?.viewId) setCustomCamera(defaultCamera);
     activeDetailButton.current?.focus({ preventScroll: true });
   };
@@ -174,6 +177,10 @@ export default function HardwareActivity({
       // The sockets belong to the boards inside the case, not to its metal shell.
       setViewMode('assembled');
       setSubExplode(false);
+      setCustomCamera({ pos: detail.cameraPos, target: detail.cameraTarget, pins: detail.pins });
+    } else if (detail.parentPartId === 'motherboard') {
+      setViewMode('isolated');
+      if (detail.autoOpenSocket) setSocketOpen(true);
       setCustomCamera({ pos: detail.cameraPos, target: detail.cameraTarget, pins: detail.pins });
     } else if (viewIndex >= 0) {
       handleSelectViewPreset(viewIndex, currentPart.views[viewIndex]);
@@ -232,6 +239,7 @@ export default function HardwareActivity({
   const spreadPercent = Math.round(explodeAmount * 100).toLocaleString('fa-IR') + '٪';
   const cleanSubLabel = subExplodeLabel.replace(/^[^\u0600-\u06FFa-zA-Z0-9]+/, '').trim();
   let layerButtonLabel = subExplode ? 'بستنِ لایه‌های درونی' : cleanSubLabel;
+  if (selectedPartId === 'motherboard') layerButtonLabel = socketOpen ? 'بستن قاب سوکت' : 'باز کردن قاب سوکت';
   if (selectedPartId === 'ram') layerButtonLabel = subExplode ? 'نزدیک‌تر' : 'فاصلهٔ بیشتر';
   if (selectedPartId === 'ssd' && subExplode) layerButtonLabel = 'بستن پیچ‌ها';
 
@@ -261,7 +269,7 @@ export default function HardwareActivity({
   );
 
   const detailPanel = currentSubpart && (
-    <div className={isPortDetail ? 'rear-port-description' : 'pw-subpart-callout'}>
+    <div className={beneathModel ? 'hardware-detail-description' : 'pw-subpart-callout'}>
       <div className="pw-subpart-callout-hdr">
         <strong>{currentSubpart.title}</strong>
         <button
@@ -423,15 +431,20 @@ export default function HardwareActivity({
                   {showLayerButton && (
                     <button
                       type="button"
-                      className={`pw-pill-btn ${subExplode ? 'is-active' : 'is-accent'}`}
+                      className={`pw-pill-btn ${(selectedPartId === 'motherboard' ? socketOpen : subExplode) ? 'is-active' : 'is-accent'}`}
+                      aria-pressed={selectedPartId === 'motherboard' ? socketOpen : subExplode}
                       onClick={() => {
                         if (viewMode !== 'isolated') {
                           setViewMode('isolated');
                           setActiveViewIdx(0);
                           setCustomCamera(null);
                         }
-                        setSelectedSubpartId(null);
-                        setSubExplode((v) => !v);
+                        if (selectedPartId === 'motherboard') {
+                          setSocketOpen(open => !open);
+                        } else {
+                          setSelectedSubpartId(null);
+                          setSubExplode(open => !open);
+                        }
                       }}
                     >
                       <Layers size={13} aria-hidden="true" />
@@ -450,15 +463,15 @@ export default function HardwareActivity({
                           data-view={v.id}
                           data-focus-key="part-view"
                           ref={partsTable && activeViewIdx === idx ? focusOnMount : undefined}
-                          aria-pressed={!isPortDetail && activeViewIdx === idx}
+                          aria-pressed={!beneathModel && activeViewIdx === idx}
                           title={v.label}
-                          className={`pw-seg-tab ${!isPortDetail && activeViewIdx === idx ? 'is-active' : ''}`}
+                          className={`pw-seg-tab ${!beneathModel && activeViewIdx === idx ? 'is-active' : ''}`}
                           onClick={() => handleSelectViewPreset(idx, v)}
                         >
                           {v.id === 'inCase' && (
                             <LocateFixed size={12} aria-hidden="true" />
                           )}
-                          <span>{partsTable || inspectingFan || ['ram', 'ssd', 'gpu', 'psu', 'cables'].includes(selectedPartId)
+                          <span>{partsTable || inspectingFan || ['motherboard', 'ram', 'ssd', 'gpu', 'psu', 'cables'].includes(selectedPartId)
                             ? (v.id === 'inCase' && currentPart.id !== 'case' ? 'داخل کیس' : v.label.replace(/^نمای[ ِ]+/u, '').split(' (')[0])
                             : `${idx + 1}. ${v.label}`}</span>
                         </button>
@@ -528,7 +541,7 @@ export default function HardwareActivity({
           )}
 
           <div className="viewer-annotations">
-            {!isPortDetail && detailPanel}
+            {!beneathModel && detailPanel}
 
             {/* Subtle Bottom HUD */}
             <div className="pw-3d-hud-foot">
@@ -538,7 +551,7 @@ export default function HardwareActivity({
                   ۱۰ گروه قطعه · ۴۴۹ شکل سه‌بعدی
                 </span>
               )}
-              {socketOpen && explodeAmount === 0 && (
+              {socketOpen && (!currentSubpart || currentSubpart.autoOpenSocket) && explodeAmount === 0 && (
                 <span className="pw-hud-status">
                   قفلِ سوکتِ LGA1700 باز شد تا ۱۷۰۰ پینِ طلایی دیده شوند
                 </span>
@@ -547,7 +560,7 @@ export default function HardwareActivity({
           </div>
         </div>
       </div>
-      {isPortDetail && detailPanel}
+      {beneathModel && detailPanel}
       {currentSubpart && <PartPhotos items={currentSubpart.photos} />}
     </div>
   );

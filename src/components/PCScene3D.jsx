@@ -536,7 +536,10 @@ function PCModel({
       const mesh = scene.getObjectByName(pin.mesh);
       if (!mesh) return [];
       const center = new THREE.Box3().setFromObject(mesh).getCenter(new THREE.Vector3());
-      return [{ label: pin.label, mesh, center: mesh.worldToLocal(center) }];
+      // Open frames can have an empty geometric center. Anchor their labels
+      // directly on the small patch of contacts or the metal lever.
+      const point = pin.point ? new THREE.Vector3(...pin.point) : mesh.worldToLocal(center);
+      return [{ label: pin.label, mesh, center: point }];
     });
   }, [scene, inspection?.pins, viewMode, selectedPartId]);
 

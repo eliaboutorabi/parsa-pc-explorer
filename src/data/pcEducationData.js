@@ -327,9 +327,9 @@ export const PC_PARTS = [
     actionType: 'toggleSocket',
     actionLabel: 'باز کردنِ قفلِ سوکتِ ۱۷۰۰ پین طلایی 🔍',
     views: [
-      { id: 'front', label: 'نمای روبروی بُرد و اسلات‌ها', pos: [0.02, 0.24, 0.38], target: [0, 0.22, 0] },
-      { id: 'back', label: 'نمای پورت‌های پشت (USB و صدا)', pos: [-0.34, 0.25, 0.18], target: [0, 0.22, 0] },
-      { id: 'side', label: 'نمای نزدیکِ سوکت و مدار برق', pos: [-0.04, 0.28, 0.24], target: [-0.02, 0.25, 0] },
+      { id: 'front', label: 'روی مادربرد', pos: [0.02, 0.24, 0.565], target: [0, 0.23, -0.021] },
+      { id: 'back', label: 'درگاه‌های پشت', pos: [-0.46, 0.245, 0.13], target: [-0.112, 0.246, 0.026] },
+      { id: 'side', label: 'جای پردازنده', pos: [-0.055, 0.292, 0.19], target: [-0.011, 0.26, -0.016] },
       { id: 'inCase', label: 'جایِ مادربرد داخلِ کیس (نمای پرتو ایکس)', pos: [0.36, 0.30, 0.52], target: [-0.04, 0.26, -0.04] }
     ],
     history: {
@@ -348,12 +348,12 @@ export const PC_PARTS = [
       { label: 'تراشهٔ صدا', value: 'Realtek با ۴ خازنِ طلاییِ استودیویی' }
     ],
     subparts: [
-      { id: 'socket_pins', label: '۱۷۰۰ پینِ طلایی', icon: '✨' },
-      { id: 'socket_lever', label: 'اهرمِ قفل سوکت', icon: '🔒' },
-      { id: 'pch_chipset', label: 'هیت‌سینک چیپ‌ست H610', icon: '🧭' },
-      { id: 'cmos_battery', label: 'باتریِ ساعت (CMOS)', icon: '🪙' },
-      { id: 'audio_chip', label: 'خازن‌های طلاییِ صدا', icon: '🎵' },
-      { id: 'atx_24pin', label: 'سوکتِ ۲۴ پینِ برق', icon: '🔌' }
+      { id: 'socket_pins', label: 'پایه‌های سوکت', icon: '✨' },
+      { id: 'socket_lever', label: 'اهرم سوکت', icon: '🔒' },
+      { id: 'pch_chipset', label: 'چیپ‌ست', icon: '🧭' },
+      { id: 'cmos_battery', label: 'باتری ساعت', icon: '🪙' },
+      { id: 'audio_chip', label: 'مدار صدا', icon: '🎵' },
+      { id: 'atx_24pin', label: 'جای کابل برق', icon: '🔌' }
     ]
   },
   {
@@ -781,88 +781,52 @@ export const PC_PARTS = [
 
 export const SUBPART_DETAILS = {
   socket_pins: {
+    id: 'socket_pins', parentPartId: 'motherboard', autoOpenSocket: true,
     photos: ['socket'],
-    id: 'socket_pins',
-    parentPartId: 'motherboard',
-    pinPos: [-0.092, 0.316, -0.055],
-    title: '۱۷۰۰ پینِ طلاییِ فنری (LGA 1700)',
-    badge: '🔬 زیرِ ذره‌بینِ میکروسکوپی',
-    cameraPos: [-0.04, 0.32, 0.14],
-    cameraTarget: [-0.092, 0.316, -0.062],
-    autoOpenSocket: true,
-    description:
-      'پایه‌های فنری داخل سوکت مادربرد هستند. وقتی پردازنده روی سوکت می‌نشیند، هر پایه به یکی از نقطه‌های تختِ پشت آن می‌رسد. این‌طوری برق و پیام از مادربرد به پردازنده راه پیدا می‌کند.',
-    funFact: 'در عکس، سوکتِ خالی را ببین. قاب فلزی دور آن پردازنده را سر جایش نگه می‌دارد.'
+    title: 'پایه‌های فنری سوکت',
+    cameraPos: [0.009, 0.274, 0.116], cameraTarget: [-0.011, 0.26, -0.016],
+    pins: [{ mesh: 'MB_Socket_LGA1700_PinGrid', point: [-0.014, 0.004, 0.0006], label: 'پایه‌ها' }],
+    description: 'با باز شدن قاب فلزی، ردیف‌های طلایی داخل سوکت پیدا می‌شوند. هر پایهٔ ریز به یک نقطهٔ تخت زیر پردازنده می‌رسد. برق و پیام از همین‌جا بین مادربرد و پردازنده رد می‌شوند.',
   },
   socket_lever: {
+    id: 'socket_lever', parentPartId: 'motherboard', autoOpenSocket: true,
     photos: ['socket'],
-    id: 'socket_lever',
-    parentPartId: 'motherboard',
-    pinPos: [-0.065, 0.314, -0.055],
-    title: 'اهرمِ فولادی و درپوشِ سوکت (ILM)',
-    badge: '🔒 قفلِ مکانیکیِ پردازنده',
-    cameraPos: [-0.02, 0.33, 0.16],
-    cameraTarget: [-0.0866, 0.314, -0.06],
-    autoOpenSocket: true,
-    description:
-      'این قاب و اهرمِ فلزی بعد از گذاشتنِ CPU پایین می‌آید و پردازنده را با فشارِ یکنواخت و دقیق روی ۱۷۰۰ پینِ طلایی قفل می‌کند.',
-    funFact: 'وقتی اهرم را باز می‌کنی، قابِ فلزی ۷۲ درجه به بالا می‌چرخد تا پردازنده آزاد شود.'
+    title: 'اهرم و قاب فلزی',
+    cameraPos: [0.074, 0.314, 0.095], cameraTarget: [-0.003, 0.26, -0.014],
+    pins: [{ mesh: 'MB_Socket_LGA1700_ILM_Lever', point: [0.0255, -0.032, 0.001], label: 'اهرم' }],
+    description: 'میلهٔ باریک کنار سوکت اهرم آن است. دکمهٔ بالای مدل را بزن و نگاه کن قاب چطور پایین می‌آید. وقتی پردازنده سر جایش باشد، قاب آن را روی پایه‌ها نگه می‌دارد.',
   },
   pch_chipset: {
+    id: 'pch_chipset', parentPartId: 'motherboard',
     photos: ['chipset'],
-    id: 'pch_chipset',
-    parentPartId: 'motherboard',
-    pinPos: [-0.036, 0.218, -0.055],
-    title: 'هیت‌سینک و تراشهٔ چیپ‌ست (Intel H610 PCH)',
-    badge: '🧭 پلیسِ راهنمایی و رانندگیِ مادربرد',
-    cameraPos: [0.02, 0.22, 0.16],
-    cameraTarget: [-0.036, 0.218, -0.0648],
-    autoOpenSocket: false,
-    description:
-      'زیرِ این هیت‌سینکِ نقره‌ایِ پایین-راستِ مادربرد، تراشهٔ چیپ‌ست نشسته است! پورت‌های USB، هارد SATA، موس، کیبورد، شبکه و صدا اول به این تراشه وصل می‌شوند.',
-    funFact: 'چیپ‌ست مثل پلیسِ راهنمایی است که ترافیکِ اطلاعات را قبل از رسیدن به CPU منظم می‌کند!'
+    title: 'تراشه زیر خنک‌کننده',
+    cameraPos: [0.086, 0.16, 0.088], cameraTarget: [0.063, 0.13, -0.045],
+    pins: [{ mesh: 'MB_Chipset_Heatsink_H610', label: 'خنک‌کننده' }],
+    description: 'برجستگی‌های تیره را کنار هم ببین. این قطعه گرما را از تراشهٔ زیرش می‌گیرد. زیر آن، چیپ‌ست پیام دستگاه‌هایی مثل ماوس و حافظهٔ ساتا را به بقیهٔ کامپیوتر می‌رساند. در عکسِ پایین یک نمونه از خودِ تراشه را می‌بینی.',
   },
   cmos_battery: {
+    id: 'cmos_battery', parentPartId: 'motherboard',
     photos: ['battery'],
-    id: 'cmos_battery',
-    parentPartId: 'motherboard',
-    pinPos: [-0.088, 0.205, -0.055],
-    title: 'باتریِ سکه‌ایِ ساعت (CR2032)',
-    badge: '🪙 نگهبانِ زمان و تنظیمات',
-    cameraPos: [-0.03, 0.21, 0.15],
-    cameraTarget: [-0.088, 0.205, -0.0665],
-    autoOpenSocket: false,
-    description:
-      'این باتریِ سکه‌ایِ ۳ ولتی همیشه یک ساعتِ دیجیتالِ کوچک را روی مادربرد بیدار نگه می‌دارد تا حتی وقتی کامپیوتر از برق کشیده شده، ساعت و تاریخ یادش نرود!',
-    funFact: 'این باتریِ کوچک می‌تواند تا ۵ سال بدونِ برقِ شهر ساعتِ مادربرد را روشن نگه دارد!'
+    title: 'باتری ساعت مادربرد',
+    cameraPos: [0.012, 0.132, 0.085], cameraTarget: [-0.005, 0.111, -0.032],
+    pins: [{ mesh: 'MB_CMOS_Battery_CR2032', label: 'باتری' }],
+    description: 'دایرهٔ نقره‌ای را پیدا کن. این باتری به اندازهٔ یک سکه است. وقتی برق کیس قطع می‌شود، باتری به ساعت کوچکی روی مادربرد برق می‌دهد تا زمان را نگه دارد.',
   },
   audio_chip: {
+    id: 'audio_chip', parentPartId: 'motherboard',
     photos: ['dac', 'capacitor'],
-    id: 'audio_chip',
-    parentPartId: 'motherboard',
-    pinPos: [-0.16, 0.21, -0.055],
-    title: 'تراشهٔ صدا و ۴ خازنِ طلاییِ استودیویی',
-    badge: '🎵 ارکسترِ موسیقی و صدای بازی‌ها',
-    cameraPos: [-0.10, 0.21, 0.15],
-    cameraTarget: [-0.173, 0.21, -0.066],
-    autoOpenSocket: false,
-    description:
-      'در گوشهٔ پایین-چپِ مادربرد، تراشهٔ صوتی و ۴ خازنِ طلاییِ ویژهٔ صدا نشسته‌اند که صفر و یک‌های دیجیتالِ بازی را به موج‌های صدای شفاف تبدیل می‌کنند!',
-    funFact: 'مدارِ صدا روی مادربرد با یک خطِ عایق از بقیهٔ بُرد جدا شده تا صدای بازی هیچ نویزی نداشته باشد!'
+    title: 'تراشهٔ صدا و چهار خازن',
+    cameraPos: [-0.127, 0.14, 0.108], cameraTarget: [-0.11, 0.111, -0.007],
+    pins: [{ mesh: 'MB_IC_Audio_Realtek_ALC897', label: 'تراشهٔ صدا' }],
+    description: 'کنار چهار استوانهٔ کوچک، یک مربع تیره می‌بینی. این تراشه عددهای صدای بازی را به پیام برقی مناسب هدفون تبدیل می‌کند. استوانه‌های کنارش خازن‌اند و به کار مدار صدا کمک می‌کنند.',
   },
   atx_24pin: {
+    id: 'atx_24pin', parentPartId: 'motherboard',
     photos: ['atx'],
-    id: 'atx_24pin',
-    parentPartId: 'motherboard',
-    pinPos: [0.004, 0.344, -0.055],
-    title: 'درگاهِ ۲۴ پینِ برقِ اصلیِ مادربرد',
-    badge: '🔌 بزرگ‌ترین شاهراهِ برقِ مادربرد',
-    cameraPos: [0.08, 0.34, 0.16],
-    cameraTarget: [0.0037, 0.344, -0.064],
-    autoOpenSocket: false,
-    description:
-      'این سوکتِ بلند در لبهٔ راستِ مادربرد ۲۴ پینِ طلایی دارد که برقِ ۱۲ ولت، ۵ ولت و ۳٫۳ ولت را از پاور تحویل می‌گیرد.',
-    funFact: 'پینِ شماره ۱۶ در این سوکت همان سیمی است که با فشار دادنِ دکمهٔ پاورِ کیس، به پاور فرمانِ روشن شدن می‌دهد!'
+    title: 'درگاه برق مادربرد',
+    cameraPos: [0.146, 0.32, 0.113], cameraTarget: [0.116, 0.3, -0.039],
+    pins: [{ mesh: 'MB_Header_ATX_24Pin', label: 'برق مادربرد' }],
+    description: 'جای بلند و تیره را کنار شیارهای رَم پیدا کن. کابل پهن پاور به این‌جا می‌رسد. سرِ کابل دو ردیف دوازده‌تایی دارد. برق از این راه به خودِ مادربرد و بعضی قطعه‌های روی آن می‌رسد.',
   },
   cpu_ihs: {
     id: 'cpu_ihs', parentPartId: 'cpu', viewId: 'front',
