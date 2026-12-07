@@ -255,10 +255,6 @@
   font-weight: 700;
 }
 
-.doctor-files .pw-certificate { margin-block-start: 1rem; }
-.doctor-files .pw-cert-body { min-width: min(220px, 100%); }
-.doctor-files .pw-cert-body h4 { margin-block: .13rem .5rem; }
-
 @media (max-width: 1000px) {
   .doctor-case-layout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
 }
@@ -278,18 +274,6 @@
 
 .doctor-followup { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem; margin-block-start: .7rem; }
 .doctor-files .doctor-followup button { margin: 0; font-size: .87rem; }
-
-.doctor-files .doctor-certificate-prompt { margin-block: .2rem .55rem; font-size: .86rem; color: var(--color-text-secondary); }
-.doctor-files .pw-cert-badge { padding: .36rem .6rem; min-height: 34px; font-size: .8rem; font-weight: 650; color: var(--color-text-secondary); border-radius: .55rem; }
-.doctor-files .pw-cert-badge.is-done, .doctor-files .pw-cert-badge:hover { color: var(--color-primary-light); border-color: var(--color-primary); }
-@media (max-width: 600px) {
-  .doctor-files .pw-certificate { display: grid; position: relative; padding: 1rem; gap: .65rem; }
-  .doctor-files .pw-cert-icon { position: absolute; inset-block-start: 1rem; inset-inline-start: 1rem; width: 38px; height: 38px; border-radius: .7rem; }
-  .doctor-files .pw-cert-icon svg { width: 22px; }
-  .doctor-files .pw-cert-kicker, .doctor-files .pw-cert-body h4 { padding-inline-start: 48px; }
-  .doctor-files .pw-cert-badges { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .doctor-files .pw-certificate > button { justify-self: start; }
-}
 
 .doctor-files .doctor-experiment {
   display: inline-flex; align-items: center; gap: .4rem; margin-block-start: .45rem; padding: .45rem .6rem;

@@ -1,6 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Award, Check, CheckCircle2, ChevronDown, Circle, Fingerprint, RotateCcw, Search, Wrench } from 'lucide-react';
-import { MISSIONS } from '../../data/courseMeta';
+import { ArrowLeft, Check, CheckCircle2, ChevronDown, Fingerprint, RotateCcw, Search, Wrench } from 'lucide-react';
+import WorkshopCertificate from './WorkshopCertificate';
 import CasePhotoClues from './CasePhotoClues';
 import CaseNetworkTrial from './CaseNetworkTrial';
 import { CASES } from './doctorCases';
@@ -263,28 +263,7 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
             </button>}
       </div>
 
-      <footer id="doctor-certificate" className="pw-certificate">
-        <div className="pw-cert-icon"><Award size={30} aria-hidden="true" /></div>
-        <div className="pw-cert-body">
-          <span className="pw-cert-kicker">کارنامه‌ی کارگاه پارسا</span>
-          <h4>{solvedMissions.length === MISSIONS.length
-            ? 'پارسا، گواهی مهندس ارشد سخت‌افزار را گرفتی!'
-            : `${fa(solvedMissions.length)} از ${fa(MISSIONS.length)} مأموریت کارگاه را تمام کرده‌ای.`}</h4>
-          <p className="doctor-certificate-prompt">یکی از نشان‌ها را بزن تا به همان مأموریت بروی.</p>
-          <div className="pw-cert-badges">
-            {MISSIONS.map(mission => {
-              const done = solvedMissions.includes(mission.id);
-              const StatusIcon = done ? CheckCircle2 : Circle;
-              return <button key={mission.id} type="button" id={'badge-' + mission.id}
-                className={'pw-cert-badge' + (done ? ' is-done' : '')}
-                aria-label={mission.shortTitle + (done ? '، نشان گرفته شده' : '، هنوز باز است')}
-                onClick={event => visitActivity(mission.chapterId, mission.id, event.currentTarget)}>
-                <StatusIcon size={14} aria-hidden="true" />{mission.shortTitle}
-              </button>;
-            })}
-          </div>
-        </div>
-      </footer>
+      <WorkshopCertificate solved={solvedMissions} onVisit={visitActivity} />
     </section>
   );
 }
