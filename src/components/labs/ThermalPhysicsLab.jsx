@@ -39,7 +39,8 @@ function roomNoise(speed, fans) {
 
 function rescueHint({ workloadId, blocked, paste, noise, fans, target, degrees }) {
   if (workloadId !== 'heavy') return 'آیا پردازنده موقع بازی هم خنک می‌ماند؟ دوباره «بازی سنگین» را انتخاب کن تا امتحان کنیم.';
-  if (blocked) return 'به جلوی کیس نگاه کن. جلوی فن‌ها پوشیده است. دریچه‌ی هوا را باز کن و ببین پیکان‌های باد چه تغییری می‌کنند.';
+  if (blocked) return fans ? 'جلوی فن‌ها پوشیده است. دریچه را روی شکل کیس بزن تا باز شود. ببین باد از کجا وارد می‌شود.'
+    : 'جلوی فن‌ها پوشیده است. دریچه را روی شکل کیس بزن تا باز شود. فن‌ها هنوز ایستاده‌اند، پس اول فقط کمی هوا وارد می‌شود.';
   if (!paste) return 'بین پردازنده و پایه‌ی فلزی کمی هوا مانده است. خمیر را بگذار تا گرما راحت‌تر به پایه برسد.';
   if (noise > 42) return 'صدای فن‌ها از ۴۲ دسی‌بل بیشتر است. فن پردازنده را کمی آهسته‌تر کن و دوباره صداسنج را ببین.';
   if (Math.round(target) > 68) return fans < 3
@@ -310,7 +311,8 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
             </div>
             {view === 'cooler'
               ? <CoolerDiagram speed={speed} paste={paste} temp={temp} running={inView} step={step} onStep={setStep} />
-              : <CaseAirflowDiagram fans={fans} blocked={blocked} running={inView} />}
+              : <CaseAirflowDiagram fans={fans} blocked={blocked} running={inView}
+                onToggleIntake={() => editSetting(setBlocked, !blocked, 'case')} />}
 
             <div className="pw-thermal-telemetry">
               <div className={`pw-tele-card ${degrees >= SLOW_AT ? 'is-danger' : ''}`}><span>دمای پردازنده</span><strong>{fa(degrees)} درجه</strong></div>

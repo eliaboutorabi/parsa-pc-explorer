@@ -78,3 +78,7 @@
 .thermal-lab .thermal-hint > p { margin: .2rem 0 0; font-size: .88rem; line-height: 1.85; }
 .thermal-hint[data-solved="true"] { border-color: var(--color-primary); background: var(--color-primary-dim); }
 .thermal-hint[data-solved="true"] > strong { color: var(--color-primary); }
+
+.thermal-case-stage { position: relative; }
+.thermal-diagram-intake { position: absolute; left: 5.2%; top: 16%; width: 9%; height: 61%; min-width: 24px; padding: 0; border: 1px solid transparent; border-radius: .35rem; background: transparent; cursor: pointer; }
+.thermal-diagram-intake:hover, .thermal-diagram-intake:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; background: color-mix(in srgb, var(--color-primary) 9%, transparent); }
