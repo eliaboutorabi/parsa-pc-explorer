@@ -91,6 +91,7 @@ function matches(query, activities) {
       else return { entry, score: 0 };
     }
     if (entry.name === q) score += 12;
+    else if (tokens.length > 1 && (entry.name.includes(q) || entry.terms.includes(q))) score += 8;
     return { entry, score };
   }).filter(hit => hit.score > 0).sort((a, b) => b.score - a.score).map(hit => hit.entry);
 }
