@@ -1,15 +1,11 @@
 import React, { useLayoutEffect, useRef } from 'react';
 import { RotateCcw } from 'lucide-react';
 import ExpandableImage from '../ExpandableImage';
-import { PORTRAIT_PALETTE } from './parsaPortrait';
+import { pixelColor, PORTRAIT_PALETTE } from './parsaPortrait';
 
 const SIDE = 16;
 const perRow = SIDE / 4;
 const fa = n => n.toLocaleString('fa-IR');
-
-export function pixelColor(byte, column) {
-  return (byte >> (6 - column * 2)) & 3;
-}
 
 export default function BinaryPortrait({ bytes, group, onSelect, onToggle, onReset }) {
   const canvas = useRef(null);

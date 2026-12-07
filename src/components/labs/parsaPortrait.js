@@ -25,3 +25,7 @@ export const PORTRAIT_BYTES = [
   0x00, 0x01, 0x6a, 0x00,
   0x00, 0x0a, 0xaa, 0x70,
 ];
+
+export function pixelColor(byte, column) {
+  return (byte >> (6 - column * 2)) & 3;
+}

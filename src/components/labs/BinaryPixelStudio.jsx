@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import BinaryPortrait from './BinaryPortrait';
 import BinaryLock from './BinaryLock';
+import NameByteEncoder from './NameByteEncoder';
 import { useGraphicsCheckpoint } from './useGraphicsCheckpoint';
 import { PORTRAIT_BYTES } from './parsaPortrait';
 import './binaryPortrait.css';
@@ -87,7 +88,7 @@ function byteToBits(num) {
 function asciiPreview(val) {
   if (val >= 33 && val <= 126) return String.fromCharCode(val);
   if (val === 32) return 'فاصله';
-  return '—';
+  return val > 127 ? 'بیرون از جدول' : 'نشانه‌ی کنترلی';
 }
 
 export default function BinaryPixelStudio({
@@ -127,8 +128,6 @@ export default function BinaryPixelStudio({
   }
   const byteValue = bytes[group];
   const bits = byteToBits(byteValue);
-  const [nameInput, setNameInput] = useState('PARSA');
-  const [selectedCharIdx, setSelectedCharIdx] = useState(0);
 
   // 8x8 Pixel bitmap stored as 8 bytes
   const [rows, setRows] = useGraphicsCheckpoint('binary-drawing', PIXEL_PRESETS.rocket, value => validBytes(value, 8));
@@ -167,12 +166,6 @@ export default function BinaryPixelStudio({
     editByte(byteValue ^ (1 << (7 - idx)));
   }
 
-  const loadAsciiChar = (ch, idx) => {
-    const code = ch.charCodeAt(0) & 255;
-    setSelectedCharIdx(idx);
-    editByte(code);
-  };
-
   const togglePixel = (rIdx, cIdx, forceVal = null) => {
     setRows((prev) =>
       prev.map((rowByte, r) => {
@@ -203,12 +196,6 @@ export default function BinaryPixelStudio({
     });
     return d;
   })();
-
-  const safeChars = nameInput
-    .toUpperCase()
-    .replace(/[^A-Z0-9 !?]/g, '')
-    .slice(0, 8)
-    .split('');
 
   return (
     <div
@@ -263,7 +250,7 @@ export default function BinaryPixelStudio({
             </div>
             <div className="pw-decoder-cell">
               <span className="pw-decoder-label">نشانه‌ی این عدد در جدول ASCII</span>
-              <strong className="pw-decoder-big" dir="ltr">
+              <strong className={'pw-decoder-big' + (byteValue < 33 || byteValue > 126 ? ' is-word' : '')} dir="auto">
                 {asciiPreview(byteValue)}
               </strong>
             </div>
@@ -303,44 +290,7 @@ export default function BinaryPixelStudio({
             </div>
           </details>
 
-          {/* Name-to-Binary Encoder */}
-          <div className="pw-name-encoder">
-            <div className="pw-name-encoder-top">
-              <label htmlFor="parsa-name-input" className="pw-inline-label">
-                نامت را با حروف انگلیسی بنویس. یک حرف را بزن تا کدش را روی کلیدها ببینی.
-              </label>
-              <input
-                id="parsa-name-input"
-                type="text"
-                dir="ltr"
-                maxLength={8}
-                value={nameInput}
-                onChange={(e) => setNameInput(e.target.value)}
-                className="pw-text-input"
-              />
-            </div>
-            {nameInput && !safeChars.length && <p className="pw-lab-intro" role="status">برای این بازی، صفحه‌کلید را روی انگلیسی بگذار. مثلاً PARSA را بنویس.</p>}
-            <div className="pw-ascii-chips" dir="ltr">
-              {safeChars.map((ch, idx) => {
-                const code = ch.charCodeAt(0) & 255;
-                const bin = code.toString(2).padStart(8, '0');
-                const isSel = selectedCharIdx === idx && byteValue === code;
-                return (
-                  <button
-                    key={`${ch}-${idx}`}
-                    type="button"
-                    className={`pw-ascii-chip ${isSel ? 'is-active' : ''}`}
-                    onClick={() => loadAsciiChar(ch, idx)}
-                  >
-                    <span className="pw-ascii-char">{ch === ' ' ? '␣' : ch}</span>
-                    <span className="pw-ascii-code">{code}</span>
-                    <code className="pw-ascii-bin">{bin}</code>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-
+          <NameByteEncoder byteValue={byteValue} onLoad={editByte} />
           <BinaryLock visible={tab === 'byte'} earned={missionSolved} onComplete={onMissionComplete} />
         </div>
         <div className="pw-lab-body" id="binary-panel-drawing" role="tabpanel" aria-labelledby="binary-drawing" hidden={tab !== 'drawing'}>
