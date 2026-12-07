@@ -541,6 +541,7 @@ export default function BunnyGame({ lesson = 'trail', expanded = false, activity
 
   return (
     <div id={activityId} className="bunny-insert" data-book-title={lessons[lesson][0]}
+      data-book-aliases={lesson === 'keys' ? 'زیر دکمه‌ها چه خبر است؟|تمرین تایپ|تایپ فارسی|کیبورد خرگوش|صفحه کلید خرگوش|دفتر خرگوش|keyboard typing|typing game|bunny keyboard' : undefined}
       onFocus={event => { if (event.target === event.currentTarget) show(); }}>
       {!open && <button ref={launcher} type="button" className="bunny-launcher"
         aria-expanded={false} aria-controls={contentId}

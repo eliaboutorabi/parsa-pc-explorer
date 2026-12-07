@@ -113,6 +113,7 @@ export default function MouseGame() {
 
   return (
     <StoryGame name="mouse-eye" title="از چشم ماوس نگاه کن"
+      searchAliases="چشم ماوس چه می‌بیند؟|چشم ماوس|حسگر ماوس|ماوس نوری|موس نوری|ماوس روی شیشه|پد ماوس|optical mouse|mouse sensor|mouse pad|mouse on glass"
       prompt="اول روی پد ماوس را بکش یا پیکان راست را بزن. بعد شیشه را انتخاب کن و همان حرکت را تکرار کن. هر بار از وسط شروع می‌کنی.">
       <div className="optical-surfaces" role="group" aria-label="سطح زیر ماوس">
         <button type="button" aria-pressed={!glass} onClick={() => changeSurface(false)}>
