@@ -1,5 +1,4 @@
 .story-game {
-  scroll-margin-block-start: 64px;
   margin: 12px 0 22px;
   padding: clamp(12px, 2vw, 18px);
   border-radius: 16px;

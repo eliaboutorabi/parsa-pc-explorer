@@ -101,7 +101,6 @@
   }
 }
 #binary-portrait {
-  scroll-margin-block-start: 65px;
 }
 #binary-portrait .pw-bit-switch:nth-child(4n + 1),
 #binary-portrait .pw-bit-switch:nth-child(4n + 2) {

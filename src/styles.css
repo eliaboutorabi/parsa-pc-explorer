@@ -110,6 +110,7 @@
 }
 
 html {
+  scroll-padding-block-start: calc(var(--header-height) + 10px);
   background: var(--color-bg);
   color: var(--color-text);
   font-family: var(--font-sans);
@@ -584,7 +585,6 @@ dialog {
 }
 
 .pw-chapter {
-  scroll-margin-block-start: calc(var(--header-height) + 12px);
   padding: 52px 26px 56px;
   border-bottom: 1px solid var(--color-border-light);
 }
@@ -751,7 +751,6 @@ dialog {
   font-size: clamp(1.5rem, 2.2vw, 2rem);
   margin-block-end: 16px;
   text-wrap: balance;
-  scroll-margin-block-start: 62px;
 }
 .pw-reading-subtitle {
   margin-block: 32px 10px;

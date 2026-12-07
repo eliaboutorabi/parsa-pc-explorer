@@ -136,7 +136,7 @@
 }
 
 .doctor-files #doctor-case-title {
-  scroll-margin-top: calc(var(--header-height) + 2rem);
+  scroll-margin-block-start: 1rem;
   font-size: clamp(1.18rem, 1.8vw, 1.56rem);
   line-height: 1.65;
 }
