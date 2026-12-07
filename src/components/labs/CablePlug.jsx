@@ -39,8 +39,8 @@ export default function CablePlug({ kind }) {
     case 'iec':
       end = <>
         <path d="M17 9h17l7-4h14l6 6v14H36l-5-3H17z" fill={sleeve} />
-        <path d="M43 7h11l5 5v11H38V12z" fill={ink} stroke={steel} strokeWidth="1.2" />
-        <path d="M47 10h3v5h-3z M41 16h3v5h-3z M53 16h3v5h-3z" fill={steel} />
+        <path d="M43 7h11l5 5v11H38V12z" fill="#5c6774" stroke={ink} strokeWidth="1.2" />
+        <path d="M47 10h3v5h-3z M41 16h3v5h-3z M53 16h3v5h-3z" fill="#101820" />
       </>;
       break;
   }

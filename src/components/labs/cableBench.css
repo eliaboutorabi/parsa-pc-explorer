@@ -61,3 +61,15 @@
 @media (prefers-reduced-motion: reduce) {
   .cable-lab .pw-fan-grille.is-spinning .pw-fan-blades { animation: none; }
 }
+
+.cable-gpu-ports { display: grid; grid-template-columns: 1.2fr 1fr; gap: 7px; }
+.cable-lab .pw-audio-pair { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.cable-lab .pw-port-btn[data-fit='wrong'] {
+  background: #513c24;
+  border: 2px dashed #e9b879;
+  color: #fff2dc;
+}
+.cable-lab .pw-port-btn[data-fit='wrong'] .pw-port-sub { color: #ffe1ae; }
+@media (max-width: 580px) {
+  .cable-gpu-ports, .cable-lab .pw-audio-pair { grid-template-columns: 1fr; }
+}

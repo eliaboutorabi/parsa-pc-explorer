@@ -35,7 +35,7 @@ const MB_MAIN_PORTS = [
     sub: 'خروجیِ تصویرِ بُردِ اصلی',
     kind: 'hdmi',
     accepts: [],
-    isTrap: true,
+    mismatch: 'کابل جا رفت، ولی پردازندهٔ پارسا تصویر نمی‌سازد. کابل را به HDMI کارت گرافیک ببر تا تصویر برسد.',
   },
   {
     id: 'usb_mouse',
@@ -63,6 +63,7 @@ const MB_AUDIO_PORTS = [
     kind: 'jack',
     tint: '#4ade80',
     accepts: ['headphone'],
+    mismatch: 'این سوراخ صدا را بیرون می‌فرستد. فیش میکروفون را به سوراخ صورتی ببر تا صدایت وارد کامپیوتر شود.',
   },
   {
     id: 'audio_pink',
@@ -71,6 +72,12 @@ const MB_AUDIO_PORTS = [
     kind: 'jack',
     tint: '#f472b6',
     accepts: ['mic'],
+    mismatch: 'این سوراخ صدای میکروفون را می‌گیرد. فیش هدفون را به سوراخ سبز ببر تا صدای بازی را بشنوی.',
+  },
+  {
+    id: 'audio_blue', title: 'فیش آبی', sub: 'ورودی دستگاه صوتی',
+    kind: 'jack', tint: '#71bff1', accepts: [],
+    mismatch: 'سوراخ آبی صدای دستگاه پخش را می‌گیرد. جای هدفون سبز است و جای میکروفون صورتی است.',
   },
 ];
 
@@ -83,6 +90,11 @@ const GPU_PORT = {
   accepts: ['monitor'],
 };
 
+const DISPLAYPORT = {
+  id: 'gpu_dp', title: 'DisplayPort', sub: 'سه درگاه هم‌شکل',
+  kind: 'dp', accepts: [],
+};
+
 const PSU_PORT = {
   id: 'psu_iec',
   title: 'ورودیِ سه‌شاخه برق (IEC)',
@@ -91,6 +103,15 @@ const PSU_PORT = {
   tint: '#e07a5f',
   accepts: ['power'],
 };
+
+const allPorts = [...MB_MAIN_PORTS, ...MB_AUDIO_PORTS, GPU_PORT, DISPLAYPORT, PSU_PORT];
+const portsById = Object.fromEntries(allPorts.map(port => [port.id, port]));
+
+function correctCables(connections) {
+  return Object.entries(connections)
+    .filter(([id, cable]) => portsById[id].accepts.includes(cable))
+    .map(([, cable]) => cable);
+}
 
 function PortIcon({ kind, tint, plugged }) {
   const stroke = plugged ? '#0d0906' : tint || '#c6bba5';
@@ -120,6 +141,14 @@ function PortIcon({ kind, tint, plugged }) {
     );
   }
 
+  if (kind === 'dp') {
+    return (
+      <svg viewBox="0 0 32 16" className="pw-port-icon" aria-hidden="true">
+        <path d="M2 2h28v8l-5 4H2z" fill={fillInner} stroke={stroke} strokeWidth="1.6" />
+        <path d="M6 8h19" stroke={stroke} strokeWidth="1.8" />
+      </svg>
+    );
+  }
   if (kind === 'lan') {
     return (
       <svg viewBox="0 0 28 24" className="pw-port-icon is-sq" aria-hidden="true">
@@ -170,7 +199,8 @@ export default function CableWorkbenchMission({
   });
 
   const connectedCableIds = Object.values(connected);
-  const allConnected = connectedCableIds.length === CABLES.length;
+  const correctlyConnected = correctCables(connected);
+  const allConnected = correctlyConnected.length === CABLES.length;
   const powerPlugged = Boolean(connected.psu_iec);
 
   const hasPicture = running && Boolean(connected.gpu_hdmi);
@@ -185,13 +215,17 @@ export default function CableWorkbenchMission({
     setRunning(!running);
     setFeedback({ type: 'info', text: running
       ? 'کامپیوتر خاموش شد. کابل‌هایی که وصل کرده‌ای سر جای خود هستند.'
-      : 'کامپیوتر روشن شد. برای دیدن تصویر، کابل مانیتور باید به کارت گرافیک وصل باشد.' });
+      : connected.gpu_hdmi ? 'کامپیوتر روشن شد. کارت گرافیک تصویر را به نمایشگر فرستاد.'
+      : 'کامپیوتر روشن شد. برای دیدن تصویر، کابل مانیتور را به HDMI کارت گرافیک وصل کن.' });
   }
 
   function chooseCable(cable) {
     const port = Object.keys(connected).find((id) => connected[id] === cable.id);
     setSelectedCableId(cable.id);
-    if (!port) return;
+    if (!port) {
+      setFeedback({ type: 'info', text: `کابل «${cable.label}» را برداشتی. شکل سرِ آن را با درگاه‌های پشت کیس مقایسه کن.` });
+      return;
+    }
     const remaining = { ...connected };
     delete remaining[port];
     setConnected(remaining);
@@ -227,61 +261,39 @@ export default function CableWorkbenchMission({
     const cable = CABLES.find((c) => c.id === selectedCableId);
     if (!cable) return;
 
-    // Realistic hardware trap: Monitor plugged into Motherboard HDMI on an F-series CPU!
-    if (port.id === 'mb_hdmi_trap' && cable.id === 'monitor') {
-      setFeedback({
-        type: 'warn',
-        text: 'سرِ کابل به این درگاه می‌خورد، اما پردازندهٔ پارسا تصویر نمی‌سازد. برای دیدن تصویر، HDMI کارت گرافیک را پیدا کن.',
-      });
+    if (connected[port.id] && connected[port.id] !== cable.id) {
+      const occupant = CABLES.find(item => item.id === connected[port.id]);
+      setFeedback({ type: 'warn', text: `«${occupant.label}» این‌جا وصل است. برای خالی کردن این درگاه، کابلش را در فهرست بزن.` });
       return;
     }
 
-    // Wrong audio color feedback
-    if (port.id === 'audio_pink' && cable.id === 'headphone') {
-      setFeedback({
-        type: 'warn',
-        text: 'فیشِ صورتی ورودیِ میکروفون (Mic-In) است! فیشِ هدفون یا اسپیکر باید به درگاهِ سبزِ فسفری وصل شود.',
-      });
-      return;
-    }
-    if (port.id === 'audio_green' && cable.id === 'mic') {
-      setFeedback({
-        type: 'warn',
-        text: 'فیشِ سبز خروجیِ صدای هدفون است! میکروفون را باید به درگاهِ صورتی‌رنگ وصل کنی.',
-      });
+    const correct = port.accepts.includes(cable.id);
+    const fitsWrongSocket = port.kind === cable.plug && Boolean(port.mismatch);
+    if (!correct && !fitsWrongSocket) {
+      const hint = port.kind === 'dp' && cable.id === 'monitor'
+        ? 'سر HDMI دو گوشهٔ مورب دارد. اینجا دیسپلی‌پورت است و فقط یک گوشهٔ مورب دارد.'
+        : `سرِ «${cable.label}» به «${port.title}» نمی‌خورد. یک درگاه هم‌شکل پیدا کن.`;
+      setFeedback({ type: 'warn', text: hint });
       return;
     }
 
-    // Already occupied?
-    if (connected[port.id]) {
-      setFeedback({
-        type: 'warn',
-        text: `این درگاه (${port.title}) قبلاً پر شده است!`,
-      });
+    const next = { ...connected };
+    const previous = Object.keys(next).find(id => next[id] === cable.id);
+    if (previous) delete next[previous];
+    next[port.id] = cable.id;
+    setConnected(next);
+
+    if (!correct) {
+      setFeedback({ type: 'warn', text: port.mismatch });
       return;
     }
+    const working = correctCables(next);
+    const nextCable = CABLES.find(item => !working.includes(item.id));
+    setSelectedCableId(nextCable?.id ?? null);
+    setFeedback({ type: 'ok', text: nextCable
+      ? `«${cable.label}» به «${port.title}» وصل شد. حالا جای «${nextCable.label}» را پیدا کن.`
+      : 'هر هفت کابل سر جای خودشان هستند! حالا می‌توانی یک کابل را جدا کنی و نتیجه را ببینی.' });
 
-    // Valid match?
-    if (port.accepts.includes(cable.id)) {
-      const nextConnected = { ...connected, [port.id]: cable.id };
-      setConnected(nextConnected);
-      const remaining = CABLES.filter(
-        (c) => !Object.values(nextConnected).includes(c.id)
-      );
-      setSelectedCableId(remaining[0]?.id || null);
-      setFeedback({
-        type: 'ok',
-        text:
-          remaining.length === 0
-            ? 'هر هفت کابل سر جای خودشان هستند! حالا می‌توانی یک کابل را جدا کنی و نتیجه را ببینی.'
-            : `«${cable.label}» به «${port.title}» وصل شد. برای جدا کردن، دوباره روی کابل بزن.`,
-      });
-    } else {
-      setFeedback({
-        type: 'warn',
-        text: `«${cable.label}» به درگاهِ «${port.title}» نمی‌خورد! شکلِ فیش و وظیفهٔ درگاه را دوباره بررسی کن.`,
-      });
-    }
   };
 
   const resetWorkbench = () => {
@@ -301,6 +313,10 @@ export default function CableWorkbenchMission({
       ? CABLES.find((c) => c.id === pluggedId)
       : null;
 
+    const fit = !pluggedCable ? 'empty' : port.accepts.includes(pluggedId) ? 'correct' : 'wrong';
+    const connectionText = pluggedCable && (fit === 'correct'
+      ? `${pluggedCable.label} وصل است` : `${pluggedCable.label} · جای اشتباه`);
+
     return (
       <button
         key={port.id}
@@ -313,19 +329,20 @@ export default function CableWorkbenchMission({
         }}
         onClick={() => handlePortClick(port)}
         data-port={port.id}
-        aria-label={`${port.title}، ${pluggedCable ? pluggedCable.label + ' وصل است' : port.sub}`}
+        data-fit={fit}
+        aria-label={`${port.title}، ${connectionText || port.sub}`}
       >
         <PortIcon
           kind={port.kind}
           tint={port.tint}
-          plugged={Boolean(pluggedCable)}
+          plugged={fit === 'correct'}
         />
         <span className="pw-port-copy">
           <span className="pw-port-title">
             {port.title}
           </span>
           <span className="pw-port-sub">
-            {pluggedCable ? `✓ ${pluggedCable.label} وصل است` : port.sub}
+            {connectionText || port.sub}
           </span>
         </span>
       </button>
@@ -361,11 +378,12 @@ export default function CableWorkbenchMission({
           {/* Cable Tool Tray */}
           <div className="pw-cable-tray">
             <span className="pw-control-label">
-              کابل‌ها · {connectedCableIds.length.toLocaleString('fa-IR')} از ۷ وصل است
+              {correctlyConnected.length.toLocaleString('fa-IR')} از ۷ کابل درست وصل شده
             </span>
             <div className="pw-cable-list">
               {CABLES.map((cable) => {
-                const isDone = connectedCableIds.includes(cable.id);
+                const isDone = correctlyConnected.includes(cable.id);
+                const misplaced = !isDone && connectedCableIds.includes(cable.id);
                 const isSelected = selectedCableId === cable.id;
                 return (
                   <button
@@ -373,7 +391,7 @@ export default function CableWorkbenchMission({
                     type="button"
                     data-cable={cable.id}
                     aria-pressed={isSelected}
-                    aria-label={`${cable.label}، ${cable.type}، ${isDone ? 'جدا کن' : 'انتخاب کن'}`}
+                    aria-label={`${cable.label}، ${cable.type}، ${isDone || misplaced ? 'جدا کن' : 'انتخاب کن'}`}
                     className={`pw-cable-item ${isSelected ? 'is-selected' : ''} ${isDone ? 'is-done' : ''}`}
                     style={{ '--cable-color': cable.color }}
                     onClick={() => chooseCable(cable)}
@@ -381,8 +399,9 @@ export default function CableWorkbenchMission({
                     <CablePlug kind={cable.plug} />
                     <span className="cable-item-name"><strong>{cable.label}</strong><small dir="auto">{cable.type}</small></span>
                     <span className="cable-item-state">{isDone
-                      ? (cable.id === 'power' || running ? cable.active : 'وصل است')
-                      : isSelected ? 'انتخاب شده' : ''}</span>
+                      ? (running || (cable.id === 'power' && psuSwitchOn) ? cable.active : 'وصل است')
+                      : misplaced ? 'جایش را عوض کن' : isSelected ? 'انتخاب شده' : ''}</span>
+                    {misplaced && <AlertTriangle size={15} aria-hidden="true" />}
                     {isDone && <CheckCircle2 size={15} aria-hidden="true" />}
                   </button>
                 );
@@ -466,7 +485,10 @@ export default function CableWorkbenchMission({
                   <span>کارتِ گرافیکِ افقی</span>
                   <span dir="ltr" className="pw-zone-model">GeForce RTX 5060 Ti</span>
                 </div>
-                {renderPortButton(GPU_PORT, 'is-gpu-port')}
+                <div className="cable-gpu-ports">
+                  {renderPortButton(GPU_PORT)}
+                  {renderPortButton(DISPLAYPORT)}
+                </div>
               </div>
 
               {/* Bottom Zone: Bottom-Mounted PSU Bay */}
