@@ -7,8 +7,8 @@ import './graphicsLab.css';
 
 const fa = (number) => number.toLocaleString('fa');
 const tabs = [
-  { id: 'race', label: 'مسابقه‌ی نقاشی', title: 'کدام نقاش زودتر تصویر را رنگ می‌کند؟', Icon: Play },
   { id: 'rgb', label: 'ترکیب سه نور', title: 'با سه چراغ چه رنگی می‌سازی؟', Icon: Palette },
+  { id: 'race', label: 'مسابقه‌ی نقاشی', title: 'کدام نقاش زودتر تصویر را رنگ می‌کند؟', Icon: Play },
   { id: 'fps', label: 'حرکت توپ', title: 'چرا حرکت یک توپ نرم‌تر دیده می‌شود؟', Icon: Gauge },
 ];
 
@@ -66,7 +66,7 @@ function ColorMixer({ values, setValues }) {
 }
 
 export default function GpuPixelCanvasLab() {
-  const [tab, setTab] = useState('race');
+  const [tab, setTab] = useState('rgb');
   const group = useId();
   function navigateTabs(event) {
     const index = tabs.findIndex(item => item.id === tab);
