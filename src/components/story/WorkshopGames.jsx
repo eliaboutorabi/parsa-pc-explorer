@@ -163,7 +163,7 @@ export function MessageGame() {
             ➤
           </span>
           {delivered[1] && (
-            <img src="./illustrations/parsa-and-robot.jpg" alt="عکس پارسا در پنجره‌ی کامپیوتر" />
+            <img src="./illustrations/previews/parsa-and-robot-512.webp" alt="عکس پارسا در پنجره‌ی کامپیوتر" />
           )}
         </div>
         <div className="story-queue">

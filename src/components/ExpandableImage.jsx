@@ -1,6 +1,50 @@
 import React, { useRef, useEffect, useId, useState } from 'react';
 import { Maximize2, X } from 'lucide-react';
 
+// Lazy figures use their actual layout width. The fallback sizes describe each
+// reading column for browsers without auto-sizes and for the eager cover.
+const opening = {
+  widths: [512, 864],
+  sizes: 'auto, (max-width: 710px) min(430px, calc(100vw - 52px)), min(420px, 40vw)',
+};
+const fullPage = {
+  widths: [512, 864, 1376],
+  sizes: 'auto, min(1024px, calc(100vw - 52px))',
+};
+const illustrationPreviews = {
+  'parsa-and-robot': {
+    ...opening, width: 1199, height: 1312,
+    sizes: '(max-width: 710px) min(250px, calc(100vw - 96px)), min(390px, 39vw)',
+  },
+  concept_ipmo_workshop: opening,
+  concept_transistor_gates: opening,
+  motherboard_city: opening,
+  concept_cpu_fetch_execute: opening,
+  cooling_heatpipes: opening,
+  ram_workbench: opening,
+  gpu_pixels: opening,
+  concept_psu_powerhouse: opening,
+  concept_mouse_keyboard_inside: opening,
+  'parsa-detective': { ...opening, width: 1152, height: 768 },
+  concept_history_timeline: fullPage,
+  concept_monitor_pixels: fullPage,
+  concept_peripherals_ports: fullPage,
+  'parsa-sound-workshop': fullPage,
+  concept_internet_journey: fullPage,
+};
+
+function illustrationSources(src) {
+  const match = src.match(/^\.\/illustrations\/([\w-]+)\.(?:jpg|webp)(\?.*)?$/);
+  if (!match) return;
+  const [, name, version = ''] = match;
+  const preview = illustrationPreviews[name];
+  if (!preview) return;
+  return {
+    ...preview,
+    srcSet: preview.widths.map(w => `./illustrations/previews/${name}-${w}.webp${version} ${w}w`).join(', '),
+  };
+}
+
 /**
  * Uncropped illustration figure with a native `<dialog closedby="any">` full-screen lightbox.
  * Implements the `dialog` and `light-dismiss-a-dialog` modern web guidelines, including
@@ -14,11 +58,12 @@ export default function ExpandableImage({
   credit,
   eager = false,
   hero = false,
-  width = 1376,
-  height = 768,
+  width,
+  height,
 }) {
   const dialogRef = useRef(null);
   const titleId = useId();
+  const preview = illustrationSources(src);
   const [opened, setOpened] = useState(false);
 
   useEffect(() => {
@@ -72,9 +117,11 @@ export default function ExpandableImage({
       >
         <img
           src={src}
+          srcSet={preview?.srcSet}
+          sizes={preview?.sizes}
           alt={alt}
-          width={width}
-          height={height}
+          width={width ?? preview?.width ?? 1376}
+          height={height ?? preview?.height ?? 768}
           className="pw-figure-img"
           loading={eager ? 'eager' : 'lazy'}
           decoding="async"

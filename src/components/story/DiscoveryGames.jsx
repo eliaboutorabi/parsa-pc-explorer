@@ -128,7 +128,7 @@ export function EnvelopeGame() {
               key={i}
               className={!cut || arrived.includes(i) ? 'revealed' : ''}
               style={{
-                backgroundImage: !cut || arrived.includes(i) ? 'url("./illustrations/parsa-and-robot.jpg")' : undefined,
+                backgroundImage: !cut || arrived.includes(i) ? 'url("./illustrations/previews/parsa-and-robot-512.webp")' : undefined,
                 backgroundPosition: (i % 2 ? '100%' : '0%') + ' ' + (i > 1 ? '100%' : '0%'),
               }}
             >
