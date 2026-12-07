@@ -110,6 +110,7 @@ export default function HardwareActivity({
     ? SUBPART_DETAILS[selectedSubpartId]
     : null;
 
+  const detailPhotos = currentSubpart?.photos ?? (viewMode === 'isolated' ? customCamera?.photos : null);
   const isPortDetail = currentSubpart?.parentPartId === 'case';
   const isBoardDetail = currentSubpart?.parentPartId === 'motherboard';
   const beneathModel = isPortDetail || isBoardDetail || currentSubpart?.parentPartId === 'cpu';
@@ -550,7 +551,7 @@ export default function HardwareActivity({
         </div>
       </div>
       {beneathModel && detailPanel}
-      {currentSubpart && <PartPhotos items={currentSubpart.photos} />}
+      {detailPhotos && <PartPhotos items={detailPhotos} />}
     </div>
   );
 }

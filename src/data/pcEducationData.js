@@ -599,7 +599,8 @@ export const PC_PARTS = [
     views: [
       { id: 'front', label: 'برچسب', pos: [-0.28, 0.59, 0.10], target: [0, 0.23, 0] },
       { id: 'back', label: 'پشت و پیچ‌ها', pos: [0.07, 0.105, -0.40], target: [0, 0.23, 0] },
-      { id: 'side', label: 'جای دو کابل', pos: [-0.018, 0.32, 0.285], target: [-0.003, 0.192, 0.108] },
+      { id: 'side', label: 'جای دو کابل', photos: ['ssd-connectors'], pos: [-0.009, 0.291, 0.279], target: [0.001, 0.195, 0.095],
+        pins: [{ mesh: 'SSD_SATA_GoldPins_22x', point: [0.12425, 0.28850, -0.06305], label: 'داده' }, { mesh: 'SSD_SATA_GoldPins_22x', point: [0.10144, 0.28850, -0.06305], label: 'برق' }] },
       { id: 'inCase', label: 'داخل کیس', pos: [0.19, 0.34, -0.43], target: [0.10, 0.32, -0.06] }
     ],
     history: {
@@ -765,7 +766,7 @@ export const PC_PARTS = [
           { mesh: 'Cable_SATA_Power_SSD_Plug', label: 'برق' },
           { mesh: 'Cable_SATA_Data_SSD_Plug', label: 'داده' }
         ],
-        pos: [0.102, 0.353, -0.047], target: [0.090, 0.287, -0.080]
+        pos: [0.104, 0.364, -0.046], target: [0.092, 0.298, -0.079]
       },
       {
         id: 'sata', label: 'مسیر داده', cablePrefix: 'Cable_SATA_Data_',

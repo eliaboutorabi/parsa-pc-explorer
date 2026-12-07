@@ -288,7 +288,20 @@
     "author": "Raimond Spekking",
     "url": "https://commons.wikimedia.org/wiki/File:Crucial_CT128M4SSD2-2883.jpg",
     "license": "CC BY-SA 4.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "large": "ssd-large.webp"
+  },
+  "ssd-connectors": {
+    "name": "دو جای کابل از نزدیک",
+    "caption": "هفت نوار طلاییِ کوتاه کنار هم جای کابلِ داده‌اند. پانزده نوارِ کناری جای کابلِ برق هستند. دو خمِ کوچک بین این دو جا کمک می‌کنند هر کابل از راه درست وارد شود.",
+    "width": 720,
+    "height": 386,
+    "title": "Crucial CT128M4SSD2-2883.jpg (برش از عکس)",
+    "author": "Raimond Spekking",
+    "url": "https://commons.wikimedia.org/wiki/File:Crucial_CT128M4SSD2-2883.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+    "large": "ssd-connectors-large.webp"
   },
   "drive": {
     "name": "داخل هارددیسک",
