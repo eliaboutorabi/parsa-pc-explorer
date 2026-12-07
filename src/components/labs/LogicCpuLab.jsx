@@ -319,7 +319,15 @@ export default function LogicCpuLab({
                 aria-selected={mode === tab} tabIndex={mode === tab ? 0 : -1}
                 aria-controls={mode === tab ? anchor + '-panel' : undefined}
                 className={'pw-seg-tab' + (mode === tab ? ' is-active' : '')}
-                onFocus={() => setActivity(tab)} onClick={event => chooseTab(tab, event.isTrusted)}>
+                onFocus={() => setActivity(tab)}
+                onMouseDown={event => {
+                  // A shorter panel can move the tab before mouse-up. Focus it once the click lands.
+                  if (event.button === 0) event.preventDefault();
+                }}
+                onClick={event => {
+                  if (event.isTrusted) event.currentTarget.focus({ preventScroll: true });
+                  chooseTab(tab, event.isTrusted);
+                }}>
                 <Icon size={14} aria-hidden="true" /><span>{label}</span>
               </button>
             );
