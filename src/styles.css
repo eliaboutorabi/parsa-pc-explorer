@@ -339,29 +339,53 @@ dialog {
   font-weight: 600;
   color: var(--color-text-secondary);
 }
-.pw-thread-nodes { display: flex; align-items: center; }
-.pw-thread-node {
+.pw-thread-nodes {
+  display: flex;
+  align-items: center;
   position: relative;
-  flex: 1;
-  min-width: 0;
-  height: 24px;
-  padding: 7px 2px 3px;
-  background: none;
-  border: 0;
-  cursor: pointer;
+  margin-block-start: 2px;
 }
-.pw-thread-node::before {
+.pw-thread-nodes::before {
   content: '';
-  display: block;
-  height: 4px;
-  border-radius: 2px;
+  position: absolute;
+  inset-inline: 4%;
+  inset-block-start: 50%;
+  block-size: 1px;
   background: var(--color-border);
 }
-.pw-thread-node[data-visited='true']::before { background: var(--color-text-muted); }
-.pw-thread-node[data-solved='true']::before { background: var(--color-brass); }
-.pw-thread-node[aria-current='step']::before,
-.pw-thread-node:hover::before { background: var(--color-primary); height: 6px; }
-.pw-thread-node:focus-visible { outline: 2px solid var(--color-primary); border-radius: 4px; }
+.pw-thread-node {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex: 1;
+  min-width: 0;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+}
+.pw-thread-node > span {
+  display: grid;
+  place-items: center;
+  inline-size: 21px;
+  block-size: 21px;
+  border: 1px solid var(--color-border);
+  border-radius: 50%;
+  background: var(--color-bg-secondary);
+  color: var(--color-text-secondary);
+  font: 650 .77rem/1 var(--font-sans);
+}
+.pw-thread-node[data-visited='true'] > span { border-color: var(--color-text-muted); }
+.pw-thread-node[data-solved='true'] > span { color: var(--color-brass); border-color: var(--color-brass); }
+.pw-thread-node[aria-current='step'] > span {
+  background: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-primary-ink);
+  font-weight: 850;
+}
+.pw-thread-node:hover > span { outline: 1px solid var(--color-primary); }
+.pw-thread-node:focus-visible { outline: 2px solid var(--color-primary); border-radius: 5px; }
 
 .pw-thread-node:is(:hover, :focus-visible)::after {
   content: attr(aria-label);

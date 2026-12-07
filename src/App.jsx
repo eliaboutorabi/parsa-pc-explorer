@@ -35,6 +35,7 @@ import BackgroundPixels from './components/BackgroundPixels';
 import HardwareActivity from './components/HardwareActivity';
 import PCScene3D from './components/LazyPCScene';
 import ChapterOpening from './components/ChapterOpening';
+import ChapterTrail from './components/ChapterTrail';
 import ExpandableImage from './components/ExpandableImage';
 import PartPhotos from './components/PartPhotos';
 import SavedDrawing from './components/story/SavedDrawing';
@@ -501,9 +502,6 @@ export default function App() {
     }
   };
 
-  const missionsCount = progress.missions.length;
-  const currentChapter = CHAPTERS.find(chapter => chapter.id === activeSection) || CHAPTERS[0];
-
   return (
     <div
       className={`pw-app ${theme === 'light' ? 'is-light' : 'is-dark'}`}
@@ -539,29 +537,7 @@ export default function App() {
           </a>
         </div>
 
-        <nav className="pw-thread-rail" aria-label="مسیر فصل‌های کتاب">
-          <div className="pw-trail-caption">
-            <strong>
-              {currentChapter.partLabel}
-              {currentChapter.id !== 'hero' && <span className="pw-trail-name">{currentChapter.navLabel}</span>}
-            </strong>
-            <span>{missionsCount.toLocaleString('fa-IR')} از {MISSIONS.length.toLocaleString('fa-IR')} مأموریت</span>
-          </div>
-          <div className="pw-thread-nodes">
-            {CHAPTERS.map(ch => (
-              <button
-                key={ch.id}
-                type="button"
-                className="pw-thread-node"
-                data-visited={progress.visited.includes(ch.id)}
-                data-solved={Boolean(ch.missionId && progress.missions.includes(ch.missionId))}
-                aria-current={activeSection === ch.id ? 'step' : undefined}
-                aria-label={ch.partLabel + '، ' + ch.navLabel}
-                onClick={() => scrollToChapter(ch.id)}
-              />
-            ))}
-          </div>
-        </nav>
+        <ChapterTrail activeSection={activeSection} progress={progress} onNavigate={scrollToChapter} />
 
         <div className="pw-header-left">
           <BookSearch onNavigate={scrollToChapter} />
