@@ -71,6 +71,9 @@
   margin-block: 4px;
 }
 .memory-cells span {
+  display: grid;
+  place-items: center;
+  color: #232532;
   height: 17px;
   border-radius: 3px;
   border: 1px solid var(--color-border);
@@ -85,14 +88,18 @@
 .memory-files span { color: var(--color-text-secondary); font-size: .77rem; gap: 5px; }
 .memory-paging {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: 5px;
   font-size: .76rem;
   color: var(--color-text-secondary);
 }
 .memory-paging > span {
-  width: 13px;
-  height: 13px;
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  padding: .1rem .35rem;
+  color: #232532;
   border-radius: 3px;
 }
 .memory-status {

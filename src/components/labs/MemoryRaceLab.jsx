@@ -21,7 +21,7 @@ const APPS = [
   { id: 'win', name: 'ویندوز', gb: 4, color: '#79aef2', icon: Monitor },
   { id: 'mc', name: 'ماینکرفت', gb: 6, color: '#76b49a', icon: Blocks },
   { id: 'fn', name: 'فورتنایت', gb: 9, color: '#ac96e2', icon: Gamepad2 },
-  { id: 'chrome', name: 'مرورگر', gb: 5, color: '#dcb475', icon: Globe },
+  { id: 'chrome', name: 'مرورگر', gb: 6, color: '#dcb475', icon: Globe },
   { id: 'blender', name: 'بلندر', gb: 7, color: '#e29576', icon: Box },
   { id: 'discord', name: 'دیسکورد', gb: 2, color: '#75bbc9', icon: Headphones },
 ];
@@ -77,10 +77,12 @@ export default function MemoryRaceLab() {
     if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
   }
 
-  const openApps = APPS.filter((app) => openAppIds.includes(app.id));
+  const openApps = openAppIds.map(id => APPS.find(app => app.id === id));
   const workingSet = openApps.flatMap((app) => Array(app.gb).fill(app));
   const usedGb = Math.min(RAM_GB, workingSet.length);
   const pagingGb = workingSet.length - usedGb;
+  const pagedApp = workingSet[RAM_GB];
+  const PagedIcon = pagedApp?.icon;
 
   function toggleApp(appId) {
     if (appId === 'win') return;
@@ -148,7 +150,7 @@ export default function MemoryRaceLab() {
       <div hidden={tab !== 'desk'} id="memory-desk-panel" role="tabpanel" aria-labelledby={deskTab}>
         <div className="pw-lab-body">
           <div className="memory-desk-actions">
-            <p>یک برنامه را باز کن و ببین چند خانه از رم را می‌گیرد. دوباره روی آن بزن تا بسته شود.</p>
+            <p>یک برنامه را باز کن و رنگ و نشانش را روی رم پیدا کن. دوباره روی آن بزن تا بسته شود. عددهای کنار برنامه‌ها برای این آزمایش هستند.</p>
             <button type="button" className={powerOn ? 'pw-danger-btn' : 'pw-primary-btn'}
               onClick={() => setOpenAppIds(powerOn ? [] : ['win'])}>
               {powerOn ? <PowerOff size={16} /> : <Power size={16} />}
@@ -176,10 +178,13 @@ export default function MemoryRaceLab() {
               <div className="memory-bay-heading"><MemoryStick aria-hidden="true" size={20} /><h5>رم · میز کار</h5></div>
               <strong className="memory-capacity">{fa(usedGb)} از {fa(RAM_GB)} گیگابایت</strong>
               <div className="memory-cells" role="img" aria-label={`${fa(usedGb)} خانه پر از ۳۲ خانه`}>
-                {Array.from({ length: RAM_GB }, (_, i) => (
-                  <span key={i} style={{ backgroundColor: workingSet[i]?.color }}
-                    title={workingSet[i]?.name || 'خالی'} />
-                ))}
+                {Array.from({ length: RAM_GB }, (_, i) => {
+                  const app = workingSet[i];
+                  const Icon = app?.icon;
+                  return <span key={i} style={{ backgroundColor: app?.color }} title={app?.name || 'خالی'}>
+                    {app && app !== workingSet[i - 1] && <Icon size={12} aria-hidden="true" />}
+                  </span>;
+                })}
               </div>
               <p>{!powerOn
                 ? 'با قطع برق، رم خالی شد. اگر کارت را ذخیره نکرده باشی، از دست می‌رود.'
@@ -195,8 +200,10 @@ export default function MemoryRaceLab() {
               </div>
               {pagingGb > 0 && (
                 <div className="memory-paging">
-                  <span style={{ backgroundColor: workingSet[RAM_GB].color }} aria-hidden="true" />
-                  <strong>{fa(pagingGb)} گیگابایت</strong> فضای موقت برای کمک به رم
+                  <span style={{ backgroundColor: pagedApp.color }}>
+                    <PagedIcon size={13} aria-hidden="true" /><b>{pagedApp.name}</b>
+                  </span>
+                  <strong>{fa(pagingGb)} گیگابایت فضای موقت</strong>
                 </div>
               )}
               <p>{powerOn
@@ -207,9 +214,10 @@ export default function MemoryRaceLab() {
           <div className="memory-status" role="status" data-paging={pagingGb > 0}>
             <ArrowLeftRight size={17} aria-hidden="true" />
             <span>{pagingGb > 0
-              ? `برنامه‌ها با هم ${fa(workingSet.length)} گیگابایت جا می‌خواهند. رم پر شد! در این بازی ${fa(pagingGb)} گیگابایت روی اس‌اس‌دی جا می‌گیرد. رسیدن به آن کندتر است.`
-              : powerOn ? `${fa(RAM_GB - usedGb)} گیگابایت جا روی رم مانده است. همهٔ برنامه‌ها را باز کن تا ببینی وقتی جا کم می‌آید چه می‌شود.`
-              : 'رم خالی است. برای ادامه، کامپیوتر را روشن کن.'}</span>
+              ? `برنامه‌ها ${fa(workingSet.length)} گیگابایت جا می‌خواهند، ولی رم فقط ۳۲ خانه دارد. در این بازی، ${fa(pagingGb)} گیگابایت از داده‌ها موقتاً روی اس‌اس‌دی می‌رود. خواندنشان کندتر می‌شود. یک برنامه را ببند. حالا همه روی رم جا می‌شوند؟`
+              : !powerOn ? 'رم خالی است. برای ادامه، کامپیوتر را روشن کن.'
+              : usedGb === RAM_GB ? 'تمام ۳۲ خانه پُر است. هنوز هیچ داده‌ای به فضای موقت نرفته. برنامه‌ی باقی‌مانده را هم باز کن. دو خانه‌ی تازه را کجا پیدا می‌کنی؟'
+              : `${fa(RAM_GB - usedGb)} گیگابایت جا روی رم مانده است. داده‌های در حال استفاده، همه روی رم جا می‌شوند.`}</span>
           </div>
         </div>
       </div>
