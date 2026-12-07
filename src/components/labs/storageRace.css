@@ -100,3 +100,7 @@
 @media (prefers-reduced-motion: reduce) {
   .memory-pencil .moving-hand { transition: none; }
 }
+
+.memory-latency { display: grid; gap: .75rem; min-width: 0; }
+.memory-step-btn { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.4rem; padding: .35rem .65rem; border-radius: .45rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: 650 .86rem var(--font-sans); cursor: pointer; }
+.memory-step-btn:disabled { opacity: .55; cursor: default; }
