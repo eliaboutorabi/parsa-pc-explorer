@@ -1,0 +1,70 @@
+.bunny-crop-outline {
+  position: absolute;
+  pointer-events: none;
+  outline: 2px solid #fff6dd;
+  box-shadow: 0 0 0 3px #382e49;
+}
+.bunny-pixel-lens {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
+  align-items: center;
+  gap: 12px clamp(14px, 2vw, 28px);
+  margin-block-start: 14px;
+  padding: clamp(12px, 2vw, 20px);
+  border: 1px solid var(--bunny-line);
+  border-radius: 12px;
+  background: var(--bunny-surface);
+}
+.bunny-game .bunny-pixel-copy h4 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 0;
+  color: var(--bunny-ink);
+  font-size: 1rem;
+}
+.bunny-game .bunny-pixel-copy p, .bunny-pixel-copy output {
+  margin: 5px 0 0;
+  color: var(--bunny-muted);
+  font-size: .86rem;
+  line-height: 1.8;
+}
+.bunny-pixel-copy output { display: block; color: var(--bunny-ink); }
+.bunny-lens-step {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 38px;
+  margin-block-start: 9px;
+  padding: 2px 12px;
+  color: var(--bunny-on-accent);
+  background: var(--bunny-accent);
+  border: 1px solid transparent;
+  border-radius: 7px;
+  cursor: pointer;
+}
+.bunny-pixel-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.bunny-pixel-pair figure { width: min(100%, 10.5rem); margin: 0; justify-self: center; }
+.bunny-pixel-pair figcaption { margin: 0 0 5px; color: var(--bunny-ink); font-size: .84rem; font-weight: 700; }
+.bunny-pixel-map { position: relative; overflow: hidden; outline: 1px solid var(--bunny-line); }
+.bunny-pixel-map canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
+.bunny-pixel-map[data-grid=true]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to right, #261b414f 1px, transparent 1px), linear-gradient(to bottom, #261b414f 1px, transparent 1px);
+  background-size: calc(100% / var(--cols)) calc(100% / var(--rows));
+}
+.bunny-pixel-map i {
+  position: absolute;
+  z-index: 1;
+  left: calc(100% * var(--x) / var(--cols));
+  top: calc(100% * var(--y) / var(--rows));
+  width: calc(100% / var(--cols));
+  height: calc(100% / var(--rows));
+  outline: 2px solid #ffe37c;
+  box-shadow: inset 0 0 0 1px #302537, 0 0 0 3px #302537;
+}
+@media (max-width: 780px) {
+  .bunny-pixel-lens { grid-template-columns: 1fr; }
+}

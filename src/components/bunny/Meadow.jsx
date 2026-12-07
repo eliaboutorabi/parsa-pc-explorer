@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { position, STRIDE, TRAIL } from './trail';
+import { compareFrames } from './pixelFrames';
 
 const W = 320,
   H = 128,
@@ -156,9 +157,16 @@ function draw(ctx, run, grid, checkpointStop) {
     for (let gy = FLOOR % 8; gy < H; gy += 8) rect(ctx, '#ffffff40', 0, gy, width, 1);
     rect(ctx, '#ffea8e', x, y, 2, 2);
   }
+  return { x, y };
 }
-export default function Meadow({ run, grid, checkpointStop }) {
+
+function snapshot(ctx, run, feet) {
+  return { run, feet, image: ctx.getImageData(0, 0, ctx.canvas.width, H) };
+}
+
+export default function Meadow({ run, grid, checkpointStop, onPixelFrame }) {
   const ref = useRef(null);
+  const history = useRef(null);
   const [width, setWidth] = useState(W);
   useEffect(() => {
     const observer = new ResizeObserver(([entry]) => {
@@ -168,8 +176,26 @@ export default function Meadow({ run, grid, checkpointStop }) {
     return () => observer.disconnect();
   }, []);
   useEffect(() => {
-    const ctx = ref.current.getContext('2d');
-    if (ctx) draw(ctx, run, grid, checkpointStop);
-  }, [run, grid, width, checkpointStop]);
+    const ctx = ref.current.getContext('2d', onPixelFrame ? { willReadFrequently: true } : undefined);
+    if (!ctx) return;
+    const feet = draw(ctx, run, grid, checkpointStop);
+    if (!onPixelFrame) return;
+    const now = snapshot(ctx, run, feet);
+    const last = history.current;
+    let before = now;
+    if (last && run.phase !== 'ready') {
+      before = run === last.now.run ? last.before : last.now;
+      if (before.image.width !== width) {
+        // Recreate the previous frame with the new camera when the meadow resizes.
+        const scratch = document.createElement('canvas');
+        scratch.width = width;
+        scratch.height = H;
+        const previous = scratch.getContext('2d', { willReadFrequently: true });
+        before = snapshot(previous, before.run, draw(previous, before.run, false, checkpointStop));
+      }
+    }
+    history.current = { before, now };
+    onPixelFrame(compareFrames(before, now));
+  }, [run, grid, width, checkpointStop, onPixelFrame]);
   return <canvas aria-hidden="true" width={width} height={H} ref={ref} />;
 }

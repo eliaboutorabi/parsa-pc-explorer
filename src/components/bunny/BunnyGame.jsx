@@ -23,6 +23,7 @@ import {
 } from 'lucide-react';
 import CenteredSelect from '../CenteredSelect';
 import Meadow from './Meadow';
+import PixelLens from './PixelLens';
 import { HOP_FRAMES, TRAIL, checkpointStars, jump, newRun, pointsOnJump, position, tick } from './trail';
 import './bunny.css';
 
@@ -46,7 +47,7 @@ const lessons = {
   ],
   pixels: [
     'پرش را خانه‌به‌خانه ببین',
-    '«بپر» را بزن و با «یک قاب جلو» حرکت کن. نقطه‌ی زرد جای پای خرگوش را روی شبکه نشان می‌دهد.',
+    '«بپر» را بزن و بعد با «یک قاب جلو» آرام پیش برو. در ذره‌بین پایین بازی، گوش خرگوش را در دو قاب پیدا کن. کدام پیکسل‌ها عوض شدند؟',
   ],
   keys: [
     'یک کلید، دو برنامه',
@@ -133,6 +134,7 @@ function Game({ lesson, activityId, onClose }) {
     () => lesson === 'pixels' || window.matchMedia('(prefers-reduced-motion: reduce)').matches,
   );
   const [grid, setGrid] = useState(lesson === 'pixels');
+  const [pixelFrames, setPixelFrames] = useState(null);
   const [input, setInput] = useState('هنوز پیامی نرسیده');
   const [bag, setBag] = useState(false);
   const [writing, setWriting] = useState(lesson === 'keys');
@@ -306,6 +308,7 @@ function Game({ lesson, activityId, onClose }) {
       ? 'این پرش به سنگ رسید'
       : 'پا روی زمین است';
   let message = status(run);
+  const jumpLabel = finished ? 'دوباره بازی کن' : manual && airborne && lesson !== 'gate' ? 'یک قاب جلو' : 'بپر!';
   if (manual && airborne) message = 'زمان ایستاده. «یک قاب جلو» را بزن.';
   else if (scoreLesson) message = scoreStatus(run);
   else if (lesson === 'trail') message = trailStatus(run, input);
@@ -352,8 +355,15 @@ function Game({ lesson, activityId, onClose }) {
           aria-label={finished ? 'بازی دوباره' : 'پرش خرگوش با کلیک یا کلید فاصله'}
           onClick={(e) => leap(e.detail ? 'لمس یا کلیک روی دشت' : 'کلید پرش')}
         >
-          <Meadow run={run} grid={grid} checkpointStop={checkpoint?.stop} />
+          <Meadow run={run} grid={lesson !== 'pixels' && grid} checkpointStop={checkpoint?.stop}
+            onPixelFrame={lesson === 'pixels' ? setPixelFrames : undefined} />
         </button>
+        {pixelFrames && <span aria-hidden="true" className="bunny-crop-outline" style={{
+          left: 100 * pixelFrames.left / pixelFrames.now.width + '%',
+          top: 100 * pixelFrames.top / pixelFrames.now.height + '%',
+          width: 100 * pixelFrames.width / pixelFrames.now.width + '%',
+          height: 100 * pixelFrames.height / pixelFrames.now.height + '%',
+        }} />}
         {!powered && <div className="bunny-power-screen"><Power size={26} aria-hidden="true" />بازی خاموش است</div>}
         {powered && <div className="bunny-hud">
           <span className="bunny-score" aria-label={fa(run.stars) + ' ستاره'}>
@@ -388,7 +398,7 @@ function Game({ lesson, activityId, onClose }) {
             onClick={() => leap('دکمه‌ی پرش')}
           >
             {finished ? <RotateCcw size={17} /> : <ArrowUp size={18} />}
-            {finished ? 'دوباره بازی کن' : manual && airborne && lesson !== 'gate' ? 'یک قاب جلو' : 'بپر!'}
+            {jumpLabel}
           </button>
           <label>
             بلندی پرش
@@ -414,7 +424,7 @@ function Game({ lesson, activityId, onClose }) {
             <Backpack size={15} /> کوله
           </button>
           <button type="button" aria-pressed={grid} onClick={() => setGrid((v) => !v)}>
-            <Grid2X2 size={15} /> شبکه
+            <Grid2X2 size={15} /> {lesson === 'pixels' ? 'خط‌های ذره‌بین' : 'شبکه'}
           </button>
           <button type="button" aria-pressed={sound} onClick={toggleSound}>
             {sound ? <Volume2 size={15} /> : <VolumeX size={15} />} صدای فرود
@@ -424,6 +434,8 @@ function Game({ lesson, activityId, onClose }) {
           </button>
         </div>
         </fieldset>
+        {lesson === 'pixels' && <PixelLens frames={pixelFrames} grid={grid} manual={manual} jumpLabel={jumpLabel}
+          onMove={() => leap('دکمه‌ی ذره‌بین')} />}
         {lesson === 'memory' && (
           <div className="bunny-checkpoint">
             <div className="bunny-checkpoint-pair">
