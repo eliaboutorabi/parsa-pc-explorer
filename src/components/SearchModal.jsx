@@ -62,11 +62,14 @@ function indexActivities() {
     if (!title || !chapter || MISSIONS.some(mission => mission.id === node.id)) return null;
     const game = !node.matches('h3');
     const aliases = (node.dataset.bookAliases || '').split('|');
+    const reveal = node.closest('[data-book-reveal]');
+    const printedLabel = reveal?.querySelector(':scope > summary')?.textContent.trim();
+    if (printedLabel) aliases.push(printedLabel);
     return indexItem({
       id: 'activity-' + node.id,
       chapterId: chapter.id,
       target: node.id,
-      revealIn: node.closest('[data-book-reveal]')?.dataset.bookReveal,
+      revealIn: reveal?.dataset.bookReveal,
       title,
       game,
       aliases,
