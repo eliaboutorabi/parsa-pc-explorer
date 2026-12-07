@@ -240,30 +240,35 @@ export const GLOSSARY_SEARCH_ITEMS = [
   },
 ];
 
-const STORAGE_KEY = 'parsa-workshop-progress-v2';
+export const PROGRESS_KEY = 'parsa-workshop-progress-v2';
+
+function collectProgress(saved, current) {
+  function knownIds(list, field) {
+    const ids = new Set();
+    for (const source of [saved, current]) {
+      if (Array.isArray(source?.[field])) source[field].forEach(id => ids.add(id));
+    }
+    if (field === 'visited') ids.add('hero');
+    return list.filter(({ id }) => ids.has(id)).map(({ id }) => id);
+  }
+  return { visited: knownIds(CHAPTERS, 'visited'), missions: knownIds(MISSIONS, 'missions') };
+}
 
 export function loadProgress() {
-  if (typeof window === 'undefined') {
-    return { visited: ['hero'], missions: [] };
-  }
   try {
-    const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return { visited: ['hero'], missions: [] };
-    const parsed = JSON.parse(raw);
-    return {
-      visited: Array.isArray(parsed.visited) ? parsed.visited : ['hero'],
-      missions: Array.isArray(parsed.missions) ? parsed.missions : [],
-    };
+    return collectProgress(JSON.parse(localStorage.getItem(PROGRESS_KEY)));
   } catch {
-    return { visited: ['hero'], missions: [] };
+    return collectProgress();
   }
 }
 
 export function saveProgress(progress) {
-  if (typeof window === 'undefined') return;
+  const merged = collectProgress(loadProgress(), progress);
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+    const json = JSON.stringify(merged);
+    if (localStorage.getItem(PROGRESS_KEY) !== json) localStorage.setItem(PROGRESS_KEY, json);
   } catch {
-    // Ignore storage quota / privacy restrictions
+    // Progress still works for the current visit when storage is unavailable.
   }
+  return merged;
 }

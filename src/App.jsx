@@ -63,6 +63,7 @@ import {
   MISSIONS,
   loadProgress,
   saveProgress,
+  PROGRESS_KEY,
 } from './data/courseMeta';
 
 const ICON_MAP = {
@@ -189,9 +190,7 @@ export default function App() {
   const markMissionComplete = useCallback((missionId) => {
     setProgress((prev) => {
       if (prev.missions.includes(missionId)) return prev;
-      const next = { ...prev, missions: [...prev.missions, missionId] };
-      saveProgress(next);
-      return next;
+      return saveProgress({ ...prev, missions: [...prev.missions, missionId] });
     });
   }, []);
 
@@ -237,6 +236,7 @@ export default function App() {
   // Listen to storage sync across tabs & OS color-scheme changes when following system
   useEffect(() => {
     const onStorage = (e) => {
+      if (e.key === PROGRESS_KEY && e.newValue) setProgress(previous => saveProgress(previous));
       if (e.key === 'parsa-color-scheme') {
         const next =
           e.newValue === 'light' || e.newValue === 'dark'
@@ -326,9 +326,7 @@ export default function App() {
       setActiveSection(current);
       setProgress((prev) => {
         if (prev.visited.includes(current)) return prev;
-        const next = { ...prev, visited: [...prev.visited, current] };
-        saveProgress(next);
-        return next;
+        return saveProgress({ ...prev, visited: [...prev.visited, current] });
       });
     };
 
