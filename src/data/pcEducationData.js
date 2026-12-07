@@ -753,22 +753,22 @@ export const PC_PARTS = [
     views: [
       { id: 'front', label: 'همهٔ سیم‌ها', pos: [0.15, 0.30, 0.77], target: [0, 0.23, 0] },
       {
-        id: 'back', label: 'برق مادربرد', cablePrefix: 'Cable_ATX_24Pin_',
+        id: 'back', label: 'برق مادربرد', cablePrefix: 'Cable_ATX_24Pin_', photos: ['atx', 'atx-board-header'],
         hint: 'سرِ پهن کابل دو ردیف دوازده‌تایی دارد. این سر به مادربرد وصل می‌شود.',
         pos: [-0.038, 0.365, -0.134], target: [-0.002, 0.346, -0.027]
       },
       {
-        id: 'side', label: 'برق پردازنده', cablePrefix: 'Cable_EPS_8Pin_CPU_',
+        id: 'side', label: 'برق پردازنده', cablePrefix: 'Cable_EPS_8Pin_CPU_', photos: ['eps', 'eps-board-header'],
         hint: 'دو سرِ چهارپین کنار هم جا می‌گیرند. این کابل کنار پردازنده به مادربرد وصل می‌شود.',
         pos: [-0.13, 0.409, -0.036], target: [-0.108, 0.393, 0.020]
       },
       {
-        id: 'gpuPower', label: 'برق گرافیک', cablePrefix: 'Cable_PCIe_',
+        id: 'gpuPower', label: 'برق گرافیک', cablePrefix: 'Cable_PCIe_', photos: ['pcie-power'],
         hint: 'این سرِ کابل یک بخش شش‌پین و یک بخش دوپین دارد. کنار هم برق کارت گرافیک را می‌رسانند.',
         pos: [-0.030, 0.241, 0.014], target: [-0.007, 0.227, 0.072]
       },
       {
-        id: 'ssdPower', label: 'برق و دادهٔ SSD', cablePrefix: 'Cable_SATA_',
+        id: 'ssdPower', label: 'برق و دادهٔ SSD', cablePrefix: 'Cable_SATA_', photos: ['sata-power', 'sata'],
         hint: 'سرِ پهن برق می‌رساند. سرِ باریک داده می‌برد. به خمِ کوچک داخل هر سر نگاه کن.',
         pins: [
           { mesh: 'Cable_SATA_Power_SSD_Plug', label: 'برق' },
@@ -777,7 +777,7 @@ export const PC_PARTS = [
         pos: [0.104, 0.364, -0.046], target: [0.092, 0.298, -0.079]
       },
       {
-        id: 'sata', label: 'مسیر داده', cablePrefix: 'Cable_SATA_Data_',
+        id: 'sata', label: 'مسیر داده', cablePrefix: 'Cable_SATA_Data_', photos: ['sata-route', 'sata-board-jacks'],
         hint: 'داده از این سیم بین مادربرد و SSD می‌گذرد. سیم برق SSD جداست.',
         pins: [
           { mesh: 'Cable_SATA_Data_SSD_Plug', label: 'سرِ SSD' },

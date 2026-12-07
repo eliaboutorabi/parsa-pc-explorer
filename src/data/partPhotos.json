@@ -370,15 +370,16 @@
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
   "sata": {
-    "name": "کابل داده‌ی ساتا",
-    "caption": "به شکل دهانه‌ی سر کابل نگاه کن. این کابل می‌تواند یک حافظه‌ی ساتا را به مادربرد وصل کند.",
-    "width": 242,
-    "height": 264,
-    "title": "SATA Data Cable.jpg",
-    "author": "T4bits~commonswiki (uploader)",
-    "url": "https://commons.wikimedia.org/wiki/File:SATA_Data_Cable.jpg",
+    "name": "سرِ کابل داده‌ی ساتا",
+    "caption": "کنار لبه‌ی سیاهِ سر کابل، هفت تماس کوچک را پیدا کن. این سر برای بردن داده است. سرِ کابل برق پهن‌تر است.",
+    "width": 740,
+    "height": 380,
+    "title": "Serial ATA1 Data Cable.jpg",
+    "author": "Trexer",
+    "url": "https://commons.wikimedia.org/wiki/File:Serial_ATA1_Data_Cable.jpg",
     "license": "CC BY-SA 3.0",
-    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/",
+    "large": "sata-large.webp"
   },
   "transformer": {
     "name": "ترانسفورماتور پاور",
@@ -992,5 +993,41 @@
     "url": "https://commons.wikimedia.org/wiki/File:PSU-gold-rear.jpg",
     "license": "Public domain",
     "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
+  },
+  "sata-route": {
+    "name": "دو سرِ یک کابل داده",
+    "caption": "از یک سرِ مشکی، سیم قرمز را تا سرِ دیگر دنبال کن. یکی به حافظه می‌رسد و دیگری به مادربرد.",
+    "width": 760,
+    "height": 216,
+    "title": "SATA connector.jpg (چرخش و برش از عکس)",
+    "author": "hystiff",
+    "url": "https://commons.wikimedia.org/wiki/File:SATA_connector.jpg",
+    "license": "CC0",
+    "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/",
+    "large": "sata-route-large.webp"
+  },
+  "sata-board-jacks": {
+    "name": "جای کابل داده روی مادربرد",
+    "caption": "این چهار دهانه روی یک مادربردند. به خمِ کوتاه زبانه‌ی داخلشان نگاه کن. سرِ باریک کابل داده در یکی از این دهانه‌ها می‌نشیند.",
+    "width": 720,
+    "height": 459,
+    "title": "Sata Connectors.jpg (برش از عکس)",
+    "author": "The Perfectionnist",
+    "url": "https://commons.wikimedia.org/wiki/File:Sata_Connectors.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "large": "sata-board-jacks-large.webp"
+  },
+  "eps-board-header": {
+    "name": "جای برقِ پردازنده روی مادربرد",
+    "caption": "کنار نوشته‌ی ATX 12V، دو ردیف چهارتایی را پیدا کن. سرِ هشت‌خانه‌ی کابلِ پردازنده اینجا روی مادربرد می‌نشیند.",
+    "width": 580,
+    "height": 489,
+    "title": "Gigabyte GA-H87M-D3H motherboard µATX with Intel Socket 1150.jpg (برشِ جای برق پردازنده)",
+    "author": "Smial (talk)",
+    "url": "https://commons.wikimedia.org/wiki/File:Gigabyte_GA-H87M-D3H_motherboard_%C2%B5ATX_with_Intel_Socket_1150.jpg",
+    "license": "FAL",
+    "licenseUrl": "http://artlibre.org/licence/lal/en",
+    "large": "eps-board-header-large.webp"
   }
 }
