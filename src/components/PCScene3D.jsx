@@ -535,6 +535,7 @@ function PCModel({
   const ilmLeverRef = useRef(null);
   const dimmLatchesRef = useRef([]);
   const frgbMaterialsRef = useRef([]);
+  const impellerTexturesRef = useRef([]);
 
   useMemo(() => {
     const groups = {};
@@ -543,6 +544,16 @@ function PCModel({
     const gpuFans = [];
     const dimmLatches = [];
     const frgbMats = [];
+    const impellerTextures = new Map();
+    function impellerTexture(source) {
+      if (!source) return null;
+      if (!impellerTextures.has(source)) {
+        const texture = source.clone();
+        texture.center.set(0.5, 0.5);
+        impellerTextures.set(source, texture);
+      }
+      return impellerTextures.get(source);
+    }
 
     // Ensure PSU internal 120mm fan sits in the upper fan chamber (Y=0.093) above heatsinks & transformers
     scene.traverse((obj) => {
@@ -591,6 +602,10 @@ function PCModel({
                 ((partId === 'cpu_cooler' || partId === 'case_fans') && c.name === 'Mat_Case_ABS_Plastic_Black'),
             };
             if (isFRGB) {
+              if (c.name === 'Mat_Awest_FRGB_Blades') {
+                c.map = impellerTexture(c.map);
+                c.emissiveMap = impellerTexture(c.emissiveMap);
+              }
               frgbMats.push({
                 material: c,
                 colorMap: c.map,
@@ -699,6 +714,12 @@ function PCModel({
     gpuFansRef.current = gpuFans;
     dimmLatchesRef.current = dimmLatches;
     frgbMaterialsRef.current = frgbMats;
+    impellerTexturesRef.current = [...impellerTextures.values()];
+  }, [scene]);
+
+  useEffect(() => {
+    const textures = impellerTexturesRef.current;
+    return () => textures.forEach(texture => texture.dispose());
   }, [scene]);
 
   useEffect(() => {
@@ -737,9 +758,13 @@ function PCModel({
 
     // 1. Spin fans around their true local blade axes
     if (speed > 0) {
-      fanBladesRef.current.forEach((blade) => {
-        blade.rotation.x += delta * 9.5 * speed;
-      });
+      const impellerAngle = (fanBladesRef.current[0]?.rotation.x ?? 0) + delta * 9.5 * speed;
+      for (const blade of fanBladesRef.current) blade.rotation.x = impellerAngle;
+      // The fixed LEDs are on the frame. Rotate the blade UVs back into that
+      // frame, so each moving blade passes through stationary bands of light.
+      for (const texture of impellerTexturesRef.current) {
+        texture.rotation = impellerAngle;
+      }
       gpuFansRef.current.forEach((fan, idx) => {
         const dir = idx % 2 === 0 ? 1 : -1;
         fan.rotation.y += delta * 8.0 * speed * dir;
