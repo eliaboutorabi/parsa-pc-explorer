@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, Headphones, Mail, PackageOpen, Pause, Play, RotateCcw, Send, Volume2, VolumeX } from 'lucide-react';
+import { ArrowLeft, Check, Clock3, Headphones, Mail, PackageOpen, Pause, Play, RotateCcw, Send, Volume2, VolumeX } from 'lucide-react';
 import { fa, StoryGame } from './StoryGame';
 
 export { default as MouseGame } from './MouseGame';
@@ -11,80 +11,109 @@ function packetPosition(piece) {
   return (piece % 2 ? '100%' : '0%') + ' ' + (piece > 1 ? '100%' : '0%');
 }
 
+function PacketOrder({ label, pieces }) {
+  return <div className="packet-order">
+    <span>{label}</span>
+    {pieces.length ? <ol aria-label={label}>{pieces.map(piece => <li key={piece}>{fa(piece + 1)}</li>)}</ol> : <span>هنوز هیچ‌کدام</span>}
+  </div>;
+}
+
 export function EnvelopeGame() {
-  const [arrived, setArrived] = useState(null);
+  const [mail, setMail] = useState(null);
   const firstPacket = useRef(null);
   const packButton = useRef(null);
-  const packed = arrived !== null;
-  const count = arrived?.length || 0;
+  const tray = useRef(null);
+  const focusAfterRelease = useRef(false);
+  const packed = mail !== null;
+  const count = mail?.arrived.length || 0;
   const finished = count === packetOrder.length;
-  const lastPiece = arrived?.[count - 1];
+  const lastPiece = mail?.arrived.at(-1);
+  const held = mail?.held;
+  const waiting = held != null;
 
   useEffect(() => {
-    if (packed && count === 0) firstPacket.current?.focus({ preventScroll: true });
+    if (packed) firstPacket.current?.focus({ preventScroll: true });
+  }, [packed]);
+  useEffect(() => {
     if (finished) packButton.current?.focus({ preventScroll: true });
-  }, [packed, count, finished]);
+    else if (!waiting && focusAfterRelease.current) tray.current?.querySelector('button[aria-disabled=false]')?.focus({ preventScroll: true });
+    if (!waiting) focusAfterRelease.current = false;
+  }, [finished, waiting]);
 
-  function deliver(piece) {
-    setArrived(pieces => pieces && !pieces.includes(piece) ? [...pieces, piece] : pieces);
+  function send(piece) {
+    setMail(current => {
+      if (!current || current.sent.includes(piece)) return current;
+      const sent = [...current.sent, piece];
+      if (current.holdNext) return { ...current, sent, holdNext: false, held: piece };
+      return { ...current, sent, arrived: [...current.arrived, piece] };
+    });
+  }
+  function release() {
+    focusAfterRelease.current = true;
+    setMail(current => current?.held != null
+      ? { ...current, held: null, arrived: [...current.arrived, current.held] } : current);
   }
 
+  let feedback = 'دوست پارسا هنوز منتظر عکس است.';
+  if (finished) feedback = 'عکس کامل شد! شماره‌ی هر پاکت به دوست پارسا گفت تکه را در کدام خانه بگذارد.';
+  else if (waiting && mail.sent.at(-1) === held) feedback = `پاکت ${fa(held + 1)} راه افتاد و هنوز نرسیده. ${mail.sent.length < 4 ? 'یک پاکت دیگر بفرست و ببین کدام زودتر می‌رسد.' : 'پاکت منتظر را برسان تا عکس کامل شود.'}`;
+  else if (count) feedback = `پاکت ${fa(lastPiece + 1)} در خانه‌ی ${fa(lastPiece + 1)} نشست. ${fa(count)} از ۴ تکه رسیده است.`;
+  else if (packed) feedback = 'حالا یکی از چهار پاکت را بفرست.';
+
   return (
-    <StoryGame
-      name="envelopes"
-      title="عکس را با چهار پاکت بفرست"
-      prompt="پارسا می‌خواهد عکسش را برای دوستش بفرستد. عکس را چهار تکه کن. بعد انتخاب کن کدام پاکت زودتر برسد."
-    >
+    <StoryGame name="envelopes" title="عکس را با چهار پاکت بفرست" searchAliases="بسته‌های عکس|تکه‌های عکس|پاکت‌های عکس|ترتیب بسته‌ها|photo packets"
+      prompt="عکس پارسا را چهار تکه کن. برای آزمایش، یک پاکت را در راه نگه دار و بعد پاکت دیگری بفرست. کدام زودتر به دست دوستش می‌رسد؟">
+      {packed && <div className="packet-delay-controls">
+        {waiting ? <button type="button" className="packet-release" onClick={release}>
+          <Send size={15} aria-hidden="true" />پاکت {fa(held + 1)} را به مقصد برسان
+        </button> : !finished && <label><input type="checkbox" checked={mail.holdNext}
+          onChange={event => { const checked = event.target.checked; setMail(current => ({ ...current, holdNext: checked })); }} />
+          پاکت بعدی در راه بماند</label>}
+      </div>}
       <div className="story-post">
         <div className="packet-station">
           <h5><Send size={17} aria-hidden="true" /> پیش پارسا</h5>
-          {packed ? (
-            <div className="packet-tray">
-              {packetOrder.map((piece, i) => {
-                const sent = arrived.includes(piece);
-                return (
-                  <button key={piece} type="button" ref={i === 0 ? firstPacket : undefined}
-                    className="packet-envelope" aria-disabled={sent} tabIndex={sent ? -1 : 0}
-                    aria-label={'پاکت ' + fa(piece + 1) + (sent ? ' رسید' : ' را بفرست')}
-                    onClick={() => deliver(piece)}>
-                    <span className="packet-stamp" aria-hidden="true"
-                      style={{ backgroundImage: `url(${portraitPreview})`, backgroundPosition: packetPosition(piece) }} />
-                    {sent ? <Check size={18} aria-hidden="true" /> : <Mail size={18} aria-hidden="true" />}
-                    <span>پاکت {fa(piece + 1)}</span>
-                  </button>
-                );
-              })}
-            </div>
-          ) : <img className="packet-source" src={portraitPreview} alt="عکس کامل پارسا پشت کامپیوتر" loading="lazy" width="512" height="560" />}
+          {packed ? <div className="packet-tray" ref={tray}>
+            {packetOrder.map((piece, i) => {
+              const sent = mail.sent.includes(piece), arrived = mail.arrived.includes(piece);
+              return <button key={piece} type="button" ref={i === 0 ? firstPacket : undefined}
+                className="packet-envelope" data-waiting={sent && !arrived} aria-disabled={sent} tabIndex={sent ? -1 : 0}
+                aria-label={'پاکت ' + fa(piece + 1) + (arrived ? ' رسید' : sent ? ' در راه' : ' را بفرست')}
+                onClick={() => send(piece)}>
+                <span className="packet-stamp" aria-hidden="true" style={{ backgroundImage: `url(${portraitPreview})`, backgroundPosition: packetPosition(piece) }} />
+                {arrived ? <Check size={18} aria-hidden="true" /> : sent ? <Clock3 size={18} aria-hidden="true" /> : <Mail size={18} aria-hidden="true" />}
+                <span>پاکت {fa(piece + 1)}</span>
+              </button>;
+            })}
+          </div> : <img className="packet-source" src={portraitPreview} alt="عکس کامل پارسا پشت کامپیوتر" loading="lazy" width="512" height="560" />}
         </div>
         <div className="packet-route" aria-hidden="true">
           <ArrowLeft size={22} />
-          {count > 0 && <span key={lastPiece}>{fa(lastPiece + 1)}</span>}
+          {(waiting || count > 0) && <span data-waiting={waiting} key={waiting ? 'held' : lastPiece}>{fa((waiting ? held : lastPiece) + 1)}</span>}
         </div>
         <div className="packet-station">
           <h5><PackageOpen size={17} aria-hidden="true" /> پیش دوستش</h5>
           <div className="story-post-picture" dir="ltr" role="img"
             aria-label={finished ? 'عکس کامل به دوست پارسا رسید' : fa(count) + ' تکه از چهار تکه رسیده'}>
             {[0, 1, 2, 3].map(piece => (
-              <span key={piece} className={arrived?.includes(piece) ? 'revealed' : ''}
-                style={arrived?.includes(piece) ? { backgroundImage: `url(${portraitPreview})`, backgroundPosition: packetPosition(piece) } : undefined}>
-                {!arrived?.includes(piece) && fa(piece + 1)}
+              <span key={piece} className={mail?.arrived.includes(piece) ? 'revealed' : ''}
+                style={mail?.arrived.includes(piece) ? { backgroundImage: `url(${portraitPreview})`, backgroundPosition: packetPosition(piece) } : undefined}>
+                {!mail?.arrived.includes(piece) && fa(piece + 1)}
               </span>
             ))}
           </div>
         </div>
       </div>
+      {packed && <div className="packet-orders">
+        <PacketOrder label="ترتیب فرستادن" pieces={mail.sent} />
+        <PacketOrder label="ترتیب رسیدن" pieces={mail.arrived} />
+      </div>}
       <div className="packet-footer">
-        <button ref={packButton} type="button" onClick={() => setArrived(packed ? null : [])}>
+        <button ref={packButton} type="button" onClick={() => setMail(packed ? null : { sent: [], arrived: [], held: null, holdNext: false })}>
           {packed ? <RotateCcw size={16} aria-hidden="true" /> : <Mail size={16} aria-hidden="true" />}
           {packed ? 'از اول بازی کن' : 'عکس را چهار تکه کن'}
         </button>
-        <output>
-          {!packed ? 'دوست پارسا هنوز منتظر عکس است.'
-            : finished ? 'عکس کامل شد! شماره‌ی روی هر پاکت به دوست پارسا گفت تکه را در کدام خانه بگذارد.'
-            : count === 0 ? 'حالا یکی از چهار پاکت را بفرست.'
-            : 'پاکت ' + fa(lastPiece + 1) + ' رسید و در خانه‌ی ' + fa(lastPiece + 1) + ' نشست. ' + fa(count) + ' از ۴ تکه رسیده است.'}
-        </output>
+        <output>{feedback}</output>
       </div>
     </StoryGame>
   );

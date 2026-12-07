@@ -188,7 +188,7 @@
 }
 .packet-station h5 svg { color: var(--color-primary); }
 .packet-source, .packet-tray, .story-post-picture {
-  width: min(100%, 175px);
+  width: min(100%, 11.5rem);
   height: auto;
   aspect-ratio: 1199 / 1312;
 }
@@ -218,11 +218,12 @@
 .packet-envelope > svg { color: var(--color-brass); }
 .packet-envelope[aria-disabled='true'] { cursor: default; border-style: dashed; background: var(--color-bg-secondary); }
 .packet-envelope[aria-disabled='true'] > svg { color: var(--color-earned-bright); }
+.packet-envelope[data-waiting=true] > svg { color: var(--color-brass); }
 .packet-envelope:not([aria-disabled='true']):hover { border-color: var(--color-brass); }
 .packet-stamp {
   position: absolute;
   inset: 6px auto auto 6px;
-  height: 27%;
+  height: 39%;
   aspect-ratio: 1199 / 1312;
   border: 1px solid var(--color-surface);
   background-size: 200% 200%;
@@ -259,6 +260,16 @@
   animation: packet-pass .5s ease-out;
 }
 @keyframes packet-pass { from { transform: translateX(90%); opacity: .3; } }
+.packet-delay-controls:has(> *) { margin-block: 4px 10px; }
+.packet-delay-controls button, .packet-delay-controls label, .packet-order, .packet-order ol { display: inline-flex; align-items: center; gap: 6px; }
+.packet-delay-controls label { cursor: pointer; font-size: .88rem; }
+.packet-delay-controls input { margin: 0; accent-color: var(--color-primary); }
+.packet-release { color: var(--color-primary-light); }
+.packet-route > span[data-waiting=true] { animation: none; background: var(--color-surface); color: var(--color-primary); outline: 2px dashed var(--color-primary); }
+.packet-orders { display: flex; flex-wrap: wrap; gap: 5px 18px; margin-block-start: 9px; }
+.packet-order { flex-wrap: wrap; font-size: .84rem; color: var(--color-text-secondary); }
+.packet-order ol { list-style: none; padding: 0; margin: 0; }
+.packet-order li { display: grid; place-items: center; min-inline-size: 1.65em; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-surface); color: var(--color-text); font-variant-numeric: tabular-nums; }
 .packet-footer { display: flex; gap: 12px 16px; align-items: center; flex-wrap: wrap; margin-block-start: 12px; }
 .packet-footer button { display: inline-flex; align-items: center; gap: 7px; }
 .story-game .packet-footer output { flex: 1 1 220px; margin: 0; }
