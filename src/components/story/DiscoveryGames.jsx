@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { ArrowLeft, Check, Mail, PackageOpen, RotateCcw, Send } from 'lucide-react';
 import { fa, StoryGame } from './StoryGame';
 
 export function LandingGame() {
@@ -92,74 +93,88 @@ export function MouseGame() {
   );
 }
 
-const shuffled = [2, 0, 3, 1];
+const packetOrder = [2, 0, 3, 1];
+const portraitPreview = './illustrations/previews/parsa-and-robot-512.webp';
+
+function packetPosition(piece) {
+  return (piece % 2 ? '100%' : '0%') + ' ' + (piece > 1 ? '100%' : '0%');
+}
+
 export function EnvelopeGame() {
-  const [arrived, setArrived] = useState([]);
-  const [cut, setCut] = useState(false);
-  const [note, setNote] = useState('این تصویر را چهار تکه کن.');
-  function start() {
-    setCut(true);
-    setArrived([]);
-    setNote('پاکت‌ها به‌هم‌ریخته‌اند. یکی را باز کن و جایش را ببین.');
+  const [arrived, setArrived] = useState(null);
+  const firstPacket = useRef(null);
+  const packButton = useRef(null);
+  const packed = arrived !== null;
+  const count = arrived?.length || 0;
+  const finished = count === packetOrder.length;
+  const lastPiece = arrived?.[count - 1];
+
+  useEffect(() => {
+    if (packed && count === 0) firstPacket.current?.focus({ preventScroll: true });
+    if (finished) packButton.current?.focus({ preventScroll: true });
+  }, [packed, count, finished]);
+
+  function deliver(piece) {
+    setArrived(pieces => pieces && !pieces.includes(piece) ? [...pieces, piece] : pieces);
   }
-  function deliver(i) {
-    setArrived((prev) => [...prev, i]);
-    setNote(
-      arrived.length === 3
-        ? 'هر چهار تکه رسید. شماره‌ها کمک کردند عکس درست چیده شود.'
-        : 'تکه‌ی ' + fa(i + 1) + ' با شماره‌اش سر جای خودش نشست.',
-    );
-  }
+
   return (
     <StoryGame
       name="envelopes"
       title="عکس را با چهار پاکت بفرست"
-      prompt="عکس را تکه کن و پاکت‌ها را به هر ترتیبی که دوست داری باز کن."
+      prompt="پارسا می‌خواهد عکسش را برای دوستش بفرستد. عکس را چهار تکه کن. بعد انتخاب کن کدام پاکت زودتر برسد."
     >
       <div className="story-post">
-        <div
-          className="story-post-picture"
-          dir="ltr"
-          role="img"
-          aria-label={cut ? fa(arrived.length) + ' تکه از چهار تکه‌ی عکس رسیده' : 'عکس کامل پارسا'}
-        >
-          {[0, 1, 2, 3].map((i) => (
-            <div
-              key={i}
-              className={!cut || arrived.includes(i) ? 'revealed' : ''}
-              style={{
-                backgroundImage: !cut || arrived.includes(i) ? 'url("./illustrations/previews/parsa-and-robot-512.webp")' : undefined,
-                backgroundPosition: (i % 2 ? '100%' : '0%') + ' ' + (i > 1 ? '100%' : '0%'),
-              }}
-            >
-              {cut && !arrived.includes(i) ? fa(i + 1) : null}
+        <div className="packet-station">
+          <h5><Send size={17} aria-hidden="true" /> پیش پارسا</h5>
+          {packed ? (
+            <div className="packet-tray">
+              {packetOrder.map((piece, i) => {
+                const sent = arrived.includes(piece);
+                return (
+                  <button key={piece} type="button" ref={i === 0 ? firstPacket : undefined}
+                    className="packet-envelope" aria-disabled={sent} tabIndex={sent ? -1 : 0}
+                    aria-label={'پاکت ' + fa(piece + 1) + (sent ? ' رسید' : ' را بفرست')}
+                    onClick={() => deliver(piece)}>
+                    <span className="packet-stamp" aria-hidden="true"
+                      style={{ backgroundImage: `url(${portraitPreview})`, backgroundPosition: packetPosition(piece) }} />
+                    {sent ? <Check size={18} aria-hidden="true" /> : <Mail size={18} aria-hidden="true" />}
+                    <span>پاکت {fa(piece + 1)}</span>
+                  </button>
+                );
+              })}
             </div>
-          ))}
+          ) : <img className="packet-source" src={portraitPreview} alt="عکس کامل پارسا پشت کامپیوتر" loading="lazy" width="512" height="560" />}
         </div>
-        <div className="story-envelopes">
-          {cut ? (
-            shuffled.map((i) => (
-              <button
-                type="button"
-                key={i}
-                disabled={arrived.includes(i)}
-                onClick={() => deliver(i)}
-                aria-label={'باز کردن پاکت ' + fa(i + 1)}
-              >
-                {arrived.includes(i) ? '✓' : '✉️'} {fa(i + 1)}
-              </button>
-            ))
-          ) : (
-            <span aria-hidden="true">✉️</span>
-          )}
+        <div className="packet-route" aria-hidden="true">
+          <ArrowLeft size={22} />
+          {count > 0 && <span key={lastPiece}>{fa(lastPiece + 1)}</span>}
+        </div>
+        <div className="packet-station">
+          <h5><PackageOpen size={17} aria-hidden="true" /> پیش دوستش</h5>
+          <div className="story-post-picture" dir="ltr" role="img"
+            aria-label={finished ? 'عکس کامل به دوست پارسا رسید' : fa(count) + ' تکه از چهار تکه رسیده'}>
+            {[0, 1, 2, 3].map(piece => (
+              <span key={piece} className={arrived?.includes(piece) ? 'revealed' : ''}
+                style={arrived?.includes(piece) ? { backgroundImage: `url(${portraitPreview})`, backgroundPosition: packetPosition(piece) } : undefined}>
+                {!arrived?.includes(piece) && fa(piece + 1)}
+              </span>
+            ))}
+          </div>
         </div>
       </div>
-      <div className="story-actions">
-        <button type="button" onClick={start}>
-          {cut ? 'دوباره بسته‌بندی کن' : 'عکس را چهار تکه کن'}
+      <div className="packet-footer">
+        <button ref={packButton} type="button" onClick={() => setArrived(packed ? null : [])}>
+          {packed ? <RotateCcw size={16} aria-hidden="true" /> : <Mail size={16} aria-hidden="true" />}
+          {packed ? 'از اول بازی کن' : 'عکس را چهار تکه کن'}
         </button>
+        <output>
+          {!packed ? 'دوست پارسا هنوز منتظر عکس است.'
+            : finished ? 'عکس کامل شد! شماره‌ی روی هر پاکت به دوست پارسا گفت تکه را در کدام خانه بگذارد.'
+            : count === 0 ? 'حالا یکی از چهار پاکت را بفرست.'
+            : 'پاکت ' + fa(lastPiece + 1) + ' رسید و در خانه‌ی ' + fa(lastPiece + 1) + ' نشست. ' + fa(count) + ' از ۴ تکه رسیده است.'}
+        </output>
       </div>
-      <output>{note}</output>
     </StoryGame>
   );
 }
