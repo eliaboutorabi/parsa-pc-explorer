@@ -28,6 +28,21 @@ const GROUP_TO_PART_ID = Object.fromEntries(
   PC_PARTS.map((p) => [p.groupName, p.id])
 );
 
+// Pick a physical surface for each callout, including a single fan, RAM stick
+// and cable plug where the centre of the entire group would fall in empty air.
+const LOCATION_MESH = {
+  case: 'Case_Front_Logo_Awest',
+  motherboard: 'MB_PCB_Gigabyte_H610MK',
+  cpu: 'CPU_IHS_Top_Surface',
+  cpu_cooler: 'Cooler_Top_Plate_Brushed_Alu',
+  ram: 'RAM_Stick_Crucial_DDR4_SlotB1_Green_PCB',
+  gpu: 'GPU_Side_Branding_Fascia',
+  ssd: 'SSD_Exascend_EssentialX_256GB_Body',
+  psu: 'PSU_ASRock_PRO850B_Chassis',
+  case_fans: 'Fan_Front_Top_Awest120_Hub_Sticker_Front',
+  cables: 'Cable_SATA_Data_SSD_Plug',
+};
+
 const DEFAULT_CAMERA = {
   pos: [0.64, 0.36, 0.75],
   target: [0.0, 0.23, 0.0],
@@ -483,6 +498,7 @@ function PCModel({
 
   const startupFrames = useRef(0);
   const topGroupsRef = useRef({});
+  const locationPinRef = useRef(null);
   const subNodesRef = useRef([]);
   const fanBladesRef = useRef([]);
   const gpuFansRef = useRef([]);
@@ -521,6 +537,9 @@ function PCModel({
           const center = new THREE.Vector3();
           box.getCenter(center);
           child.userData.restCenter = center;
+          const surface = child.getObjectByName(LOCATION_MESH[partId]) || child;
+          const point = box.setFromObject(surface).getCenter(new THREE.Vector3());
+          child.userData.locationPoint = child.worldToLocal(point);
           child.userData.restStored = true;
         }
 
@@ -798,6 +817,9 @@ function PCModel({
       } else if (viewMode === 'inCase' && selectedPartId) {
         if (isSelected) {
           targetOpacity = 1.0;
+        } else if (selectedPartId === 'cpu' && partId === 'cpu_cooler') {
+          // The heatsink covers the CPU. Fade it out in place to see the socket.
+          targetOpacity = 0;
         } else if (selectedPartId === 'case') {
           targetOpacity = 0.42;
         } else {
@@ -921,7 +943,7 @@ function PCModel({
           tx += 0.04;
           tz -= 0.08;
         }
-        // When opening the CPU socket or viewing CPU in-case, move cooler & lift CPU
+        // Move the cooler out of the way for the socket-opening demonstration.
         if (
           partId === 'cpu' &&
           socketOpen &&
@@ -932,6 +954,7 @@ function PCModel({
         }
         if (
           partId === 'cpu_cooler' &&
+          viewMode !== 'inCase' &&
           (socketOpen || selectedPartId === 'cpu') &&
           effectiveExplode < 0.2
         ) {
@@ -949,6 +972,12 @@ function PCModel({
         grp.position.lerp(new THREE.Vector3(tx, ty, tz), moveStep);
         grp.quaternion.slerp(grp.userData.restQuat, moveStep);
         grp.scale.lerp(grp.userData.restScale, moveStep);
+      }
+
+      if (isSelected && locationPinRef.current) {
+        const anchor = locationPinRef.current.position;
+        anchor.copy(grp.userData.locationPoint);
+        grp.localToWorld(anchor);
       }
     });
   });
@@ -970,31 +999,19 @@ function PCModel({
   };
 
   const activePartMeta = selectedPartId ? PART_BY_ID[selectedPartId] : null;
-  const inCasePinPos = useMemo(() => {
-    if (!activePartMeta) return [0, 0.28, 0];
-    const [cx, cy, cz] = activePartMeta.cameraTarget || [0, 0.23, 0];
-    return [cx, cy + 0.075, cz];
-  }, [activePartMeta]);
-
   return (
     <group onClick={handleGridMeshClick}>
       <primitive object={scene} />
 
       {/* 3D Floating Location Badge when showing where a part sits inside the ghosted Case */}
       {viewMode === 'inCase' && activePartMeta && (
-        <Html position={inCasePinPos} center zIndexRange={[30, 0]}>
-          <div
-            className="tv-incase-pin"
-            style={{ '--pin-color': activePartMeta.tone }}
-            dir="rtl"
-          >
-            <span
-              className="tv-incase-pin-dot"
-              style={{ backgroundColor: activePartMeta.tone }}
-            />
-            <span>جایِ {activePartMeta.shortName} داخلِ کیس</span>
-          </div>
-        </Html>
+        <group ref={locationPinRef}>
+          <Html zIndexRange={[30, 0]} pointerEvents="none">
+            <div className="tv-location-marker" style={{ '--pin-color': activePartMeta.tone }}>
+              <span className="tv-incase-pin">{partName(activePartMeta.id)}</span>
+            </div>
+          </Html>
+        </group>
       )}
 
       {/* 3D Part Labels in Knolling Grid Mode */}

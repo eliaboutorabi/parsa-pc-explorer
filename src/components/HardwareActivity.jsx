@@ -454,7 +454,9 @@ export default function HardwareActivity({
 
             {/* Subtle Bottom HUD */}
             <div className="pw-3d-hud-foot">
-              <span>برای چرخاندن، مدل را بکش.</span>
+              <span>{viewMode === 'inCase'
+                ? (currentPart?.id === 'cpu' ? 'خنک‌کننده پنهان شده تا پردازنده را ببینی.' : 'بقیهٔ قطعه‌ها شفاف شده‌اند.')
+                : 'برای چرخاندن، مدل را بکش.'}</span>
               {explodeAmount > 0.05 && (
                 <span className="pw-hud-status">
                   نمای انفجاریِ لایه‌لایه ({Math.round(explodeAmount * 100)}٪ — ۶۵ زیرمجموعه و ۴۶۸ قطعه)
@@ -463,11 +465,6 @@ export default function HardwareActivity({
               {socketOpen && explodeAmount <= 0.05 && (
                 <span className="pw-hud-status">
                   قفلِ سوکتِ LGA1700 باز شد تا ۱۷۰۰ پینِ طلایی دیده شوند
-                </span>
-              )}
-              {viewMode === 'inCase' && currentPart && (
-                <span className="pw-hud-status">
-                  نمای پرتوِ ایکس (X-Ray): {currentPart.shortName} با خطِ درخشان در جای واقعی‌اش داخلِ کیس
                 </span>
               )}
             </div>
