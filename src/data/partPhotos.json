@@ -186,9 +186,45 @@
     "license": "CC BY-SA 2.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
   },
+  "cooler-base": {
+    "name": "خمیر روی پایه‌ی فلزی",
+    "caption": "مربع خاکستری روی پایه‌ی مسی را پیدا کن. این خمیر بین پایه و پردازنده می‌ماند. جاهای خیلی ریز بین دو سطح را پُر می‌کند تا گرما راحت‌تر به پایه برسد.",
+    "width": 700,
+    "height": 480,
+    "large": "cooler-base-large.webp",
+    "title": "CPU cooler Dynatron R5 IMGP0097 smial wp.jpg",
+    "author": "Rainer Knäpper (smial)",
+    "url": "https://commons.wikimedia.org/wiki/File:CPU_cooler_Dynatron_R5_IMGP0097_smial_wp.jpg",
+    "license": "Free Art License",
+    "licenseUrl": "https://artlibre.org/licence/lal/en/"
+  },
+  "cooler-fins": {
+    "name": "لوله‌ها و پره‌ها از پشت",
+    "caption": "زیر ردیف پره‌های نقره‌ای، لوله‌های مسی خم شده‌اند. آن‌ها گرما را از پایه می‌گیرند و به پره‌ها می‌رسانند. در عکس بزرگ، فاصله‌ی باریک بین پره‌ها را پیدا کن.",
+    "width": 525,
+    "height": 700,
+    "large": "cooler-fins-large.webp",
+    "title": "Cooler Master Hyper RR-T4-18PK-R1 CPU Cooler with 4 Direct Contact Heatpipes 3 2019-05-15.jpg",
+    "author": "Fastily",
+    "url": "https://commons.wikimedia.org/wiki/File:Cooler_Master_Hyper_RR-T4-18PK-R1_CPU_Cooler_with_4_Direct_Contact_Heatpipes_3_2019-05-15.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "cooler-fan-side": {
+    "name": "فن کنار پره‌ها",
+    "caption": "در نمای پهلو، قاب سیاهِ فن را کنار پره‌های نقره‌ای ببین. وقتی فن می‌چرخد، هوا از فاصله‌ی بین پره‌ها می‌گذرد. هوای گرم‌تر از سمت دیگر بیرون می‌آید.",
+    "width": 525,
+    "height": 700,
+    "large": "cooler-fan-side-large.webp",
+    "title": "Cooler Master Hyper RR-T4-18PK-R1 CPU Cooler with 4 Direct Contact Heatpipes 2 2019-05-15.jpg",
+    "author": "Fastily",
+    "url": "https://commons.wikimedia.org/wiki/File:Cooler_Master_Hyper_RR-T4-18PK-R1_CPU_Cooler_with_4_Direct_Contact_Heatpipes_2_2019-05-15.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
   "heatsink": {
     "name": "پره‌ها و لوله‌های خنک‌کننده",
-    "caption": "رد لوله‌های مسی را تا ردیف پره‌های نازک دنبال کن. فن هوا را از میان همین ردیف‌ها می‌گذراند.",
+    "caption": "روی صفحه‌ی نقره‌ای، سرهای مسی‌رنگ را پیدا کن. این‌ها انتهای لوله‌هایی هستند که از میان پره‌های خنک‌کننده می‌گذرند.",
     "width": 900,
     "height": 675,
     "title": "Cooler Master Hyper RR-T4-18PK-R1 CPU Cooler with 4 Direct Contact Heatpipes 1 2019-05-15.jpg",

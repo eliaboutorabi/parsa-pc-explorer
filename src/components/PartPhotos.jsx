@@ -12,6 +12,7 @@ export default function PartPhotos({ items }) {
           <ExpandableImage
             key={id}
             src={`./photos/${id}.webp`}
+            fullSrc={photo.large ? `./photos/${photo.large}` : undefined}
             alt={photo.name}
             caption={photo.caption}
             label={photo.name}

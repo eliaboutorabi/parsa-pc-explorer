@@ -53,6 +53,7 @@ function illustrationSources(src) {
 export default function ExpandableImage({
   src,
   alt,
+  fullSrc = src,
   caption = '',
   label,
   credit,
@@ -162,7 +163,7 @@ export default function ExpandableImage({
             </form>
           </div>
           <div className="pw-lightbox-body">
-            {opened && <img src={src} alt={alt} className="pw-lightbox-img" />}
+            {opened && <img src={fullSrc} alt={alt} className="pw-lightbox-img" />}
             {caption && <p className="pw-lightbox-caption">{caption}</p>}
             {credit && (
               <details className="pw-photo-credit">
