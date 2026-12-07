@@ -536,12 +536,12 @@ export default function HardwareActivity({
               <span>{viewHint}</span>
               {explodeAmount > 0 && (
                 <span className="pw-hud-status">
-                  ۱۰ گروه قطعه · ۴۴۹ شکل سه‌بعدی
+                  {PC_PARTS.length.toLocaleString('fa-IR')} گروه قطعه از هم فاصله گرفته‌اند.
                 </span>
               )}
               {socketOpen && (!currentSubpart || currentSubpart.autoOpenSocket) && explodeAmount === 0 && (
                 <span className="pw-hud-status">
-                  قفلِ سوکتِ LGA1700 باز شد تا ۱۷۰۰ پینِ طلایی دیده شوند
+                  قاب فلزیِ سوکت باز است.
                 </span>
               )}
             </div>
