@@ -879,7 +879,7 @@ export const SUBPART_DETAILS = {
   },
   rear_usb_ports: {
     id: 'rear_usb_ports', parentPartId: 'case',
-    photos: ['usb'],
+    photos: ['rear-usb-sockets', 'usb'],
     title: 'USB برای ماوس و صفحه‌کلید',
     cameraPos: [-0.42, 0.342, -0.05], cameraTarget: [-0.182, 0.34, -0.052],
     pins: [{ mesh: 'MB_RearPort_USB2_Top1_MetalShell', label: 'USB مشکی' }, { mesh: 'MB_RearPort_USB32_Blue1_MetalShell', label: 'USB آبی' }],
@@ -895,7 +895,7 @@ export const SUBPART_DETAILS = {
   },
   rear_audio_jacks: {
     id: 'rear_audio_jacks', parentPartId: 'case',
-    photos: ['audio'],
+    photos: ['rear-network-audio', 'audio'],
     title: 'سه سوراخ رنگی برای صدا',
     cameraPos: [-0.301, 0.252, -0.048], cameraTarget: [-0.185, 0.249, -0.049],
     pins: [{ mesh: 'MB_RearPort_Audio_Green_Out_Collar', label: 'هدفون' }],
@@ -903,7 +903,7 @@ export const SUBPART_DETAILS = {
   },
   rear_lan_port: {
     id: 'rear_lan_port', parentPartId: 'case',
-    photos: ['ethernet'],
+    photos: ['rear-network-audio', 'ethernet'],
     title: 'زبانهٔ کابل شبکه',
     cameraPos: [-0.31, 0.278, -0.036], cameraTarget: [-0.182, 0.273, -0.04],
     pins: [{ mesh: 'MB_RearPort_RJ45_GbE_EMI_Shell', label: 'شبکه' }],
@@ -911,7 +911,7 @@ export const SUBPART_DETAILS = {
   },
   rear_psu_plug: {
     id: 'rear_psu_plug', parentPartId: 'case',
-    photos: ['extpower'],
+    photos: ['rear-power-inlet', 'extpower'],
     title: 'جای کابل برق و کلید پشت کیس',
     cameraPos: [-0.34, 0.071, 0.063], cameraTarget: [-0.184, 0.067, 0.055],
     pins: [{ mesh: 'PSU_Rear_IEC_C14_Prongs_3x', label: 'برق' }, { mesh: 'PSU_Switch_IO_Markings', label: 'کلید' }],

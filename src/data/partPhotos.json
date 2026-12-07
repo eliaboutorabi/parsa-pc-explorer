@@ -365,6 +365,39 @@
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
   },
+  "rear-usb-sockets": {
+    "name": "درگاه‌های USB از نزدیک",
+    "caption": "دو درگاه مشکی را بالای عکس و درگاه‌های آبی را پایین آن پیدا کن. سرِ تخت سیم ماوس به هر دو نوع می‌خورد.",
+    "width": 590,
+    "height": 663,
+    "title": "ATX computer case - back - 2018-03-18.jpg (برشِ عکس)",
+    "author": "Bretwa",
+    "url": "https://commons.wikimedia.org/wiki/File:ATX_computer_case_-_back_-_2018-03-18.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "rear-network-audio": {
+    "name": "جای کابل شبکه و سه فیش صدا",
+    "caption": "کنار نشانهٔ شبکه، جای گیرهٔ کابل را ببین. در ردیف پایین، صورتی برای میکروفون، سبز کم‌رنگ برای هدفون و آبی برای صدای دستگاه پخش است.",
+    "width": 570,
+    "height": 470,
+    "title": "ATX computer case - back - 2018-03-18.jpg (برشِ عکس)",
+    "author": "Bretwa",
+    "url": "https://commons.wikimedia.org/wiki/File:ATX_computer_case_-_back_-_2018-03-18.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
+  "rear-power-inlet": {
+    "name": "ورودی برق و کلید پشت یک پاور",
+    "caption": "روی کلید دنبال خط و دایره بگرد. سمت راست کلید، جای کابل برق است. گوشه‌های مورب قاب کمک می‌کنند سر سیم را هم‌جهت بگیری.",
+    "width": 780,
+    "height": 520,
+    "title": "ATX computer case - back - 2018-03-18.jpg (برشِ عکس)",
+    "author": "Bretwa",
+    "url": "https://commons.wikimedia.org/wiki/File:ATX_computer_case_-_back_-_2018-03-18.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
   "extpower": {
     "name": "سرِ سیم برق کیس",
     "caption": "سه سوراخ سرِ کابل را بشمار. این سر به پشت پاور وصل می‌شود.",
