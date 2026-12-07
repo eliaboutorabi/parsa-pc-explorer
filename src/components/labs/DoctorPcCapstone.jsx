@@ -8,6 +8,7 @@ import './doctorCases.css';
 const STORAGE_KEY = 'parsa-solved-cases-v1';
 const MISSION = 'mission-doctor-pc';
 const ROUND_KEY = 'parsa-doctor-practice';
+const GUESS_KEY = 'parsa-doctor-clues-in-progress';
 const fa = (n) => n.toLocaleString('fa-IR');
 
 function knownCases(value) {
@@ -37,6 +38,18 @@ function linkedCase() {
   return CASES.findIndex(({ id }) => '#' + id === window.location.hash);
 }
 
+function readGuesses() {
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(GUESS_KEY)) || {};
+    return Object.fromEntries(CASES.flatMap(({ id, choices, answer }) => {
+      const guess = saved[id];
+      return Number.isInteger(guess) && guess >= 0 && guess < choices.length && guess !== answer ? [[id, guess]] : [];
+    }));
+  } catch {
+    return {};
+  }
+}
+
 export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplete, onNavigate }) {
   const [solved, setSolved] = useState(readSolvedCases);
   const [round, setRound] = useState(() => {
@@ -48,7 +61,7 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
     const linked = linkedCase();
     return linked >= 0 ? linked : Math.max(0, CASES.findIndex(({ id }) => !shown.includes(id)));
   });
-  const [guesses, setGuesses] = useState({});
+  const [guesses, setGuesses] = useState(readGuesses);
   const titleRef = useRef(null);
   const current = CASES[index];
   const isSolved = shown.includes(current.id);
@@ -82,6 +95,11 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
       // Private browsing can keep the practice round in memory.
     }
   }, [round]);
+
+  useEffect(() => {
+    try { sessionStorage.setItem(GUESS_KEY, JSON.stringify(guesses)); }
+    catch { /* The clue remains available in this visit. */ }
+  }, [guesses]);
 
   useEffect(() => {
     if (solved.length >= 4 && !awarded) onMissionComplete?.(MISSION);
