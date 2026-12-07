@@ -1,6 +1,7 @@
 // Distances are in meadow pixels. Every hop uses the same clock in both play modes.
 export const HOP_FRAMES = 24;
 export const STRIDE = 68;
+const STAR_REACH = 7;
 export const HEIGHTS = [16, 30, 45];
 export const TRAIL = [
   { rock: 8, star: 39 },
@@ -29,6 +30,19 @@ export function position(run) {
   return { x: STRIDE * (run.stop + t), y: run.lift };
 }
 
+function offsetFromStar(frame) {
+  return STRIDE * (frame / HOP_FRAMES - 0.5);
+}
+
+// Before the rabbit passes the star, this jump can still earn a point.
+export function pointsOnJump(run) {
+  if (run.phase === 'ready') return null;
+  if (run.phase === 'bump') return 0;
+  if (run.phase !== 'air') return Number(run.lastCaught);
+  if (run.caught) return 1;
+  return offsetFromStar(run.frame) >= STAR_REACH ? 0 : null;
+}
+
 export function jump(run, power, buffer = false) {
   if (run.phase === 'home') return run;
   if (run.phase === 'air') {
@@ -44,12 +58,12 @@ export function tick(run) {
   const frame = run.frame + 1;
   const t = frame / HOP_FRAMES;
   const lift = Math.round(4 * HEIGHTS[run.power] * t * (1 - t));
-  const distance = Math.abs(STRIDE * (t - 0.5));
+  const distance = Math.abs(offsetFromStar(frame));
   const { rock, star } = TRAIL[run.stop];
   if (distance < 10 && lift <= rock) {
     return { ...run, phase: 'bump', nextPower: null, frame: 0, lift: 0 };
   }
-  const caughtNow = !run.caught && distance < 7 && Math.abs(lift + 9 - star) <= 7;
+  const caughtNow = !run.caught && distance < STAR_REACH && Math.abs(lift + 9 - star) <= STAR_REACH;
   if (frame === HOP_FRAMES) {
     const stop = run.stop + 1;
     return {

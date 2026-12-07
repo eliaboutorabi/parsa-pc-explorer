@@ -340,6 +340,7 @@
 .bunny-game .bunny-readings strong, .bunny-readings span { display: block; font-size: .83rem; }
 .bunny-game .bunny-readings strong { color: var(--bunny-ink); }
 .bunny-readings span { color: var(--bunny-muted); font-variant-numeric: tabular-nums; }
+.bunny-score-sum { display: block; width: fit-content; color: var(--bunny-ink); font-weight: 750; }
 .bunny-insert { margin: 16px 0; }
 .bunny-launcher {
   padding: 8px 13px;

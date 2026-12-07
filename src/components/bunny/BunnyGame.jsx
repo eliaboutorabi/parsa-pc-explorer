@@ -21,7 +21,7 @@ import {
 } from 'lucide-react';
 import CenteredSelect from '../CenteredSelect';
 import Meadow from './Meadow';
-import { HOP_FRAMES, TRAIL, jump, newRun, position, tick } from './trail';
+import { HOP_FRAMES, TRAIL, jump, newRun, pointsOnJump, position, tick } from './trail';
 import './bunny.css';
 
 const lessons = {
@@ -36,7 +36,7 @@ const lessons = {
   ],
   score: [
     'ستاره‌های خرگوش را بشمار',
-    'در این بازی پنج ستاره داری. چهار ستاره‌ی دیگر در راه کلبه‌اند. وقتی یکی را بگیری، جمع امتیاز را زیر بازی می‌بینی.',
+    'اول عدد ۵ را کنار ستاره‌ی بالای بازی ببین. با پرش میانه از دو سنگ اول بگذر. بعد از هر پرش به جمع زیر بازی نگاه کن. در کدام پرش یک امتیاز گرفتی؟',
   ],
   memory: [
     'بازی خرگوش را ذخیره کن',
@@ -53,6 +53,7 @@ const lessons = {
 };
 const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 const powerNames = ['کوتاه', 'میانه', 'بلند'];
+const startingScore = 5;
 const saveKey = 'parsa-bunny-checkpoint-v1';
 const deskTap = 'ضربه به میز، بدون فرمان پرش';
 
@@ -102,8 +103,29 @@ function trailStatus(run, input) {
   return status(run);
 }
 
+function scoreStatus(run) {
+  if (run.phase === 'home') return `به کلبه رسیدی! در راه ${fa(run.stars - startingScore)} ستاره گرفتی. امتیاز آخر ${fa(run.stars)} است.`;
+  if (run.phase === 'land') return run.lastCaught
+    ? `یک ستاره گرفتی! حالا امتیازت ${fa(run.stars)} است.`
+    : `ستاره جا ماند. امتیازت همان ${fa(run.stars)} ماند.`;
+  if (run.phase === 'bump') return `پایت به سنگ خورد. امتیازت همان ${fa(run.stars)} ماند. بلندتر بپر.`;
+  return status(run);
+}
+
+function ScoreCalculation({ run }) {
+  const points = pointsOnJump(run);
+  if (points === null) return run.phase === 'ready'
+    ? `بازی با ${fa(run.stars)} ستاره شروع شد.`
+    : 'خرگوش به ستاره می‌رسد؟';
+  return <>
+    {points ? 'ستاره را گرفت.' : run.phase === 'bump' ? 'به سنگ خورد.' : 'ستاره جا ماند.'}
+    <bdi dir="ltr" className="bunny-score-sum">{fa(run.stars - points)} + {fa(points)} = {fa(run.stars)}</bdi>
+  </>;
+}
+
 function Game({ lesson, activityId, onClose }) {
-  const [run, setRun] = useState(() => newRun(lesson === 'score' ? 5 : 0));
+  const scoreLesson = lesson === 'score';
+  const [run, setRun] = useState(() => newRun(scoreLesson ? startingScore : 0));
   const [power, setPower] = useState(1);
   const [manual, setManual] = useState(
     () => lesson === 'pixels' || window.matchMedia('(prefers-reduced-motion: reduce)').matches,
@@ -218,7 +240,7 @@ function Game({ lesson, activityId, onClose }) {
     }
   }
   function reset() {
-    setRun(newRun(lesson === 'score' ? 5 : 0));
+    setRun(newRun(scoreLesson ? startingScore : 0));
     setBag(false);
     setInput('شروع دوباره');
     setSaveNote('');
@@ -268,6 +290,10 @@ function Game({ lesson, activityId, onClose }) {
     : run.phase === 'bump'
       ? 'این پرش به سنگ رسید'
       : 'پا روی زمین است';
+  let message = status(run);
+  if (manual && airborne) message = 'زمان ایستاده. «یک قاب جلو» را بزن.';
+  else if (scoreLesson) message = scoreStatus(run);
+  else if (lesson === 'trail') message = trailStatus(run, input);
 
   return (
     <section id={activityId} className="bunny-game" aria-label="بازی پرش خرگوش" onKeyDown={keys} ref={panel}>
@@ -359,7 +385,7 @@ function Game({ lesson, activityId, onClose }) {
           )}
         </div>
         <div className="bunny-message" role="status">
-          {manual && airborne ? 'زمان ایستاده. «یک قاب جلو» را بزن.' : lesson === 'trail' ? trailStatus(run, input) : status(run)}
+          {message}
         </div>
         <div className="bunny-tools">
           <button className="bunny-mode" type="button" aria-pressed={manual} onClick={() => setManual((v) => !v)}>
@@ -417,15 +443,16 @@ function Game({ lesson, activityId, onClose }) {
           <div>
             <strong>ورودی</strong>
             <span>{input}</span>
+            {scoreLesson && run.phase !== 'ready' && <span>بلندی این پرش {powerNames[run.power]} است.</span>}
           </div>
           <div>
             <strong>پردازش</strong>
-            <span>{calculation}</span>
+            <span>{scoreLesson ? <ScoreCalculation run={run} /> : calculation}</span>
           </div>
           <div>
             <strong>حافظه</strong>
             <span>
-              {run.lastSum === null
+              {scoreLesson || run.lastSum === null
                 ? fa(run.stars) + ' ستاره'
                 : fa(run.lastSum) + ' به‌علاوه‌ی ۱ شد ' + fa(run.lastSum + 1)}
             </span>
@@ -433,7 +460,8 @@ function Game({ lesson, activityId, onClose }) {
           <div>
             <strong>خروجی</strong>
             <span>
-              جلو {fa(Math.round(pos.x))} · بالا {fa(pos.y)} پیکسل
+              {scoreLesson ? `عدد ${fa(run.stars)} کنار ستاره‌ی بالای بازی` :
+                <>جلو {fa(Math.round(pos.x))} · بالا {fa(pos.y)} پیکسل</>}
             </span>
           </div>
         </div>
