@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useEffect, useState, Suspense } from 'react';
+import React, { useRef, useMemo, useCallback, useEffect, useLayoutEffect, useState, Suspense } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import {
   OrbitControls,
@@ -267,16 +267,38 @@ function CameraRig({
   controlsRef,
   isTransitioningRef,
   framingDistance,
+  zoomTarget,
+  motionPreference,
+  viewportRef,
   resetView,
   fitRequest,
 }) {
-  const { camera } = useThree();
+  const { camera, size } = useThree();
   const desiredPos = useRef(new THREE.Vector3(...DEFAULT_CAMERA.pos));
   const desiredTarget = useRef(new THREE.Vector3(...DEFAULT_CAMERA.target));
   const transitionTimer = useRef(0);
   const isExplodedWide = exploded || explodeAmount > 0.35;
 
+  // Render behind the glass toolbar, but keep the optical center and scale
+  // in the unobstructed part of the widget. Only layout changes the frustum.
+  useLayoutEffect(() => {
+    const stage = viewportRef.current?.parentElement;
+    if (!stage) return;
+    function frameStage() {
+      const height = stage.getBoundingClientRect().height;
+      if (!height || !size.width || !size.height) return;
+      const frameHeight = Math.min(height, size.width);
+      const top = size.height - (height + frameHeight) / 2;
+      camera.setViewOffset(size.width, frameHeight, 0, -top, size.width, size.height);
+    }
+    frameStage();
+    const observer = new ResizeObserver(frameStage);
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, [camera, size.width, size.height, viewportRef]);
+
   useEffect(() => {
+    zoomTarget.current = null;
     if (customCamera) {
       desiredPos.current.set(...customCamera.pos);
       desiredTarget.current.set(...customCamera.target);
@@ -324,11 +346,21 @@ function CameraRig({
   ]);
 
   useFrame((_, delta) => {
-    if (!controlsRef.current || !isTransitioningRef.current) return;
+    const controls = controlsRef.current;
+    if (!controls) return;
+    if (zoomTarget.current !== null) {
+      const distance = controls.getDistance();
+      const logStep = Math.log(zoomTarget.current / distance);
+      const finish = motionPreference.matches || Math.abs(logStep) < 0.0001;
+      const fraction = finish ? 1 : 1 - Math.exp(-14 * Math.min(delta, 0.1));
+      controls.dollyIn(Math.exp(logStep * fraction));
+      if (finish) zoomTarget.current = null;
+    }
+    if (!isTransitioningRef.current) return;
     transitionTimer.current += delta;
     const rate = viewMode === 'inCase' ? 2.4 : 5.5;
     const maxTime = viewMode === 'inCase' ? 2.2 : 1.4;
-    const step = Math.min(1, delta * rate);
+    const step = motionPreference.matches ? 1 : 1 - Math.exp(-delta * rate);
     camera.position.lerp(desiredPos.current, step);
     controlsRef.current.target.lerp(desiredTarget.current, step);
     controlsRef.current.update();
@@ -1008,30 +1040,44 @@ export default function PCScene3D({
   const controlsRef = useRef();
   const isTransitioningRef = useRef(false);
   const framingDistance = useRef(1);
-  const closeRef = useRef(false);
+  const zoomTarget = useRef(null);
   const viewportRef = useRef(null);
-  const [isClose, setIsClose] = useState(false);
   const [fitRequest, setFitRequest] = useState(0);
+  const motionPreference = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)'), []);
 
-  function updateZoomState() {
+  function updateGlass() {
     const controls = controlsRef.current;
-    if (!controls) return;
+    if (!controls || !viewportRef.current) return;
     const ratio = controls.getDistance() / framingDistance.current;
-    // Separate thresholds keep wheel damping from flickering the glass at the boundary.
-    const close = ratio < (closeRef.current ? 0.8 : 0.68);
-    if (close !== closeRef.current) {
-      closeRef.current = close;
-      setIsClose(close);
-    }
+    const proximity = 1 - THREE.MathUtils.smoothstep(ratio, 0.25, 1);
+    viewportRef.current.style.setProperty('--viewer-proximity', proximity.toFixed(3));
   }
 
-  function zoom(inward) {
+  const requestZoom = useCallback((factor) => {
     const controls = controlsRef.current;
     if (!controls) return;
     isTransitioningRef.current = false;
-    if (inward) controls.dollyIn(0.8);
-    else controls.dollyOut(0.8);
-  }
+    const start = zoomTarget.current ?? controls.getDistance();
+    zoomTarget.current = THREE.MathUtils.clamp(start * factor, controls.minDistance, controls.maxDistance);
+  }, []);
+
+  useEffect(() => {
+    const viewport = viewportRef.current;
+    function wheel(event) {
+      if (event.target.tagName !== 'CANVAS' || !event.deltaY) return;
+      event.preventDefault();
+      event.stopPropagation();
+      // OrbitControls uses only the wheel direction. Respect high-resolution
+      // trackpad deltas, mouse line/page units and browser pinch-wheel events.
+      const unit = event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? viewport.clientHeight : 1;
+      const sensitivity = event.ctrlKey ? 0.009 : 0.0015;
+      const logDistance = THREE.MathUtils.clamp(event.deltaY * unit * sensitivity, -2, 2);
+      viewport.focus({ preventScroll: true });
+      requestZoom(Math.exp(logDistance));
+    }
+    viewport.addEventListener('wheel', wheel, { capture: true, passive: false });
+    return () => viewport.removeEventListener('wheel', wheel, true);
+  }, [requestZoom]);
 
   const selectedPart = useMemo(
     () => PC_PARTS.find((p) => p.id === selectedPartId) || null,
@@ -1045,13 +1091,15 @@ export default function PCScene3D({
   return (
     <div
       ref={viewportRef}
-      className={`tv-canvas-wrap viewer-canvas ${isClose ? 'is-close' : ''}`}
+      className="tv-canvas-wrap viewer-canvas"
       dir="ltr"
       role="group"
       aria-label="نمای سه‌بعدی"
       tabIndex={-1}
       onKeyDown={(event) => {
-        if (isClose && event.key === 'Escape') {
+        const distance = controlsRef.current?.getDistance();
+        if (event.key === 'Escape' && distance &&
+            (zoomTarget.current !== null || Math.abs(Math.log(distance / framingDistance.current)) > 0.005)) {
           event.preventDefault();
           event.stopPropagation();
           setFitRequest((n) => n + 1);
@@ -1123,13 +1171,14 @@ export default function PCScene3D({
         <OrbitControls
           ref={controlsRef}
           target={DEFAULT_CAMERA.target}
-          onChange={updateZoomState}
+          onChange={updateGlass}
           enableDamping
           dampingFactor={0.07}
           minDistance={0.11}
           maxDistance={2.8}
           maxPolarAngle={Math.PI / 2 + 0.35}
           onStart={() => {
+            zoomTarget.current = null;
             viewportRef.current?.focus({ preventScroll: true });
             isTransitioningRef.current = false;
           }}
@@ -1147,14 +1196,17 @@ export default function PCScene3D({
           controlsRef={controlsRef}
           isTransitioningRef={isTransitioningRef}
           framingDistance={framingDistance}
+          zoomTarget={zoomTarget}
+          motionPreference={motionPreference}
+          viewportRef={viewportRef}
           resetView={resetView}
           fitRequest={fitRequest}
         />
       </Canvas>
       <div className="viewer-zoom-bar" dir="rtl">
         <div className="viewer-zoom-buttons" role="group" aria-label="اندازه‌ی مدل">
-          <button type="button" aria-label="نزدیک‌تر" title="نزدیک‌تر" onClick={() => zoom(true)}><Plus size={16} /></button>
-          <button type="button" aria-label="دورتر" title="دورتر" onClick={() => zoom(false)}><Minus size={16} /></button>
+          <button type="button" aria-label="نزدیک‌تر" title="نزدیک‌تر" onClick={() => requestZoom(0.8)}><Plus size={16} /></button>
+          <button type="button" aria-label="دورتر" title="دورتر" onClick={() => requestZoom(1.25)}><Minus size={16} /></button>
           <button
             className="viewer-fit"
             type="button"
@@ -1164,10 +1216,9 @@ export default function PCScene3D({
             onClick={() => setFitRequest((n) => n + 1)}
           >
             <Maximize size={15} />
-            {isClose && <span>نمای کامل</span>}
+            <span>نمای کامل</span>
           </button>
         </div>
-        {isClose && <span role="status" className="viewer-close-label">نمای نزدیک</span>}
       </div>
     </div>
   );

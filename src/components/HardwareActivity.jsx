@@ -463,7 +463,7 @@ export default function HardwareActivity({
 
             {/* Subtle Bottom HUD */}
             <div className="pw-3d-hud-foot">
-              <span>برای چرخاندن بکش؛ برای نزدیک شدن + را بزن.</span>
+              <span>برای چرخاندن، مدل را بکش.</span>
               {explodeAmount > 0.05 && (
                 <span className="pw-hud-status">
                   نمای انفجاریِ لایه‌لایه ({Math.round(explodeAmount * 100)}٪ — ۶۵ زیرمجموعه و ۴۶۸ قطعه)
