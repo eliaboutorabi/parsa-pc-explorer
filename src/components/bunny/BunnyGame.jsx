@@ -6,6 +6,9 @@ import {
   Hand,
   StepForward,
   Grid2X2,
+  HardDrive,
+  MemoryStick,
+  Save,
   Pause,
   Play,
   Rabbit,
@@ -35,7 +38,7 @@ const lessons = {
   ],
   memory: [
     'بازی خرگوش را ذخیره کن',
-    'از یک سنگ بپر. وقتی فرود آمدی، بازی را ذخیره کن. از اول شروع کن و بعد جای ذخیره‌شده‌ات را برگردان.',
+    'از یک سنگ بپر و «اینجا را ذخیره کن» را بزن. از سنگ بعدی هم بپر. حالا «برگشت به نشان» را بزن و ببین خرگوش کجا می‌ایستد.',
   ],
   pixels: [
     'پرش را خانه‌به‌خانه ببین',
@@ -50,7 +53,7 @@ const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(
 const powerNames = ['کوتاه', 'میانه', 'بلند'];
 const saveKey = 'parsa-bunny-checkpoint-v1';
 
-function savedRun() {
+function readCheckpoint() {
   try {
     const item = JSON.parse(localStorage.getItem(saveKey));
     if (
@@ -62,11 +65,7 @@ function savedRun() {
       item.stars >= 0 &&
       item.stars <= item.stop
     ) {
-      return {
-        ...newRun(item.stars),
-        stop: item.stop,
-        phase: item.stop === TRAIL.length ? 'home' : 'ready',
-      };
+      return { stop: item.stop, stars: item.stars };
     }
   } catch {
     /* Storage may be unavailable. */
@@ -80,6 +79,7 @@ function status(run) {
   if (run.phase === 'air' && run.nextPower !== null) return 'فرمان رسید! بعد از فرود دوباره می‌پری.';
   if (run.phase === 'air') return run.caught ? 'ستاره را گرفتی!' : 'خرگوش در هواست.';
   if (run.phase === 'land') return 'فرود آمدی! برای سنگ بعدی آماده‌ای؟';
+  if (run.stop > 0) return 'از اینجا ادامه بده. برای سنگ بعدی «بپر» را بزن.';
   return 'خرگوش آماده است. برای اولین پرش «بپر» را بزن.';
 }
 
@@ -92,7 +92,8 @@ function Game({ lesson, activityId }) {
   const [grid, setGrid] = useState(lesson === 'pixels');
   const [input, setInput] = useState('هنوز پیامی نرسیده');
   const [bag, setBag] = useState(false);
-  const [checkpoint, setCheckpoint] = useState(() => (lesson === 'memory' ? savedRun() : null));
+  const [checkpoint, setCheckpoint] = useState(() => (lesson === 'memory' ? readCheckpoint() : null));
+  const [temporarySave, setTemporarySave] = useState(false);
   const [saveNote, setSaveNote] = useState('');
   const [sound, setSound] = useState(false);
   const audio = useRef(null);
@@ -186,13 +187,27 @@ function Game({ lesson, activityId }) {
     setSaveNote('');
   }
   function save() {
+    const mark = { stop: run.stop, stars: run.stars };
+    setCheckpoint(mark);
     try {
-      localStorage.setItem(saveKey, JSON.stringify({ stop: run.stop, stars: run.stars }));
-      setCheckpoint(savedRun());
-      setSaveNote('جای خرگوش و ستاره‌ها در این مرورگر ذخیره شدند.');
+      localStorage.setItem(saveKey, JSON.stringify(mark));
+      setTemporarySave(false);
+      setSaveNote('نشان ذخیره شد. اگر صفحه را دوباره باز کنی، می‌توانی از همین‌جا ادامه بدهی.');
     } catch {
-      setSaveNote('مرورگر نتوانست بازی را ذخیره کند.');
+      setTemporarySave(true);
+      setSaveNote('مرورگر اجازهٔ ذخیره نداد. تا پیش از بازخوانی صفحه می‌توانی به این نشان برگردی.');
     }
+  }
+  function restore() {
+    if (!checkpoint) return;
+    setRun({
+      ...newRun(checkpoint.stars),
+      stop: checkpoint.stop,
+      phase: checkpoint.stop === TRAIL.length ? 'home' : 'ready',
+    });
+    setBag(false);
+    setInput('بازیابی حافظه');
+    setSaveNote('خرگوش و ستاره‌هایش به جای نشان برگشتند.');
   }
   async function toggleSound() {
     if (sound) {
@@ -304,23 +319,26 @@ function Game({ lesson, activityId }) {
           </button>
         </div>
         {lesson === 'memory' && (
-          <div className="bunny-save">
-            <button type="button" disabled={airborne} onClick={save}>
-              ذخیره‌ی اینجا
-            </button>
-            <button
-              type="button"
-              disabled={!checkpoint}
-              onClick={() => {
-                setRun(checkpoint);
-                setBag(false);
-                setInput('بازیابی حافظه');
-                setSaveNote('خرگوش به جای ذخیره‌شده برگشت.');
-              }}
-            >
-              برگشت به جای ذخیره
-            </button>
-            <span role="status">{saveNote}</span>
+          <div className="bunny-checkpoint">
+            <div className="bunny-checkpoint-pair">
+              <div>
+                <span><MemoryStick size={17} aria-hidden="true" /> الان در رَم</span>
+                <strong>{fa(run.stop)} سنگ · {fa(run.stars)} ستاره</strong>
+              </div>
+              <div>
+                <span><HardDrive size={17} aria-hidden="true" />{temporarySave ? 'نشان موقت' : 'نشان ذخیره‌شده'}</span>
+                <strong>{checkpoint ? `${fa(checkpoint.stop)} سنگ · ${fa(checkpoint.stars)} ستاره` : 'هنوز نشانی نداری'}</strong>
+              </div>
+            </div>
+            <div className="bunny-save">
+              <button type="button" disabled={airborne} onClick={save}>
+                <Save size={15} aria-hidden="true" /> اینجا را ذخیره کن
+              </button>
+              <button type="button" disabled={!checkpoint} onClick={restore}>
+                <RotateCcw size={15} aria-hidden="true" /> برگشت به نشان
+              </button>
+              <span role="status">{saveNote}</span>
+            </div>
           </div>
         )}
       </div>

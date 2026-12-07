@@ -192,7 +192,37 @@
   background: var(--bunny-surface);
   color: var(--bunny-ink);
 }
-.bunny-save { margin-block-start: 12px; color: var(--bunny-muted); font-size: .86rem; }
+.bunny-checkpoint {
+  margin-block-start: 12px;
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--bunny-line);
+}
+.bunny-checkpoint-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.bunny-checkpoint-pair > div {
+  display: grid;
+  gap: 2px;
+  padding: 8px 12px;
+  border: 1px solid var(--bunny-line);
+  border-radius: 9px;
+  background: var(--bunny-surface);
+}
+.bunny-checkpoint-pair span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: var(--bunny-muted);
+  font-size: .83rem;
+}
+.bunny-game .bunny-checkpoint-pair strong {
+  color: var(--bunny-ink);
+  font-size: .94rem;
+}
+.bunny-save { margin-block-start: 10px; color: var(--bunny-muted); font-size: .86rem; }
+.bunny-save [role=status]:empty { display: none; }
 .bunny-inspector {
   padding-inline: clamp(14px, 3vw, 24px);
   border-top: 1px solid var(--bunny-line);
