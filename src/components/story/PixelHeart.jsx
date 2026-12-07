@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { ArrowLeft, ArrowRight, RotateCcw } from 'lucide-react';
 import { StoryGame, fa } from './StoryGame';
+import { useGraphicsCheckpoint } from '../labs/useGraphicsCheckpoint';
 import './pixelHeart.css';
 
 const HEART = ['01010', '11111', '11111', '01110', '00100'];
@@ -8,7 +9,14 @@ const COLS = 13;
 const ROWS = 7;
 const START = 4;
 const MAX = COLS - HEART[0].length;
-const FIRST = { before: START, now: START, steps: 0 };
+const FIRST = { before: START, now: START, steps: 0, trace: true };
+
+function validFrame(saved) {
+  const position = value => Number.isInteger(value) && value >= 0 && value <= MAX;
+  return saved && position(saved.before) && position(saved.now) &&
+    Number.isSafeInteger(saved.steps) && saved.steps >= 0 && typeof saved.trace === 'boolean' &&
+    (saved.steps ? Math.abs(saved.now - saved.before) === 1 : saved.now === START && saved.before === START);
+}
 
 function isRed(index, position) {
   return HEART[Math.floor(index / COLS) - 1]?.[index % COLS - position] === '1';
@@ -30,15 +38,14 @@ function Frame({ position, previous, label, trace }) {
 }
 
 export default function PixelHeart() {
-  const [frame, setFrame] = useState(FIRST);
-  const [trace, setTrace] = useState(true);
+  const [frame, setFrame] = useGraphicsCheckpoint('moving-heart', FIRST, validFrame);
   const changed = Array.from({ length: COLS * ROWS }, (_, i) => i)
     .filter(i => !isRed(i, frame.before) && isRed(i, frame.now)).length;
 
   function move(delta) {
     setFrame(old => {
       const next = old.now + delta;
-      return next < 0 || next > MAX ? old : { before: old.now, now: next, steps: old.steps + 1 };
+      return next < 0 || next > MAX ? old : { ...old, before: old.now, now: next, steps: old.steps + 1 };
     });
   }
 
@@ -54,15 +61,18 @@ export default function PixelHeart() {
       <div onKeyDown={handleArrows}>
         <div className="heart-frames">
           <Frame position={frame.before} label="قبل از قدم" />
-          <Frame position={frame.now} previous={frame.before} trace={trace} label="حالا" />
+          <Frame position={frame.now} previous={frame.before} trace={frame.trace} label="حالا" />
         </div>
         <div className="heart-controls">
           <div className="heart-arrows" dir="ltr" role="group" aria-label="حرکت قلب">
             <button type="button" onClick={() => move(-1)} aria-disabled={frame.now === 0}><ArrowLeft size={17} aria-hidden="true"/>چپ</button>
             <button type="button" onClick={() => move(1)} aria-disabled={frame.now === MAX}>راست<ArrowRight size={17} aria-hidden="true"/></button>
           </div>
-          <label><input type="checkbox" checked={trace} onChange={e => setTrace(e.target.checked)} />نشان دادن خانه‌های عوض‌شده</label>
-          <button type="button" className="heart-restart" onClick={() => { setFrame(FIRST); setTrace(true); }}><RotateCcw size={15} aria-hidden="true"/>از اول</button>
+          <label><input type="checkbox" checked={frame.trace} onChange={e => {
+            const trace = e.target.checked;
+            setFrame(old => ({ ...old, trace }));
+          }} />نشان دادن خانه‌های عوض‌شده</label>
+          <button type="button" className="heart-restart" onClick={() => setFrame(FIRST)}><RotateCcw size={15} aria-hidden="true"/>از اول</button>
         </div>
       </div>
       <output>{frame.steps

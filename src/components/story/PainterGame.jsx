@@ -1,6 +1,7 @@
-import React, { useState } from 'react';
+import React from 'react';
 import { Pencil, RotateCcw, StepForward } from 'lucide-react';
 import { fa, StoryGame } from './StoryGame';
+import { useGraphicsCheckpoint } from '../labs/useGraphicsCheckpoint';
 import './painterGame.css';
 
 const paint = [
@@ -56,7 +57,8 @@ function Painting({ team, turn }) {
 }
 
 export default function PainterGame() {
-  const [turn, setTurn] = useState(0);
+  const [turn, setTurn] = useGraphicsCheckpoint('painter-teams', 0,
+    value => Number.isInteger(value) && value >= 0 && value <= paint.length);
   return (
     <StoryGame name="painters" title="یک مداد یا چهار مداد؟"
       prompt="هر مداد در هر نوبت یک خانه را رنگ می‌کند. «یک نوبت رنگ کن» را بزن. هر دو گروه همان منظره را می‌کشند. ببین در نوبت ششم هر بوم چه شکلی است.">
