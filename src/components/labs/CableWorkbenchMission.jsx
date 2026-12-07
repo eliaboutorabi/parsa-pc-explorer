@@ -21,50 +21,26 @@ const CABLES = [
   { id: 'power', label: 'کابل برق', type: 'IEC C13', plug: 'iec', active: 'برق می‌رسد', color: '#df9780' },
 ];
 
-const MB_MAIN_PORTS = [
-  {
-    id: 'usb_kb',
-    title: 'USB 2.0',
-    sub: 'درگاهِ مشکی (مادربرد)',
-    kind: 'usb2',
-    accepts: ['keyboard', 'mouse'],
-  },
-  {
-    id: 'mb_hdmi_trap',
-    title: 'HDMI مادربرد',
-    sub: 'خروجیِ تصویرِ بُردِ اصلی',
-    kind: 'hdmi',
-    accepts: [],
-    mismatch: 'کابل جا رفت، ولی پردازندهٔ پارسا تصویر نمی‌سازد. کابل را به HDMI کارت گرافیک ببر تا تصویر برسد.',
-  },
-  {
-    id: 'usb_mouse',
-    title: 'USB 3.2',
-    sub: 'درگاهِ آبیِ پرسرعت',
-    kind: 'usb3',
-    tint: '#38bdf8',
-    accepts: ['mouse', 'keyboard'],
-  },
-  {
-    id: 'lan_rj45',
-    title: 'RJ-45 LAN',
-    sub: 'درگاهِ شبکه و مودم',
-    kind: 'lan',
-    tint: '#a78bfa',
-    accepts: ['ethernet'],
-  },
-];
+function usbPair(ids, location, blue = false) {
+  const color = blue ? 'آبی' : 'مشکی';
+  return ids.map((id, i) => ({
+    id, title: `USB ${color} ${location}، درگاه ${i === 0 ? 'بالایی' : 'پایینی'}`,
+    sub: 'برای ماوس یا صفحه‌کلید', kind: blue ? 'usb3' : 'usb2',
+    tint: blue ? '#38bdf8' : undefined, accepts: ['keyboard', 'mouse'],
+  }));
+}
+const topUsb = usbPair(['usb_kb', 'usb_top2'], 'بالای پنل');
+const blueUsb = usbPair(['usb_mouse', 'usb_blue2'], 'وسط پنل', true);
+const lowerUsb = usbPair(['usb_lower1', 'usb_lower2'], 'کنار شبکه');
+const onboardHDMI = {
+  id: 'mb_hdmi_trap', title: 'HDMI مادربرد', sub: 'خروجیِ تصویرِ بُردِ اصلی', kind: 'hdmi', accepts: [],
+  mismatch: 'کابل جا رفت، ولی پردازندهٔ پارسا تصویر نمی‌سازد. کابل را به HDMI کارت گرافیک ببر تا تصویر برسد.',
+};
+const networkPort = {
+  id: 'lan_rj45', title: 'شبکه', sub: 'RJ-45', kind: 'lan', tint: '#a78bfa', accepts: ['ethernet'],
+};
 
 const MB_AUDIO_PORTS = [
-  {
-    id: 'audio_green',
-    title: 'فیشِ سبز',
-    sub: 'خروجیِ صدا',
-    kind: 'jack',
-    tint: '#4ade80',
-    accepts: ['headphone'],
-    mismatch: 'این سوراخ صدا را بیرون می‌فرستد. فیش میکروفون را به سوراخ صورتی ببر تا صدایت وارد کامپیوتر شود.',
-  },
   {
     id: 'audio_pink',
     title: 'فیشِ صورتی',
@@ -73,6 +49,15 @@ const MB_AUDIO_PORTS = [
     tint: '#f472b6',
     accepts: ['mic'],
     mismatch: 'این سوراخ صدای میکروفون را می‌گیرد. فیش هدفون را به سوراخ سبز ببر تا صدای بازی را بشنوی.',
+  },
+  {
+    id: 'audio_green',
+    title: 'فیشِ سبز',
+    sub: 'خروجیِ صدا',
+    kind: 'jack',
+    tint: '#4ade80',
+    accepts: ['headphone'],
+    mismatch: 'این سوراخ صدا را بیرون می‌فرستد. فیش میکروفون را به سوراخ صورتی ببر تا صدایت وارد کامپیوتر شود.',
   },
   {
     id: 'audio_blue', title: 'فیش آبی', sub: 'ورودی دستگاه صوتی',
@@ -90,10 +75,10 @@ const GPU_PORT = {
   accepts: ['monitor'],
 };
 
-const DISPLAYPORT = {
-  id: 'gpu_dp', title: 'DisplayPort', sub: 'سه درگاه هم‌شکل',
-  kind: 'dp', accepts: [],
-};
+const displayPorts = ['gpu_dp', 'gpu_dp2', 'gpu_dp3'].map((id, i) => ({
+  id, title: `دیسپلی‌پورت ${(i + 1).toLocaleString('fa-IR')}`, sub: 'یک گوشه‌ی مورب', kind: 'dp', accepts: [],
+}));
+const gpuPorts = [displayPorts[0], GPU_PORT, displayPorts[1], displayPorts[2]];
 
 const PSU_PORT = {
   id: 'psu_iec',
@@ -104,7 +89,7 @@ const PSU_PORT = {
   accepts: ['power'],
 };
 
-const allPorts = [...MB_MAIN_PORTS, ...MB_AUDIO_PORTS, GPU_PORT, DISPLAYPORT, PSU_PORT];
+const allPorts = [...topUsb, onboardHDMI, ...blueUsb, ...lowerUsb, networkPort, ...MB_AUDIO_PORTS, ...gpuPorts, PSU_PORT];
 const portsById = Object.fromEntries(allPorts.map(port => [port.id, port]));
 
 function correctCables(connections) {
@@ -345,7 +330,7 @@ export default function CableWorkbenchMission({
     });
   };
 
-  const renderPortButton = (port, extraClass = '') => {
+  const renderPortButton = (port, extraClass = '', compactLabel) => {
     const pluggedId = connected[port.id];
     const pluggedCable = pluggedId
       ? CABLES.find((c) => c.id === pluggedId)
@@ -367,6 +352,7 @@ export default function CableWorkbenchMission({
         }}
         onClick={() => handlePortClick(port)}
         data-port={port.id}
+        title={port.title}
         data-fit={fit}
         aria-label={`${port.title}، ${connectionText || port.sub}`}
       >
@@ -377,15 +363,22 @@ export default function CableWorkbenchMission({
         />
         <span className="pw-port-copy">
           <span className="pw-port-title">
-            {port.title}
+            {compactLabel || port.title}
           </span>
-          <span className="pw-port-sub">
+          {(connectionText || !compactLabel) && <span className="pw-port-sub">
             {connectionText || port.sub}
-          </span>
+          </span>}
         </span>
       </button>
     );
   };
+
+  const renderUsbPair = (ports, label) => (
+    <div className="cable-usb-bank" role="group" aria-label={label}>
+      <div className="cable-usb-stack">{ports.map(port => renderPortButton(port, 'cable-usb-socket', 'USB'))}</div>
+      <span>{label}</span>
+    </div>
+  );
 
   return (
     <div
@@ -484,7 +477,13 @@ export default function CableWorkbenchMission({
                 <div className="pw-chassis-zone pw-io-shield">
                   <div className="pw-zone-hdr">پنلِ مادربرد (H610M)</div>
                   <div className="pw-port-stack">
-                    {MB_MAIN_PORTS.map((port) => renderPortButton(port))}
+                    {renderUsbPair(topUsb, 'دو USB مشکی')}
+                    {renderPortButton(onboardHDMI)}
+                    {renderUsbPair(blueUsb, 'دو USB آبی')}
+                    <div className="cable-network-row">
+                      {renderUsbPair(lowerUsb, 'دو USB مشکی')}
+                      {renderPortButton(networkPort)}
+                    </div>
                     <div className="pw-audio-pair">
                       {MB_AUDIO_PORTS.map((port) =>
                         renderPortButton(port, 'is-compact-audio')
@@ -524,8 +523,7 @@ export default function CableWorkbenchMission({
                   <span dir="ltr" className="pw-zone-model">GeForce RTX 5060 Ti</span>
                 </div>
                 <div className="cable-gpu-ports">
-                  {renderPortButton(GPU_PORT)}
-                  {renderPortButton(DISPLAYPORT)}
+                  {gpuPorts.map(port => renderPortButton(port, 'cable-gpu-socket', port.kind === 'dp' ? 'DP' : 'HDMI'))}
                 </div>
               </div>
 
@@ -536,12 +534,15 @@ export default function CableWorkbenchMission({
                   <span dir="ltr" className="pw-zone-model">ASRock PRO-850B · 850W</span>
                 </div>
                 <div className="pw-psu-row">
-                  {renderPortButton(PSU_PORT, 'is-psu-port')}
-                  <button type="button" className={`pw-psu-rocker ${psuSwitchOn ? 'is-on' : ''}`}
-                    onClick={togglePsu} aria-pressed={psuSwitchOn} aria-label="کلید منبع تغذیه">
-                    <Power size={14} aria-hidden="true" />
-                    <span>{psuSwitchOn ? 'کلید روی ۱' : 'کلید روی ۰'}</span>
-                  </button>
+                  <span className="cable-psu-grille" aria-hidden="true" />
+                  <div className="cable-ac-controls">
+                    <button type="button" className={`pw-psu-rocker ${psuSwitchOn ? 'is-on' : ''}`}
+                      onClick={togglePsu} aria-pressed={psuSwitchOn} aria-label="کلید منبع تغذیه">
+                      <Power size={14} aria-hidden="true" />
+                      <span>{psuSwitchOn ? 'کلید روی ۱' : 'کلید روی ۰'}</span>
+                    </button>
+                    {renderPortButton(PSU_PORT, 'is-psu-port')}
+                  </div>
                 </div>
               </div>
             </div>

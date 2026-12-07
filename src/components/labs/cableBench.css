@@ -62,7 +62,7 @@
   .cable-lab .pw-fan-grille.is-spinning .pw-fan-blades { animation: none; }
 }
 
-.cable-gpu-ports { display: grid; grid-template-columns: 1.2fr 1fr; gap: 7px; }
+
 .cable-lab .pw-audio-pair { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .cable-lab .pw-port-btn[data-fit='wrong'] {
   background: #513c24;
@@ -70,6 +70,41 @@
   color: #fff2dc;
 }
 .cable-lab .pw-port-btn[data-fit='wrong'] .pw-port-sub { color: #ffe1ae; }
-@media (max-width: 580px) {
-  .cable-gpu-ports, .cable-lab .pw-audio-pair { grid-template-columns: 1fr; }
+
+/* Match the rear-facing model. Reading within each control remains RTL. */
+.cable-lab .pw-chassis-top,
+.cable-network-row,
+.cable-lab .pw-audio-pair,
+.cable-gpu-ports,
+.cable-lab .pw-psu-row { direction: ltr; }
+.cable-lab .pw-chassis-top { grid-template-columns: minmax(0, 1fr) clamp(3.6rem, 17%, 5.4rem); }
+.cable-lab :is(.pw-io-shield, .pw-rear-fan-bay, .pw-port-btn, .pw-psu-rocker) { direction: rtl; }
+.cable-lab .pw-rear-fan-bay { min-width: 0; padding: .4rem .2rem; flex-direction: column; }
+.cable-lab .pw-fan-grille { width: min(4rem, 100%); height: auto; aspect-ratio: 1; }
+.cable-usb-bank, .cable-network-row, .cable-gpu-ports, .cable-ac-controls, .cable-usb-stack { display: grid; min-width: 0; gap: .25rem; }
+.cable-usb-bank { direction: ltr; grid-template-columns: minmax(3.8rem, 6.5rem) minmax(0, 1fr); align-items: center; }
+.cable-usb-bank > span { direction: rtl; color: #c6d1dd; text-align: end; font-size: .76rem; padding-inline: .2rem; }
+.cable-lab .cable-usb-socket { min-width: 0; padding: .18rem .32rem; min-height: 1.8rem; gap: .3rem; }
+.cable-lab .cable-usb-socket .pw-port-icon { width: 1.4rem; }
+.cable-network-row { grid-template-columns: 1.6fr 1fr; }
+.cable-gpu-ports { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: .35rem; }
+.cable-lab .cable-gpu-socket { padding: .35rem .15rem; min-height: 2.7rem; flex-direction: column; justify-content: center; gap: .15rem; text-align: center; }
+.cable-lab .cable-gpu-socket .pw-port-copy { flex: initial; }
+.cable-lab .pw-audio-pair { gap: .25rem; }
+.cable-lab .pw-audio-pair .pw-port-btn { min-width: 0; flex-direction: column; padding: .3rem .15rem; text-align: center; }
+.cable-lab .pw-psu-row { grid-template-columns: minmax(0, .7fr) minmax(0, 1.3fr); align-items: stretch; }
+.cable-psu-grille {
+  background: radial-gradient(circle, #11151d 34%, transparent 38%) 0 0 / .55rem .5rem,
+    radial-gradient(circle, #11151d 34%, transparent 38%) .275rem .25rem / .55rem .5rem, #3c4551;
+  border-radius: .3rem;
+}
+.cable-ac-controls { justify-items: stretch; }
+.cable-lab .pw-psu-rocker { flex-direction: row; min-height: 2rem; }
+@media (max-width: 520px) {
+  .cable-lab .pw-chassis-top { grid-template-columns: minmax(0, 1fr) 2.7rem; gap: .25rem; }
+  .cable-lab .pw-chassis-zone { padding: .35rem; }
+  .cable-network-row { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
+  .cable-network-row .cable-usb-bank { grid-template-columns: minmax(0,1fr); }
+  .cable-network-row .pw-port-btn { padding-inline: .2rem; }
+  .cable-lab .pw-rear-fan-bay { padding: .15rem; }
 }
