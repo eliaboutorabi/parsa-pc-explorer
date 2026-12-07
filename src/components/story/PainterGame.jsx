@@ -1,6 +1,7 @@
 import React from 'react';
 import { Pencil, RotateCcw, StepForward } from 'lucide-react';
 import { fa, StoryGame } from './StoryGame';
+import GraphicsActionButton from '../labs/GraphicsActionButton';
 import { useGraphicsCheckpoint } from '../labs/useGraphicsCheckpoint';
 import './painterGame.css';
 
@@ -67,12 +68,12 @@ export default function PainterGame() {
         <Painting team={4} turn={turn} />
       </div>
       <div className="story-actions painter-actions">
-        <button type="button" className="painter-step" disabled={turn === paint.length} onClick={() => setTurn(n => Math.min(n + 1, paint.length))}>
+        <GraphicsActionButton className="painter-step" disabled={turn === paint.length} onClick={() => setTurn(n => Math.min(n + 1, paint.length))}>
           <StepForward size={16} aria-hidden="true" /> یک نوبت رنگ کن
-        </button>
-        <button type="button" disabled={turn === 0} onClick={() => setTurn(0)}>
+        </GraphicsActionButton>
+        <GraphicsActionButton disabled={turn === 0} onClick={() => setTurn(0)}>
           <RotateCcw size={15} aria-hidden="true" /> از اول
-        </button>
+        </GraphicsActionButton>
         <output>{turn === 0 ? 'هر دو بوم آماده‌اند.' : turn === paint.length
           ? 'هر دو منظره کامل شدند. یک نقاش ۲۴ نوبت وقت خواست. چهار نقاش همان کار را در ۶ نوبت تمام کردند.'
           : `نوبت ${fa(turn)} · یک نقاش ${fa(turn)} خانه، چهار نقاش ${fa(Math.min(turn * 4, paint.length))} خانه.`}</output>

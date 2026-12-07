@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useGraphicsCheckpoint } from './useGraphicsCheckpoint';
+import GraphicsActionButton from './GraphicsActionButton';
 import { Pause, Play, RotateCcw, StepForward } from 'lucide-react';
 
 const ticksPerSecond = 60;
@@ -80,12 +81,12 @@ export default function FrameRateTracks({ active }) {
         <button className="pw-primary-btn graphics-run" type="button" onClick={toggle}>
           {playing ? <Pause size={16} /> : <Play size={16} />}{playing ? 'مکث' : finished ? 'دوباره حرکت کن' : tick ? 'ادامهٔ حرکت' : 'حرکت توپ‌ها'}
         </button>
-        <button type="button" className="pw-ghost-btn graphics-step" disabled={playing || finished} onClick={step}>
+        <GraphicsActionButton className="pw-ghost-btn graphics-step" disabled={playing || finished} onClick={step}>
           <StepForward size={16} /> یک قدم زمان
-        </button>
-        <button type="button" className="pw-ghost-btn graphics-reset" disabled={!tick && !playing} onClick={rewind}>
+        </GraphicsActionButton>
+        <GraphicsActionButton className="pw-ghost-btn graphics-reset" disabled={!tick && !playing} onClick={rewind}>
           <RotateCcw size={15} /> از اول
-        </button>
+        </GraphicsActionButton>
         <output aria-live={playing ? 'off' : 'polite'}>زمان {timeLabel}</output>
       </div>
       <p className="graphics-result">هر ثانیه را به ۶۰ قدم کوچک تقسیم کردیم. در ۶ قدم، توپ اول یک بار جابه‌جا می‌شود، توپ وسط سه بار و توپ آخر شش بار. بیشتر دیدنِ جای توپ، حرکتش را نرم‌تر نشان می‌دهد.</p>

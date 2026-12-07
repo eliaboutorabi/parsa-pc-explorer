@@ -37,6 +37,7 @@
   gap: 8px;
 }
 .graphics-controls > button { display: inline-flex; align-items: center; gap: 6px; }
+.graphics-controls button[aria-disabled=true] { opacity: .48; cursor: default; }
 .graphics-controls output { font-size: .9rem; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
 .graphics-lamp { display: grid; grid-template-rows: minmax(46px, 1fr) auto; gap: 4px; }
 .graphics-lamp small { color: #f1edf8; font-size: .75rem; text-align: center; }

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { useGraphicsCheckpoint } from './useGraphicsCheckpoint';
+import GraphicsActionButton from './GraphicsActionButton';
 import { Pause, Play, RotateCcw, StepForward } from 'lucide-react';
 
 const GRID_W = 24;
@@ -115,12 +116,12 @@ export default function PixelRace({ active }) {
         <button type="button" className="pw-primary-btn graphics-run" onClick={toggle}>
           {playing ? <Pause size={16} /> : <Play size={16} />}{playing ? 'مکث' : finished ? 'مسابقهٔ دوباره' : turn ? 'ادامهٔ مسابقه' : 'شروع مسابقه'}
         </button>
-        <button type="button" className="pw-ghost-btn graphics-step" disabled={playing || finished} onClick={() => setTurn(n => Math.min(n + 1, lastTurn))}>
+        <GraphicsActionButton className="pw-ghost-btn graphics-step" disabled={playing || finished} onClick={() => setTurn(n => Math.min(n + 1, lastTurn))}>
           <StepForward size={16} /> یک نوبت جلو
-        </button>
-        <button type="button" className="pw-ghost-btn graphics-reset" disabled={!turn && !playing} onClick={() => { setAuto(false); setTurn(0); }}>
+        </GraphicsActionButton>
+        <GraphicsActionButton className="pw-ghost-btn graphics-reset" disabled={!turn && !playing} onClick={() => { setAuto(false); setTurn(0); }}>
           <RotateCcw size={15} /> از اول
-        </button>
+        </GraphicsActionButton>
         <output aria-live="off">نوبت {fa(turn)}</output>
       </div>
       {finished && <p className="graphics-result" role="status">هر دو بوم همان ۳۳۶ خانه را دارند. کارت گرافیک این بازی در ۲۱ نوبت تمام کرد. پردازنده برای همان تصویر ۸۴ نوبت وقت خواست.</p>}

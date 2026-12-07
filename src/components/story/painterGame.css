@@ -27,6 +27,7 @@
 .painter-actions { justify-content: flex-start; gap: 8px; }
 .painter-actions .painter-step { background: var(--color-primary); color: var(--color-primary-ink); border-color: var(--color-primary); }
 .painter-actions output { margin: 0; }
+.painter-actions button[aria-disabled=true] { opacity: .55; cursor: default; }
 @media (max-width: 540px) {
   .painter-boards { gap: 5px; }
   .painter-team { padding: 6px; gap: 4px; }
