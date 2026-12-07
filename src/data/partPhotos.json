@@ -409,6 +409,17 @@
     "license": "CC BY 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by/4.0"
   },
+  "cpu-fan-plug": {
+    "name": "سرِ چهارخانه‌ی سیم فن پردازنده",
+    "caption": "چهار سیم رنگی را تا سرِ سفید دنبال کن. در لبه‌ی آن چهار جای ریز کنار هم هستند. این سر به جای فن پردازنده روی مادربرد می‌رسد.",
+    "width": 1053,
+    "height": 550,
+    "title": "Molex-pwm-cpu-fan.jpg (نسخهٔ WebP)",
+    "author": "Toniperis",
+    "url": "https://commons.wikimedia.org/wiki/File:Molex-pwm-cpu-fan.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
+  },
   "fanplug": {
     "name": "سیم‌های برق فن",
     "caption": "فن هم یک سیم کوچک برای گرفتن برق دارد. این عکس نمونه‌ای از کابل رابط فن را نشان می‌دهد.",
