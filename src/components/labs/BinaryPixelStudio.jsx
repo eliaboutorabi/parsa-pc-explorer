@@ -1,5 +1,6 @@
 import React, { useRef, useState } from 'react';
 import BinaryPortrait from './BinaryPortrait';
+import BinaryLock from './BinaryLock';
 import { PORTRAIT_BYTES } from './parsaPortrait';
 import './binaryPortrait.css';
 import './learningLabs.css';
@@ -12,9 +13,6 @@ import {
   Grid3X3,
   Cpu,
   RotateCcw,
-  CheckCircle2,
-  Puzzle,
-  Sparkles,
 } from 'lucide-react';
 
 const PIXEL_PRESETS = {
@@ -116,9 +114,6 @@ export default function BinaryPixelStudio({
 
   function editByte(value) {
     setBytes(prev => prev.map((byte, index) => index === group ? value : byte));
-    if (!missionSolved && (value === 80 || value === 42)) {
-      onMissionComplete?.('mission-binary-lock');
-    }
   }
 
   function toggleBit(idx) {
@@ -207,8 +202,7 @@ export default function BinaryPixelStudio({
         </div>
       </div>
 
-      {tab === 'byte' ? (
-        <div className="pw-lab-body">
+      <div className="pw-lab-body" hidden={tab !== 'byte'}>
           <BinaryPortrait
             bytes={bytes}
             group={group}
@@ -331,58 +325,9 @@ export default function BinaryPixelStudio({
             </div>
           </div>
 
-          {/* Hands-on Mission 1 Box */}
-          <div
-            className={`pw-mission-box ${missionSolved ? 'is-solved' : ''}`}
-            id="mission-binary-lock"
-          >
-            <div className="pw-mission-head">
-              {missionSolved ? (
-                <CheckCircle2 size={18} aria-hidden="true" />
-              ) : (
-                <Puzzle size={18} aria-hidden="true" />
-              )}
-              <strong>
-                {missionSolved
-                  ? 'ماموریت ۱ حل شد! قفلِ باینریِ کارگاه باز شد!'
-                  : 'ماموریت ۱: رمزِ قفلِ کارگاه را بساز!'}
-              </strong>
-            </div>
-            <p>
-              {missionSolved ? (
-                <>
-                  قفل باز شد! رمز ۴۲ از کلیدهای ۳۲، ۸ و ۲ ساخته می‌شود. رمز ۸۰ از کلیدهای ۶۴ و ۱۶. حالا یک کلید را عوض کن و ببین عدد تازه‌ات چیست.
-                </>
-              ) : (
-                <>
-                  کلیدهای بالا را طوری روشن و خاموش کن که عددِ{' '}
-                  <strong>۴۲</strong> (راهنما: ۳۲ + ۸ + ۲) یا حرفِ بزرگِ{' '}
-                  <strong dir="ltr">P</strong> (کدِ <strong>۸۰</strong> = ۶۴ + ۱۶) ساخته شود.
-                </>
-              )}
-            </p>
-            <div className="pw-mission-actions">
-              <button
-                type="button"
-                className="pw-ghost-btn"
-                onClick={() => editByte(0)}
-              >
-                <RotateCcw size={13} aria-hidden="true" />
-                <span>خاموش کردنِ همهٔ کلیدها</span>
-              </button>
-              <button
-                type="button"
-                className="pw-ghost-btn"
-                onClick={() => editByte(9)}
-              >
-                <Sparkles size={13} aria-hidden="true" />
-                <span>سنِ پارسا (۹)</span>
-              </button>
-            </div>
-          </div>
+          <BinaryLock earned={missionSolved} onComplete={onMissionComplete} />
         </div>
-      ) : (
-        <div className="pw-lab-body">
+        <div className="pw-lab-body" hidden={tab !== 'pixels'}>
           <p className="pw-lab-intro">یک شکل را انتخاب کن. با ماوس یا انگشت روی خانه‌ها بکش تا روشن یا خاموش شوند. هر خانه‌ی روشن ۱ است و هر خانه‌ی خاموش ۰.</p>
 
           <div className="pw-pixel-toolbar">
@@ -450,7 +395,6 @@ export default function BinaryPixelStudio({
             </div>
           </div>
         </div>
-      )}
     </div>
   );
 }

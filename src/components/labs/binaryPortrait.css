@@ -157,3 +157,4 @@
   #binary-portrait .pw-pixel-board { --pixel-cell: clamp(14px,4.8vw,22px); padding: 8px 4px; }
   #binary-portrait .pw-pixel-row { gap: 5px; font-size: .75rem; }
 }
+#binary-portrait .pw-lab-body[hidden] { display: none; }
