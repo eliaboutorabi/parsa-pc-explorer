@@ -43,6 +43,7 @@
 }
 .cpu-stars:empty { border-color: transparent; }
 .cpu-stars svg { width: min(100%,18px); height: auto; color: var(--color-brass); fill: var(--color-brass); }
+.cpu-stars .cpu-star-new { color: var(--color-primary); fill: none; stroke-width: 2.5; }
 .cpu-transfer { display: grid; place-items: center; color: var(--color-text-muted); }
 .cpu-transfer svg { width: 95%; max-width: 22px; }
 .cpu-transfer.active { color: var(--color-brass); }

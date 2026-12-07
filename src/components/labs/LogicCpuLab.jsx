@@ -88,10 +88,10 @@ for (const [pc, instruction] of CPU_PROGRAM.entries()) {
     message = `پردازنده ${fa(score)} را در خانه‌ی امتیاز گذاشت.`;
   } else if (instruction.op === 'ADD') {
     score += instruction.operand;
-    message = `به ${fa(loaded.score)} ستاره، ${fa(instruction.operand)} تا اضافه شد. حالا ${fa(score)} ستاره داری.`;
+    message = `${fa(loaded.score)} ستاره داشتی. ${fa(instruction.operand)} ستاره‌ی توخالی به آن‌ها اضافه شد. حالا ${fa(score)} ستاره داری.`;
   } else if (instruction.op === 'MUL') {
     score *= instruction.operand;
-    message = `امتیاز ${fa(loaded.score)}، ${fa(instruction.operand)} برابر شد. عدد ${fa(score)} در خانه‌ی امتیاز است.`;
+    message = `ستاره‌های توخالی دسته‌ی تازه‌اند. حالا ${fa(instruction.operand)} دسته‌ی ${fa(loaded.score)}تایی داری، یعنی ${fa(score)} ستاره.`;
   } else {
     output = score;
     message = `تمام شد! پردازنده امتیاز ${fa(score)} را برای نمایش فرستاد.`;
@@ -139,6 +139,7 @@ export default function LogicCpuLab({
   const [clock, setClock] = useState({ tick: 0, running: false });
   const [rateIndex, setRateIndex] = useState(0);
   const frame = CPU_FRAMES[clock.tick];
+  const scoreBeforeStep = CPU_FRAMES[Math.max(0, clock.tick - 1)].score;
   const instruction = CPU_PROGRAM[frame.pc];
   const autoRun = clock.running;
   const finished = clock.tick === LAST_TICK;
@@ -559,7 +560,9 @@ export default function LogicCpuLab({
                 <div className="pw-reg-box is-highlight"><span>خانه‌ی امتیاز</span><strong>{fa(frame.score)}</strong></div>
               </div>
               <div className="cpu-stars" aria-hidden="true">
-                {Array.from({ length: frame.score }, (_, index) => <Star key={index} />)}
+                {Array.from({ length: frame.score }, (_, index) => (
+                  <Star key={index} className={index >= scoreBeforeStep ? 'cpu-star-new' : undefined} />
+                ))}
               </div>
             </div>
             <div className={'cpu-transfer' + (finished ? ' active' : '')} aria-hidden="true"><ArrowLeft /></div>
@@ -574,7 +577,7 @@ export default function LogicCpuLab({
             </div>
           </div>
           <p className="pw-lab-footnote">
-            هر ستاره در این شکل یک امتیاز است. پردازنده خودِ عدد را نگه می‌دارد. اگر یک قدم از چشمت گذشت، «قدم قبل» را بزن و دوباره نگاه کن.
+            هر ستاره در شکل یک امتیاز است. ستاره‌های تازه توخالی‌اند. پردازنده خودِ عدد را نگه می‌دارد. با «قدم قبل» می‌توانی دوباره نگاه کنی.
           </p>
         </div>
       )}
