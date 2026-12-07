@@ -244,6 +244,12 @@ export const CASE_REAR_VIEW = {
   pos: [-0.96, 0.24, 0.023], target: [-0.182, 0.221, 0],
 };
 
+// The same bare board appears in the two photograph-aligned inspection views.
+const exposedGpuBoard = {
+  modelRotation: [-1.5, -0.04, 0],
+  hideMeshes: ['GPU_Heatsink_Fin_Array_Split3Zone', 'GPU_Copper_Contact_Plate', 'GPU_Copper_Heatpipes_3x', 'GPU_Shroud_Main_Body', 'GPU_Side_Branding_Fascia', 'GPU_Windforce_Hawk_Fan_Left', 'GPU_Windforce_Hawk_Fan_Right'],
+};
+
 export const PC_PARTS = [
   {
     id: 'case',
@@ -537,10 +543,12 @@ export const PC_PARTS = [
     actionLabel: 'جدا کردن / وصل کردنِ کابل برقِ گرافیک 🔌',
     views: [
       { id: 'front', label: 'دو فن', pos: [-0.025, 0.20, -0.45], target: [0, 0.23, 0], hint: 'تیغه‌های دو فن را نگاه کن. یکی به چپ و دیگری به راست می‌چرخد.' },
-      { id: 'chip', label: 'تراشه و حافظه', pos: [-0.052, 0.231, 0.235], target: [-0.058, 0.223, -0.017], modelRotation: [-1.5, -0.04, 0],
-        hideMeshes: ['GPU_Heatsink_Fin_Array_Split3Zone', 'GPU_Copper_Contact_Plate', 'GPU_Copper_Heatpipes_3x', 'GPU_Shroud_Main_Body', 'GPU_Side_Branding_Fascia', 'GPU_Windforce_Hawk_Fan_Left', 'GPU_Windforce_Hawk_Fan_Right'],
+      { id: 'chip', label: 'تراشه و حافظه', pos: [-0.052, 0.231, 0.235], target: [-0.058, 0.223, -0.017], ...exposedGpuBoard,
         pins: [{ mesh: 'GPU_GB206_Silicon_Die', label: 'تراشه‌ی تصویر' }, { mesh: 'GPU_GDDR7_Package_2', label: 'حافظه‌ی کارت' }],
         hint: 'پنکه‌ها و خنک‌کننده کنار رفته‌اند. تراشه‌ی وسط تصویر را می‌سازد. حافظه‌های کنارش رنگ‌ها و داده‌های بازی را نگه می‌دارند.' },
+      { id: 'edge', label: 'لبه‌ی طلایی', pos: [-0.096, 0.15, 0.157], target: [-0.072, 0.15, -0.014], ...exposedGpuBoard,
+        pins: [{ mesh: 'GPU_PCIe_x16_Gold_Connector', point: [-0.1395, 0.2325, -0.0646], label: 'شکاف لبه' }],
+        hint: 'شکاف بین دو دسته نوار طلایی را پیدا کن. برآمدگی شیار مادربرد در همین جا می‌نشیند.' },
       { id: 'back', label: 'پشت کارت', pos: [0.025, 0.35, 0.46], target: [0, 0.23, 0] },
       { id: 'side', label: 'درگاه‌های تصویر', pins: [{ mesh: 'GPU_RearPort_HDMI1_D_Shell', label: 'HDMI' }], pos: [-0.45, 0.24, 0.008], target: [-0.146, 0.217, 0.018] },
       { id: 'layers', label: 'لایه‌های جدا', pos: [0.36, 0.91, -0.41], target: [0, 0.20, -0.065] },
