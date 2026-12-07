@@ -12,19 +12,13 @@
 [data-heat='hot'] .thermal-chip { fill: #b94d36; stroke: #e9a37c; }
 .thermal-marker circle { fill: #fff8e9; stroke: #36303f; stroke-width: 1.2; }
 .thermal-marker text { fill: #292434; font: 800 10px var(--font-sans); }
-.thermal-key, .thermal-case-fans { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; padding: 7px 10px; color: var(--color-text-secondary); font-size: .77rem; }
-.thermal-key span, .thermal-case-fans span { display: inline-flex; align-items: center; gap: 4px; }
+.thermal-key { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; padding: 7px 10px; color: var(--color-text-secondary); font-size: .77rem; }
 .thermal-key b { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; border-radius: 50%; background: #fff8e9; border: 1px solid #746b70; color: #292434; }
-.thermal-case-fans { border-top: 1px solid var(--color-border); background: var(--color-bg-secondary); }
-.thermal-case-fans > span:first-child { color: var(--color-text); font-weight: 700; }
-.thermal-case-fans [data-on='true'] { color: var(--color-primary-light); }
-.thermal-case-fans [data-on='true'] > svg { animation: thermal-turn 1.9s linear infinite; }
-.thermal-case-fans [data-on='false'] > svg { stroke-dasharray: 2 1; }
 .thermal-rotor.moving { animation: thermal-turn var(--period) linear infinite; }
 .thermal-flow { animation: thermal-flow var(--period) ease-in-out infinite; }
 @keyframes thermal-turn { to { transform: rotate(360deg); } }
 @keyframes thermal-flow { 50% { transform: translateX(3px); } }
-.thermal-figure:has([data-running='false']) :is(.moving, .thermal-flow, .thermal-case-fans svg) { animation-play-state: paused; }
+.thermal-figure:has([data-running='false']) :is(.moving, .thermal-flow) { animation-play-state: paused; }
 .thermal-lab .pw-tele-card { padding: 8px 4px; }
 .thermal-lab .pw-tele-card span { color: var(--color-text-secondary); font-size: .77rem; }
 .thermal-lab .pw-tele-card strong { color: var(--color-text); font-size: 1.05rem; }
@@ -50,9 +44,32 @@
 .thermal-goals [data-met='true']::before { content: '✓'; color: var(--color-primary-light); }
 .thermal-lab .pw-mission-box small { color: var(--color-text-secondary); }
 @media (max-width: 780px) { .thermal-lab .pw-thermal-layout { grid-template-columns: 1fr; } }
-@media (prefers-reduced-motion: reduce) { .thermal-lab :is(.thermal-rotor, .thermal-flow, .thermal-case-fans svg) { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .thermal-lab :is(.thermal-rotor, .thermal-flow) { animation: none; } }
 
 .thermal-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; }
 .thermal-actions > button { min-height: 2.35rem; align-self: stretch; font: 650 .88rem var(--font-sans); }
 .thermal-actions .thermal-free { padding-inline: .8rem; }
 .thermal-lab .is-solved .pw-challenge-trigger-btn { color: var(--color-primary); border-color: var(--color-primary); background: var(--color-primary-dim); }
+
+.thermal-views { display: flex; flex-wrap: wrap; gap: .4rem; }
+.thermal-views button, .thermal-key button {
+  display: inline-flex; align-items: center; justify-content: center; gap: .35rem;
+  padding: .35rem .6rem; border: 1px solid var(--color-border); border-radius: 7px;
+  background: var(--color-surface); color: var(--color-text-secondary); cursor: pointer; font: 650 .82rem var(--font-sans);
+}
+.thermal-views button[aria-pressed="true"], .thermal-key button[aria-pressed="true"] {
+  color: var(--color-primary); border-color: var(--color-primary); background: var(--color-primary-dim);
+}
+.thermal-step-title { display: block; margin: .6rem .7rem .25rem; font-size: .92rem; }
+.thermal-key { gap: .3rem; padding: .2rem .7rem; }
+.thermal-marker[data-active="true"] circle { fill: #ffe192; stroke: #735629; stroke-width: 2; }
+.thermal-figure figcaption p { margin: .55rem .7rem .75rem; color: var(--color-text-secondary); font-size: .89rem; line-height: 1.8; }
+.thermal-fan-states { display: flex; flex-wrap: wrap; gap: .35rem; padding: .65rem .7rem 0; }
+.thermal-fan-states > span { display: inline-flex; align-items: baseline; gap: .25rem; padding: .15rem .4rem; border: 1px solid var(--color-border); border-radius: .35rem; font-size: .8rem; }
+.thermal-fan-states [data-on="true"] { color: var(--color-primary); }
+.case-rotor.moving { animation: thermal-turn 1.6s linear infinite; }
+.case-flow { animation: thermal-flow 1.2s ease-in-out infinite; }
+.thermal-case[data-running="false"] :is(.moving, .case-flow) { animation-play-state: paused; }
+.thermal-intake[aria-pressed="true"] { color: var(--color-challenge-text); border-color: var(--color-challenge-border); background: var(--color-challenge-bg); }
+@media (prefers-reduced-motion: reduce) { .thermal-case :is(.moving, .case-flow) { animation: none; } }
+.thermal-case-labels { fill: var(--color-text-secondary); font: 700 12px var(--font-sans); }

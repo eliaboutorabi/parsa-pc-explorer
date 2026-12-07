@@ -1,5 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
-import { CheckCircle2, Fan, Flame, Pencil, Puzzle, RotateCcw } from 'lucide-react';
+import { CheckCircle2, Flame, Pencil, Puzzle, RotateCcw } from 'lucide-react';
+import CaseAirflowDiagram from './CaseAirflowDiagram';
 import './thermalLab.css';
 
 const WORKLOADS = [
@@ -14,8 +15,11 @@ const POWER_REDUCTION = 0.11;
 const SAMPLES = 33;
 const fa = n => n.toLocaleString('fa-IR');
 
-function operatingTemperature(watts, speed, fans, paste) {
-  const cooling = (0.24 + speed / 100 * 0.85) * (0.72 + fans / 3 * 0.34);
+function operatingTemperature(watts, speed, fans, paste, blocked = false) {
+  // Two front fans draw through the intake. The rear exhaust and other case
+  // openings still provide some ventilation when the front is covered.
+  const ventilation = blocked ? 0.54 + Math.min(fans, 2) * 0.025 + (fans === 3 ? 0.14 : 0) : 0.72 + fans / 3 * 0.34;
+  const cooling = (0.24 + speed / 100 * 0.85) * ventilation;
   const heatRise = watts * (0.45 / cooling + (paste ? 0 : 0.35));
   const normal = ROOM + heatRise;
   if (normal <= SLOW_AT) return normal;
@@ -34,7 +38,16 @@ function roomNoise(speed, fans) {
 
 const initialTemp = operatingTemperature(65, 55, 3, true);
 
-function CoolerDiagram({ speed, paste, temp, fans, running }) {
+function CoolerDiagram({ speed, paste, temp, running, step, onStep }) {
+  const parts = [
+    ['پردازنده', 228, 185, 'بازی که اجرا می‌شود، این تراشه کار می‌کند و گرم می‌شود. گرما از روی آن به سمت پایه‌ی خنک‌کننده می‌رود.'],
+    ['خمیر', 219, 171, paste ? 'این لایه‌ی نازکِ خاکستری، شکاف‌های ریز میان دو سطح فلزی را پر می‌کند. گرما آسان‌تر به پایه می‌رسد.' :
+      'جای خمیر با خط‌چین پیداست. روی دو سطح شکاف‌های ریزِ هوا می‌ماند و گرما سخت‌تر به پایه می‌رسد.'],
+    ['لوله‌ی مسی', 207, 145, 'از پایه‌ی مسی بالا بیا. لوله‌ها گرما را از پایین خنک‌کننده به پره‌های فلزی می‌رسانند.'],
+    ['پره‌های فلزی', 236, 112, 'این تیغه‌های نازک دو روی بزرگ دارند. هوایی که از کنارشان می‌گذرد، از فلز گرما می‌گیرد.'],
+    ['فن و هوا', 80, 37, speed ? 'فن، هوای تازه را از میان پره‌ها می‌راند. پیکان آبی هوای ورودی است. پیکان نارنجی هوای گرم‌تری است که بیرون می‌آید.' :
+      'فن ایستاده و جریان بادِ آن قطع شده است. پره‌ها هنوز کمی گرما به هوای اطراف می‌دهند.'],
+  ];
   const state = Math.round(temp) >= SLOW_AT ? 'hot' : 'normal';
   const arrowLength = 11 + speed * 0.23;
   const airflowDescription = speed ? 'فن هوا را از میان پره‌ها می‌گذراند.' : 'فن روی خنک‌کننده ایستاده است.';
@@ -64,22 +77,20 @@ function CoolerDiagram({ speed, paste, temp, fans, running }) {
         <rect x="123" y="157" width="99" height="10" rx="3" fill="#b97146" />
         <rect x="127" y="169" width="91" height="5" rx="2" fill={paste ? '#a7b5c3' : 'none'} stroke={paste ? 'none' : '#cb6863'} strokeDasharray="3 2" />
         <rect x="118" y="177" width="110" height="14" rx="3" className="thermal-chip" />
-        {[[80, 37], [236, 113], [208, 147], [232, 185]].map(([x, y], i) => (
-          <g key={i} className="thermal-marker" aria-hidden="true">
+        {parts.map(([label, x, y], i) => (
+          <g key={label} className="thermal-marker" data-active={i === step} aria-hidden="true">
             <circle cx={x} cy={y} r="8" /><text x={x} y={y + 3.5} textAnchor="middle">{fa(i + 1)}</text>
           </g>
         ))}
       </svg>
       <figcaption>
-        <div className="thermal-key" aria-label="راهنمای شکل">
-          {['فن', 'پره‌های فلزی', 'لوله‌ی مسی', 'پردازنده'].map((label, i) => <span key={label}><b>{fa(i + 1)}</b>{label}</span>)}
+        <strong className="thermal-step-title">گرما را از شماره‌ی ۱ دنبال کن</strong>
+        <div className="thermal-key" role="group" aria-label="ایستگاه‌های راه گرما">
+          {parts.map(([label], i) => <button key={label} type="button" onClick={() => onStep(i)} aria-pressed={i === step}>
+            <b>{fa(i + 1)}</b>{label}
+          </button>)}
         </div>
-        <div className="thermal-case-fans">
-          <span>فن‌های کیس</span>
-          {['جلو ۱ · ورود', 'جلو ۲ · ورود', 'پشت · خروج'].map((label, i) => (
-            <span key={i} data-on={i < fans}><Fan size={16} aria-hidden="true" />{label}<span className="sr-only">{i < fans ? ' روشن' : ' خاموش'}</span></span>
-          ))}
-        </div>
+        <p className="thermal-part-note" role="status">{parts[step][3]}</p>
       </figcaption>
     </figure>
   );
@@ -128,6 +139,9 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
   const [speed, setSpeed] = useState(55);
   const [fans, setFans] = useState(3);
   const [paste, setPaste] = useState(true);
+  const [blocked, setBlocked] = useState(false);
+  const [view, setView] = useState('cooler');
+  const [step, setStep] = useState(0);
   const [challenge, setChallenge] = useState('idle');
   const [note, setNote] = useState(null);
   const [history, setHistory] = useState([initialTemp]);
@@ -138,7 +152,7 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
   const speedId = useId();
   const fansId = useId();
   const workload = WORKLOADS.find(w => w.id === workloadId);
-  const target = operatingTemperature(workload.watts, speed, fans, paste);
+  const target = operatingTemperature(workload.watts, speed, fans, paste, blocked);
   const temp = history[history.length - 1];
   const degrees = Math.round(temp);
   const noise = roomNoise(speed, fans);
@@ -150,6 +164,7 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
   const goals = [
     [workloadId === 'heavy', 'بازی سنگین'],
     [paste, 'خمیر حرارتی'],
+    [!blocked, 'دریچه‌ی باز'],
     [coolEnough, 'دما تا ۶۸ درجه'],
     [noise <= 42, 'صدا تا ۴۲ دسی‌بل'],
   ];
@@ -173,24 +188,29 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
   }, [inView, target]);
 
   useEffect(() => {
-    if (running && workloadId === 'heavy' && paste && coolEnough && noise <= 42) {
+    if (running && workloadId === 'heavy' && paste && !blocked && coolEnough && noise <= 42) {
       setChallenge('won');
       if (!missionSolved) onMissionComplete?.('mission-thermal-rescue');
     }
-  }, [running, workloadId, paste, coolEnough, noise, missionSolved, onMissionComplete]);
+  }, [running, workloadId, paste, blocked, coolEnough, noise, missionSolved, onMissionComplete]);
 
-  function editSetting(update, value) {
+  function editSetting(update, value, nextView, nextStep) {
     if (challenge === 'won') setChallenge('active');
     update(value);
+    if (nextView) setView(nextView);
+    if (nextStep !== undefined) setStep(nextStep);
   }
 
   function startChallenge() {
-    if (challenge === 'idle') freeExperiment.current = { workloadId, speed, fans, paste, history, note };
+    if (challenge === 'idle') freeExperiment.current = { workloadId, speed, fans, paste, blocked, view, step, history, note };
     setChallenge('active');
     setWorkloadId('heavy');
     setSpeed(12);
     setFans(0);
     setPaste(false);
+    setBlocked(true);
+    setView('case');
+    setStep(0);
     setHistory([99]);
     setNote(null);
   }
@@ -203,6 +223,9 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
     setSpeed(saved.speed);
     setFans(saved.fans);
     setPaste(saved.paste);
+    setBlocked(saved.blocked);
+    setView(saved.view);
+    setStep(saved.step);
     setHistory(saved.history);
     setNote(saved.note);
     freeExperiment.current = null;
@@ -224,7 +247,7 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
             <strong>{challenge === 'won' ? 'چالش خنک‌کردن حل شد!' : running ? 'چالش ۹۹ درجه شروع شد' : 'چالش خنک‌کردن بازی'}</strong>
           </div>
           <p>{challenge === 'won' ? 'تنظیمی پیدا کردی که بازی سنگین را خنک و کم‌صدا نگه می‌دارد.' :
-            running ? 'خمیر را بگذار و فن‌ها را تنظیم کن. چند لحظه صبر کن تا دماسنج پایین بیاید و هر چهار نشانه تیک بخورد.' :
+            running ? 'راه هوای جلو را باز کن، خمیر را بگذار و فن‌ها را تنظیم کن. چند لحظه صبر کن تا دما پایین بیاید و نشانه‌ها تیک بخورند.' :
             missionSolved ? 'این چالش را قبلاً حل کرده‌ای. دوباره هم می‌توانی از ۹۹ درجه شروع کنی.' :
             'از ۹۹ درجه شروع کن. ببین می‌توانی بازی سنگین را هم خنک نگه داری و هم کم‌صدا.'}</p>
           {(running || challenge === 'won') && <div className="thermal-goals" aria-label="هدف‌های چالش">
@@ -242,16 +265,23 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
         </div>
         <div className="pw-thermal-layout">
           <div className="pw-thermal-visual">
-            <CoolerDiagram speed={speed} paste={paste} temp={temp} fans={fans} running={inView} />
+            <div className="thermal-views" role="group" aria-label="انتخاب شکل">
+              <button type="button" aria-pressed={view === 'cooler'} onClick={() => setView('cooler')}>راه گرما در خنک‌کننده</button>
+              <button type="button" aria-pressed={view === 'case'} onClick={() => setView('case')}>راه هوا در کیس</button>
+            </div>
+            {view === 'cooler'
+              ? <CoolerDiagram speed={speed} paste={paste} temp={temp} running={inView} step={step} onStep={setStep} />
+              : <CaseAirflowDiagram fans={fans} blocked={blocked} running={inView} />}
+
             <div className="pw-thermal-telemetry">
               <div className={`pw-tele-card ${degrees >= SLOW_AT ? 'is-danger' : ''}`}><span>دمای پردازنده</span><strong>{fa(degrees)} درجه</strong></div>
-              <div className="pw-tele-card"><span>توان پردازنده</span><strong>{fa(power)} وات</strong></div>
+              <div className="pw-tele-card"><span>توانِ همین لحظه</span><strong>{fa(power)} وات</strong></div>
               <div className="pw-tele-card"><span>صدای اتاق و فن‌ها</span><strong>{fa(noise)} دسی‌بل</strong></div>
             </div>
             <p className="thermal-reading" data-hot={degrees >= SLOW_AT}>
               {degrees >= SLOW_AT ? 'دما به خط قرمز رسیده. در این مدل پردازنده کارش را آهسته می‌کند تا گرمای کمتری بسازد.' :
                 speed === 0 ? 'فن روی خنک‌کننده ایستاده است. فلز هنوز کمی از گرما را به هوای اطراف می‌دهد.' :
-                'پیکان آبی هوای ورودی را نشان می‌دهد. هوا از میان پره‌ها می‌گذرد و گرم‌تر از سوی دیگر بیرون می‌آید. باد تندتر را با پیکان بلندتر می‌بینی.'}
+                'بازی سنگین‌تر توان بیشتری می‌خواهد. دماسنج با کمی فاصله به تغییر باد یا کارِ پردازنده پاسخ می‌دهد.'}
             </p>
           </div>
           <div className="pw-thermal-controls">
@@ -261,20 +291,24 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
                 {WORKLOADS.map(w => (
                   <button key={w.id} type="button" className={`pw-pill-btn ${workloadId === w.id ? 'is-active' : ''}`}
                     aria-pressed={workloadId === w.id} onClick={() => editSetting(setWorkloadId, w.id)}>
-                    <span>{w.label}</span><small>{fa(w.watts)} وات</small>
+                    <span>{w.label}</span><small>تا {fa(w.watts)} وات</small>
                   </button>
                 ))}
               </div>
             </div>
             <div className="pw-control-block">
               <div className="pw-slider-head"><label htmlFor={speedId}>سرعت فن پردازنده</label><strong>{fa(speed)}٪</strong></div>
-              <input id={speedId} type="range" min="0" max="100" value={speed} aria-valuetext={fa(speed) + ' درصد'} onChange={e => editSetting(setSpeed, e.target.valueAsNumber)} className="pw-range" />
+              <input id={speedId} type="range" min="0" max="100" value={speed} aria-valuetext={fa(speed) + ' درصد'} onChange={e => editSetting(setSpeed, e.target.valueAsNumber, 'cooler', 4)} className="pw-range" />
             </div>
             <div className="pw-control-block">
               <div className="pw-slider-head"><label htmlFor={fansId}>تعداد فن‌های روشن کیس</label><strong>{fa(fans)} از ۳</strong></div>
-              <input id={fansId} type="range" min="0" max="3" value={fans} aria-valuetext={fa(fans) + ' فن روشن'} onChange={e => editSetting(setFans, e.target.valueAsNumber)} className="pw-range" />
+              <input id={fansId} type="range" min="0" max="3" value={fans} aria-valuetext={fa(fans) + ' فن روشن'} onChange={e => editSetting(setFans, e.target.valueAsNumber, 'case')} className="pw-range" />
             </div>
-            <button type="button" className={`pw-toggle-row ${paste ? 'is-on' : 'is-off'}`} aria-pressed={paste} onClick={() => editSetting(setPaste, !paste)}>
+            <button type="button" className="pw-toggle-row thermal-intake" data-intake-control="" aria-label="بستن راه هوای جلوی کیس"
+              aria-pressed={blocked} onClick={() => editSetting(setBlocked, !blocked, 'case')}>
+              <span>دریچه‌ی هوای جلوی کیس</span><strong>{blocked ? 'بسته است' : 'باز است'}</strong>
+            </button>
+            <button type="button" className={`pw-toggle-row ${paste ? 'is-on' : 'is-off'}`} aria-pressed={paste} onClick={() => editSetting(setPaste, !paste, 'cooler', 1)}>
               <span>خمیر بین پردازنده و خنک‌کننده</span><strong>{paste ? 'هست' : 'نیست'}</strong>
             </button>
             <TemperatureChart history={history} note={note} onNote={setNote} />
