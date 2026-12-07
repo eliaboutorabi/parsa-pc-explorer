@@ -243,6 +243,13 @@ const GRID_SHOWCASE = {
   '01_Case_Awest_AV201_Group':           { slot: [ 0.62, 0.06, 0], scale: 0.44, rot: [0.16, -0.52, 0.04] },
 };
 
+// Native Tab navigation follows the table as a Persian reader sees it at fit.
+const GRID_PARTS = PC_PARTS.filter(part => GRID_SHOWCASE[part.groupName]).sort((first, second) => {
+  const [firstX, firstY] = GRID_SHOWCASE[first.groupName].slot;
+  const [secondX, secondY] = GRID_SHOWCASE[second.groupName].slot;
+  return secondY - firstY || secondX - firstX;
+});
+
 /**
  * Isolated single-part showcase transform — camera sits on +Z ([0, 0.25, 0.56]).
  * World-space hero face normals verified from parsa_gaming_pc.glb:
@@ -1048,9 +1055,8 @@ function PCModel({
       {/* 3D Part Labels in Knolling Grid Mode */}
       {viewMode === 'grid' &&
         showGridLabels &&
-        PC_PARTS.map((part) => {
+        GRID_PARTS.map((part) => {
           const cfg = GRID_SHOWCASE[part.groupName];
-          if (!cfg) return null;
           return (
             <Html
               key={part.id}
