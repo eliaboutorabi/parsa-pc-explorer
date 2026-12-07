@@ -650,6 +650,10 @@ export const PC_PARTS = [
     views: [
       { id: 'front', label: 'بدنهٔ پاور', pos: [0.13, 0.29, 0.43], target: [0, 0.19, 0] },
       { id: 'back', label: 'کلید و ورودی برق', pins: [{ mesh: 'PSU_Switch_IO_Markings', label: 'کلید' }], pos: [-0.40, 0.22, 0.17], target: [-0.08, 0.19, 0.048] },
+      { id: 'harness', label: 'خروجی سیم‌ها', showPowerCables: true, photos: ['psu-fixed-cables'],
+        pos: [0.220, 0.318, 0.047], target: [0.065, 0.197, -0.104],
+        pins: [{ mesh: 'PSU_Front_Cable_Exit_Grommet', point: [-0.034, 0.064, -0.038], label: 'خروج سیم‌ها' }],
+        hint: 'در پاور پارسا سیم‌ها از همین حلقه بیرون می‌آیند. سرِ دیگر هر سیم به قطعه‌ی خودش می‌رسد.' },
       { id: 'intake', label: 'توری فن', pos: [0.101, 0.606, 0.146], target: [0, 0.208, 0],
         hint: 'زیر توری، پره‌های فن می‌چرخند. نشان وسط با توری سر جایش می‌ماند. برای دیدن پره‌ها «فن پاور» را بزن.' },
       { id: 'side', label: 'فن پاور', hideMeshes: ['PSU_ASRock_PRO850B_Chassis', 'PSU_Front_Cable_Exit_Grommet'], pos: [0.06, 0.53, 0.19], target: [0, 0.21, 0] },

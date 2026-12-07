@@ -15,7 +15,7 @@ import ViewerLoading from './ViewerLoading';
 import { partName } from './PartReference';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
-const MODEL_FILE = './parsa_gaming_pc.glb?v=22';
+const MODEL_FILE = './parsa_gaming_pc.glb?v=23';
 const LIGHTING_FILE = './environments/potsdamer-platz.hdr';
 
 export function clearFailedAsset(error) {
@@ -545,14 +545,17 @@ function PCModel({
 
   useLayoutEffect(() => {
     const hidden = (inspection?.hideMeshes ?? []).map(name => scene.getObjectByName(name));
-    if (inspection?.cablePrefix) {
+    if (inspection?.cablePrefix || inspection?.showPowerCables) {
       const wires = scene.getObjectByName(PART_BY_ID.cables.groupName);
-      hidden.push(...wires.children.filter(node => !node.name.startsWith(inspection.cablePrefix)));
+      const show = inspection.showPowerCables
+        ? node => /^Cable_(ATX_|EPS_|PCIe_|SATA_Power_|PSU_Spare_12V2x6_|PSU_Molex_|Molex_|RearChamber_Molex)/.test(node.name)
+        : node => node.name.startsWith(inspection.cablePrefix);
+      hidden.push(...wires.children.filter(node => !show(node)));
     }
     const visible = hidden.filter(node => node?.visible);
     visible.forEach(node => { node.visible = false; });
     return () => visible.forEach(node => { node.visible = true; });
-  }, [scene, inspection?.hideMeshes, inspection?.cablePrefix]);
+  }, [scene, inspection?.hideMeshes, inspection?.cablePrefix, inspection?.showPowerCables]);
 
   const startupFrames = useRef(0);
   const topGroupsRef = useRef({});
@@ -609,6 +612,8 @@ function PCModel({
           child.userData.restCenter = center;
           const surface = child.getObjectByName(LOCATION_MESH[partId]) || child;
           const point = box.setFromObject(surface).getCenter(new THREE.Vector3());
+          // Frame the casing even when the attached wire bundle extends past it.
+          if (partId === 'psu') child.userData.restCenter.copy(point);
           child.userData.locationPoint = child.worldToLocal(point);
           child.userData.restStored = true;
         }
@@ -886,9 +891,11 @@ function PCModel({
       const isSelected = Boolean(selectedPartId && partId === selectedPartId);
 
       // Determine target opacity for smooth fade-in / X-ray ghosting
+      const attachedPowerCables = viewMode === 'isolated' && selectedPartId === 'psu' &&
+        inspection?.showPowerCables && partId === 'cables';
       let targetOpacity = 1.0;
       if (viewMode === 'isolated' && selectedPartId) {
-        targetOpacity = isSelected ? 1.0 : 0.0;
+        targetOpacity = isSelected || attachedPowerCables ? 1.0 : 0.0;
       } else if (viewMode === 'inCase' && selectedPartId) {
         if (isSelected) {
           targetOpacity = 1.0;
@@ -989,6 +996,12 @@ function PCModel({
           // Turn the board around its visible center while travelling between its two faces.
           const rotatedCenter = restCenter.clone().multiply(grp.scale).applyQuaternion(grp.quaternion);
           grp.position.copy(center.sub(rotatedCenter));
+        } else if (attachedPowerCables) {
+          const supply = topGroupsRef.current[PART_BY_ID.psu.groupName];
+          grp.visible = true;
+          grp.position.copy(supply.position);
+          grp.quaternion.copy(supply.quaternion);
+          grp.scale.copy(supply.scale);
         } else {
           // Keep non-selected groups at their assembled rest coordinates while fading out,
           // so when switching to 'inCase' they fade in smoothly right in place!

@@ -536,14 +536,15 @@
   },
   "headphones": {
     "name": "هدفون",
-    "caption": "دو گوشیِ نرم را پیدا کن. درون هر کدام قطعه‌ای کوچک با لرزش صدا می‌سازد.",
-    "width": 900,
-    "height": 577,
-    "title": "Sennheiser HD 598 over-ear headphones (31514940057).jpg",
-    "author": "Tony Webster from Minneapolis, Minnesota, United States",
-    "url": "https://commons.wikimedia.org/wiki/File:Sennheiser_HD_598_over-ear_headphones_(31514940057).jpg",
-    "license": "CC BY 2.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by/2.0"
+    "caption": "پایینِ کمانِ هدفون، دو بالشتکِ گرد و سیاه را پیدا کن. هر کدام روی یک گوش می‌نشیند. پشت هر بالشتک یک صفحه‌ی کوچک می‌لرزد و صدا می‌سازد.",
+    "width": 356,
+    "height": 560,
+    "large": "headphones-large.webp",
+    "title": "Action-Max-Stereo-Headphones.jpg",
+    "author": "Evan-Amos",
+    "url": "https://commons.wikimedia.org/wiki/File:Action-Max-Stereo-Headphones.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
   },
   "speaker": {
     "name": "بلندگو",
@@ -979,5 +980,17 @@
     "url": "https://commons.wikimedia.org/wiki/File:Nvidia_GeForce_RTX_5060_Ti_16GB,_PNY_Overclocked_Dual_Fan,_rear.jpg",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
+  "psu-fixed-cables": {
+    "name": "دسته‌سیم ثابت پاور",
+    "caption": "در این نمونه، حلقه‌ی سیاه دور سیم‌های رنگی را پیدا کن. این سیم‌ها از داخل جعبه بیرون آمده‌اند. سیم‌های پاور پارسا هم ثابت‌اند و روکش مشکی دارند.",
+    "width": 700,
+    "height": 641,
+    "large": "psu-fixed-cables-large.webp",
+    "title": "PSU-gold-rear.jpg",
+    "author": "mboverload",
+    "url": "https://commons.wikimedia.org/wiki/File:PSU-gold-rear.jpg",
+    "license": "Public domain",
+    "licenseUrl": "https://creativecommons.org/publicdomain/mark/1.0/"
   }
 }
