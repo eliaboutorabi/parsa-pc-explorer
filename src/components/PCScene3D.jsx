@@ -15,7 +15,7 @@ import ViewerLoading from './ViewerLoading';
 import { partName } from './PartReference';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
-const MODEL_FILE = './parsa_gaming_pc.glb?v=12';
+const MODEL_FILE = './parsa_gaming_pc.glb?v=13';
 const LIGHTING_FILE = './environments/potsdamer-platz.hdr';
 
 export function clearFailedAsset(error) {
@@ -139,7 +139,7 @@ function getSubNodeExplodeOffset(name) {
 
   // 4. CPU package internal separation (Nickel-plated copper IHS vs green substrate PCB)
   if (name === 'CPU_IHS_Top_Surface' || name === 'CPU_IHS_Flange_Step') {
-    return [0, 0, 0.032];
+    return [-0.019, 0, 0.032];
   }
 
   // 5. Tower CPU Cooler layers (92mm fan, wire clips, top plate, fin stack, retention bracket, push-pins)

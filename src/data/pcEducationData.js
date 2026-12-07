@@ -382,10 +382,10 @@ export const PC_PARTS = [
     actionType: 'toggleSocket',
     actionLabel: 'دیدنِ CPU روی سوکتِ باز در کیس 🔬',
     views: [
-      { id: 'front', label: 'نمای روی پردازنده (کلاهکِ نقره‌ای IHS)', pos: [0.0, 0.23, 0.32], target: [0, 0.22, 0] },
-      { id: 'back', label: 'پشت پردازنده و نقطه‌های تماس', pos: [0.0, 0.21, -0.32], target: [0, 0.22, 0] },
-      { id: 'side', label: 'نمای لبه و بُردِ سبزِ لایه‌ای', pos: [0.28, 0.24, 0.16], target: [0, 0.22, 0] },
-      { id: 'inCase', label: 'جایِ CPU روی سوکتِ مادربرد (نمای پرتو ایکس)', pos: [0.28, 0.33, 0.44], target: [-0.06, 0.29, -0.04] }
+      { id: 'front', label: 'روی پردازنده', pos: [0.0, 0.23, 0.32], target: [0, 0.22, 0] },
+      { id: 'back', label: 'پشت پردازنده', pos: [0.0, 0.21, -0.32], target: [0, 0.22, 0] },
+      { id: 'side', label: 'لبه‌ی بُرد', pos: [0.28, 0.24, 0.16], target: [0, 0.22, 0] },
+      { id: 'inCase', label: 'داخل کیس', pos: [0.28, 0.33, 0.44], target: [-0.06, 0.29, -0.04] }
     ],
     history: {
       thenYear: '۱۹۴۷ میلادی',
@@ -831,18 +831,22 @@ export const SUBPART_DETAILS = {
   cpu_ihs: {
     id: 'cpu_ihs', parentPartId: 'cpu', viewId: 'front',
     photos: ['cpu-lid'],
+    pins: [{ mesh: 'CPU_IHS_Top_Surface', point: [0, 0.009, 0.001], label: 'کلاهک' }],
     title: 'کلاهک فلزی روی پردازنده',
-    description: 'سطح نقره‌ای را ببین. تراشه زیر این کلاهک است. گرمای تراشه از کلاهک می‌گذرد و به خنک‌کننده می‌رسد.',
+    description: 'روی کلاهک نقره‌ای نام پردازنده نوشته شده است. عکس پایین، پشت همین نوع کلاهک را نشان می‌دهد. جای روشن وسط عکس روبه‌روی تراشه می‌نشیند و گرما از آن‌جا به کلاهک می‌رسد.',
   },
   cpu_substrate: {
     id: 'cpu_substrate', parentPartId: 'cpu', viewId: 'side', openLayers: true,
     photos: ['cpu-die'],
+    cameraPos: [0.29, 0.26, 0.27], cameraTarget: [0.015, 0.222, 0.05],
+    pins: [{ mesh: 'CPU_H0_Silicon_Die', label: 'تراشه' }],
     title: 'تراشه زیر کلاهک',
-    description: 'در مدل، کلاهک از بُرد فاصله گرفته است. در عکسِ زیر مدل، مستطیل تیره‌ی روی بُرد را پیدا کن. هسته‌هایی که دستورها را انجام می‌دهند داخل همین تراشه هستند.',
+    description: 'کلاهک کنار رفته است. مستطیل تیره‌ی وسط بُرد سبز را ببین. این همان تراشه‌ای است که در عکس پایین می‌بینی. هسته‌های پردازنده داخل آن هستند و دستورهای بازی را انجام می‌دهند.',
   },
   cpu_contacts: {
     id: 'cpu_contacts', parentPartId: 'cpu', viewId: 'back',
     photos: ['cpu-contacts'],
+    pins: [{ mesh: 'CPU_Substrate_PCB_LGA1700', point: [0.011, 0.012, -0.0006], label: 'نقطه‌های تماس' }],
     title: 'نقطه‌های تماس پشت پردازنده',
     description: 'حالا پشت پردازنده رو به توست. ردیف نقطه‌های طلایی را ببین. این نقطه‌ها تخت هستند. پایه‌های فنری روی مادربرد به آن‌ها می‌رسند و راهی برای برق و پیام می‌سازند.',
   },

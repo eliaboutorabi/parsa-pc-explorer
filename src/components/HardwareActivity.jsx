@@ -73,7 +73,7 @@ export default function HardwareActivity({
   const [resetView, setResetView] = useState(0);
   const [activeViewIdx, setActiveViewIdx] = useState(0);
   const defaultCamera = initialCamera ?? (
-    ['motherboard', 'cpu_cooler', 'ram', 'ssd', 'gpu', 'psu', 'cables'].includes(initialPartId) && initialViewMode === 'isolated'
+    ['motherboard', 'cpu', 'cpu_cooler', 'ram', 'ssd', 'gpu', 'psu', 'cables'].includes(initialPartId) && initialViewMode === 'isolated'
       ? PC_PARTS.find(part => part.id === initialPartId)?.views?.[0]
       : null
   );
@@ -112,7 +112,7 @@ export default function HardwareActivity({
 
   const isPortDetail = currentSubpart?.parentPartId === 'case';
   const isBoardDetail = currentSubpart?.parentPartId === 'motherboard';
-  const beneathModel = isPortDetail || isBoardDetail;
+  const beneathModel = isPortDetail || isBoardDetail || currentSubpart?.parentPartId === 'cpu';
   const inspectingFan = selectedPartId === 'cpu_cooler' || selectedPartId === 'case_fans';
   const inspectingPart = partsTable && viewMode !== 'grid' && currentPart;
 
@@ -148,7 +148,7 @@ export default function HardwareActivity({
       setDoorOpen(true);
       setCustomCamera({ ...v });
     } else {
-      if (hasLayersView) setSubExplode(v.id === 'layers');
+      if (hasLayersView || selectedPartId === 'cpu') setSubExplode(v.id === 'layers');
       setViewMode('isolated');
       setCustomCamera({ ...v });
     }
@@ -159,7 +159,10 @@ export default function HardwareActivity({
   const closeDetail = () => {
     setSelectedSubpartId(null);
     if ((partsTable && isPortDetail) || isBoardDetail) handleSelectViewPreset(activeViewIdx, currentPart.views[activeViewIdx]);
-    else if (!currentSubpart?.viewId) setCustomCamera(defaultCamera);
+    else if (currentSubpart?.viewId) {
+      handleSelectViewPreset(activeViewIdx, currentPart.views[activeViewIdx]);
+      setSubExplode(false);
+    } else setCustomCamera(defaultCamera);
     activeDetailButton.current?.focus({ preventScroll: true });
   };
 
@@ -181,7 +184,8 @@ export default function HardwareActivity({
       if (detail.autoOpenSocket) setSocketOpen(true);
       setCustomCamera({ pos: detail.cameraPos, target: detail.cameraTarget, pins: detail.pins });
     } else if (viewIndex >= 0) {
-      handleSelectViewPreset(viewIndex, currentPart.views[viewIndex]);
+      const view = currentPart.views[viewIndex];
+      handleSelectViewPreset(viewIndex, { ...view, ...(detail.cameraPos && { pos: detail.cameraPos, target: detail.cameraTarget }), pins: detail.pins });
       setSubExplode(Boolean(detail.openLayers));
     } else {
       setCustomCamera(null);
@@ -409,7 +413,15 @@ export default function HardwareActivity({
                       type="button"
                       className={`pw-pill-btn ${(selectedPartId === 'motherboard' ? socketOpen : subExplode) ? 'is-active' : 'is-accent'}`}
                       aria-pressed={selectedPartId === 'motherboard' ? socketOpen : subExplode}
-                      onClick={() => {
+                      onClick={event => {
+                        if (selectedPartId === 'cpu') {
+                          if (subExplode) {
+                            handleSelectViewPreset(activeViewIdx, currentPart.views[activeViewIdx]);
+                          } else {
+                            selectDetail('cpu_substrate', event.currentTarget);
+                          }
+                          return;
+                        }
                         if (viewMode !== 'isolated') {
                           setViewMode('isolated');
                           setActiveViewIdx(0);
@@ -447,7 +459,7 @@ export default function HardwareActivity({
                           {v.id === 'inCase' && (
                             <LocateFixed size={12} aria-hidden="true" />
                           )}
-                          <span>{partsTable || inspectingFan || ['motherboard', 'ram', 'ssd', 'gpu', 'psu', 'cables'].includes(selectedPartId)
+                          <span>{partsTable || inspectingFan || ['motherboard', 'cpu', 'ram', 'ssd', 'gpu', 'psu', 'cables'].includes(selectedPartId)
                             ? (v.id === 'inCase' && currentPart.id !== 'case' ? 'داخل کیس' : v.label.replace(/^نمای[ ِ]+/u, '').split(' (')[0])
                             : `${idx + 1}. ${v.label}`}</span>
                         </button>
