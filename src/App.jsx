@@ -1354,9 +1354,6 @@ export default function App() {
                 subtitle="فن را در مدل پیدا کن."
                 initialViewMode="isolated"
                 initialPartId="psu"
-                initialSubExplode={true}
-                showSubExplodeToggle={true}
-                subExplodeLabel="باز کردنِ ۴ طبقهٔ پاور"
                 showPartViews={true}
                 theme={theme}
               />

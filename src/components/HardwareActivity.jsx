@@ -75,7 +75,7 @@ export default function HardwareActivity({
   const [resetView, setResetView] = useState(0);
   const [activeViewIdx, setActiveViewIdx] = useState(0);
   const defaultCamera = initialCamera ?? (
-    ['cpu_cooler', 'ram', 'ssd', 'gpu'].includes(initialPartId) && initialViewMode === 'isolated'
+    ['cpu_cooler', 'ram', 'ssd', 'gpu', 'psu'].includes(initialPartId) && initialViewMode === 'isolated'
       ? PC_PARTS.find(part => part.id === initialPartId)?.views?.[0]
       : null
   );
@@ -228,6 +228,7 @@ export default function HardwareActivity({
   if (viewMode === 'inCase') {
     viewHint = selectedPartId === 'cpu' ? 'خنک‌کننده پنهان شده تا پردازنده را ببینی.' : 'بقیهٔ قطعه‌ها شفاف شده‌اند.';
   } else if (viewMode === 'isolated' && currentPart?.views?.[activeViewIdx]?.id === 'side') {
+    if (selectedPartId === 'psu') viewHint = 'قاب مدل کنار رفته تا بتوانی فن را ببینی.';
     if (selectedPartId === 'gpu') viewHint = 'سه درگاه دیسپلی‌پورت و یک درگاه HDMI برای وصل کردن نمایشگر اینجاست.';
     if (selectedPartId === 'ssd') viewHint = 'جای باریک‌تر برای داده است (۷ تیغه). جای پهن‌تر برای برق است (۱۵ تیغه).';
     if (selectedPartId === 'ram') viewHint = 'روی هر طرف رم ۱۴۴ نوار طلایی هست. شکاف روی لبه را پیدا کن.';
@@ -424,7 +425,7 @@ export default function HardwareActivity({
                           {v.id === 'inCase' && (
                             <LocateFixed size={12} aria-hidden="true" />
                           )}
-                          <span>{partsTable || inspectingFan || ['ram', 'ssd', 'gpu'].includes(selectedPartId)
+                          <span>{partsTable || inspectingFan || ['ram', 'ssd', 'gpu', 'psu'].includes(selectedPartId)
                             ? (v.id === 'inCase' && currentPart.id !== 'case' ? 'داخل کیس' : v.label.replace(/^نمای[ ِ]+/u, '').split(' (')[0])
                             : `${idx + 1}. ${v.label}`}</span>
                         </button>

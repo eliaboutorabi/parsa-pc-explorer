@@ -622,10 +622,11 @@ export const PC_PARTS = [
     actionType: 'toggleFlow',
     actionLabel: 'دیدنِ جریانِ انرژی از پاور به قطعات ⚡',
     views: [
-      { id: 'front', label: 'نمای بدنه و برچسبِ ASRock 850W', pos: [0.12, 0.28, 0.52], target: [0, 0.22, 0] },
-      { id: 'back', label: 'نمای کلیدِ پاور و توریِ پشت', pos: [-0.42, 0.26, 0.22], target: [0, 0.22, 0] },
-      { id: 'side', label: 'نمای ترانس‌ها و فنِ خنک‌کنندهٔ داخلی', pos: [0.22, 0.32, 0.46], target: [0, 0.22, 0] },
-      { id: 'inCase', label: 'جایِ پاور در تونلِ کفِ کیس (نمای پرتو ایکس)', pos: [0.36, 0.20, 0.52], target: [-0.08, 0.08, 0.01] }
+      { id: 'front', label: 'بدنهٔ پاور', pos: [0.13, 0.29, 0.43], target: [0, 0.19, 0] },
+      { id: 'back', label: 'کلید و ورودی برق', focusMesh: 'PSU_Switch_IO_Markings', focusLabel: 'کلید', pos: [-0.40, 0.22, 0.17], target: [-0.08, 0.19, 0.048] },
+      { id: 'side', label: 'فن پاور', hideMeshes: ['PSU_ASRock_PRO850B_Chassis', 'PSU_Front_Cable_Exit_Grommet'], pos: [0.06, 0.53, 0.19], target: [0, 0.21, 0] },
+      { id: 'layers', label: 'لایه‌های جدا', focusMesh: 'PSU_Internal_120mm_Fan', focusLabel: 'فن', pos: [0.39, 0.44, 0.67], target: [-0.04, 0.25, 0] },
+      { id: 'inCase', label: 'داخل کیس', pos: [0.36, 0.20, 0.52], target: [-0.08, 0.08, 0.01] }
     ],
     history: {
       thenYear: '۱۹۸۱ میلادی',

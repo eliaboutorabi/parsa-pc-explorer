@@ -15,7 +15,7 @@ import ViewerLoading from './ViewerLoading';
 import { partName } from './PartReference';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
-const MODEL_FILE = './parsa_gaming_pc.glb?v=7';
+const MODEL_FILE = './parsa_gaming_pc.glb?v=8';
 const LIGHTING_FILE = './environments/potsdamer-platz.hdr';
 
 export function clearFailedAsset(error) {
@@ -177,19 +177,18 @@ function getSubNodeExplodeOffset(name) {
   if (name === 'SSD_Side_Mounting_Screws_4x') return [0.055, 0, 0.055];
 
   // 9. ASRock PRO-850B 850W PSU true top-to-bottom internal assembly:
-  //    Top:    PSU_ASRock_PRO850B_Chassis (black steel U-cover, open at bottom, closed on top)
+  //    Top:    Steel enclosure and its perforated fan intake
   //    Middle: PSU_Internal_120mm_Fan (sits at Y=0.093 in upper fan chamber above heatsinks & transformers)
   //    Bottom: PSU_Internal_Main_And_DCDC_PCB + 2x Yellow Transformers + 2x Finned Heatsinks + Capacitors + PFC Coil
   //    Rear:   PSU_Rear_3D_Hex_Grille + IEC C14 Power Socket & Rocker Switch (-X exhaust panel)
-  if (name === 'PSU_ASRock_PRO850B_Chassis') return [0, 0.095, 0.01];
-  if (name === 'PSU_Internal_120mm_Fan') return [0, 0.008, 0];
+  if (name === 'PSU_ASRock_PRO850B_Chassis' || name === 'PSU_Front_Cable_Exit_Grommet') return [-0.06, 0.145, 0.012];
+  if (name.startsWith('PSU_Internal_120mm_Fan')) return [0.025, 0.044, 0];
   if (
     name === 'PSU_Internal_Main_And_DCDC_PCB' ||
     name === 'PSU_Internal_Yellow_Transformers_2x' ||
     name === 'PSU_Internal_Finned_Heatsinks_2x' ||
     name === 'PSU_Internal_APFC_And_Filter_Capacitors' ||
-    name === 'PSU_Internal_PFC_Toroid_Coil' ||
-    name === 'PSU_Front_Cable_Exit_Grommet'
+    name === 'PSU_Internal_PFC_Toroid_Coil'
   ) {
     return [0, -0.042, 0];
   }
@@ -532,6 +531,14 @@ function PCModel({
     return { mesh, center: mesh.worldToLocal(center) };
   }, [scene, inspection?.focusMesh]);
 
+  useLayoutEffect(() => {
+    const hidden = (inspection?.hideMeshes ?? [])
+      .map(name => scene.getObjectByName(name))
+      .filter(node => node?.visible);
+    hidden.forEach(node => { node.visible = false; });
+    return () => hidden.forEach(node => { node.visible = true; });
+  }, [scene, inspection?.hideMeshes]);
+
   const startupFrames = useRef(0);
   const topGroupsRef = useRef({});
   const locationPinRef = useRef(null);
@@ -607,7 +614,7 @@ function PCModel({
               baseDepthWrite:
                 c.depthWrite !== undefined ? Boolean(c.depthWrite) : true,
               isFRGB,
-              preserveFanFinish: isFRGB || c.name.startsWith('Mat_Fan_Hub_') ||
+              preserveFanFinish: isFRGB || c.name === 'Mat_PSU_Fan_Charcoal' || c.name.startsWith('Mat_Fan_Hub_') ||
                 ((partId === 'cpu_cooler' || partId === 'case_fans') && c.name === 'Mat_Case_ABS_Plastic_Black'),
             };
             if (isFRGB) {
