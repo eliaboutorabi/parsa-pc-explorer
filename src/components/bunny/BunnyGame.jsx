@@ -146,6 +146,7 @@ function Game({ lesson, activityId, onClose }) {
   const [saveNote, setSaveNote] = useState('');
   const [sound, setSound] = useState(false);
   const audio = useRef(null);
+  const previousSoundPhase = useRef(run.phase);
   const panel = useRef(null);
   const inspectId = useId();
   const [inspect, setInspect] = useState(() => ['board', 'score', 'pixels'].includes(lesson));
@@ -182,8 +183,10 @@ function Game({ lesson, activityId, onClose }) {
     [],
   );
   useEffect(() => {
+    const phaseChanged = previousSoundPhase.current !== run.phase;
+    previousSoundPhase.current = run.phase;
     const ctx = audio.current;
-    if (!sound || !ctx || !['land', 'home', 'bump'].includes(run.phase)) return;
+    if (!phaseChanged || !sound || !ctx || !['land', 'home', 'bump'].includes(run.phase)) return;
     const osc = ctx.createOscillator(),
       gain = ctx.createGain();
     const t = ctx.currentTime;
@@ -193,6 +196,7 @@ function Game({ lesson, activityId, onClose }) {
     gain.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
     osc.connect(gain);
     gain.connect(ctx.destination);
+    osc.onended = () => { osc.disconnect(); gain.disconnect(); };
     osc.start(t);
     osc.stop(t + 0.11);
   }, [run.phase, sound]);
