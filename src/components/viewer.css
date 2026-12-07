@@ -172,3 +172,18 @@
 @media (prefers-reduced-motion: reduce) {
   .viewer-loading-line::after { animation: none; left: 20px; }
 }
+.parts-table .pw-3d-title-wrap { min-width: 0; }
+.parts-table .pw-3d-sub bdi { overflow-wrap: anywhere; }
+.viewer-canvas .tv-3d-chip {
+  min-height: 29px;
+  padding-inline: 9px;
+  gap: 5px;
+  font-size: .77rem;
+  background: var(--color-surface);
+}
+.viewer-canvas .tv-3d-chip:focus-visible {
+  outline: 3px solid var(--color-text);
+  outline-offset: 2px;
+}
+.parts-table .pw-3d-split-row { flex-wrap: wrap; }
+.parts-table .pw-seg-tabs { flex-wrap: wrap; }

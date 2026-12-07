@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import {
   Box,
   Layers,
@@ -15,6 +15,7 @@ import {
   LocateFixed,
 } from 'lucide-react';
 import PartPhotos from './PartPhotos';
+import { partName } from './PartReference';
 import PCScene3D from './LazyPCScene';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
@@ -46,6 +47,14 @@ export default function HardwareActivity({
   theme = 'dark',
 }) {
   const stageRef = useRef(null);
+  const nextFocus = useRef(null);
+  const focusOnMount = useCallback(button => {
+    if (button && button.dataset.focusKey === nextFocus.current) {
+      nextFocus.current = null;
+      button.focus({ preventScroll: true });
+    }
+  }, []);
+  const partsTable = initialViewMode === 'grid';
   const [isVisible, setIsVisible] = useState(false);
 
   const [viewMode, setViewMode] = useState(initialViewMode);
@@ -93,7 +102,10 @@ export default function HardwareActivity({
     ? SUBPART_DETAILS[selectedSubpartId]
     : null;
 
+  const inspectingPart = partsTable && viewMode !== 'grid' && currentPart;
+
   const handleReset = () => {
+    if (inspectingPart) nextFocus.current = currentPart.id;
     setResetView((n) => n + 1);
     setViewMode(initialViewMode);
     setSelectedPartId(initialPartId);
@@ -142,10 +154,12 @@ export default function HardwareActivity({
   }, [currentPart?.id]);
 
   const handleGridPartSelect = (partId) => {
+    const firstView = PC_PARTS.find(part => part.id === partId)?.views?.[0];
+    nextFocus.current = 'part-view';
     setSelectedPartId(partId);
     setSelectedSubpartId(null);
     setActiveViewIdx(0);
-    setCustomCamera(null);
+    setCustomCamera(firstView ? { pos: firstView.pos, target: firstView.target } : null);
     setSubExplode(false);
     setViewMode('isolated');
   };
@@ -166,7 +180,7 @@ export default function HardwareActivity({
   return (
     <div
       id={id}
-      className={`pw-3d-card ${kind === 'challenge' ? 'is-challenge' : ''}`}
+      className={`pw-3d-card ${partsTable ? 'parts-table' : ''} ${kind === 'challenge' ? 'is-challenge' : ''}`}
     >
       <div className="viewer-shell">
         <div className="pw-3d-header">
@@ -176,51 +190,42 @@ export default function HardwareActivity({
               <span>{badge}</span>
             </span>
             <strong className="pw-3d-title">
-              {initialViewMode === 'grid' && viewMode === 'isolated' && currentPart
-                ? `${currentPart.shortName} (${currentPart.modelName})`
-                : title}
+              {inspectingPart ? partName(currentPart.id) : title}
             </strong>
             {subtitle && (
               <span className="pw-3d-sub">
-                {initialViewMode === 'grid' && viewMode === 'isolated' && currentPart
-                  ? currentPart.kidTitle
-                  : subtitle}
+                {inspectingPart ? <bdi dir="ltr">{currentPart.modelName}</bdi> : subtitle}
               </span>
             )}
           </div>
 
           <div className="pw-3d-actions">
-            {viewMode !== 'grid' && initialViewMode === 'grid' && (
+            {inspectingPart ? (
               <button
                 type="button"
                 className="pw-pill-btn is-accent"
-                onClick={() => {
-                  setViewMode('grid');
-                  setSelectedPartId(null);
-                  setSelectedSubpartId(null);
-                  setSubExplode(false);
-                  setCustomCamera(null);
-                }}
+                onClick={handleReset}
               >
                 <LayoutGrid size={13} aria-hidden="true" />
                 <span>بازگشت به میزِ ۱۰ قطعه</span>
               </button>
+            ) : (
+              <button
+                type="button"
+                className="pw-ghost-btn"
+                onClick={handleReset}
+                title="بازنشانی نمای سه‌بعدی"
+              >
+                <RotateCcw size={13} aria-hidden="true" />
+                <span>بازنشانی</span>
+              </button>
             )}
-            <button
-              type="button"
-              className="pw-ghost-btn"
-              onClick={handleReset}
-              title="بازنشانی نمای سه‌بعدی"
-            >
-              <RotateCcw size={13} aria-hidden="true" />
-              <span>بازنشانی</span>
-            </button>
           </div>
         </div>
 
         {/* Clean Compact Control Strip */}
         {(showExplosionSlider ||
-          showSubExplodeToggle ||
+          (showSubExplodeToggle && viewMode !== 'grid') ||
           showCaseControls ||
           (showPartViews && currentPart?.views) ||
           (showSubpartPills && currentPart?.subparts?.length > 0)) && (
@@ -336,13 +341,20 @@ export default function HardwareActivity({
                         <button
                           key={v.id}
                           type="button"
+                          data-view={v.id}
+                          data-focus-key="part-view"
+                          ref={partsTable && activeViewIdx === idx ? focusOnMount : undefined}
+                          aria-pressed={activeViewIdx === idx}
+                          title={v.label}
                           className={`pw-seg-tab ${activeViewIdx === idx ? 'is-active' : ''}`}
                           onClick={() => handleSelectViewPreset(idx, v)}
                         >
                           {v.id === 'inCase' && (
                             <LocateFixed size={12} aria-hidden="true" />
                           )}
-                          <span>{idx + 1}. {v.label}</span>
+                          <span>{partsTable
+                            ? (v.id === 'inCase' && currentPart.id !== 'case' ? 'داخل کیس' : v.label.replace(/^نمای[ ِ]+/u, '').split(' (')[0])
+                            : `${idx + 1}. ${v.label}`}</span>
                         </button>
                       ))}
                     </div>
@@ -394,6 +406,7 @@ export default function HardwareActivity({
               selectedPartId={selectedPartId}
               selectedSubpartId={selectedSubpartId}
               onSelectPart={handleGridPartSelect}
+              onGridLabelMount={focusOnMount}
               onSelectSubpart={setSelectedSubpartId}
               exploded={explodeAmount > 0.85}
               explodeAmount={explodeAmount}

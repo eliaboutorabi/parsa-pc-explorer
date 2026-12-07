@@ -12,6 +12,7 @@ import {
 import * as THREE from 'three';
 import { Maximize, Minus, Plus } from 'lucide-react';
 import ViewerLoading from './ViewerLoading';
+import { partName } from './PartReference';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
 const MODEL_FILE = './parsa_gaming_pc.glb?v=5';
@@ -460,6 +461,7 @@ function applyGroupOpacity(grp, nextOpacity) {
 function PCModel({
   selectedPartId,
   onSelectPart,
+  onGridLabelMount,
   exploded,
   explodeAmount = 0,
   subExplode = false,
@@ -1011,6 +1013,9 @@ function PCModel({
               <button
                 type="button"
                 className="tv-3d-chip"
+                ref={onGridLabelMount}
+                data-part={part.id}
+                data-focus-key={part.id}
                 style={{ '--chip-color': part.tone }}
                 onClick={(e) => {
                   e.stopPropagation();
@@ -1021,7 +1026,7 @@ function PCModel({
                   className="tv-3d-dot"
                   style={{ backgroundColor: part.tone }}
                 />
-                <span>{part.shortName}</span>
+                <span>{partName(part.id)}</span>
               </button>
             </Html>
           );
@@ -1034,6 +1039,7 @@ export default function PCScene3D({
   selectedPartId = null,
   selectedSubpartId = null,
   onSelectPart,
+  onGridLabelMount,
   onSelectSubpart,
   exploded = false,
   explodeAmount = 0,
@@ -1162,6 +1168,7 @@ export default function PCScene3D({
           <PCModel
             selectedPartId={selectedPartId}
             onSelectPart={onSelectPart}
+            onGridLabelMount={onGridLabelMount}
             exploded={exploded}
             explodeAmount={explodeAmount}
             subExplode={subExplode}
