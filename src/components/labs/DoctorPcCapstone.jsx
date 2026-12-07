@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Award, Check, CheckCircle2, ChevronDown, Fingerprint, RotateCcw, Search, Wrench } from 'lucide-react';
+import { ArrowLeft, Award, Check, CheckCircle2, ChevronDown, Circle, Fingerprint, RotateCcw, Search, Wrench } from 'lucide-react';
 import { MISSIONS } from '../../data/courseMeta';
 import PartPhotos from '../PartPhotos';
 import { CASES } from './doctorCases';
@@ -37,7 +37,7 @@ function linkedCase() {
   return CASES.findIndex(({ id }) => '#' + id === window.location.hash);
 }
 
-export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplete }) {
+export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplete, onNavigate }) {
   const [solved, setSolved] = useState(readSolvedCases);
   const [round, setRound] = useState(() => {
     try { return knownCases(JSON.parse(sessionStorage.getItem(ROUND_KEY))); }
@@ -218,20 +218,28 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
         </div>
       </article>
 
-      <footer className="pw-certificate">
+      <footer id="doctor-certificate" className="pw-certificate">
         <div className="pw-cert-icon"><Award size={30} aria-hidden="true" /></div>
         <div className="pw-cert-body">
           <span className="pw-cert-kicker">کارنامه‌ی کارگاه پارسا</span>
           <h4>{solvedMissions.length === MISSIONS.length
             ? 'پارسا، گواهی مهندس ارشد سخت‌افزار را گرفتی!'
             : `${fa(solvedMissions.length)} از ${fa(MISSIONS.length)} مأموریت کارگاه را تمام کرده‌ای.`}</h4>
+          <p className="doctor-certificate-prompt">یکی از نشان‌ها را بزن تا به همان مأموریت بروی.</p>
           <div className="pw-cert-badges">
-            {MISSIONS.map((m) => (
-              <span key={m.id} className={`pw-cert-badge ${solvedMissions.includes(m.id) ? 'is-done' : ''}`}>
-                {solvedMissions.includes(m.id) && <CheckCircle2 size={13} aria-hidden="true" />}
-                {m.shortTitle}
-              </span>
-            ))}
+            {MISSIONS.map(mission => {
+              const done = solvedMissions.includes(mission.id);
+              const StatusIcon = done ? CheckCircle2 : Circle;
+              return <button key={mission.id} type="button" id={'badge-' + mission.id}
+                className={'pw-cert-badge' + (done ? ' is-done' : '')}
+                aria-label={mission.shortTitle + (done ? '، نشان گرفته شده' : '، هنوز باز است')}
+                onClick={event => {
+                  window.history.replaceState({ ...window.history.state, bookReturnTo: event.currentTarget.id }, '');
+                  onNavigate(mission.chapterId, mission.id);
+                }}>
+                <StatusIcon size={14} aria-hidden="true" />{mission.shortTitle}
+              </button>;
+            })}
           </div>
         </div>
         {round !== null

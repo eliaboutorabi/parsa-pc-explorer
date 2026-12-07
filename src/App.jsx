@@ -128,9 +128,20 @@ function NextChapterBridge({ nextId, label, question, onJump }) {
   );
 }
 
+function missionTarget(id) {
+  let target = document.getElementById(id);
+  if (!target && MISSIONS.some(mission => mission.id === id)) {
+    const tab = document.querySelector(`[data-reveals-mission="${id}"]`);
+    if (tab) flushSync(() => tab.click());
+    target = document.getElementById(id);
+  }
+  return target;
+}
+
 function positionBelowHeader(element) {
   const headerHeight = document.querySelector('.pw-header').offsetHeight;
-  const target = element.matches('[role="tab"]') ? element.closest('.pw-lab') || element : element;
+  const container = element.matches('[role="tab"]') ? element.closest('.pw-lab') : element.closest('.pw-certificate');
+  const target = container || element;
   window.scrollTo({ top: scrollY + target.getBoundingClientRect().top - headerHeight - 10, behavior: 'instant' });
 }
 
@@ -156,9 +167,25 @@ function getInitialColorScheme(urlTheme) {
 export default function App() {
   const [params, setParams] = useState(readParams);
   useEffect(() => {
-    const onHistory = () => setParams(readParams());
+    let frame;
+    function onHistory(event) {
+      setParams(readParams());
+      cancelAnimationFrame(frame);
+      const returnTo = event.state?.bookReturnTo;
+      const id = returnTo || window.location.hash.slice(1);
+      if (!returnTo && !MISSIONS.some(mission => mission.id === id)) return;
+      frame = requestAnimationFrame(() => {
+        const target = missionTarget(id);
+        if (!target?.getClientRects().length) return;
+        if (returnTo) target.focus({ preventScroll: true });
+        positionBelowHeader(target);
+      });
+    }
     window.addEventListener('popstate', onHistory);
-    return () => window.removeEventListener('popstate', onHistory);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('popstate', onHistory);
+    };
   }, []);
 
   const [theme, setTheme] = useState(() => getInitialColorScheme(params.theme));
@@ -332,7 +359,7 @@ export default function App() {
     };
 
     window.addEventListener('scroll', onScroll, { passive: true });
-    const targetId = window.location.hash.slice(1) || params.section || params.focus;
+    const targetId = window.history.state?.bookReturnTo || window.location.hash.slice(1) || params.section || params.focus;
     const targetEl = document.getElementById(targetId);
     if (!targetEl?.getClientRects().length) {
       onScroll();
@@ -360,7 +387,7 @@ export default function App() {
   }, [params.focus]);
 
   const scrollToChapter = useCallback((id, targetId = id) => {
-    const el = document.getElementById(targetId);
+    const el = missionTarget(targetId);
     if (!el) return;
 
     const url = new URL(window.location.href);
@@ -371,7 +398,7 @@ export default function App() {
       if (id === 'hero') url.searchParams.delete('focus');
       else url.searchParams.set('focus', id);
     }
-    if (url.href !== window.location.href) window.history.pushState(null, '', url);
+    if (url.href !== window.location.href || window.history.state?.bookReturnTo) window.history.pushState(null, '', url);
     // Reveal the next chapter before focusing a search result inside it.
     if (changeFocus) flushSync(() => setParams(readParams()));
     if (window.innerWidth <= 1080) setSidebarOpen(false);
@@ -1526,6 +1553,7 @@ export default function App() {
             <SoundDetective />
             <p>در هر پرونده اول بگو چه چیزی کار می‌کند و چه چیزی کار نمی‌کند. بعد از بین جواب‌ها یکی را انتخاب کن. توضیحش را بخوان و ببین با کدام سرنخ جور درمی‌آید. می‌توانی مثل یک کارآگاه بگویی «من این را حدس زدم، چون…»؟</p>
             <DoctorPcCapstone
+              onNavigate={scrollToChapter}
               solvedMissions={progress.missions}
               onMissionComplete={markMissionComplete}
             />

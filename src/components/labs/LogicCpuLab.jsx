@@ -213,6 +213,7 @@ export default function LogicCpuLab({
           <button
             type="button"
             role="tab"
+            data-reveals-mission={initialMode === 'gates' ? 'mission-logic-alarm' : undefined}
             aria-selected={mode === 'gates'}
             tabIndex={mode === 'gates' ? 0 : -1}
             id={groupId + '-gates-tab'} aria-controls={mode === 'gates' ? groupId + '-gates-panel' : undefined}

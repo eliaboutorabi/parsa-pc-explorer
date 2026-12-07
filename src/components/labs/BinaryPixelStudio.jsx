@@ -186,6 +186,7 @@ export default function BinaryPixelStudio({
           <button
             type="button"
             role="tab"
+            data-reveals-mission="mission-binary-lock"
             aria-selected={tab === 'byte'}
             className={`pw-seg-tab ${tab === 'byte' ? 'is-active' : ''}`}
             onClick={() => setTab('byte')}
