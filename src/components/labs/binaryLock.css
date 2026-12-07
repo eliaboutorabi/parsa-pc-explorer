@@ -35,7 +35,13 @@
 .byte-lock-result { font-weight: 650; color: var(--color-text); }
 .byte-lock-result:empty { display: none; }
 .byte-lock summary { cursor: pointer; color: var(--color-text-secondary); }
-.byte-lock details p { margin-block-start: .4rem; }
+.byte-lock-clues {
+  display: grid; gap: .45rem;
+  margin: .55rem 0 0; padding: 0; list-style: none;
+}
+.byte-lock-clues li { display: flex; flex-wrap: wrap; gap: .15rem .65rem; align-items: baseline; }
+.byte-lock-clues strong { color: var(--color-brass); }
+.byte-lock-clues span { color: var(--color-text-secondary); }
 @container (max-width: 31rem) {
   .byte-lock-keys { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .byte-lock-heading { flex-wrap: wrap; }
