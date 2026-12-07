@@ -747,7 +747,7 @@ export default function App() {
                   <Cpu size={13} /><span>{pgSocketOpen ? 'بستن قاب سوکت' : 'باز کردن قاب سوکت'}</span>
                 </button>
               )}
-              {(tableFanHasLights || (onPartsTable && pgPartId === 'gpu')) && (
+              {(tableFanHasLights || (onPartsTable && ['gpu', 'psu'].includes(pgPartId))) && (
                 <FanControls lit={pgLight} onLight={tableFanHasLights ? setPgLight : undefined} spinning={pgSpin} onSpin={setPgSpin} />
               )}
               {separationLabels && (
