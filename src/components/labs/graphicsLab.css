@@ -38,3 +38,29 @@
 }
 .graphics-controls > button { display: inline-flex; align-items: center; gap: 6px; }
 .graphics-controls output { font-size: .9rem; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+.graphics-lamp { display: grid; grid-template-rows: minmax(46px, 1fr) auto; gap: 4px; }
+.graphics-lamp small { color: #f1edf8; font-size: .75rem; text-align: center; }
+.graphics-lights .pw-rgb-swatch span { font-family: inherit; font-size: .84rem; }
+.graphics-lab .pw-rgb-presets button[aria-pressed=true] {
+  background: var(--color-primary-dim);
+  border-color: var(--color-primary);
+  color: var(--color-text);
+}
+.graphics-bits {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.graphics-bits > div {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 6px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  border-radius: 7px;
+}
+.graphics-bits strong { font-size: .87rem; }
+.graphics-lab .graphics-code p { margin-block: 8px; }
+.graphics-code .graphics-hex { color: var(--color-text-secondary); font-size: .84rem; }
+.graphics-hex code { margin-inline-start: .4em; }

@@ -15,9 +15,11 @@ const channels = ['قرمز', 'سبز', 'آبی'];
 const presets = [
   { name: 'زرد', values: [255,255,0] }, { name: 'سفید', values: [255,255,255] },
   { name: 'فیروزه‌ای', values: [0,225,240] }, { name: 'بنفش', values: [175,75,245] },
+  { name: 'خاموش', values: [0,0,0] },
 ];
 
 function ColorMixer({ values, setValues }) {
+  const selected = presets.find(preset => preset.values.every((v, i) => v === values[i]));
   const hex = '#' + values.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
   return (
     <div className="pw-lab-body">
@@ -25,9 +27,14 @@ function ColorMixer({ values, setValues }) {
       <div className="graphics-mixer">
         <div className="graphics-lights">
           <figure><div className="pw-subpixel-lens" dir="ltr">
-            {values.map((v,i) => <span key={channels[i]} className="pw-subpixel-bar" style={{backgroundColor: 'rgb(' + channels.map((_,j) => i === j ? v : 0).join(',') + ')'}} />)}
+            {values.map((v, i) => <div key={channels[i]} className="graphics-lamp">
+              <span className="pw-subpixel-bar" style={{backgroundColor: 'rgb(' + channels.map((_, j) => i === j ? v : 0).join(',') + ')'}} />
+              <small>{channels[i]}</small>
+            </div>)}
           </div><figcaption>سه چراغ از نزدیک</figcaption></figure>
-          <figure><div className="pw-rgb-swatch" style={{backgroundColor: hex}}><span dir="ltr">{hex}</span></div><figcaption>رنگی که می‌بینی</figcaption></figure>
+          <figure><div className="pw-rgb-swatch" style={{backgroundColor: hex}}>
+            <span>{selected?.name === 'خاموش' ? 'سیاه' : selected?.name || 'رنگ دلخواه'}</span>
+          </div><figcaption>رنگی که می‌بینی</figcaption></figure>
         </div>
         <div className="graphics-sliders">
           {channels.map((label, i) => (
@@ -39,13 +46,19 @@ function ColorMixer({ values, setValues }) {
             </label>
           ))}
           <div className="pw-rgb-presets">
-            {presets.map(preset => <button key={preset.name} type="button" className="pw-ghost-btn" onClick={() => setValues(preset.values)}>{preset.name}</button>)}
+            {presets.map(preset => <button key={preset.name} type="button" className="pw-ghost-btn" aria-pressed={selected === preset} onClick={() => setValues(preset.values)}>{preset.name}</button>)}
           </div>
         </div>
       </div>
       <details className="graphics-code"><summary>صفر و یکِ این رنگ را ببین</summary>
-        <p>هر چراغ هشت بیت دارد. از چپ، کدِ چراغ قرمز، سبز و آبی را می‌بینی.</p>
-        <code dir="ltr">{values.map(v => v.toString(2).padStart(8,'0')).join('  ')}</code>
+        <p>در این بازی شدت هر نور را با هشت رقم صفر و یک می‌نویسیم. صفر یعنی چراغ خاموش است. ۲۵۵ یعنی چراغ تا آخر روشن است.</p>
+        <div className="graphics-bits">
+          {values.map((v, i) => <div key={channels[i]}>
+            <strong>{channels[i]} · {fa(v)}</strong>
+            <code dir="ltr">{v.toString(2).padStart(8, '0')}</code>
+          </div>)}
+        </div>
+        <p className="graphics-hex">کد کوتاه همین رنگ <code dir="ltr">{hex}</code></p>
       </details>
     </div>
   );
