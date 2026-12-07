@@ -15,6 +15,28 @@
         }
         document.documentElement.classList.add(scheme);
         document.querySelector('meta[name="color-scheme"]').content = scheme;
+
+        // A cached Pages document can refer to an entry script removed by a new release.
+        window.addEventListener('error', event => {
+          if (event.target.tagName !== 'SCRIPT' || event.target.type !== 'module') return;
+          const recover = () => {
+            const message = document.getElementById('book-load-error');
+            if (!message) return;
+            const url = new URL(location.href);
+            const reloadBook = () => {
+              url.searchParams.set('book-retry', Date.now().toString(36));
+              location.replace(url);
+            };
+            if (navigator.onLine && !url.searchParams.has('book-retry')) {
+              reloadBook();
+              return;
+            }
+            message.hidden = false;
+            document.getElementById('retry-book').onclick = reloadBook;
+          };
+          if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', recover, { once: true });
+          else recover();
+        }, true);
       })();
     </script>
     <title>کارگاهِ کامپیوترِ پارسا — کتابِ تعاملیِ سه‌بعدی و آزمایشگاهِ سخت‌افزار</title>
@@ -22,7 +44,13 @@
     <link rel="stylesheet" href="/fonts/book.css" />
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <section hidden id="book-load-error" aria-labelledby="load-error-title"
+        style="max-width: 28rem; margin: 16vh auto; padding: 1.25rem; font-family: Vazirmatn, system-ui, sans-serif">
+        <h1 id="load-error-title" style="font-size: 1.35rem">صفحه‌ی کتاب باز نشد.</h1>
+        <button type="button" id="retry-book" style="font: inherit; padding: .4em 1em">دوباره باز کن</button>
+      </section>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>
