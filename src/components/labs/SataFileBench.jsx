@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { ArrowLeft, Cable, FileImage, FolderOpen, Monitor, PlugZap, X } from 'lucide-react';
+import { ArrowLeft, FileImage, FolderOpen, Monitor, PlugZap, X } from 'lucide-react';
 import ExpandableImage from '../ExpandableImage';
 import photos from '../../data/partPhotos.json';
 import SketchPicture from '../story/SketchPicture';
@@ -7,10 +7,28 @@ import { readDrawing } from '../story/drawingFile';
 import './sataFileBench.css';
 
 const ports = [
-  { id: 'power', label: 'برق', size: 'پهن · ۱۵ تیغه', Icon: PlugZap },
-  { id: 'data', label: 'داده', size: 'باریک · ۷ تیغه', Icon: Cable },
+  { id: 'power', label: 'برق', size: 'پهن · ۱۵ تیغه' },
+  { id: 'data', label: 'داده', size: 'باریک · ۷ تیغه' },
 ];
 const photo = photos['ssd-connectors'];
+
+function SataPlug({ power, attached }) {
+  const pins = power ? 15 : 7;
+  const width = 10 + pins * 3;
+  const x = (86 - width) / 2;
+  return <svg className="sata-plug-picture" viewBox="0 0 86 58" aria-hidden="true">
+    <rect x={x - 5} y="3" width={width + 10} height="6" rx="2" fill="#596274" />
+    <rect x={x} y="8" width={width} height="10" fill="#444954" stroke="#77808e" strokeWidth="1" />
+    <path d={power ? `M${x + 2} 9v7h5` : `M${x + width - 2} 9v7h-5`} fill="none" stroke="#afafb7" strokeWidth="2" />
+    {Array.from({ length: pins }, (_, i) => <path key={i} d={`M${x + 4 + i * 3} 9v6`} stroke="#e9bd74" strokeWidth="1.5" />)}
+    <g className="sata-plug-moving" data-attached={attached}>
+      {power ? [-10, -3, 4, 11].map(offset => <path key={offset} d={`M${43 + offset} 25q0 15 ${offset} 35`}
+        fill="none" stroke="#6e7384" strokeWidth="3.7" />) : <path d="M43 24q-1 17 9 35" fill="none" stroke="#c66d61" strokeWidth="10" />}
+      <rect x={x - 2} y="9" width={width + 4} height="20" rx="3" fill="#3c4250" stroke="#8a92a4" strokeWidth="1.5" />
+      <path d={`M${x + 4} 15H${x + width - 4}M${x + 6} 23H${x + width - 6}`} stroke="#727b8d" strokeWidth="1.5" />
+    </g>
+  </svg>;
+}
 
 export default function SataFileBench({ mains, restoreMains }) {
   const [attached, setAttached] = useState({ power: true, data: false });
@@ -49,15 +67,15 @@ export default function SataFileBench({ mains, restoreMains }) {
 
   return <section id="sata-file" className="sata-file" aria-labelledby="sata-file-title" data-book-terms="SATA اس اس دی حافظه ذخیره انتقال فایل برق ساتا دیتا" data-book-aliases="دو سیم اس‌اس‌دی|سیم باریک داده|سیم پهن برق ساتا|خواندن نقاشی با کابل ساتا">
     <h3 id="sata-file-title">برای باز کردن نقاشی کدام سیم‌ها لازم‌اند؟</h3>
-    <p>این همان فایلِ نقاشیِ فصل شش است. در عکس، دو جای سیم را ببین. یکی برق می‌آورد و دیگری نقاشی را می‌برد. اول تنها با سیم پهن امتحان کن. بعد سیم باریک را هم وصل کن و نقاشی را بخوان.</p>
+    <p>این همان فایلِ نقاشیِ فصل شش است. عکس، لبه‌ی اس‌اس‌دی را بدون سیم نشان می‌دهد. یکی برق می‌آورد و دیگری نقاشی را می‌برد. اول تنها با سیم پهن امتحان کن. بعد سیم باریک را هم وصل کن و نقاشی را بخوان.</p>
     <div className="sata-workbench">
       <div className="sata-drive">
         <ExpandableImage src="./photos/ssd-connectors.webp" fullSrc={`./photos/${photo.large}`} alt={photo.name} label={photo.name}
           caption={photo.caption} credit={photo} width={photo.width} height={photo.height} />
         <div className="sata-plugs" role="group" aria-label="دو سیمِ اس‌اس‌دی">
-          {ports.map(({ id, label, size, Icon }) => <button key={id} type="button" aria-pressed={attached[id]}
+          {ports.map(({ id, label, size }) => <button key={id} type="button" aria-pressed={attached[id]}
             aria-label={`سیم ${label}، ${size}`} onClick={() => togglePort(id)}>
-            <Icon size={17} aria-hidden="true" /><strong>{label} <small>{attached[id] ? 'وصل' : 'جدا'}</small></strong><span>{size}</span>
+            <SataPlug power={id === 'power'} attached={attached[id]} /><strong>{label} <small>{attached[id] ? 'وصل' : 'جدا'}</small></strong><span>{size}</span>
           </button>)}
         </div>
       </div>
