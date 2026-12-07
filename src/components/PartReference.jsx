@@ -20,9 +20,9 @@ export function partName(id) {
   return parts[id][0];
 }
 
-export function PartReference({ onSelect, onClose, panelRef }) {
+export function PartReference({ onSelect, onClose, onKeyDown, panelRef }) {
   return (
-    <aside id="part-reference" className="pw-cheatsheet-panel part-reference" ref={panelRef} aria-label="شناسنامهٔ قطعه‌ها">
+    <aside id="part-reference" className="pw-cheatsheet-panel part-reference" ref={panelRef} onKeyDown={onKeyDown} aria-label="شناسنامهٔ قطعه‌ها">
       <div className="pw-side-panel-hdr">
         <div><strong>شناسنامهٔ قطعه‌ها</strong><span>یک قطعه را انتخاب کن تا مدلش را بچرخانی.</span></div>
         <button type="button" className="pw-icon-btn" onClick={onClose} aria-label="بستن شناسنامه"><X size={17} /></button>

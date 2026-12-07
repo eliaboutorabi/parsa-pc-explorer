@@ -1041,6 +1041,7 @@ export default function PCScene3D({
   const isTransitioningRef = useRef(false);
   const framingDistance = useRef(1);
   const zoomTarget = useRef(null);
+  const fitHandled = useRef(false);
   const viewportRef = useRef(null);
   const [fitRequest, setFitRequest] = useState(0);
   const motionPreference = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)'), []);
@@ -1053,10 +1054,16 @@ export default function PCScene3D({
     viewportRef.current.style.setProperty('--viewer-proximity', proximity.toFixed(3));
   }
 
+  function fitModel() {
+    fitHandled.current = true;
+    setFitRequest((n) => n + 1);
+  }
+
   const requestZoom = useCallback((factor) => {
     const controls = controlsRef.current;
     if (!controls) return;
     isTransitioningRef.current = false;
+    fitHandled.current = false;
     const start = zoomTarget.current ?? controls.getDistance();
     zoomTarget.current = THREE.MathUtils.clamp(start * factor, controls.minDistance, controls.maxDistance);
   }, []);
@@ -1098,11 +1105,12 @@ export default function PCScene3D({
       tabIndex={-1}
       onKeyDown={(event) => {
         const distance = controlsRef.current?.getDistance();
-        if (event.key === 'Escape' && distance &&
+        // Fit once, then let the next Escape reach the drawer as the camera settles.
+        if (event.key === 'Escape' && !fitHandled.current && distance &&
             (zoomTarget.current !== null || Math.abs(Math.log(distance / framingDistance.current)) > 0.005)) {
           event.preventDefault();
           event.stopPropagation();
-          setFitRequest((n) => n + 1);
+          fitModel();
         }
       }}
     >
@@ -1179,6 +1187,7 @@ export default function PCScene3D({
           maxPolarAngle={Math.PI / 2 + 0.35}
           onStart={() => {
             zoomTarget.current = null;
+            fitHandled.current = false;
             viewportRef.current?.focus({ preventScroll: true });
             isTransitioningRef.current = false;
           }}
@@ -1213,7 +1222,7 @@ export default function PCScene3D({
             aria-label="جا دادن مدل در کادر"
             aria-keyshortcuts="Escape"
             title="نمای کامل (Esc)"
-            onClick={() => setFitRequest((n) => n + 1)}
+            onClick={fitModel}
           >
             <Maximize size={15} />
             <span>نمای کامل</span>

@@ -401,15 +401,14 @@ export default function App() {
     const returnRow = returnToReference.current && document.getElementById('reference-' + returnToReference.current);
     (returnRow || panel.querySelector('.pw-side-panel-hdr button'))?.focus({ preventScroll: !returnRow });
     returnToReference.current = null;
-    const escape = event => {
-      if (event.key === 'Escape' && !event.defaultPrevented && event.target.tagName !== 'SELECT') {
-        event.preventDefault();
-        closePanel();
-      }
-    };
-    panel.addEventListener('keydown', escape);
-    return () => panel.removeEventListener('keydown', escape);
-  }, [playgroundOpen, cheatSheetOpen, closePanel]);
+  }, [playgroundOpen, cheatSheetOpen]);
+
+  const handlePanelKeyDown = event => {
+    if (event.key === 'Escape' && !event.defaultPrevented && event.target.tagName !== 'SELECT') {
+      event.preventDefault();
+      closePanel();
+    }
+  };
 
   const missionsCount = progress.missions.length;
   const currentChapter = CHAPTERS.find(chapter => chapter.id === activeSection) || CHAPTERS[0];
@@ -608,7 +607,7 @@ export default function App() {
 
       {/* ── Slide-Out Free 3D Hardware Playground Drawer ──────────────────── */}
       {playgroundOpen && (
-        <aside id="part-workbench" className="pw-side-panel" ref={panelRef} aria-label="میز سه‌بعدی آزاد">
+        <aside id="part-workbench" className="pw-side-panel" ref={panelRef} onKeyDown={handlePanelKeyDown} aria-label="میز سه‌بعدی آزاد">
           <div className="pw-side-panel-hdr">
             <div>
               <strong>{pgViewMode === 'isolated' && selectedPgPart ? partName(pgPartId) : 'میز سه‌بعدی قطعه‌ها'}</strong>
@@ -740,7 +739,7 @@ export default function App() {
 
       {/* ── Slide-Out Hardware Cheat Sheet Drawer ─────────────────────────── */}
       {cheatSheetOpen && (
-        <PartReference panelRef={panelRef} onClose={closePanel}
+        <PartReference panelRef={panelRef} onClose={closePanel} onKeyDown={handlePanelKeyDown}
           onSelect={partId => openPartInPlayground(partId, true)} />
       )}
 
