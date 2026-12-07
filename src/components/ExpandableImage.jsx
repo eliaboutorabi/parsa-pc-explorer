@@ -100,9 +100,12 @@ export default function ExpandableImage({
     }
   }, []);
 
-  const openLightbox = () => {
+  const openLightbox = (event) => {
     const dialog = dialogRef.current;
     if (dialog && !dialog.open) {
+      // Safari pointer clicks can leave focus on the previous lesson control.
+      // Give the native dialog its actual return target before opening it.
+      event.currentTarget.focus({ preventScroll: true });
       setOpened(true);
       dialog.showModal();
     }
