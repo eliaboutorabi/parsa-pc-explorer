@@ -137,7 +137,11 @@ export default function HardwareActivity({
   const handleSelectViewPreset = (idx, v) => {
     setActiveViewIdx(idx);
     setSelectedSubpartId(null);
-    if (v.id === 'inCase' || v.inCase) {
+    if (v.assembled) {
+      setViewMode('assembled');
+      setSubExplode(false);
+      setCustomCamera(v);
+    } else if (v.id === 'inCase' || v.inCase) {
       setViewMode('inCase');
       setSubExplode(false);
       setDoorOpen(true);
@@ -446,9 +450,9 @@ export default function HardwareActivity({
                           data-view={v.id}
                           data-focus-key="part-view"
                           ref={partsTable && activeViewIdx === idx ? focusOnMount : undefined}
-                          aria-pressed={activeViewIdx === idx}
+                          aria-pressed={!isPortDetail && activeViewIdx === idx}
                           title={v.label}
-                          className={`pw-seg-tab ${activeViewIdx === idx ? 'is-active' : ''}`}
+                          className={`pw-seg-tab ${!isPortDetail && activeViewIdx === idx ? 'is-active' : ''}`}
                           onClick={() => handleSelectViewPreset(idx, v)}
                         >
                           {v.id === 'inCase' && (

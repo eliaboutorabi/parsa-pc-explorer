@@ -239,6 +239,11 @@ export const COURSE_LESSONS = [
 ];
 
 // All 10 Major Hardware Components with 3D Grid Slots, Isolated Multi-Angle Views & Detailed Pages
+export const CASE_REAR_VIEW = {
+  id: 'back', label: 'پشت کیس و درگاه‌ها', assembled: true,
+  pos: [-0.96, 0.24, 0.023], target: [-0.182, 0.221, 0],
+};
+
 export const PC_PARTS = [
   {
     id: 'case',
@@ -268,7 +273,7 @@ export const PC_PARTS = [
     actionLabel: 'باز / بستنِ درِ شیشه‌ای روی لولا 🚪',
     views: [
       { id: 'front', label: 'نمای سه‌رخ و درِ شیشه‌ای', pos: [0.36, 0.28, 0.48], target: [0, 0.22, 0] },
-      { id: 'back', label: 'نمای پشت و پنل پورت‌ها', pos: [-0.46, 0.26, 0.22], target: [0, 0.22, 0] },
+      CASE_REAR_VIEW,
       { id: 'side', label: 'نمای روبروی پنجره', pos: [0.02, 0.24, 0.54], target: [0, 0.22, 0] },
       { id: 'inCase', label: 'نمای کامل در صحنه', pos: [0.46, 0.32, 0.62], target: [0, 0.23, 0] }
     ],

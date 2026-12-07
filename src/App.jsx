@@ -59,7 +59,7 @@ import InternetPacketLab from './components/labs/InternetPacketLab';
 import CableWorkbenchMission from './components/labs/CableWorkbenchMission';
 import PowerRoutes from './components/labs/PowerRoutes';
 import DoctorPcCapstone from './components/labs/DoctorPcCapstone';
-import { PC_PARTS } from './data/pcEducationData';
+import { CASE_REAR_VIEW, PC_PARTS } from './data/pcEducationData';
 import {
   CHAPTERS,
   MISSIONS,
@@ -1475,10 +1475,7 @@ export default function App() {
                 subtitle="یک درگاه را انتخاب کن تا آن را روی کیس از نزدیک ببینی."
                 initialViewMode="assembled"
                 initialPartId="case"
-                initialCamera={{
-                  pos: [-0.96, 0.24, 0.023],
-                  target: [-0.182, 0.221, 0],
-                }}
+                initialCamera={CASE_REAR_VIEW}
                 showSubpartPills={true}
                 theme={theme}
               />
