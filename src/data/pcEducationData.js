@@ -288,12 +288,12 @@ export const PC_PARTS = [
       { label: 'فیلتر گردوغبار', value: 'فیلترِ آهنربایی در سقف و کفِ کیس' }
     ],
     subparts: [
-      { id: 'rear_usb_ports', label: 'پورت‌های USB (کیبورد و ماوس)', icon: '⌨️' },
-      { id: 'rear_gpu_ports', label: 'پورت‌های مانیتور (روی کارت گرافیک)', icon: '🖥️' },
-      { id: 'rear_audio_jacks', label: '۳ فیشِ رنگیِ صدا (هدفون و میکروفون)', icon: '🎧' },
-      { id: 'rear_lan_port', label: 'درگاهِ شبکهٔ لن (اینترنت)', icon: '🌐' },
-      { id: 'rear_psu_plug', label: 'ورودیِ برقِ شهر و کلیدِ ۰/۱', icon: '⚡' },
-      { id: 'top_front_panel', label: 'دکمهٔ پاور و پورت‌های سقف', icon: '🔘' }
+      { id: 'rear_usb_ports', label: 'ماوس و صفحه‌کلید', icon: '⌨️' },
+      { id: 'rear_gpu_ports', label: 'نمایشگر', icon: '🖥️' },
+      { id: 'rear_audio_jacks', label: 'صدا', icon: '🎧' },
+      { id: 'rear_lan_port', label: 'شبکه', icon: '🌐' },
+      { id: 'rear_psu_plug', label: 'برق کیس', icon: '⚡' },
+      { id: 'top_front_panel', label: 'روی کیس', icon: '🔘' }
     ]
   },
   {
@@ -878,88 +878,52 @@ export const SUBPART_DETAILS = {
     description: 'حالا پشت پردازنده رو به توست. ردیف نقطه‌های طلایی را ببین. این نقطه‌ها تخت هستند. پایه‌های فنری روی مادربرد به آن‌ها می‌رسند و راهی برای برق و پیام می‌سازند.',
   },
   rear_usb_ports: {
-    photos: ['panel', 'usb'],
-    id: 'rear_usb_ports',
-    parentPartId: 'case',
-    pinPos: [-0.175, 0.30, -0.055],
-    title: 'درگاه‌های USB مادربرد (مشکی USB 2.0 و آبی USB 3.2)',
-    badge: '⌨️🖱️ محلِ اتصالِ کیبورد، ماوس و فلش‌مموری',
-    cameraPos: [-0.36, 0.31, -0.04],
-    cameraTarget: [-0.175, 0.29, -0.055],
-    autoOpenSocket: false,
-    description:
-      'پورت‌های مشکیِ بالایی (USB 2.0) بهترین جا برای وصل کردنِ سیمِ کیبورد و ماوس هستند! پورت‌های آبی‌رنگِ پایینی (USB 3.2) ده برابر سریع‌ترند و برای فلش‌مموری، هارد اکسترنال و دستهٔ بازی ساخته شده‌اند.',
-    funFact: 'کابلِ USB هم به ماوس و کیبورد برقِ ۵ ولت می‌دهد و همزمان هزار بار در ثانیه حرکتِ دستت را به مادربرد خبر می‌دهد!'
+    id: 'rear_usb_ports', parentPartId: 'case',
+    photos: ['usb'],
+    title: 'USB برای ماوس و صفحه‌کلید',
+    cameraPos: [-0.42, 0.342, -0.05], cameraTarget: [-0.182, 0.34, -0.052],
+    pins: [{ mesh: 'MB_RearPort_USB2_Top1_MetalShell', label: 'USB مشکی' }, { mesh: 'MB_RearPort_USB32_Blue1_MetalShell', label: 'USB آبی' }],
+    description: 'سرِ پهن و تخت سیم ماوس را ببین. هم در USB مشکی جا می‌گیرد و هم در USB آبی. صفحه‌کلید هم می‌تواند به هر کدام وصل شود. اگر یک فلش پرسرعت داری، درگاه آبی می‌تواند فایل‌هایش را زودتر جابه‌جا کند.',
   },
   rear_gpu_ports: {
+    id: 'rear_gpu_ports', parentPartId: 'case',
     photos: ['gpuports', 'hdmi', 'dp'],
-    id: 'rear_gpu_ports',
-    parentPartId: 'case',
-    pinPos: [-0.175, 0.20, -0.015],
-    title: '۴ خروجیِ تصویرِ کارت گرافیک (DisplayPort و HDMI)',
-    badge: '🖥️ محلِ درستِ اتصالِ کابلِ مانیتور!',
-    cameraPos: [-0.36, 0.20, 0.02],
-    cameraTarget: [-0.175, 0.195, -0.015],
-    autoOpenSocket: false,
-    description:
-      'روی لبه‌ی فلزیِ کارت پارسا سه درگاه DisplayPort و یک HDMI هست. یکی از آن‌ها تصویر بازی را از راه کابل به نمایشگر می‌فرستد. خودِ نمایشگر کابل برق جدا دارد.',
-    funFact: 'نوک HDMI دو گوشه‌ی مورب دارد. روی نوک DisplayPort فقط یک گوشه مورب است. به عکسِ دو کابل نگاه کن و آن گوشه‌ها را پیدا کن.'
+    title: 'راه تصویر از کارت گرافیک',
+    cameraPos: [-0.35, 0.222, 0.002], cameraTarget: [-0.183, 0.211, -0.001],
+    pins: [{ mesh: 'GPU_RearPort_HDMI1_D_Shell', label: 'HDMI' }, { mesh: 'GPU_RearPort_DP3_DP_Shell', label: 'DP' }],
+    description: 'روی لبهٔ فلزی کارت چهار جای کابل ببین. HDMI دو گوشهٔ مورب دارد. سه تای دیگر دیسپلی‌پورت هستند و هر کدام یک گوشهٔ مورب دارند. در این کامپیوتر کابل نمایشگر را به کارت گرافیک وصل کن تا تصویر بازی برسد.',
   },
   rear_audio_jacks: {
-    photos: ['panel', 'audio'],
-    id: 'rear_audio_jacks',
-    parentPartId: 'case',
-    pinPos: [-0.175, 0.235, -0.055],
-    title: '۳ فیشِ رنگیِ صدا (سبز، صورتی و آبی)',
-    badge: '🎧🎤 خروجیِ صدای استودیویی و ورودیِ میکروفون',
-    cameraPos: [-0.33, 0.24, -0.04],
-    cameraTarget: [-0.175, 0.235, -0.055],
-    autoOpenSocket: false,
-    description:
-      'هر رنگ یک وظیفهٔ مشخص دارد: فیشِ سبزِ فسفری (وسط) برای هدفون یا اسپیکر است؛ فیشِ صورتی (پایین) برای میکروفون است تا صدایت در بازی به دوستانت برسد؛ و فیشِ آبی برای ورودِ صدای دستگاه‌های موسیقی است.',
-    funFact: 'موجِ برقی که از فیشِ سبز بیرون می‌آید، آهنربا و صفحهٔ داخلِ هدفون را دقیقاً هم‌ریتم با آهنگِ بازی می‌لرزاند!'
+    id: 'rear_audio_jacks', parentPartId: 'case',
+    photos: ['audio'],
+    title: 'سه سوراخ رنگی برای صدا',
+    cameraPos: [-0.301, 0.252, -0.048], cameraTarget: [-0.185, 0.249, -0.049],
+    pins: [{ mesh: 'MB_RearPort_Audio_Green_Out_Collar', label: 'هدفون' }],
+    description: 'سه سوراخ گرد را پیدا کن. صدای بازی از سبز بیرون می‌آید و به هدفون می‌رسد. صدای تو از میکروفون وارد سوراخ صورتی می‌شود. آبی هم صدا را از دستگاه دیگری مثل پخش‌کنندهٔ موسیقی می‌گیرد.',
   },
   rear_lan_port: {
-    photos: ['panel', 'ethernet'],
-    id: 'rear_lan_port',
-    parentPartId: 'case',
-    pinPos: [-0.175, 0.26, -0.055],
-    title: 'درگاهِ شبکهٔ گیگابیتی (RJ-45 Ethernet LAN)',
-    badge: '🌐 شاهراهِ اتصال به مودم و اینترنتِ جهانی',
-    cameraPos: [-0.34, 0.265, -0.04],
-    cameraTarget: [-0.175, 0.26, -0.055],
-    autoOpenSocket: false,
-    description:
-      'کابلِ شبکه (لن) که از مودمِ خانه می‌آید با یک صدای «کلیک» داخلِ این درگاهِ چهارگوش قفل می‌شود. کنارِ آن دو چراغِ کوچکِ سبز و نارنجی چشمک می‌زنند تا بتوانی رفت‌وآمد داده را ببینی.',
-    funFact: 'کابل می‌تواند اتصال رایانه تا روتر را پایدارتر کند. در بازی آنلاین، دوریِ سرور و شلوغیِ بقیه‌ی راه هم روی پینگ اثر دارند.'
+    id: 'rear_lan_port', parentPartId: 'case',
+    photos: ['ethernet'],
+    title: 'زبانهٔ کابل شبکه',
+    cameraPos: [-0.31, 0.278, -0.036], cameraTarget: [-0.182, 0.273, -0.04],
+    pins: [{ mesh: 'MB_RearPort_RJ45_GbE_EMI_Shell', label: 'شبکه' }],
+    description: 'سرِ کابل شبکه یک زبانهٔ کوچک دارد. وقتی سر سیم جا می‌افتد، زبانه آن را نگه می‌دارد. سر دیگرش می‌تواند به روتر خانه برسد. این راه کامپیوتر را به شبکهٔ خانه و، اگر روتر به اینترنت وصل باشد، به اینترنت وصل می‌کند.',
   },
   rear_psu_plug: {
-    photos: ['extpower', 'psu'],
-    id: 'rear_psu_plug',
-    parentPartId: 'case',
-    pinPos: [-0.175, 0.065, 0.01],
-    title: 'ورودیِ ۳ شاخهٔ برقِ پاور (IEC C14) و کلیدِ ۰/۱',
-    badge: 'ورودی برقِ پاور و کلید پشت کیس',
-    cameraPos: [-0.38, 0.09, 0.04],
-    cameraTarget: [-0.175, 0.065, 0.01],
-    autoOpenSocket: false,
-    description:
-      'روی پشت پاور، یک جای سه‌شاخه برای کابلِ برق هست. کلیدِ کنارش دو نشان دارد. خط یعنی روشن و دایره یعنی خاموش. روشن بودن این کلید، برق را برای کامپیوتر آماده می‌کند.',
-    funFact: 'برای شروعِ کارِ رایانه، دکمه‌ی روی کیس را می‌زنی. کلید پشتِ پاور و دکمه‌ی روی کیس دو کار جدا دارند.'
+    id: 'rear_psu_plug', parentPartId: 'case',
+    photos: ['extpower'],
+    title: 'جای کابل برق و کلید پشت کیس',
+    cameraPos: [-0.34, 0.071, 0.063], cameraTarget: [-0.184, 0.067, 0.055],
+    pins: [{ mesh: 'PSU_Rear_IEC_C14_Prongs_3x', label: 'برق' }, { mesh: 'PSU_Switch_IO_Markings', label: 'کلید' }],
+    description: 'پایین کیس سه تیغه داخل یک قاب می‌بینی. سه سوراخ سرِ کابل برق روبه‌روی این تیغه‌ها قرار می‌گیرند. خط روی کلید کنارشان یعنی روشن و دایره یعنی خاموش. بعد از آماده شدن برق، دکمهٔ روی کیس کامپیوتر را روشن می‌کند.',
   },
   top_front_panel: {
+    id: 'top_front_panel', parentPartId: 'case',
     photos: ['frontpanel'],
-    id: 'top_front_panel',
-    parentPartId: 'case',
-    pinPos: [0.14, 0.425, 0.04],
-    title: 'پنلِ فرمانِ سقفِ کیس (دکمهٔ پاور، ریست، USB و هدفون)',
-    badge: '🔘 داشبوردِ دمِ دستِ گیمر روی سقفِ کیس',
-    cameraPos: [0.34, 0.50, 0.18],
-    cameraTarget: [0.14, 0.425, 0.04],
-    autoOpenSocket: false,
-    description:
-      'روی سقفِ کیسِ Awest تو، دکمهٔ روشن کردن (Power)، دکمهٔ راه‌اندازیِ مجدد (Reset)، پورت‌های USB دمِ دست برای وصل کردنِ سریعِ فلش یا دستهٔ بازی، و فیشِ هدفونِ جلویی قرار دارد که با کابل‌های مخفی به پایینِ مادربرد وصل شده‌اند.',
-    funFact: 'وقتی دکمهٔ پاورِ سقفِ کیس را فشار می‌دهی، فقط یک پالسِ کوتاه به مادربرد می‌رود تا به پاورِ ۸۵۰ وات دستورِ بیدار شدن بدهد!'
+    title: 'دکمه‌ها و درگاه‌های روی کیس',
+    cameraPos: [0.1, 0.67, -0.015], cameraTarget: [0.072, 0.435, -0.081],
+    pins: [{ mesh: 'Case_TopIO_PowerButton_Icon', label: 'دکمهٔ روشن کردن' }],
+    description: 'روی سقف کیس دکمهٔ روشن کردن را پیدا کن. کنار آن چند جای USB هست. از این‌جا هم می‌توانی یک فلش وصل کنی. پشت این دکمه و درگاه‌ها سیم‌هایی هست که به مادربرد می‌رسند.',
   }
 };
 

@@ -384,7 +384,7 @@ function CameraRig({
       if (finish) zoomTarget.current = null;
     }
     if (!isTransitioningRef.current) return;
-    if (viewMode === 'isolated' || viewMode === 'grid') {
+    if (viewMode === 'isolated' || viewMode === 'grid' || (viewMode === 'assembled' && selectedPart?.id === 'case' && customCamera)) {
       // On an opposite-face preset, a straight line runs through the part and
       // hits OrbitControls.minDistance. Keep radius independent of direction.
       if (transitionTimer.current === 0) {
@@ -1315,7 +1315,7 @@ export default function PCScene3D({
             hideCaseShell={hideCaseShell}
             viewMode={viewMode}
             showGridLabels={showGridLabels}
-            inspection={viewMode === 'isolated' ? customCamera : null}
+            inspection={viewMode === 'inCase' ? null : customCamera}
             onModelDrawn={markReady}
           />
 

@@ -1471,14 +1471,13 @@ export default function App() {
                 id="activity-rear-ports"
                 badge="مدل سه‌بعدی"
                 title="پشت کیس"
-                subtitle="روی ذره‌بین بزن تا جای هر سیم را ببینی."
+                subtitle="یک درگاه را انتخاب کن تا آن را روی کیس از نزدیک ببینی."
                 initialViewMode="assembled"
                 initialPartId="case"
                 initialCamera={{
-                  pos: [-0.46, 0.25, 0.14],
-                  target: [-0.15, 0.22, -0.03],
+                  pos: [-0.96, 0.24, 0.023],
+                  target: [-0.182, 0.221, 0],
                 }}
-                showPartViews={true}
                 showSubpartPills={true}
                 theme={theme}
               />

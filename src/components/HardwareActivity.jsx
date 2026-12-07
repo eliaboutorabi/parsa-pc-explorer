@@ -112,6 +112,7 @@ export default function HardwareActivity({
     ? SUBPART_DETAILS[selectedSubpartId]
     : null;
 
+  const isPortDetail = currentSubpart?.parentPartId === 'case';
   const inspectingFan = selectedPartId === 'cpu_cooler' || selectedPartId === 'case_fans';
   const inspectingPart = partsTable && viewMode !== 'grid' && currentPart;
 
@@ -152,7 +153,8 @@ export default function HardwareActivity({
 
   const closeDetail = () => {
     setSelectedSubpartId(null);
-    if (!currentSubpart?.viewId) setCustomCamera(defaultCamera);
+    if (partsTable && isPortDetail) handleSelectViewPreset(activeViewIdx, currentPart.views[activeViewIdx]);
+    else if (!currentSubpart?.viewId) setCustomCamera(defaultCamera);
     activeDetailButton.current?.focus({ preventScroll: true });
   };
 
@@ -164,7 +166,12 @@ export default function HardwareActivity({
     }
     const detail = SUBPART_DETAILS[id];
     const viewIndex = currentPart.views?.findIndex(view => view.id === detail.viewId) ?? -1;
-    if (viewIndex >= 0) {
+    if (detail.parentPartId === 'case') {
+      // The sockets belong to the boards inside the case, not to its metal shell.
+      setViewMode('assembled');
+      setSubExplode(false);
+      setCustomCamera({ pos: detail.cameraPos, target: detail.cameraTarget, pins: detail.pins });
+    } else if (viewIndex >= 0) {
       handleSelectViewPreset(viewIndex, currentPart.views[viewIndex]);
       setSubExplode(Boolean(detail.openLayers));
     } else {
@@ -247,6 +254,26 @@ export default function HardwareActivity({
       <Sparkles size={14} aria-hidden="true" />
       <span>{rgbEnabled ? 'چراغ فن روشن' : 'چراغ فن خاموش'}</span>
     </button>
+  );
+
+  const detailPanel = currentSubpart && (
+    <div className={isPortDetail ? 'rear-port-description' : 'pw-subpart-callout'}>
+      <div className="pw-subpart-callout-hdr">
+        <strong>{currentSubpart.title}</strong>
+        <button
+          type="button"
+          onClick={closeDetail}
+          className="pw-icon-btn"
+          aria-label="بستن توضیح"
+        >
+          <X size={15} />
+        </button>
+      </div>
+      <p>{currentSubpart.description}</p>
+      {currentSubpart.funFact && (
+        <div className="pw-subpart-fact">{currentSubpart.funFact}</div>
+      )}
+    </div>
   );
 
   return (
@@ -443,7 +470,7 @@ export default function HardwareActivity({
                 <div className="pw-subpart-strip">
                   <span className="pw-subpart-label">
                     <Microscope size={13} aria-hidden="true" />
-                    <span>ذره‌بینِ جزئیات:</span>
+                    <span>{currentPart.id === 'case' ? 'درگاه‌ها' : 'ذره‌بینِ جزئیات'}</span>
                   </span>
                   <div className="pw-pill-row">
                     {currentPart.subparts.map((sp) => {
@@ -453,6 +480,7 @@ export default function HardwareActivity({
                           key={sp.id}
                           type="button"
                           className={`pw-pill-btn ${isSubActive ? 'is-active' : ''}`}
+                          data-detail={sp.id}
                           aria-pressed={isSubActive}
                           onClick={event => selectDetail(sp.id, event.currentTarget)}
                         >
@@ -496,25 +524,7 @@ export default function HardwareActivity({
           )}
 
           <div className="viewer-annotations">
-            {currentSubpart && (
-              <div className="pw-subpart-callout">
-                <div className="pw-subpart-callout-hdr">
-                  <strong>{currentSubpart.title}</strong>
-                  <button
-                    type="button"
-                    onClick={closeDetail}
-                    className="pw-icon-btn"
-                    aria-label="بستن توضیح"
-                  >
-                    <X size={15} />
-                  </button>
-                </div>
-                <p>{currentSubpart.description}</p>
-                {currentSubpart.funFact && (
-                  <div className="pw-subpart-fact">{currentSubpart.funFact}</div>
-                )}
-              </div>
-            )}
+            {!isPortDetail && detailPanel}
 
             {/* Subtle Bottom HUD */}
             <div className="pw-3d-hud-foot">
@@ -533,6 +543,7 @@ export default function HardwareActivity({
           </div>
         </div>
       </div>
+      {isPortDetail && detailPanel}
       {currentSubpart && <PartPhotos items={currentSubpart.photos} />}
     </div>
   );

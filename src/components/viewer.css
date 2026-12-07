@@ -265,3 +265,16 @@
   background: var(--color-surface);
   box-shadow: 0 2px 5px #0003;
 }
+
+.rear-port-description {
+  padding: 14px clamp(14px, 2vw, 24px) 6px;
+  text-align: start;
+}
+.rear-port-description .pw-subpart-callout-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  color: var(--color-text);
+}
+.rear-port-description p { margin: .35em 0; line-height: 1.85; }
