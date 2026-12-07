@@ -81,6 +81,7 @@ export default function HardwareActivity({
   const [fansSpinning] = useState(true);
   const [fanSpeedMultiplier] = useState(1.2);
   const [rgbEnabled, setRgbEnabled] = useState(true);
+  const [resetView, setResetView] = useState(0);
   const [activeViewIdx, setActiveViewIdx] = useState(0);
   const [customCamera, setCustomCamera] = useState(initialCamera);
 
@@ -118,6 +119,7 @@ export default function HardwareActivity({
     : null;
 
   const handleReset = () => {
+    setResetView((n) => n + 1);
     setViewMode(initialViewMode);
     setSelectedPartId(initialPartId);
     setSelectedSubpartId(null);
@@ -192,296 +194,299 @@ export default function HardwareActivity({
       id={id}
       className={`pw-3d-card ${kind === 'challenge' ? 'is-challenge' : ''}`}
     >
-      {/* Sleek Single-Line Header */}
-      <div className="pw-3d-header">
-        <div className="pw-3d-title-wrap">
-          <span className="pw-3d-badge">
-            <Box size={13} aria-hidden="true" />
-            <span>{badge}</span>
-          </span>
-          <strong className="pw-3d-title">
-            {initialViewMode === 'grid' && viewMode === 'isolated' && currentPart
-              ? `${currentPart.shortName} (${currentPart.modelName})`
-              : title}
-          </strong>
-          {subtitle && (
-            <span className="pw-3d-sub">
-              {initialViewMode === 'grid' && viewMode === 'isolated' && currentPart
-                ? currentPart.kidTitle
-                : subtitle}
+      <div className="viewer-shell">
+        <div className="pw-3d-header">
+          <div className="pw-3d-title-wrap">
+            <span className="pw-3d-badge">
+              <Box size={13} aria-hidden="true" />
+              <span>{badge}</span>
             </span>
-          )}
-        </div>
+            <strong className="pw-3d-title">
+              {initialViewMode === 'grid' && viewMode === 'isolated' && currentPart
+                ? `${currentPart.shortName} (${currentPart.modelName})`
+                : title}
+            </strong>
+            {subtitle && (
+              <span className="pw-3d-sub">
+                {initialViewMode === 'grid' && viewMode === 'isolated' && currentPart
+                  ? currentPart.kidTitle
+                  : subtitle}
+              </span>
+            )}
+          </div>
 
-        <div className="pw-3d-actions">
-          {viewMode !== 'grid' && initialViewMode === 'grid' && (
+          <div className="pw-3d-actions">
+            {viewMode !== 'grid' && initialViewMode === 'grid' && (
+              <button
+                type="button"
+                className="pw-pill-btn is-accent"
+                onClick={() => {
+                  setViewMode('grid');
+                  setSelectedPartId(null);
+                  setSelectedSubpartId(null);
+                  setSubExplode(false);
+                  setCustomCamera(null);
+                }}
+              >
+                <LayoutGrid size={13} aria-hidden="true" />
+                <span>بازگشت به میزِ ۱۰ قطعه</span>
+              </button>
+            )}
             <button
               type="button"
-              className="pw-pill-btn is-accent"
-              onClick={() => {
-                setViewMode('grid');
-                setSelectedPartId(null);
-                setSelectedSubpartId(null);
-                setSubExplode(false);
-                setCustomCamera(null);
-              }}
+              className="pw-ghost-btn"
+              onClick={handleReset}
+              title="بازنشانی نمای سه‌بعدی"
             >
-              <LayoutGrid size={13} aria-hidden="true" />
-              <span>بازگشت به میزِ ۱۰ قطعه</span>
+              <RotateCcw size={13} aria-hidden="true" />
+              <span>بازنشانی</span>
             </button>
-          )}
-          <button
-            type="button"
-            className="pw-ghost-btn"
-            onClick={handleReset}
-            title="بازنشانی نمای سه‌بعدی"
-          >
-            <RotateCcw size={13} aria-hidden="true" />
-            <span>بازنشانی</span>
-          </button>
+          </div>
         </div>
-      </div>
 
-      {/* Clean Compact Control Strip */}
-      {(showExplosionSlider ||
-        showSubExplodeToggle ||
-        showCaseControls ||
-        (showPartViews && currentPart?.views) ||
-        (showSubpartPills && currentPart?.subparts?.length > 0)) && (
-        <div className="pw-3d-toolbar">
-          {showExplosionSlider && (
-            <div className="pw-explode-row">
-              <button
-                type="button"
-                className={`pw-primary-btn ${explodeAmount > 0.5 ? 'is-alt' : ''}`}
-                onClick={() => {
-                  setCustomCamera(null);
-                  setExplodeAmount(explodeAmount > 0.5 ? 0 : 1);
-                }}
-              >
-                <Layers size={14} aria-hidden="true" />
-                <span>
-                  {explodeAmount > 0.5
-                    ? 'قطعه‌ها را کنار هم بگذار'
-                    : 'قطعه‌ها را از هم جدا کن'}
-                </span>
-              </button>
+        {/* Clean Compact Control Strip */}
+        {(showExplosionSlider ||
+          showSubExplodeToggle ||
+          showCaseControls ||
+          (showPartViews && currentPart?.views) ||
+          (showSubpartPills && currentPart?.subparts?.length > 0)) && (
+          <div className="pw-3d-toolbar">
+            {showExplosionSlider && (
+              <div className="pw-explode-row">
+                <button
+                  type="button"
+                  className={`pw-primary-btn ${explodeAmount > 0.5 ? 'is-alt' : ''}`}
+                  onClick={() => {
+                    setCustomCamera(null);
+                    setExplodeAmount(explodeAmount > 0.5 ? 0 : 1);
+                  }}
+                >
+                  <Layers size={14} aria-hidden="true" />
+                  <span>
+                    {explodeAmount > 0.5
+                      ? 'قطعه‌ها را کنار هم بگذار'
+                      : 'قطعه‌ها را از هم جدا کن'}
+                  </span>
+                </button>
 
-              <label className="pw-explode-slider">
-                <span>باز شدنِ لایه‌ها:</span>
-                <input
-                  type="range"
-                  min="0"
-                  max="1"
-                  step="0.01"
-                  value={explodeAmount}
-                  onChange={(e) => setExplodeAmount(parseFloat(e.target.value))}
-                  className="pw-range"
-                />
-                <strong className="pw-tabular">
-                  {Math.round(explodeAmount * 100)}٪
-                </strong>
-              </label>
+                <label className="pw-explode-slider">
+                  <span>باز شدنِ لایه‌ها:</span>
+                  <input
+                    type="range"
+                    min="0"
+                    max="1"
+                    step="0.01"
+                    value={explodeAmount}
+                    onChange={(e) => setExplodeAmount(parseFloat(e.target.value))}
+                    className="pw-range"
+                  />
+                  <strong className="pw-tabular">
+                    {Math.round(explodeAmount * 100)}٪
+                  </strong>
+                </label>
+              </div>
+            )}
+
+            {showCaseControls && (
+              <div className="pw-pill-row">
+                <button
+                  type="button"
+                  className={`pw-pill-btn ${doorOpen ? 'is-active' : ''}`}
+                  onClick={() => setDoorOpen((v) => !v)}
+                >
+                  <DoorOpen size={13} aria-hidden="true" />
+                  <span>{doorOpen ? 'بستنِ درِ شیشه‌ای' : 'باز کردن در شیشه‌ای'}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`pw-pill-btn ${hideCaseShell ? 'is-active' : ''}`}
+                  onClick={() => setHideCaseShell((v) => !v)}
+                >
+                  {hideCaseShell ? <Eye size={13} /> : <EyeOff size={13} />}
+                  <span>{hideCaseShell ? 'نمایشِ قابِ کیس' : 'مخفی کردنِ قابِ کیس'}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`pw-pill-btn ${socketOpen ? 'is-active' : ''}`}
+                  onClick={handleToggleSocket}
+                >
+                  <Cpu size={13} aria-hidden="true" />
+                  <span>{socketOpen ? 'بستنِ سوکتِ CPU' : 'باز کردنِ سوکتِ CPU'}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`pw-pill-btn ${cablesUnplugged ? 'is-active' : ''}`}
+                  onClick={() => setCablesUnplugged((v) => !v)}
+                >
+                  <Cable size={13} aria-hidden="true" />
+                  <span>{cablesUnplugged ? 'وصل کردنِ کابل‌ها' : 'جدا کردنِ سوکت‌ها'}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`pw-pill-btn ${rgbEnabled ? 'is-active' : ''}`}
+                  aria-pressed={rgbEnabled}
+                  onClick={() => setRgbEnabled((v) => !v)}
+                >
+                  <Sparkles size={13} aria-hidden="true" />
+                  <span>{rgbEnabled ? 'نورِ فن‌ها: روشن' : 'نورِ فن‌ها: خاموش'}</span>
+                </button>
+              </div>
+            )}
+
+            {(showSubExplodeToggle || (showPartViews && currentPart?.views)) &&
+              viewMode !== 'grid' && (
+                <div className="pw-3d-split-row">
+                  {showSubExplodeToggle && (
+                    <button
+                      type="button"
+                      className={`pw-pill-btn ${subExplode ? 'is-active' : 'is-accent'}`}
+                      onClick={() => {
+                        if (viewMode !== 'isolated') {
+                          setViewMode('isolated');
+                          setActiveViewIdx(0);
+                          setCustomCamera(null);
+                        }
+                        setSubExplode((v) => !v);
+                      }}
+                    >
+                      <Layers size={13} aria-hidden="true" />
+                      <span>
+                        {subExplode ? 'بستنِ لایه‌های درونی' : cleanSubLabel}
+                      </span>
+                    </button>
+                  )}
+
+                  {showPartViews && currentPart?.views && (
+                    <div className="pw-seg-tabs is-compact">
+                      {currentPart.views.map((v, idx) => (
+                        <button
+                          key={v.id}
+                          type="button"
+                          className={`pw-seg-tab ${activeViewIdx === idx ? 'is-active' : ''}`}
+                          onClick={() => handleSelectViewPreset(idx, v)}
+                        >
+                          {v.id === 'inCase' && (
+                            <LocateFixed size={12} aria-hidden="true" />
+                          )}
+                          <span>{idx + 1}. {v.label}</span>
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                </div>
+              )}
+
+            {showSubpartPills &&
+              currentPart?.subparts?.length > 0 &&
+              viewMode !== 'grid' && (
+                <div className="pw-subpart-strip">
+                  <span className="pw-subpart-label">
+                    <Microscope size={13} aria-hidden="true" />
+                    <span>ذره‌بینِ جزئیات:</span>
+                  </span>
+                  <div className="pw-pill-row">
+                    {currentPart.subparts.map((sp) => {
+                      const isSubActive = selectedSubpartId === sp.id;
+                      return (
+                        <button
+                          key={sp.id}
+                          type="button"
+                          className={`pw-pill-btn ${isSubActive ? 'is-active' : ''}`}
+                          onClick={() => {
+                            const next = isSubActive ? null : sp.id;
+                            setSelectedSubpartId(next);
+                            if (next) {
+                              setCustomCamera(null);
+                            } else {
+                              setCustomCamera(initialCamera);
+                            }
+                          }}
+                        >
+                          <span>{sp.label}</span>
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
+          </div>
+        )}
+
+        {/* 3D Viewport */}
+        <div className="pw-3d-stage">
+          {isVisible ? (
+            <SceneErrorBoundary>
+              <PCScene3D
+                resetView={resetView}
+                selectedPartId={selectedPartId}
+                selectedSubpartId={selectedSubpartId}
+                onSelectPart={handleGridPartSelect}
+                onSelectSubpart={setSelectedSubpartId}
+                exploded={explodeAmount > 0.85}
+                explodeAmount={explodeAmount}
+                subExplode={subExplode}
+                fansSpinning={fansSpinning}
+                fanSpeedMultiplier={fanSpeedMultiplier}
+                rgbEnabled={rgbEnabled}
+                doorOpen={doorOpen}
+                cablesUnplugged={cablesUnplugged}
+                socketOpen={socketOpen}
+                hideCaseShell={hideCaseShell}
+                viewMode={viewMode}
+                customCamera={customCamera}
+                theme={theme}
+              />
+            </SceneErrorBoundary>
+          ) : (
+            <div className="pw-3d-placeholder">
+              <span>در حالِ آماده‌سازیِ صحنهٔ سه‌بعدی...</span>
             </div>
           )}
 
-          {showCaseControls && (
-            <div className="pw-pill-row">
-              <button
-                type="button"
-                className={`pw-pill-btn ${doorOpen ? 'is-active' : ''}`}
-                onClick={() => setDoorOpen((v) => !v)}
-              >
-                <DoorOpen size={13} aria-hidden="true" />
-                <span>{doorOpen ? 'بستنِ درِ شیشه‌ای' : 'باز کردن در شیشه‌ای'}</span>
-              </button>
-              <button
-                type="button"
-                className={`pw-pill-btn ${hideCaseShell ? 'is-active' : ''}`}
-                onClick={() => setHideCaseShell((v) => !v)}
-              >
-                {hideCaseShell ? <Eye size={13} /> : <EyeOff size={13} />}
-                <span>{hideCaseShell ? 'نمایشِ قابِ کیس' : 'مخفی کردنِ قابِ کیس'}</span>
-              </button>
-              <button
-                type="button"
-                className={`pw-pill-btn ${socketOpen ? 'is-active' : ''}`}
-                onClick={handleToggleSocket}
-              >
-                <Cpu size={13} aria-hidden="true" />
-                <span>{socketOpen ? 'بستنِ سوکتِ CPU' : 'باز کردنِ سوکتِ CPU'}</span>
-              </button>
-              <button
-                type="button"
-                className={`pw-pill-btn ${cablesUnplugged ? 'is-active' : ''}`}
-                onClick={() => setCablesUnplugged((v) => !v)}
-              >
-                <Cable size={13} aria-hidden="true" />
-                <span>{cablesUnplugged ? 'وصل کردنِ کابل‌ها' : 'جدا کردنِ سوکت‌ها'}</span>
-              </button>
-              <button
-                type="button"
-                className={`pw-pill-btn ${rgbEnabled ? 'is-active' : ''}`}
-                aria-pressed={rgbEnabled}
-                onClick={() => setRgbEnabled((v) => !v)}
-              >
-                <Sparkles size={13} aria-hidden="true" />
-                <span>{rgbEnabled ? 'نورِ فن‌ها: روشن' : 'نورِ فن‌ها: خاموش'}</span>
-              </button>
-            </div>
-          )}
-
-          {(showSubExplodeToggle || (showPartViews && currentPart?.views)) &&
-            viewMode !== 'grid' && (
-              <div className="pw-3d-split-row">
-                {showSubExplodeToggle && (
+          <div className="viewer-annotations">
+            {currentSubpart && (
+              <div className="pw-subpart-callout">
+                <div className="pw-subpart-callout-hdr">
+                  <strong>{currentSubpart.title}</strong>
                   <button
                     type="button"
-                    className={`pw-pill-btn ${subExplode ? 'is-active' : 'is-accent'}`}
                     onClick={() => {
-                      if (viewMode !== 'isolated') {
-                        setViewMode('isolated');
-                        setActiveViewIdx(0);
-                        setCustomCamera(null);
-                      }
-                      setSubExplode((v) => !v);
+                      setSelectedSubpartId(null);
+                      setCustomCamera(initialCamera);
                     }}
+                    className="pw-icon-btn"
+                    aria-label="بستن توضیح"
                   >
-                    <Layers size={13} aria-hidden="true" />
-                    <span>
-                      {subExplode ? 'بستنِ لایه‌های درونی' : cleanSubLabel}
-                    </span>
+                    <X size={15} />
                   </button>
-                )}
-
-                {showPartViews && currentPart?.views && (
-                  <div className="pw-seg-tabs is-compact">
-                    {currentPart.views.map((v, idx) => (
-                      <button
-                        key={v.id}
-                        type="button"
-                        className={`pw-seg-tab ${activeViewIdx === idx ? 'is-active' : ''}`}
-                        onClick={() => handleSelectViewPreset(idx, v)}
-                      >
-                        {v.id === 'inCase' && (
-                          <LocateFixed size={12} aria-hidden="true" />
-                        )}
-                        <span>{idx + 1}. {v.label}</span>
-                      </button>
-                    ))}
-                  </div>
-                )}
-              </div>
-            )}
-
-          {showSubpartPills &&
-            currentPart?.subparts?.length > 0 &&
-            viewMode !== 'grid' && (
-              <div className="pw-subpart-strip">
-                <span className="pw-subpart-label">
-                  <Microscope size={13} aria-hidden="true" />
-                  <span>ذره‌بینِ جزئیات:</span>
-                </span>
-                <div className="pw-pill-row">
-                  {currentPart.subparts.map((sp) => {
-                    const isSubActive = selectedSubpartId === sp.id;
-                    return (
-                      <button
-                        key={sp.id}
-                        type="button"
-                        className={`pw-pill-btn ${isSubActive ? 'is-active' : ''}`}
-                        onClick={() => {
-                          const next = isSubActive ? null : sp.id;
-                          setSelectedSubpartId(next);
-                          if (next) {
-                            setCustomCamera(null);
-                          } else {
-                            setCustomCamera(initialCamera);
-                          }
-                        }}
-                      >
-                        <span>{sp.label}</span>
-                      </button>
-                    );
-                  })}
                 </div>
+                <p>{currentSubpart.description}</p>
+                {currentSubpart.funFact && (
+                  <div className="pw-subpart-fact">{currentSubpart.funFact}</div>
+                )}
               </div>
             )}
-        </div>
-      )}
 
-      {/* 3D Viewport */}
-      <div className="pw-3d-stage">
-        {isVisible ? (
-          <SceneErrorBoundary>
-            <PCScene3D
-              selectedPartId={selectedPartId}
-              selectedSubpartId={selectedSubpartId}
-              onSelectPart={handleGridPartSelect}
-              onSelectSubpart={setSelectedSubpartId}
-              exploded={explodeAmount > 0.85}
-              explodeAmount={explodeAmount}
-              subExplode={subExplode}
-              fansSpinning={fansSpinning}
-              fanSpeedMultiplier={fanSpeedMultiplier}
-              rgbEnabled={rgbEnabled}
-              doorOpen={doorOpen}
-              cablesUnplugged={cablesUnplugged}
-              socketOpen={socketOpen}
-              hideCaseShell={hideCaseShell}
-              viewMode={viewMode}
-              customCamera={customCamera}
-              theme={theme}
-            />
-          </SceneErrorBoundary>
-        ) : (
-          <div className="pw-3d-placeholder">
-            <span>در حالِ آماده‌سازیِ صحنهٔ سه‌بعدی...</span>
-          </div>
-        )}
-
-        {/* Subpart Detail Callout */}
-        {currentSubpart && (
-          <div className="pw-subpart-callout">
-            <div className="pw-subpart-callout-hdr">
-              <strong>{currentSubpart.title}</strong>
-              <button
-                type="button"
-                onClick={() => {
-                  setSelectedSubpartId(null);
-                  setCustomCamera(initialCamera);
-                }}
-                className="pw-icon-btn"
-                aria-label="بستن توضیح"
-              >
-                <X size={15} />
-              </button>
+            {/* Subtle Bottom HUD */}
+            <div className="pw-3d-hud-foot">
+              <span>مدل را بکش تا بچرخد.</span>
+              {explodeAmount > 0.05 && (
+                <span className="pw-hud-status">
+                  نمای انفجاریِ لایه‌لایه ({Math.round(explodeAmount * 100)}٪ — ۶۵ زیرمجموعه و ۴۶۸ قطعه)
+                </span>
+              )}
+              {socketOpen && explodeAmount <= 0.05 && (
+                <span className="pw-hud-status">
+                  قفلِ سوکتِ LGA1700 باز شد تا ۱۷۰۰ پینِ طلایی دیده شوند
+                </span>
+              )}
+              {viewMode === 'inCase' && currentPart && (
+                <span className="pw-hud-status">
+                  نمای پرتوِ ایکس (X-Ray): {currentPart.shortName} با خطِ درخشان در جای واقعی‌اش داخلِ کیس
+                </span>
+              )}
             </div>
-            <p>{currentSubpart.description}</p>
-            {currentSubpart.funFact && (
-              <div className="pw-subpart-fact">{currentSubpart.funFact}</div>
-            )}
           </div>
-        )}
-
-        {/* Subtle Bottom HUD */}
-        <div className="pw-3d-hud-foot">
-          <span>کشیدن با ماوس: چرخش · اسکرول: زوم · راست‌کلیک: جابه‌جایی</span>
-          {explodeAmount > 0.05 && (
-            <span className="pw-hud-status">
-              نمای انفجاریِ لایه‌لایه ({Math.round(explodeAmount * 100)}٪ — ۶۵ زیرمجموعه و ۴۶۸ قطعه)
-            </span>
-          )}
-          {socketOpen && explodeAmount <= 0.05 && (
-            <span className="pw-hud-status">
-              قفلِ سوکتِ LGA1700 باز شد تا ۱۷۰۰ پینِ طلایی دیده شوند
-            </span>
-          )}
-          {viewMode === 'inCase' && currentPart && (
-            <span className="pw-hud-status">
-              نمای پرتوِ ایکس (X-Ray): {currentPart.shortName} با خطِ درخشان در جای واقعی‌اش داخلِ کیس
-            </span>
-          )}
         </div>
       </div>
       {currentSubpart && <PartPhotos items={currentSubpart.photos} />}

@@ -1,4 +1,4 @@
-import React, { useRef, useMemo, useEffect, Suspense } from 'react';
+import React, { useRef, useMemo, useEffect, useState, Suspense } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import {
   OrbitControls,
@@ -9,6 +9,8 @@ import {
   Grid,
 } from '@react-three/drei';
 import * as THREE from 'three';
+import { Maximize, Minus, Plus } from 'lucide-react';
+import './viewer.css';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
 const GROUP_TO_PART_ID = Object.fromEntries(
@@ -16,7 +18,7 @@ const GROUP_TO_PART_ID = Object.fromEntries(
 );
 
 const DEFAULT_CAMERA = {
-  pos: [0.58, 0.34, 0.68],
+  pos: [0.64, 0.36, 0.75],
   target: [0.0, 0.23, 0.0],
 };
 
@@ -264,6 +266,9 @@ function CameraRig({
   customCamera,
   controlsRef,
   isTransitioningRef,
+  framingDistance,
+  resetView,
+  fitRequest,
 }) {
   const { camera } = useThree();
   const desiredPos = useRef(new THREE.Vector3(...DEFAULT_CAMERA.pos));
@@ -303,6 +308,7 @@ function CameraRig({
       desiredPos.current.set(...DEFAULT_CAMERA.pos);
       desiredTarget.current.set(...DEFAULT_CAMERA.target);
     }
+    framingDistance.current = desiredPos.current.distanceTo(desiredTarget.current);
     isTransitioningRef.current = true;
     transitionTimer.current = 0;
   }, [
@@ -313,6 +319,8 @@ function CameraRig({
     socketOpen,
     viewMode,
     customCamera,
+    resetView,
+    fitRequest,
   ]);
 
   useFrame((_, delta) => {
@@ -995,9 +1003,34 @@ export default function PCScene3D({
   customCamera = null,
   theme = 'dark',
   showGridLabels = true,
+  resetView = 0,
 }) {
   const controlsRef = useRef();
   const isTransitioningRef = useRef(false);
+  const framingDistance = useRef(1);
+  const closeRef = useRef(false);
+  const [isClose, setIsClose] = useState(false);
+  const [fitRequest, setFitRequest] = useState(0);
+
+  function updateZoomState() {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    const ratio = controls.getDistance() / framingDistance.current;
+    // Separate thresholds keep wheel damping from flickering the glass at the boundary.
+    const close = ratio < (closeRef.current ? 0.8 : 0.68);
+    if (close !== closeRef.current) {
+      closeRef.current = close;
+      setIsClose(close);
+    }
+  }
+
+  function zoom(inward) {
+    const controls = controlsRef.current;
+    if (!controls) return;
+    isTransitioningRef.current = false;
+    if (inward) controls.dollyIn(0.8);
+    else controls.dollyOut(0.8);
+  }
 
   const selectedPart = useMemo(
     () => PC_PARTS.find((p) => p.id === selectedPartId) || null,
@@ -1005,20 +1038,17 @@ export default function PCScene3D({
   );
 
   const isLight = theme === 'light';
-  const bgColor = isLight ? '#efe9dd' : '#120d08';
-  const gridCell = isLight ? '#dfd5c3' : '#261c11';
-  const gridSection = isLight ? '#c7b89e' : '#3d2d1b';
+  const gridCell = isLight ? '#b9c3cc' : '#323b47';
+  const gridSection = isLight ? '#9caab5' : '#4b5663';
 
   return (
-    <div className="tv-canvas-wrap" dir="ltr">
+    <div className={`tv-canvas-wrap viewer-canvas ${isClose ? 'is-close' : ''}`} dir="ltr">
       <Canvas
         shadows
         dpr={[1, 2]}
         camera={{ position: DEFAULT_CAMERA.pos, fov: 36, near: 0.01, far: 30 }}
-        gl={{ antialias: true, toneMappingExposure: isLight ? 1.08 : 1.18 }}
+        gl={{ alpha: true, antialias: true, toneMappingExposure: isLight ? 1.08 : 1.18 }}
       >
-        <color attach="background" args={[bgColor]} />
-
         <ambientLight intensity={isLight ? 1.15 : 0.95} />
         <directionalLight
           position={[2.5, 4.0, 2.5]}
@@ -1077,6 +1107,7 @@ export default function PCScene3D({
         <OrbitControls
           ref={controlsRef}
           target={DEFAULT_CAMERA.target}
+          onChange={updateZoomState}
           enableDamping
           dampingFactor={0.07}
           minDistance={0.11}
@@ -1099,8 +1130,19 @@ export default function PCScene3D({
           customCamera={customCamera}
           controlsRef={controlsRef}
           isTransitioningRef={isTransitioningRef}
+          framingDistance={framingDistance}
+          resetView={resetView}
+          fitRequest={fitRequest}
         />
       </Canvas>
+      <div className="viewer-zoom-bar" dir="rtl">
+        <div className="viewer-zoom-buttons" role="group" aria-label="اندازه‌ی مدل">
+          <button type="button" aria-label="نزدیک‌تر" title="نزدیک‌تر" onClick={() => zoom(true)}><Plus size={16} /></button>
+          <button type="button" aria-label="دورتر" title="دورتر" onClick={() => zoom(false)}><Minus size={16} /></button>
+          <button type="button" aria-label="جا دادن مدل در کادر" title="جا دادن مدل در کادر" onClick={() => setFitRequest((n) => n + 1)}><Maximize size={15} /></button>
+        </div>
+        {isClose && <span role="status" className="viewer-close-label">نمای نزدیک</span>}
+      </div>
     </div>
   );
 }
