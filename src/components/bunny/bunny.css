@@ -208,6 +208,18 @@
   white-space: nowrap;
 }
 .bunny-deck { padding: 17px clamp(14px, 3vw, 24px) 12px; }
+.bunny-play-controls { min-width: 0; padding: 0; border: 0; margin: 0; }
+.bunny-play-controls:disabled :is(button, select) { opacity: .5; cursor: default; }
+.bunny-power-screen {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  color: #e2ddea;
+  background: #282431;
+}
 .bunny-actions, .bunny-tools, .bunny-save {
   display: flex;
   align-items: center;

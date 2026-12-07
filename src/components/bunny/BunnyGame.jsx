@@ -10,6 +10,7 @@ import {
   HardDrive,
   MemoryStick,
   NotebookPen,
+  Power,
   Save,
   Pause,
   Play,
@@ -41,7 +42,7 @@ const lessons = {
   ],
   memory: [
     'بازی خرگوش را ذخیره کن',
-    'از یک سنگ بپر و «اینجا را ذخیره کن» را بزن. از سنگ بعدی هم بپر. حالا «برگشت به نشان» را بزن و ببین خرگوش کجا می‌ایستد.',
+    'از یک سنگ بپر و جایت را ذخیره کن. پرچم بنفش کجا ماند؟ یک سنگ دیگر جلو برو و برق بازی را قطع کن. بعد از روشن کردن، از روی نشان برگرد.',
   ],
   pixels: [
     'پرش را خانه‌به‌خانه ببین',
@@ -138,6 +139,7 @@ function Game({ lesson, activityId, onClose }) {
   const notebook = useRef(null);
   const [checkpoint, setCheckpoint] = useState(() => (lesson === 'memory' ? readCheckpoint() : null));
   const [temporarySave, setTemporarySave] = useState(false);
+  const [powered, setPowered] = useState(true);
   const [saveNote, setSaveNote] = useState('');
   const [sound, setSound] = useState(false);
   const audio = useRef(null);
@@ -221,7 +223,7 @@ function Game({ lesson, activityId, onClose }) {
     }
   }
   function keys(event) {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches('input, select')) return;
+    if (!powered || event.ctrlKey || event.metaKey || event.altKey || event.target.matches('input, select')) return;
     if (writing) {
       if (event.key === 'ب') {
         event.preventDefault();
@@ -266,8 +268,17 @@ function Game({ lesson, activityId, onClose }) {
       phase: checkpoint.stop === TRAIL.length ? 'home' : 'ready',
     });
     setBag(false);
-    setInput('بازیابی حافظه');
-    setSaveNote('خرگوش و ستاره‌هایش به جای نشان برگشتند.');
+    setInput('خواندن نشان ذخیره‌شده');
+    setSaveNote(`خرگوش دوباره کنار پرچم است. از ${fa(checkpoint.stop)} سنگ گذشته‌ای و ${fa(checkpoint.stars)} ستاره داری.`);
+  }
+  function switchGamePower() {
+    reset();
+    setPowered(!powered);
+    if (powered) {
+      setSaveNote(checkpoint ? 'بازی خاموش شد. رم خالی است. نشان ذخیره‌شده هنوز هست.' : 'بازی خاموش شد. رم خالی است. هنوز نشانی ذخیره نکرده‌ای.');
+    } else {
+      setSaveNote(checkpoint ? 'بازی از اول روشن شد. «برگشت به نشان» را بزن تا خرگوش کنار پرچم برگردد.' : 'بازی از اول روشن شد. بعد از یک پرش می‌توانی جایت را ذخیره کنی.');
+    }
   }
   async function toggleSound() {
     if (sound) {
@@ -334,12 +345,14 @@ function Game({ lesson, activityId, onClose }) {
         <button
           type="button"
           className="bunny-scene"
+          disabled={!powered}
           aria-label={finished ? 'بازی دوباره' : 'پرش خرگوش با کلیک یا کلید فاصله'}
           onClick={(e) => leap(e.detail ? 'لمس یا کلیک روی دشت' : 'کلید پرش')}
         >
-          <Meadow run={run} grid={grid} />
+          <Meadow run={run} grid={grid} checkpointStop={checkpoint?.stop} />
         </button>
-        <div className="bunny-hud">
+        {!powered && <div className="bunny-power-screen"><Power size={26} aria-hidden="true" />بازی خاموش است</div>}
+        {powered && <div className="bunny-hud">
           <span className="bunny-score" aria-label={fa(run.stars) + ' ستاره'}>
             <Star size={16} fill="currentColor" /> {fa(run.stars)}
           </span>
@@ -347,7 +360,7 @@ function Game({ lesson, activityId, onClose }) {
           <div className="bunny-stones" aria-hidden="true">
             {TRAIL.map((_, i) => <i key={i} className={i < run.stop ? 'cleared' : ''} />)}
           </div>
-        </div>
+        </div>}
         {finished && !bag && (
           <div className="bunny-home"><Star size={17} /> به کلبه رسیدی!</div>
         )}
@@ -358,6 +371,7 @@ function Game({ lesson, activityId, onClose }) {
         )}
       </div>
       <div className="bunny-deck" hidden={writing}>
+        <fieldset className="bunny-play-controls" disabled={!powered}>
         <div className="bunny-actions">
           {lesson === 'trail' && (
             <button className="bunny-desk" type="button" data-first-action={run.phase === 'ready' && input !== deskTap ? '' : undefined}
@@ -386,7 +400,7 @@ function Game({ lesson, activityId, onClose }) {
           )}
         </div>
         <div className="bunny-message" role="status">
-          {message}
+          {powered ? message : 'دکمه‌ی روشن کردن بازی کنار نشان ذخیره است.'}
         </div>
         <div className="bunny-tools">
           <button className="bunny-mode" type="button" aria-pressed={manual} onClick={() => setManual((v) => !v)}>
@@ -406,12 +420,13 @@ function Game({ lesson, activityId, onClose }) {
             <RotateCcw size={15} /> از اول
           </button>
         </div>
+        </fieldset>
         {lesson === 'memory' && (
           <div className="bunny-checkpoint">
             <div className="bunny-checkpoint-pair">
               <div>
                 <span><MemoryStick size={17} aria-hidden="true" /> الان در رَم</span>
-                <strong>{fa(run.stop)} سنگ · {fa(run.stars)} ستاره</strong>
+                <strong>{powered ? `${fa(run.stop)} سنگ · ${fa(run.stars)} ستاره` : 'رم خالی است'}</strong>
               </div>
               <div>
                 <span><HardDrive size={17} aria-hidden="true" />{temporarySave ? 'نشان موقت' : 'نشان ذخیره‌شده'}</span>
@@ -419,18 +434,19 @@ function Game({ lesson, activityId, onClose }) {
               </div>
             </div>
             <div className="bunny-save">
-              <button type="button" disabled={airborne} onClick={save}>
+              <button type="button" disabled={!powered || airborne} onClick={save}>
                 <Save size={15} aria-hidden="true" /> اینجا را ذخیره کن
               </button>
-              <button type="button" disabled={!checkpoint} onClick={restore}>
+              <button type="button" disabled={!powered || !checkpoint} onClick={restore}>
                 <RotateCcw size={15} aria-hidden="true" /> برگشت به نشان
               </button>
+              <button type="button" className="bunny-power-toggle" onClick={switchGamePower}><Power size={15} aria-hidden="true" />{powered ? 'برق بازی را قطع کن' : 'بازی را روشن کن'}</button>
               <span role="status">{saveNote}</span>
             </div>
           </div>
         )}
       </div>
-      <div className="bunny-inspector" hidden={writing}>
+      <div className="bunny-inspector" hidden={writing || !powered}>
         <button
           className="bunny-inspect-toggle"
           type="button"
@@ -494,7 +510,7 @@ export default function BunnyGame({ lesson = 'trail', expanded = false, activity
         aria-expanded={false} aria-controls={contentId}
         onClick={() => {
           flushSync(show);
-          content.current.querySelector('.bunny-letter, .bunny-jump')?.focus({ preventScroll: true });
+          content.current.querySelector('.bunny-letter, .bunny-jump:not(:disabled), .bunny-power-toggle')?.focus({ preventScroll: true });
         }}>
         <Rabbit size={19} aria-hidden="true" />
         <span>{lessons[lesson][0]}</span>

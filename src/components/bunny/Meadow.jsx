@@ -72,7 +72,7 @@ function house(ctx, x) {
   rect(ctx, '#975f51', x + 6, FLOOR - 18, 1, 8);
   rect(ctx, '#975f51', x + 3, FLOOR - 14, 7, 1);
 }
-function draw(ctx, run, grid) {
+function draw(ctx, run, grid, checkpointStop) {
   const width = ctx.canvas.width;
   const pos = position(run);
   const startX = 27;
@@ -128,6 +128,13 @@ function draw(ctx, run, grid) {
     if (i > run.stop || (i === run.stop && !run.caught))
       paint(ctx, star, shine, x - 3, FLOOR - height - 3);
   });
+  if (checkpointStop != null) {
+    const flagX = at(checkpointStop * STRIDE) - 6;
+    rect(ctx, '#503b5c', flagX, FLOOR - 26, 2, 26);
+    for (let row = 0; row < 8; row++) {
+      rect(ctx, '#d4a5f0', flagX + 2, FLOOR - 26 + row, 9 - Math.abs(3 - row) * 2, 1);
+    }
+  }
   const x = at(pos.x),
     y = FLOOR - pos.y;
   rect(ctx, '#465b50', x - 6, FLOOR, 13, 2);
@@ -143,7 +150,7 @@ function draw(ctx, run, grid) {
     rect(ctx, '#ffea8e', x, y, 2, 2);
   }
 }
-export default function Meadow({ run, grid }) {
+export default function Meadow({ run, grid, checkpointStop }) {
   const ref = useRef(null);
   const [width, setWidth] = useState(W);
   useEffect(() => {
@@ -155,7 +162,7 @@ export default function Meadow({ run, grid }) {
   }, []);
   useEffect(() => {
     const ctx = ref.current.getContext('2d');
-    if (ctx) draw(ctx, run, grid);
-  }, [run, grid, width]);
+    if (ctx) draw(ctx, run, grid, checkpointStop);
+  }, [run, grid, width, checkpointStop]);
   return <canvas aria-hidden="true" width={width} height={H} ref={ref} />;
 }
