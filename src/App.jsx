@@ -33,7 +33,8 @@ import PCScene3D from './components/LazyPCScene';
 import ChapterOpening from './components/ChapterOpening';
 import ExpandableImage from './components/ExpandableImage';
 import PartPhotos from './components/PartPhotos';
-import { LampGame, BridgeGame, MessageGame, CoolingGame, BatteryCar } from './components/story/WorkshopGames';
+import { LampGame, BridgeGame, CoolingGame, BatteryCar } from './components/story/WorkshopGames';
+import { MessageGame, MotherboardRoles } from './components/story/MotherboardMessages';
 import { LandingGame, MouseGame, EnvelopeGame, PainterGame, SoundDetective } from './components/story/DiscoveryGames';
 import JumpSteps from './components/story/JumpSteps';
 import BunnyGame from './components/bunny/BunnyGame';
@@ -1022,35 +1023,8 @@ export default function App() {
               <p>به عکس نگاه کن. بعضی راه‌ها از کنار جای پردازنده می‌گذرند و به شیار رَم می‌رسند. وقتی پردازنده امتیاز بازی را لازم دارد، از همین راه‌ها آن را از رَم می‌گیرد. روی مادربرد چیزی مثل ماشین حرکت نمی‌کند؛ خبر به شکل پیام برقی می‌رسد.</p>
               <BunnyGame lesson="board" />
 
-
-              <div className="pw-card-grid-2">
-                <div className="pw-concept-card">
-                  <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🏠</span>جای تراشه</span>
-                  <h4>جای پردازنده</h4>
-                  <PartPhotos items={['socket']} />
-                  <p>پردازنده اینجا می‌نشیند. یک گیره آن را سر جایش نگه می‌دارد. زیرش تعداد زیادی جای تماس کوچک هست. وقتی درست کنار هم قرار بگیرند، برق و پیام بین مادربرد و پردازنده رد و بدل می‌شود.</p>
-                </div>
-                <div className="pw-concept-card">
-                  <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🛤️</span>شیار بلند</span>
-                  <h4>جای کارت گرافیک</h4>
-                  <PartPhotos items={['pcie']} />
-                  <p>کارت گرافیک در این شیار بلند جا می‌گیرد. لبه‌ی کارت را در تصویر ببین. ردیف خط‌های طلایی روی آن با داخل شیار تماس پیدا می‌کند. از همین راه، اطلاعات تصویر به کارت می‌رسد.</p>
-                </div>
-                <div className="pw-concept-card">
-                  <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🚦</span>تراشه</span>
-                  <h4>راهنمای پیام‌ها</h4>
-                  <PartPhotos items={['chipset']} />
-                  <p>این تراشه کمک می‌کند پیام وسایلی مثل ماوس به مقصد برسد. فرض کن پارسا هم‌زمان ماوس را تکان بدهد و یک عکس باز کند. هر خبر باید به جای خودش برسد. این تراشه بخشی از رفت‌وآمد پیام‌ها را اداره می‌کند.</p>
-                </div>
-                <div className="pw-concept-card">
-                  <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🕰️</span>باتری</span>
-                  <h4>باتری ساعت</h4>
-                  <PartPhotos items={['battery']} />
-                  <p>این باتری گرد کمک می‌کند ساعت کامپیوتر در زمان خاموشی هم کار کند. ساعت برق خیلی کمی لازم دارد. وقتی کامپیوتر را دوباره روشن می‌کنی، به کمک همین باتری می‌داند صبح شده یا هنوز شب است.</p>
-                </div>
-              </div>
-
               <MessageGame />
+              <MotherboardRoles />
 
               <HardwareActivity
                 id="activity-motherboard"

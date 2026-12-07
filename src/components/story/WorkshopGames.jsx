@@ -133,70 +133,7 @@ export function BridgeGame() {
   );
 }
 
-export function MessageGame() {
-  const [sent, setSent] = useState(false);
-  const [delivered, setDelivered] = useState([false, false]);
-  const [message, setMessage] = useState('اول دو پیام را بفرست.');
-  const destinations = ['نشانگر ماوس', 'پنجره‌ی عکس'];
-  function deliver(i) {
-    const next = delivered[0] ? 1 : 0;
-    if (i !== next) {
-      setMessage('این مقصد برای پیام دیگر است. به شکل پیام نگاه کن.');
-      return;
-    }
-    setDelivered((prev) => prev.map((v, k) => v || k === i));
-    setMessage(
-      i === 0
-        ? 'نشانگر تکان خورد. حالا پیام عکس را کجا می‌فرستی؟'
-        : 'هر دو پیام رسیدند. عکس هم باز شد!',
-    );
-  }
-  return (
-    <StoryGame
-      name="messages"
-      title="دو پیام، دو مقصد"
-      prompt="ماوس تکان خورده و یک عکس هم در راه است. هر پیام را به پنجره‌ی خودش برسان."
-    >
-      <div className="story-scene story-desktop">
-        <div className="story-monitor">
-          <span className={'story-cursor' + (delivered[0] ? ' moved' : '')} aria-hidden="true">
-            ➤
-          </span>
-          {delivered[1] && (
-            <img src="./illustrations/previews/parsa-and-robot-512.webp" alt="عکس پارسا در پنجره‌ی کامپیوتر" />
-          )}
-        </div>
-        <div className="story-queue">
-          {!sent
-            ? 'روی میز پارسا'
-            : delivered[1]
-              ? '✓ هر دو رسیدند'
-              : delivered[0]
-                ? '✉️ باز کردن عکس'
-                : '✉️ حرکت ماوس'}
-        </div>
-      </div>
-      <div className="story-actions">
-        <button
-          type="button"
-          onClick={() => {
-            setSent(true);
-            setDelivered([false, false]);
-            setMessage('اول پیام حرکت ماوس رسید. مقصدش را انتخاب کن.');
-          }}
-        >
-          {sent ? 'فرستادن دوباره' : 'فرستادن هر دو پیام'}
-        </button>
-        {destinations.map((d, i) => (
-          <button type="button" key={d} disabled={!sent || delivered[i]} onClick={() => deliver(i)}>
-            {d}
-          </button>
-        ))}
-      </div>
-      <output>{message}</output>
-    </StoryGame>
-  );
-}
+export { MessageGame } from './MotherboardMessages';
 
 export function CoolingGame() {
   const [water, setWater] = useState([6, 6]);
