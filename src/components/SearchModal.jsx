@@ -26,10 +26,10 @@ const details = {
 function normalize(value) {
   return value.normalize('NFKC').toLowerCase()
     .replace(/[\u064b-\u065f\u0670\u0640]/g, '')
-    .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/ۀ/g, 'ه')
+    .replace(/[يى]/g, 'ی').replace(/ك/g, 'ک').replace(/ۀ/g, 'ه').replace(/[أإٱ]/g, 'ا')
     .replace(/[۰-۹]/g, digit => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(digit)))
     .replace(/[٠-٩]/g, digit => String('٠١٢٣٤٥٦٧٨٩'.indexOf(digit)))
-    .replace(/\u200c/g, ' ').replace(/\s+/g, ' ').trim();
+    .replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }
 
 const glossary = GLOSSARY_SEARCH_ITEMS.map(item => ({
@@ -41,11 +41,13 @@ const glossary = GLOSSARY_SEARCH_ITEMS.map(item => ({
   description: item.summary,
 }));
 function indexItem(item) {
+  const aliases = (item.aliases || []).map(normalize).filter(Boolean);
   return {
     ...item,
     chapter: CHAPTERS.find(ch => ch.id === item.chapterId).partLabel,
     name: normalize(item.title),
-    terms: normalize(item.terms),
+    terms: normalize([item.terms, ...aliases].join(' ')),
+    exact: [normalize(item.title), ...aliases].map(value => value.replaceAll(' ', '')),
     description: normalize(item.description || ''),
   };
 }
@@ -58,7 +60,7 @@ function indexActivities() {
     const chapter = node.closest('.pw-chapter');
     if (!title || !chapter) return null;
     const game = !node.matches('h3');
-    const aliases = (node.dataset.bookAliases || '').split('|').map(normalize).filter(Boolean);
+    const aliases = (node.dataset.bookAliases || '').split('|');
     return indexItem({
       id: 'activity-' + node.id,
       chapterId: chapter.id,
@@ -66,10 +68,38 @@ function indexActivities() {
       title,
       game,
       aliases,
-      terms: [game && 'بازی آزمایش کارگاه', node.dataset.bookTerms, ...aliases, node.id.replace(/-/g, ' ')].filter(Boolean).join(' '),
+      terms: [game && 'بازی آزمایش کارگاه', node.dataset.bookTerms, node.id.replace(/-/g, ' ')].filter(Boolean).join(' '),
       description: node.querySelector('.story-prompt, .bunny-intro p')?.textContent,
     });
   }).filter(Boolean);
+}
+
+const numberWords = [
+  [], ['یک', 'یکم', 'اول', 'نخست'], ['دو', 'دوم'], ['سه', 'سوم'], ['چهار', 'چهارم'],
+  ['پنج', 'پنجم'], ['شش', 'ششم'], ['هفت', 'هفتم'], ['هشت', 'هشتم'], ['نه', 'نهم'], ['ده', 'دهم'],
+];
+
+function numberedAliases(label, english, number) {
+  const numerals = [String(number), String(number).padStart(2, '0')];
+  return [
+    ...numerals.flatMap(n => [label + ' ' + n, english + ' ' + n]),
+    ...numberWords[number].map(word => label + ' ' + word),
+  ];
+}
+
+function indexChapters() {
+  return CHAPTERS.map(chapter => {
+    const heading = document.getElementById(chapter.id)?.querySelector('.pw-hero-title, .pw-chapter-title');
+    const number = Number(normalize(chapter.num));
+    const labels = number
+      ? [String(number), ...numberedAliases('فصل', 'chapter', number)]
+      : ['جلد', 'جلد کتاب', 'صفحه اول', 'روی جلد', 'book cover'];
+    return indexItem({
+      id: chapter.id, chapterId: chapter.id,
+      title: heading?.textContent.trim() || chapter.navLabel,
+      terms: chapter.partLabel, aliases: [chapter.navLabel, ...labels],
+    });
+  });
 }
 
 const entries = [
@@ -79,28 +109,30 @@ const entries = [
     revealIn: 'message-routes',
   })),
   ...glossary,
-  ...CHAPTERS.map(ch => ({
-    id: ch.id, chapterId: ch.id, title: ch.navLabel,
-    terms: ch.partLabel, description: '',
-  })),
 ].map(indexItem);
-const suggestions = ['g-transistor', 'part-1', 'g-cpu', 'g-internet']
-  .map(id => entries.find(item => item.id === id));
+const suggestions = ['g-transistor', 'part-1', 'g-cpu', 'g-internet'];
+
+function containsToken(field, token) {
+  if (/^\d+$/.test(token)) return field.split(/\D+/).includes(token);
+  return field.includes(token);
+}
 
 function matches(query, activities) {
   const q = normalize(query);
-  if (!q) return suggestions;
+  const all = [...entries, ...activities];
+  if (!q) return suggestions.map(id => all.find(item => item.id === id)).filter(Boolean);
+  const compact = q.replaceAll(' ', '');
   const tokens = q.split(' ');
-  return [...entries, ...activities].map(entry => {
+  return all.map(entry => {
+    if (entry.exact.includes(compact)) return { entry, score: 100 + Number(entry.name === q) };
     let score = 0;
     for (const token of tokens) {
-      if (entry.name.includes(token)) score += 6;
-      else if (entry.terms.includes(token)) score += 3;
-      else if (entry.description.includes(token)) score += 1;
+      if (containsToken(entry.name, token)) score += 6;
+      else if (containsToken(entry.terms, token)) score += 3;
+      else if (containsToken(entry.description, token)) score += 1;
       else return { entry, score: 0 };
     }
-    if (entry.name === q || entry.aliases?.includes(q)) score += 12;
-    else if (tokens.length > 1 && (entry.name.includes(q) || entry.terms.includes(q))) score += 8;
+    if (tokens.length > 1 && (entry.name.includes(q) || entry.terms.includes(q))) score += 8;
     return { entry, score };
   }).filter(hit => hit.score > 0).sort((a, b) => b.score - a.score).map(hit => hit.entry);
 }
@@ -118,7 +150,7 @@ export default function BookSearch({ onNavigate }) {
   const selected = results[index];
 
   function show() {
-    setActivities(indexActivities());
+    setActivities([...indexChapters(), ...indexActivities()]);
     setQuery('');
     setIndex(0);
     setOpen(true);
