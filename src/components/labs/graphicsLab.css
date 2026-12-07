@@ -30,3 +30,11 @@
 @keyframes graphics-travel { from { transform: translateX(0); } to { transform: translateX(100%); } }
 @media (max-width:760px) { .graphics-mixer { grid-template-columns: minmax(0,1fr); } }
 .graphics-lab .graphics-result { border-inline-start: 3px solid var(--color-primary); padding-inline-start: 12px; color: var(--color-text); margin: 0; }
+.graphics-controls {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.graphics-controls > button { display: inline-flex; align-items: center; gap: 6px; }
+.graphics-controls output { font-size: .9rem; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }

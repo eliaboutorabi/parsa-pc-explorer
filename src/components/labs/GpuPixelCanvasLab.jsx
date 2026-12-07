@@ -1,36 +1,8 @@
-import React, { useState, useEffect, useRef } from 'react';
-import { MonitorPlay, Palette, Gauge, Play, RotateCcw, Pause } from 'lucide-react';
+import React, { useState, useEffect, useId, useRef } from 'react';
+import { MonitorPlay, Palette, Gauge, Play, Pause } from 'lucide-react';
+import PixelRace from './PixelRace';
 import './learningLabs.css';
 import './graphicsLab.css';
-
-const GRID_W = 24;
-const GRID_H = 14;
-
-function pixelColorAt(x, y) {
-  // Rich pixel-art twilight mountain & rocket sky scene
-  if (y < 7) {
-    // Twilight gradient sky + stars
-    if ((x === 3 && y === 1) || (x === 18 && y === 2) || (x === 11 && y === 1)) {
-      return '#fef08a';
-    }
-    if (x >= 15 && x <= 17 && y >= 2 && y <= 4) {
-      return '#f59e0b'; // Moon
-    }
-    return y < 4 ? '#1e1b4b' : '#312e81';
-  }
-  // Mountain silhouette
-  const ridge = 9 + Math.round(Math.sin(x * 0.45) * 2.2);
-  if (y < ridge) {
-    return '#4c1d95';
-  }
-  if (y === ridge) {
-    return '#d4a359'; // sunlit mountain rim
-  }
-  if (y < 12) {
-    return x % 2 === 0 ? '#14532d' : '#166534'; // pine forest
-  }
-  return '#1e3a8a'; // shimmering lake
-}
 
 const fa = (number) => number.toLocaleString('fa');
 const tabs = [
@@ -38,103 +10,6 @@ const tabs = [
   { id: 'rgb', label: 'ترکیب سه نور', title: 'با سه چراغ چه رنگی می‌سازی؟', Icon: Palette },
   { id: 'fps', label: 'حرکت توپ', title: 'چرا حرکت یک توپ نرم‌تر دیده می‌شود؟', Icon: Gauge },
 ];
-
-function PixelRace() {
-  const cpu = useRef(null);
-  const gpu = useRef(null);
-  const board = useRef(null);
-  const [round, setRound] = useState(0);
-  const [cpuDone, setCpuDone] = useState(false);
-  const [gpuDone, setGpuDone] = useState(false);
-
-  useEffect(() => {
-    const contexts = [cpu.current.getContext('2d'), gpu.current.getContext('2d')];
-    const cell = cpu.current.width / GRID_W;
-    const count = GRID_W * GRID_H;
-    for (const ctx of contexts) {
-      ctx.fillStyle = '#151b30';
-      ctx.fillRect(0, 0, GRID_W * cell, GRID_H * cell);
-      for (let i = 0; i < count; i++) {
-        const x = i % GRID_W;
-        const y = Math.floor(i / GRID_W);
-        // A faint pencil guide shows the picture each painter will fill in.
-        const color = pixelColorAt(x, y);
-        const red = parseInt(color.slice(1, 3), 16);
-        const green = parseInt(color.slice(3, 5), 16);
-        const shade = 38 + Math.round((red + green) * .11);
-        ctx.fillStyle = `rgb(${shade}, ${shade + 8}, ${shade + 22})`;
-        ctx.fillRect(x * cell, y * cell, cell - 1, cell - 1);
-      }
-    }
-    setCpuDone(false);
-    setGpuDone(false);
-    if (!round) return;
-
-    const painted = [0, 0];
-    let elapsed = 0;
-    let previous = null;
-    let frame;
-    let visible = false;
-    function draw(now) {
-      elapsed += previous === null ? 0 : now - previous;
-      previous = now;
-      contexts.forEach((ctx, boardIndex) => {
-        const target = Math.min(count, Math.floor(elapsed / 50) * (boardIndex ? 16 : 4));
-        for (let i = painted[boardIndex]; i < target; i++) {
-          // 131 and 336 are coprime, so each scattered cell is visited exactly once.
-          const index = boardIndex ? (i * 131) % count : i;
-          const x = index % GRID_W;
-          const y = Math.floor(index / GRID_W);
-          ctx.fillStyle = pixelColorAt(x, y);
-          ctx.fillRect(x * cell, y * cell, cell - 1, cell - 1);
-        }
-        if (target === count && painted[boardIndex] !== count) {
-          if (boardIndex) setGpuDone(true);
-          else setCpuDone(true);
-        }
-        painted[boardIndex] = target;
-      });
-      if (painted[0] < count) frame = requestAnimationFrame(draw);
-    }
-    function sync() {
-      cancelAnimationFrame(frame);
-      previous = null;
-      if (visible && !document.hidden && painted[0] < count) frame = requestAnimationFrame(draw);
-    }
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-      sync();
-    });
-    observer.observe(board.current);
-    document.addEventListener('visibilitychange', sync);
-    return () => {
-      observer.disconnect();
-      cancelAnimationFrame(frame);
-      document.removeEventListener('visibilitychange', sync);
-    };
-  }, [round]);
-
-  return (
-    <div className="pw-lab-body" ref={board}>
-      <p className="pw-lab-intro">هر دو نقاش یک آسمان را رنگ می‌کنند. پردازنده در هر نوبت چهار خانه را رنگ می‌کند. کارت گرافیک در همین بازی شانزده خانه را با هم رنگ می‌کند. مسابقه را شروع کن و هر دو بوم را نگاه کن.</p>
-      <div className="pw-gpu-race-grid">
-        {[['پردازنده', 'CPU', cpu, cpuDone], ['کارت گرافیک', 'GPU', gpu, gpuDone]].map(([name, chip, ref, done]) => (
-          <div className={'pw-gpu-canvas-card' + (done ? ' is-winner' : '')} key={chip}>
-            <div className="pw-gpu-canvas-hdr"><strong>{name} <bdi>{chip}</bdi></strong>
-              <span aria-live="polite">{done ? 'نقاشی کامل شد' : round ? 'در حال رنگ کردن' : 'آماده'}</span>
-            </div>
-            <canvas ref={ref} width={312} height={182} className="pw-pixel-canvas" role="img" aria-label={'نقاشی آسمان با ' + name} />
-          </div>
-        ))}
-      </div>
-      <button type="button" className="pw-primary-btn graphics-run" onClick={() => setRound(n => n + 1)}>
-        {round ? <RotateCcw size={17} /> : <Play size={17} />}
-        {round ? 'تکرار مسابقه' : 'شروع مسابقه'}
-      </button>
-      {cpuDone && <p className="graphics-result" role="status">هر دو آسمان یک شکل شدند. کارت گرافیک زودتر تمام کرد چون در هر نوبت خانه‌های بیشتری را با هم رنگ کرد.</p>}
-    </div>
-  );
-}
 
 const channels = ['قرمز', 'سبز', 'آبی'];
 const presets = [
@@ -203,6 +78,16 @@ function FrameRateTracks() {
 
 export default function GpuPixelCanvasLab() {
   const [tab, setTab] = useState('race');
+  const group = useId();
+  function navigateTabs(event) {
+    const index = tabs.findIndex(item => item.id === tab);
+    const next = { ArrowLeft: index + 1, ArrowRight: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const item = tabs[(next + tabs.length) % tabs.length];
+    document.getElementById(group + '-' + item.id).focus();
+    setTab(item.id);
+  }
   const [values, setValues] = useState([235, 175, 55]);
   return (
     <div className="pw-lab learning-lab graphics-lab">
@@ -211,14 +96,22 @@ export default function GpuPixelCanvasLab() {
           <span className="pw-lab-kicker"><MonitorPlay size={15} aria-hidden="true" />کارگاه تصویر</span>
           <h4 className="pw-lab-title">{tabs.find(t => t.id === tab).title}</h4>
         </div>
-        <div className="pw-seg-tabs" role="tablist" aria-label="آزمایش تصویر">
-          {tabs.map(({id,label,Icon}) => <button key={id} type="button" role="tab" aria-selected={tab === id}
+        <div className="pw-seg-tabs" role="tablist" aria-label="آزمایش تصویر" onKeyDown={navigateTabs}>
+          {tabs.map(({id,label,Icon}) => <button key={id} type="button" role="tab" id={group + '-' + id} aria-controls={group + '-panel-' + id} tabIndex={tab === id ? 0 : -1} aria-selected={tab === id}
             className={'pw-seg-tab' + (tab === id ? ' is-active' : '')} onClick={() => setTab(id)}>
             <Icon size={15} aria-hidden="true" />{label}
           </button>)}
         </div>
       </div>
-      {tab === 'race' ? <PixelRace /> : tab === 'rgb' ? <ColorMixer values={values} setValues={setValues} /> : <FrameRateTracks />}
+      <div hidden={tab !== 'race'} id={group + '-panel-race'} role="tabpanel" aria-labelledby={group + '-race'}>
+        <PixelRace active={tab === 'race'} />
+      </div>
+      <div hidden={tab !== 'rgb'} id={group + '-panel-rgb'} role="tabpanel" aria-labelledby={group + '-rgb'}>
+        <ColorMixer values={values} setValues={setValues} />
+      </div>
+      <div hidden={tab !== 'fps'} id={group + '-panel-fps'} role="tabpanel" aria-labelledby={group + '-fps'}>
+        <FrameRateTracks />
+      </div>
     </div>
   );
 }
