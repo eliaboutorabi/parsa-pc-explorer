@@ -15,7 +15,7 @@ import ViewerLoading from './ViewerLoading';
 import { partName } from './PartReference';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
-const MODEL_FILE = './parsa_gaming_pc.glb?v=23';
+const MODEL_FILE = './parsa_gaming_pc.glb?v=24';
 const LIGHTING_FILE = './environments/potsdamer-platz.hdr';
 
 export function clearFailedAsset(error) {
@@ -201,25 +201,13 @@ function getSubNodeExplodeOffset(name) {
     return [-0.082, -0.025, 0];
   }
 
-  // 10. Individual power & data cable plugs
-  if (name === 'Cable_ATX_24Pin_Connector_Plug') return [0, 0, 0.08];
-  if (name === 'Cable_EPS_8Pin_CPU_Plug') return [0, 0.04, 0.08];
-  if (
-    name === 'Cable_PCIe_8Pin_GPU_Plug' ||
-    name === 'Cable_PCIe_6Plus2_Pigtail_Plug'
-  ) {
-    return [0, 0, 0.12];
-  }
-  if (name === 'Cable_CPU_Cooler_4Pin_Plug') return [0, 0.03, 0.07];
-  if (name === 'Cable_SATA_Data_MB_Plug') return [0.04, 0, 0.07];
-  if (
-    name === 'Cable_SATA_Data_SSD_Plug' ||
-    name === 'Cable_SATA_Power_SSD_Plug'
-  ) {
-    return [0.06, 0, 0.07];
-  }
-  if (name.startsWith('Cable_FrontPanel_') && name.endsWith('_Plug')) {
-    return [0, -0.03, 0.07];
+  // Each plug withdraws along the mating socket's axis. The spare GPU plug stays on its branch.
+  if (name === 'Cable_ATX_24Pin_Connector_Plug' || name === 'Cable_EPS_8Pin_CPU_Plug') return [0, 0, 0.027];
+  if (name === 'Cable_PCIe_8Pin_GPU_Plug') return [0, 0, 0.026];
+  if (name === 'Cable_SATA_Data_MB_Plug') return [0, 0, 0.021];
+  if (name === 'Cable_SATA_Data_SSD_Plug' || name === 'Cable_SATA_Power_SSD_Plug') return [0, -0.026, 0];
+  if (name === 'Cable_CPU_Cooler_4Pin_Plug' || (name.startsWith('Cable_FrontPanel_') && name.endsWith('_Plug'))) {
+    return [0, 0, 0.020];
   }
 
   return null;
@@ -561,6 +549,7 @@ function PCModel({
   const topGroupsRef = useRef({});
   const locationPinRefs = useRef([]);
   const subNodesRef = useRef([]);
+  const flexibleWiresRef = useRef([]);
   const fanBladesRef = useRef([]);
   const gpuFansRef = useRef([]);
   const psuFanRef = useRef(null);
@@ -575,6 +564,7 @@ function PCModel({
   useMemo(() => {
     const groups = {};
     const subNodes = [];
+    const flexibleWires = [];
     const blades = [];
     const gpuFans = [];
     const dimmLatches = [];
@@ -716,6 +706,8 @@ function PCModel({
         obj.userData.subRestStored = true;
       }
 
+      const wireShape = obj.morphTargetDictionary?.Unplugged;
+      if (wireShape !== undefined) flexibleWires.push({ mesh: obj, index: wireShape });
       const subOffset = getSubNodeExplodeOffset(obj.name);
       if (subOffset) {
         subNodes.push({ obj, offset: new THREE.Vector3(...subOffset) });
@@ -748,6 +740,7 @@ function PCModel({
 
     topGroupsRef.current = groups;
     subNodesRef.current = subNodes;
+    flexibleWiresRef.current = flexibleWires;
     fanBladesRef.current = blades;
     gpuFansRef.current = gpuFans;
     dimmLatchesRef.current = dimmLatches;
@@ -853,12 +846,16 @@ function PCModel({
     });
 
     // 4. Separate the individual layers within each group.
+    const cableTravel = cablesUnplugged ? Math.max(1, subSpread) : subSpread;
+    for (const { mesh, index } of flexibleWiresRef.current) {
+      mesh.morphTargetInfluences[index] = THREE.MathUtils.lerp(mesh.morphTargetInfluences[index], cableTravel, step);
+    }
     subNodesRef.current.forEach(({ obj, offset }) => {
       const rest = obj.userData.subRestPos;
       if (!rest) return;
       const isCablePlug = obj.name.startsWith('Cable_') && obj.name.endsWith('_Plug');
       const ramOnTable = viewMode === 'isolated' && selectedPartId === 'ram' && obj.name.startsWith('RAM_Stick_');
-      let factor = isCablePlug && cablesUnplugged ? Math.max(1, subSpread) : subSpread;
+      let factor = isCablePlug ? cableTravel : subSpread;
       // The two DIMMs overlap head-on in their sockets. Lay them apart on the
       // inspection table, and return both to their mounts in the case view.
       if (ramOnTable) {
@@ -1019,10 +1016,6 @@ function PCModel({
         let ty = restPos.y + exp[1] * spread;
         let tz = restPos.z + exp[2] * spread;
 
-        if (partId === 'cables' && cablesUnplugged) {
-          tx += 0.04;
-          tz -= 0.08;
-        }
         // The socket needs extra clearance until the spread itself exposes it.
         const clearance = 1 - THREE.MathUtils.smoothstep(spread, 0, 0.45);
         if (partId === 'cpu' && socketOpen) {

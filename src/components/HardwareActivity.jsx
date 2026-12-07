@@ -138,6 +138,7 @@ export default function HardwareActivity({
 
   const handleSelectViewPreset = (idx, v) => {
     setActiveViewIdx(idx);
+    if (selectedPartId === 'cables') setCablesUnplugged(false);
     setSelectedSubpartId(null);
     if (v.assembled) {
       setViewMode('assembled');
@@ -205,6 +206,7 @@ export default function HardwareActivity({
       if (idx >= 0) {
         const v = currentPart.views[idx];
         setActiveViewIdx(idx);
+    if (selectedPartId === 'cables') setCablesUnplugged(false);
         setViewMode('inCase');
         setSubExplode(false);
         setDoorOpen(true);
@@ -400,6 +402,15 @@ export default function HardwareActivity({
               </div>
             )}
 
+            {selectedPartId === 'cables' && viewMode === 'inCase' && !showCaseControls && (
+              <div className="pw-pill-row">
+                <button type="button" className={`pw-pill-btn ${cablesUnplugged ? 'is-active' : ''}`}
+                  aria-pressed={cablesUnplugged} onClick={() => setCablesUnplugged(value => !value)}>
+                  <Cable size={14} aria-hidden="true" />
+                  <span>{cablesUnplugged ? 'وصل کردن سرِ کابل‌ها' : 'جدا کردن سرِ کابل‌ها'}</span>
+                </button>
+              </div>
+            )}
             {inspectingFan && !showCaseControls && (
               <div className="pw-pill-row" role="group" aria-label="کنترل فن">
                 <FanControls lit={rgbEnabled} onLight={fanHasLights ? setRgbEnabled : undefined}
