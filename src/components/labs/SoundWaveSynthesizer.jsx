@@ -1,30 +1,121 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { Volume2, VolumeX, Music } from 'lucide-react';
+import { Volume2, Square, Music, KeyboardMusic } from 'lucide-react';
+import './learningLabs.css';
+import './soundWave.css';
 
 const NOTES = [
-  { label: 'دو (C4)', hz: 261.6 },
-  { label: 'ر (D4)', hz: 293.7 },
-  { label: 'می (E4)', hz: 329.6 },
-  { label: 'فا (F4)', hz: 349.2 },
-  { label: 'سل (G4)', hz: 392.0 },
-  { label: 'لا (A4)', hz: 440.0 },
-  { label: 'سی (B4)', hz: 493.9 },
+  { label: 'دو', code: 'C4', hz: 261.6 },
+  { label: 'ر', code: 'D4', hz: 293.7 },
+  { label: 'می', code: 'E4', hz: 329.6 },
+  { label: 'فا', code: 'F4', hz: 349.2 },
+  { label: 'سل', code: 'G4', hz: 392.0 },
+  { label: 'لا', code: 'A4', hz: 440.0 },
+  { label: 'سی', code: 'B4', hz: 493.9 },
 ];
 
-/**
- * Interactive Web Audio API Synthesizer & Real-Time DAC + Speaker Cone Visualizer.
- * Lets Parsa HEAR and SEE how binary samples transform into analog voltage waves
- * and vibrating air molecules pushed by a headphone's magnet and diaphragm.
- */
+const fa = n => Math.round(n).toLocaleString('fa');
+const COLUMNS = Array.from({ length: 9 }, (_, i) => i);
+
+function SoundDiagram({ freq, amp, squareWave, playing }) {
+  const samples = useRef(null);
+  const dots = useRef(null);
+  const electrical = useRef(null);
+  const cone = useRef(null);
+  const air = useRef(null);
+
+  useEffect(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let raf;
+    const level = playing ? amp : 0;
+
+    function render(now) {
+      // The horizontal axis is a fixed 10 ms window. Slow time down so a child
+      // can follow one diaphragm stroke and the travelling air compression.
+      const phase = motion.matches ? .6 : now * .001 * (freq / 330) * Math.PI * 2;
+      function wave(time) {
+        const sine = Math.sin((time * freq * .01 * Math.PI * 2) - phase);
+        return squareWave ? (sine >= 0 ? 1 : -1) : sine;
+      }
+
+      let stems = '', points = '', line = '';
+      for (let i = 0; i < 28; i++) {
+        const fraction = i / 27;
+        const x = 12 + fraction * 176;
+        const y = 50 - wave(fraction) * level * 33;
+        stems += `M${x} 50V${y}`;
+        points += `M${x} ${y}h.01`;
+      }
+      for (let i = 0; i <= 176; i++) {
+        line += `${i === 0 ? 'M' : 'L'}${12 + i} ${50 - wave(i / 176) * level * 33}`;
+      }
+      samples.current.setAttribute('d', stems);
+      dots.current.setAttribute('d', points);
+      electrical.current.setAttribute('d', line);
+      cone.current.setAttribute('transform', `translate(${wave(0) * level * 5} 0)`);
+      for (const i of COLUMNS) {
+        const displacement = wave(i / 31) * level * 4.5;
+        air.current.children[i].setAttribute('transform', `translate(${displacement} 0)`);
+      }
+      if (level > 0 && !motion.matches) raf = requestAnimationFrame(render);
+    }
+
+    function restart() {
+      cancelAnimationFrame(raf);
+      render(performance.now());
+    }
+    restart();
+    motion.addEventListener('change', restart);
+    return () => {
+      cancelAnimationFrame(raf);
+      motion.removeEventListener('change', restart);
+    };
+  }, [freq, amp, squareWave, playing]);
+
+  const guides = <path className="sound-guides" d="M12 25H188 M12 50H188 M12 75H188" />;
+  return (
+    <div className="sound-diagram">
+      <figure>
+        <svg viewBox="0 0 200 100" aria-hidden="true">
+          {guides}
+          <path ref={samples} className="sound-stems" />
+          <path ref={dots} className="sound-dots" />
+        </svg>
+        <figcaption><strong>۱. نمونه‌های صدا</strong>هر نقطه یک عدد است. عددها جای موج را در چند لحظه نشان می‌دهند.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 200 100" aria-hidden="true">
+          {guides}
+          <path ref={electrical} className="sound-electric" />
+        </svg>
+        <figcaption><strong>۲. پیام برقی</strong>تراشه‌ی صدا از روی عددها یک پیام برقی می‌سازد و به هدفون می‌فرستد.</figcaption>
+      </figure>
+      <figure>
+        <svg viewBox="0 0 200 100" aria-hidden="true">
+          <rect x="8" y="33" width="25" height="34" rx="5" fill="#67718b" />
+          <g ref={cone}>
+            <path d="M29 41H48L74 18Q81 15 81 24V76Q81 85 74 82L48 59H29Z" className="sound-cone" />
+            <path d="M77 23V77" className="sound-cone-rim" />
+            <path d="M36 40V60 M40 40V60 M44 40V60" className="sound-coil" />
+          </g>
+          <g ref={air} className="sound-air">{COLUMNS.map(i => (
+            <g key={i}>{[34,50,66].map(y => <circle key={y} cx={96 + i * 11} cy={y} r="2.3" />)}</g>
+          ))}</g>
+        </svg>
+        <figcaption><strong>۳. لرزش هوا</strong>صفحه‌ی هدفون جلو و عقب می‌رود. با هر لرزش، هوای کنارش هم تکان می‌خورد.</figcaption>
+      </figure>
+    </div>
+  );
+}
+
 export default function SoundWaveSynthesizer() {
   const [playing, setPlaying] = useState(false);
   const [freq, setFreq] = useState(329.6); // E4
   const [amp, setAmp] = useState(0.65);
-  const [retroMode, setRetroMode] = useState(false); // 8-bit square/staircase vs Hi-Fi sine
+  const [squareWave, setSquareWave] = useState(false);
 
   const [audioError, setAudioError] = useState(false);
   const panel = useRef(null);
-  const canvasRef = useRef(null);
+
   const context = useRef(null);
   const voice = useRef(null);
   const request = useRef(0);
@@ -57,7 +148,7 @@ export default function SoundWaveSynthesizer() {
       }
       const osc = ctx.createOscillator();
       const gain = ctx.createGain();
-      osc.type = retroMode ? 'square' : 'sine';
+      osc.type = squareWave ? 'square' : 'sine';
       osc.frequency.value = targetFreq;
       gain.gain.setValueAtTime(0, ctx.currentTime);
       gain.gain.setTargetAtTime(amp * .11, ctx.currentTime, .008);
@@ -79,9 +170,9 @@ export default function SoundWaveSynthesizer() {
     const { osc, gain } = voice.current;
     const now = osc.context.currentTime;
     osc.frequency.setTargetAtTime(freq, now, .012);
-    osc.type = retroMode ? 'square' : 'sine';
+    osc.type = squareWave ? 'square' : 'sine';
     gain.gain.setTargetAtTime(amp * .11, now, .012);
-  }, [freq, amp, retroMode]);
+  }, [freq, amp, squareWave]);
 
   useEffect(() => {
     const observer = new IntersectionObserver(([entry]) => {
@@ -101,215 +192,74 @@ export default function SoundWaveSynthesizer() {
     };
   }, [stopAudio]);
 
-  // Synchronized 60fps Canvas: Digital Staircase -> Analog DAC Wave -> Vibrating Speaker & Air Particles
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    const W = canvas.width;
-    const H = canvas.height;
-    let raf = 0;
-
-    const draw = (now) => {
-      const t = now * 0.001;
-      const cycles = (freq / 220) * 2.2;
-      const audibleAmp = playing ? amp : 0;
-      const waveAmp = audibleAmp * 26;
-      const phase = t * (playing ? 6.5 : 2.2);
-
-      ctx.fillStyle = '#0d0906';
-      ctx.fillRect(0, 0, W, H);
-
-      // Divider between Waveform (left 390px) and Speaker+Air (right 230px)
-      ctx.strokeStyle = 'rgba(212, 163, 89, 0.2)';
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.moveTo(392, 12);
-      ctx.lineTo(392, H - 12);
-      ctx.stroke();
-
-      // 1. Digital Staircase Samples (Top Left)
-      const midTop = 50;
-      const sampleCount = retroMode ? 14 : 38;
-      const waveW = 360;
-      ctx.strokeStyle = '#d4a359';
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      for (let i = 0; i < sampleCount; i++) {
-        const x1 = 16 + (i / sampleCount) * waveW;
-        const x2 = 16 + ((i + 1) / sampleCount) * waveW;
-        const raw = Math.sin((i / sampleCount) * cycles * Math.PI * 2 - phase);
-        const quant = retroMode ? Math.round(raw * 2.5) / 2.5 : raw;
-        const y = midTop - quant * waveAmp;
-        if (i === 0) ctx.moveTo(x1, y);
-        else ctx.lineTo(x1, y);
-        ctx.lineTo(x2, y);
-      }
-      ctx.stroke();
-
-      ctx.fillStyle = '#b3a68f';
-      ctx.font = '600 11px Vazirmatn, sans-serif';
-      ctx.textAlign = 'center';
-      ctx.fillText(
-        retroMode
-          ? '۱. نمونهٔ دیجیتالِ ۸ بیتی (پله‌پله مثل بازی‌های قدیمی)'
-          : '۱. نمونه‌های دیجیتالِ ۰ و ۱ (۴۸٬۰۰۰ نمونه در ثانیه)',
-        16 + waveW / 2,
-        18
-      );
-
-      // 2. Smooth Analog DAC Wave (Bottom Left)
-      const midBot = 142;
-      ctx.strokeStyle = '#67b177';
-      ctx.lineWidth = 2.6;
-      ctx.beginPath();
-      for (let px = 0; px <= waveW; px += 2) {
-        const norm = px / waveW;
-        const raw = Math.sin(norm * cycles * Math.PI * 2 - phase);
-        const val = retroMode ? (raw >= 0 ? 0.85 : -0.85) : raw;
-        const y = midBot - val * waveAmp;
-        if (px === 0) ctx.moveTo(16 + px, y);
-        else ctx.lineTo(16 + px, y);
-      }
-      ctx.stroke();
-
-      ctx.fillStyle = '#97cba1';
-      ctx.fillText('۲. موجِ برقیِ آنالوگ پس از تراشهٔ DAC (خروج از فیشِ سبز)', 16 + waveW / 2, 104);
-
-      // 3. Animated Speaker Magnet + Copper Coil + Vibrating Cone + Air Molecules (Right)
-      const coneOffset = Math.sin(-phase) * (audibleAmp * 9);
-      const spkX = 432;
-      const spkY = 104;
-
-      // Magnet
-      ctx.fillStyle = '#475569';
-      ctx.fillRect(spkX - 24, spkY - 22, 18, 44);
-      // Copper coil
-      ctx.fillStyle = '#c87d4b';
-      ctx.fillRect(spkX - 6 + coneOffset * 0.6, spkY - 13, 14, 26);
-      // Vibrating Cone Diaphragm
-      ctx.strokeStyle = '#ece5d8';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(spkX + 8 + coneOffset, spkY - 12);
-      ctx.lineTo(spkX + 30 + coneOffset, spkY - 46);
-      ctx.moveTo(spkX + 8 + coneOffset, spkY + 12);
-      ctx.lineTo(spkX + 30 + coneOffset, spkY + 46);
-      ctx.moveTo(spkX + 30 + coneOffset, spkY - 46);
-      ctx.lineTo(spkX + 30 + coneOffset, spkY + 46);
-      ctx.stroke();
-
-      // Air molecules compressing & propagating rightward
-      for (let row = 0; row < 5; row++) {
-        for (let col = 0; col < 12; col++) {
-          const baseX = spkX + 46 + col * 12;
-          const baseY = spkY - 40 + row * 20;
-          const displacement =
-            Math.sin(col * (cycles * 0.45) - phase) * (audibleAmp * 6.5);
-          const density =
-            0.6 + audibleAmp * 0.4 * Math.cos(col * (cycles * 0.45) - phase);
-          ctx.fillStyle = `rgba(103, 177, 119, ${Math.max(0.25, density)})`;
-          ctx.beginPath();
-          ctx.arc(baseX + displacement, baseY, 2.6, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      ctx.fillStyle = '#d4a359';
-      ctx.textAlign = 'center';
-      ctx.fillText('۳. لرزشِ دیافراگم و مولکول‌های هوا', 506, 20);
-
-      if (playing) raf = requestAnimationFrame(draw);
-    };
-
-    raf = requestAnimationFrame(draw);
-    return () => cancelAnimationFrame(raf);
-  }, [freq, amp, retroMode, playing]);
+  function playNeighbor(event, index) {
+    const moves = { ArrowLeft: index - 1, ArrowRight: index + 1, Home: 0, End: NOTES.length - 1 };
+    if (!(event.key in moves)) return;
+    event.preventDefault();
+    const next = (moves[event.key] + NOTES.length) % NOTES.length;
+    event.currentTarget.parentNode.children[next].focus();
+    setFreq(NOTES[next].hz);
+    startAudio(NOTES[next].hz);
+  }
 
   return (
-    <div className="pw-lab" ref={panel}>
+    <div className="pw-lab learning-lab sound-lab" ref={panel}>
       <div className="pw-lab-header">
         <div className="pw-lab-title-group">
-          <span className="pw-lab-kicker">
-            <Music size={14} aria-hidden="true" />
-            آزمایشگاهِ زندهٔ صدا (با تولیدِ صدای واقعی!)
-          </span>
-          <h4 className="pw-lab-title">یک نت بزن. صدایش را می‌شنوی؟</h4>
+          <span className="pw-lab-kicker"><Music size={15} aria-hidden="true" />کارگاه صدا</span>
+          <h4 className="pw-lab-title">یک نت بزن و لرزشش را ببین</h4>
         </div>
-
-        <button
-          type="button"
-          className={playing ? 'pw-danger-btn' : 'pw-primary-btn'}
-          onClick={() => (playing ? stopAudio() : startAudio())}
-        >
-          {playing ? <VolumeX size={15} /> : <Volume2 size={15} />}
-          <span>{playing ? 'قطعِ صدا' : 'پخشِ صدای زنده'}</span>
+        <button type="button" className="pw-primary-btn sound-play" aria-pressed={playing}
+          onClick={() => playing ? stopAudio() : startAudio()}>
+          {playing ? <Square size={15} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
+          {playing ? 'قطع صدا' : 'پخش صدا'}
         </button>
       </div>
-
       <div className="pw-lab-body">
         {audioError && <p role="status">مرورگر نتوانست صدا را پخش کند. برای امتحان دوباره یک نت را بزن.</p>}
-        <canvas
-          ref={canvasRef}
-          width={620}
-          height={196}
-          className="pw-sound-canvas"
-        />
-
-        {/* Playable Musical Notes */}
-        <div className="pw-piano-row">
-          {NOTES.map((n) => (
-            <button
-              key={n.hz}
-              type="button"
-              className={`pw-note-btn ${Math.abs(freq - n.hz) < 1 ? 'is-active' : ''}`}
-              onClick={() => {
-                setFreq(n.hz);
-                startAudio(n.hz);
-              }}
-            >
-              <span>{n.label}</span>
-              <small dir="ltr">{Math.round(n.hz)} Hz</small>
-            </button>
-          ))}
+        <p className="pw-lab-intro">روی «دو» بزن. بعد «سی» را امتحان کن و به فاصله‌ی موج‌ها نگاه کن. نت زیرتر در همان زمان بیشتر می‌لرزد. اینجا حرکت را آهسته می‌بینی.</p>
+        <div className="sound-instrument">
+          <div className="pw-piano-row" role="group" aria-label="هفت نت موسیقی" dir="ltr">
+            {NOTES.map((note, i) => {
+              const selected = Math.abs(freq - note.hz) < .51;
+              return (
+                <button type="button" key={note.code}
+                  className={'pw-note-btn' + (selected ? ' is-active' : '')}
+                  aria-pressed={selected} aria-label={`نت ${note.label}، ${fa(note.hz)} هرتز`}
+                  onKeyDown={e => playNeighbor(e, i)}
+                  onClick={() => { setFreq(note.hz); startAudio(note.hz); }}>
+                  <span>{note.label}</span><small>{note.code}</small>
+                </button>
+              );
+            })}
+          </div>
+          <p className="sound-key-hint"><KeyboardMusic size={15} aria-hidden="true" />روی کلیدها، با پیکان چپ و راست هم می‌توانی نت بزنی.</p>
         </div>
-
-        <div className="pw-sound-controls">
-          <label className="pw-slider-inline">
-            <span>زیر و بمی (فرکانس):</span>
-            <input
-              type="range"
-              min="180"
-              max="660"
-              step="1"
-              value={freq}
-              onChange={(e) => setFreq(Number(e.target.value))}
-              className="pw-range"
-            />
-            <strong dir="ltr" className="pw-tabular">{Math.round(freq)} Hz</strong>
+        <SoundDiagram freq={freq} amp={amp} squareWave={squareWave} playing={playing} />
+        <div className="sound-settings">
+          <label>
+            <span>زیر و بمی <output>{fa(freq)} هرتز</output></span>
+            <input className="pw-range" type="range" min="180" max="660" step="1"
+              aria-label="زیر و بمی صدا" value={Math.round(freq)} onChange={e => setFreq(Number(e.target.value))} />
           </label>
-
-          <label className="pw-slider-inline">
-            <span>بلندیِ موج (دامنه):</span>
-            <input
-              type="range"
-              min="0.15"
-              max="1"
-              step="0.05"
-              value={amp}
-              onChange={(e) => setAmp(Number(e.target.value))}
-              className="pw-range"
-            />
-            <strong className="pw-tabular">{Math.round(amp * 100)}٪</strong>
+          <label>
+            <span>بلندی صدا <output>{fa(amp * 100)}٪</output></span>
+            <input className="pw-range" type="range" min="0" max="1" step=".05"
+              aria-label="بلندی صدا" value={amp} onChange={e => setAmp(Number(e.target.value))} />
           </label>
-
-          <button
-            type="button"
-            className={`pw-pill-btn ${retroMode ? 'is-active' : ''}`}
-            onClick={() => setRetroMode((v) => !v)}
-          >
-            {retroMode ? 'کیفیت: ۸ بیتی (بازیِ قدیمیِ ماریو)' : 'کیفیت: استودیوییِ ۴۸kHz (موجِ نرم)'}
-          </button>
+          <fieldset>
+            <legend>شکل موج</legend>
+            <div className="sound-wave-choices">
+              {[[false,'نرم'],[true,'چهارگوش']].map(([square,name]) => (
+                <button type="button" key={name} className="pw-ghost-btn" aria-pressed={squareWave === square}
+                  onClick={() => setSquareWave(square)}>
+                  <svg viewBox="0 0 24 16" width="22" height="16" aria-hidden="true">
+                    <path d={square ? 'M1 12V4H9V12H16V4H23' : 'M1 9Q4 -1 8 8T16 8T23 7'} />
+                  </svg>{name}
+                </button>
+              ))}
+            </div>
+          </fieldset>
         </div>
       </div>
     </div>

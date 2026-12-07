@@ -1,0 +1,65 @@
+.sound-lab .sound-play { min-width: 108px; justify-content: center; }
+.sound-instrument {
+  padding: 14px 16px 10px; border-radius: 14px; border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.sound-lab .pw-piano-row { grid-template-columns: repeat(7,minmax(0,1fr)); gap: 6px; }
+.sound-lab .pw-note-btn {
+  min-height: 60px; gap: 3px; border: 1px solid var(--color-border); border-bottom-width: 4px;
+  background: var(--color-bg-secondary); font: 800 1.1rem/1.4 var(--font-sans); color: var(--color-text);
+}
+.sound-lab .pw-note-btn small { color: var(--color-text-secondary); font-size: .71rem; }
+.sound-lab .pw-note-btn.is-active {
+  color: var(--color-primary-ink); background: var(--color-primary); border-color: var(--color-primary-light);
+}
+.sound-lab .pw-note-btn.is-active small { color: inherit; }
+.sound-lab .sound-key-hint {
+  display: flex; align-items: center; gap: 7px;
+  margin: 9px 0 0; font-size: .82rem; color: var(--color-text-secondary);
+}
+.sound-diagram { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+.sound-diagram figure {
+  margin: 0; overflow: hidden; border: 1px solid var(--color-border);
+  border-radius: 13px; background: var(--color-surface);
+}
+.sound-diagram svg {
+  display: block; width: 100%; height: clamp(94px,9.5vw,140px);
+  background: var(--color-bg-tertiary); border-bottom: 1px solid var(--color-border);
+}
+.sound-diagram figcaption {
+  display: grid; gap: 4px; padding: 13px 15px; text-align: start;
+  font-size: .91rem; line-height: 1.85; color: var(--color-text-secondary);
+}
+.sound-diagram figcaption strong { font-size: 1rem; color: var(--color-text); }
+.sound-guides { fill: none; stroke: var(--color-text-muted); stroke-width: .8; stroke-dasharray: 2 4; opacity: .48; }
+.sound-stems, .sound-dots, .sound-electric { fill: none; stroke-linecap: round; }
+.sound-stems { stroke: var(--color-brass); stroke-width: 1; }
+.sound-dots { stroke: var(--color-brass); stroke-width: 4; }
+.sound-electric { stroke: var(--color-primary); stroke-width: 2.6; stroke-linejoin: round; }
+.sound-cone { fill: #bd8a6e; stroke: #745241; stroke-width: 2; }
+.sound-coil, .sound-cone-rim { stroke: #593c35; stroke-width: 2; fill: none; }
+.sound-air { fill: var(--color-primary); }
+.sound-settings { display: grid; grid-template-columns: 1fr 1fr auto; gap: 16px 26px; align-items: center; }
+.sound-settings > label { display: grid; gap: 6px; font-size: .92rem; font-weight: 700; }
+.sound-settings > label > span { display: flex; gap: 10px; align-items: center; justify-content: space-between; }
+.sound-settings output { color: var(--color-text-secondary); font-size: .84rem; font-variant-numeric: tabular-nums; }
+.sound-settings input { width: 100%; }
+.sound-settings fieldset { border: 0; padding: 0; margin: 0; }
+.sound-settings legend { padding: 0; margin-bottom: 3px; font-size: .82rem; color: var(--color-text-secondary); }
+.sound-wave-choices { display: flex; gap: 4px; }
+.sound-wave-choices button[aria-pressed="true"] { background: var(--color-primary-dim); border-color: var(--color-primary); color: var(--color-primary); }
+.sound-wave-choices svg path { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+@media (max-width:720px) {
+  .sound-settings { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .sound-settings fieldset { grid-column: 1/-1; }
+}
+@media (max-width:580px) {
+  .sound-instrument { padding: 10px 7px 8px; }
+  .sound-lab .pw-piano-row { gap: 3px; }
+  .sound-lab .pw-note-btn { font-size: .93rem; }
+  .sound-diagram { grid-template-columns: 1fr; }
+  .sound-diagram figure { display: grid; grid-template-columns: minmax(85px,.75fr) 1.25fr; align-items: center; }
+  .sound-diagram svg { height: 100%; min-height: 92px; border: 0; }
+  .sound-diagram figcaption { padding: 10px; font-size: .85rem; }
+  .sound-key-hint svg { flex-shrink: 0; }
+}
