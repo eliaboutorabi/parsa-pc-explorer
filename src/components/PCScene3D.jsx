@@ -1172,5 +1172,3 @@ export default function PCScene3D({
     </div>
   );
 }
-
-useGLTF.preload('./parsa_gaming_pc.glb?v=5');

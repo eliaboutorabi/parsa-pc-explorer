@@ -29,7 +29,7 @@ import {
 } from 'lucide-react';
 import BackgroundPixels from './components/BackgroundPixels';
 import HardwareActivity from './components/HardwareActivity';
-import PCScene3D from './components/PCScene3D';
+import PCScene3D from './components/LazyPCScene';
 import ExpandableImage from './components/ExpandableImage';
 import PartPhotos from './components/PartPhotos';
 import { LampGame, BridgeGame, MessageGame, CoolingGame, BatteryCar } from './components/story/WorkshopGames';
@@ -730,7 +730,6 @@ export default function App() {
               showExplosionSlider={true}
               showCaseControls={true}
               theme={theme}
-              eager={!params.focus}
             />
 
             <PartPhotos items={['case']} />
@@ -943,7 +942,6 @@ export default function App() {
               showSubExplodeToggle={true}
               showPartViews={true}
               theme={theme}
-              eager={params.focus === 'part-3'}
             />
 
             <div className="pw-subsection">
@@ -1000,7 +998,6 @@ export default function App() {
                 showPartViews={true}
                 showSubpartPills={true}
                 theme={theme}
-                eager={params.focus === 'part-3'}
               />
             </div>
 
@@ -1057,7 +1054,6 @@ export default function App() {
                 showPartViews={true}
                 showSubpartPills={true}
                 theme={theme}
-                eager={params.focus === 'part-4'}
               />
             </div>
 
@@ -1113,7 +1109,6 @@ export default function App() {
                 subExplodeLabel="باز کردنِ ۱۰ قطعهٔ کولرِ برجکی"
                 showPartViews={true}
                 theme={theme}
-                eager={params.focus === 'part-5'}
               />
             </div>
 
@@ -1165,7 +1160,6 @@ export default function App() {
                 subExplodeLabel="جدا کردنِ دو شاخهٔ ۱۶ گیگابایتیِ رم"
                 showPartViews={true}
                 theme={theme}
-                eager={params.focus === 'part-6'}
               />
 
               <HardwareActivity
@@ -1179,7 +1173,6 @@ export default function App() {
                 subExplodeLabel="باز کردنِ پیچ‌های نگهدارندهٔ SSD"
                 showPartViews={true}
                 theme={theme}
-                eager={params.focus === 'part-6'}
               />
             </div>
 
@@ -1233,7 +1226,6 @@ export default function App() {
                 subExplodeLabel="باز کردنِ ۵ لایهٔ کارت گرافیک"
                 showPartViews={true}
                 theme={theme}
-                eager={params.focus === 'part-7'}
               />
 
               <p>در تصویر ذره‌بین، هر نقطه را از نزدیک ببین. برای ساختن رنگ آن، سه نور ریز قرمز، سبز و آبی با شدت‌های گوناگون روشن می‌شوند. در بخش رنگ‌ها، آبی را کم کن و قرمز و سبز را زیاد کن. حالا می‌دانی صفحه چطور یک نقطه‌ی زرد نشان می‌دهد.</p>
@@ -1292,7 +1284,6 @@ export default function App() {
                 subExplodeLabel="باز کردنِ ۴ طبقهٔ پاور"
                 showPartViews={true}
                 theme={theme}
-                eager={params.focus === 'part-8'}
               />
 
               <HardwareActivity
@@ -1306,7 +1297,6 @@ export default function App() {
                 subExplodeLabel="جدا کردنِ سرسوکت‌های کابل‌ها"
                 showPartViews={true}
                 theme={theme}
-                eager={params.focus === 'part-8'}
               />
             </div>
 
@@ -1375,7 +1365,6 @@ export default function App() {
                 showPartViews={true}
                 showSubpartPills={true}
                 theme={theme}
-                eager={params.focus === 'part-9'}
               />
 
               <CableWorkbenchMission

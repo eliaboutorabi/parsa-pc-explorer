@@ -15,7 +15,7 @@ import {
   LocateFixed,
 } from 'lucide-react';
 import PartPhotos from './PartPhotos';
-import PCScene3D from './PCScene3D';
+import PCScene3D from './LazyPCScene';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
 class SceneErrorBoundary extends React.Component {
@@ -64,10 +64,9 @@ export default function HardwareActivity({
   subExplodeLabel = 'باز کردنِ لایه‌های درونی',
   initialCamera = null,
   theme = 'dark',
-  eager = false,
 }) {
-  const rootRef = useRef(null);
-  const [isVisible, setIsVisible] = useState(eager);
+  const stageRef = useRef(null);
+  const [isVisible, setIsVisible] = useState(false);
 
   const [viewMode, setViewMode] = useState(initialViewMode);
   const [selectedPartId, setSelectedPartId] = useState(initialPartId);
@@ -86,11 +85,7 @@ export default function HardwareActivity({
   const [customCamera, setCustomCamera] = useState(initialCamera);
 
   useEffect(() => {
-    if (eager) {
-      setIsVisible(true);
-      return;
-    }
-    const el = rootRef.current;
+    const el = stageRef.current;
     if (!el) return;
 
     let observer;
@@ -101,7 +96,7 @@ export default function HardwareActivity({
             setIsVisible(entry.isIntersecting);
           });
         },
-        { rootMargin: '280px 0px' }
+        { rootMargin: '120px 0px' }
       );
       observer.observe(el);
     } else {
@@ -111,7 +106,7 @@ export default function HardwareActivity({
     return () => {
       if (observer) observer.disconnect();
     };
-  }, [eager]);
+  }, []);
 
   const currentPart = PC_PARTS.find((p) => p.id === selectedPartId) || null;
   const currentSubpart = selectedSubpartId
@@ -190,7 +185,6 @@ export default function HardwareActivity({
 
   return (
     <div
-      ref={rootRef}
       id={id}
       className={`pw-3d-card ${kind === 'challenge' ? 'is-challenge' : ''}`}
     >
@@ -413,7 +407,7 @@ export default function HardwareActivity({
         )}
 
         {/* 3D Viewport */}
-        <div className="pw-3d-stage">
+        <div className="pw-3d-stage" ref={stageRef}>
           {isVisible ? (
             <SceneErrorBoundary>
               <PCScene3D
