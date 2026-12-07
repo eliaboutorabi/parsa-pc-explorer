@@ -788,7 +788,7 @@ export const PC_PARTS = [
 export const SUBPART_DETAILS = {
   socket_pins: {
     id: 'socket_pins', parentPartId: 'motherboard', autoOpenSocket: true,
-    photos: ['socket'],
+    photos: ['socket', 'socket-contacts'],
     title: 'پایه‌های فنری سوکت',
     cameraPos: [0.009, 0.274, 0.116], cameraTarget: [-0.011, 0.26, -0.016],
     pins: [{ mesh: 'MB_Socket_LGA1700_PinGrid', point: [-0.014, 0.004, 0.0006], label: 'پایه‌ها' }],
@@ -851,10 +851,10 @@ export const SUBPART_DETAILS = {
   },
   cpu_contacts: {
     id: 'cpu_contacts', parentPartId: 'cpu', viewId: 'back',
-    photos: ['cpu-contacts'],
+    photos: ['cpu-contacts', 'socket-contacts'],
     pins: [{ mesh: 'CPU_Substrate_PCB_LGA1700', point: [0.011, 0.012, -0.0006], label: 'نقطه‌های تماس' }],
     title: 'نقطه‌های تماس پشت پردازنده',
-    description: 'حالا پشت پردازنده رو به توست. ردیف نقطه‌های طلایی را ببین. این نقطه‌ها تخت هستند. پایه‌های فنری روی مادربرد به آن‌ها می‌رسند و راهی برای برق و پیام می‌سازند.',
+    description: 'پشت پردازنده رو به توست. نقطه‌های طلایی و تخت را در مدل و عکس اول پیدا کن. عکس دوم پایه‌های ریزِ مادربرد را نشان می‌دهد. هر پایه به یک نقطه می‌رسد. از همین تماس، برق و پیام می‌گذرند.',
   },
   rear_usb_ports: {
     id: 'rear_usb_ports', parentPartId: 'case',
