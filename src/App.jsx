@@ -54,6 +54,7 @@ import GpuPixelCanvasLab from './components/labs/GpuPixelCanvasLab';
 import SoundWaveSynthesizer from './components/labs/SoundWaveSynthesizer';
 import InternetPacketLab from './components/labs/InternetPacketLab';
 import CableWorkbenchMission from './components/labs/CableWorkbenchMission';
+import PowerRoutes from './components/labs/PowerRoutes';
 import DoctorPcCapstone from './components/labs/DoctorPcCapstone';
 import { PC_PARTS } from './data/pcEducationData';
 import {
@@ -1337,6 +1338,7 @@ export default function App() {
             <PartPhotos items={['extpower', 'psu']} />
             <p>ماشین اسباب‌بازی چطور؟ باتری برق موتور آن را می‌دهد. در بازی زیر ببین وقتی باتری را برمی‌داری چه اتفاقی می‌افتد.</p>
             <BatteryCar />
+            <PowerRoutes />
 
 
             <div className="pw-subsection">
