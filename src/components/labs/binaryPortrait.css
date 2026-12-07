@@ -124,3 +124,37 @@
 .pw-portrait-reference { margin-block-start: 10px; font-size: .9rem; }
 .pw-portrait-reference summary { cursor: pointer; color: var(--color-text-secondary); }
 .pw-portrait-reference img { display: block; width: min(100%, 200px); height: auto; margin-block-start: 6px; border-radius: 8px; }
+#binary-portrait .pw-pixel-studio { grid-template-columns: minmax(0,1.25fr) minmax(0,.85fr); }
+#binary-portrait .pw-pixel-board {
+  --pixel-cell: clamp(20px, 2vw, 33px);
+  background: #171e33; color: #f6f5fb; padding: clamp(10px,1.4vw,18px);
+  align-items: center; gap: 4px;
+}
+#binary-portrait .pw-pixel-row {
+  display: grid; grid-template-columns: auto 8ch 3ch; gap: clamp(7px,1.2vw,18px);
+  align-items: center; justify-content: center; font: .86rem var(--font-mono);
+}
+#binary-portrait .pw-pixel-cells { grid-template-columns: repeat(8,var(--pixel-cell)); gap: 3px; }
+#binary-portrait .pixel-board-head { grid-template-columns: calc(var(--pixel-cell) * 8 + 21px) 8ch 3ch; margin-block-end: 5px; }
+#binary-portrait .pixel-board-head span { font: 700 .74rem var(--font-sans); text-align: center; color: #d2d6e7; }
+#binary-portrait .pw-pixel-cell {
+  background: #30394e; border: 1px solid #65718a; width: var(--pixel-cell); height: var(--pixel-cell);
+  touch-action: none; box-shadow: none;
+}
+#binary-portrait .pw-pixel-cell.is-lit { background: #ffd172; border-color: #fff0b5; }
+#binary-portrait .pw-pixel-cell:focus-visible { outline: 2px solid white; outline-offset: -3px; }
+#binary-portrait .pw-pixel-row-bits { font: inherit; color: #ffe2a1 !important; }
+#binary-portrait .pw-pixel-row-dec { min-width: 0; font: 600 .9rem var(--font-sans); color: #d4dcef; text-align: center; }
+#binary-portrait .pw-pixel-toolbar [aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary-dim); color: var(--color-primary); }
+#binary-portrait .pw-pixel-note { padding: 18px; }
+#binary-portrait .pw-pixel-note p { font-size: .95rem !important; line-height: 1.85; }
+#binary-portrait .pw-portrait-navigation { justify-content: flex-start; }
+#binary-portrait .pw-name-encoder-top { justify-content: flex-start; }
+#binary-portrait .pw-portrait-wave { margin-block: 0; }
+@media (max-width:850px) {
+  #binary-portrait .pw-pixel-studio { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width:480px) {
+  #binary-portrait .pw-pixel-board { --pixel-cell: clamp(14px,4.8vw,22px); padding: 8px 4px; }
+  #binary-portrait .pw-pixel-row { gap: 5px; font-size: .75rem; }
+}

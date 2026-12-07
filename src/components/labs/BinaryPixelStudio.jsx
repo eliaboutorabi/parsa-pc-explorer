@@ -1,9 +1,14 @@
-import React, { useState } from 'react';
+import React, { useRef, useState } from 'react';
 import BinaryPortrait from './BinaryPortrait';
 import { PORTRAIT_BYTES } from './parsaPortrait';
 import './binaryPortrait.css';
+import './learningLabs.css';
 import {
   Binary,
+  Bot,
+  Heart,
+  Rocket,
+  Smile,
   Grid3X3,
   Cpu,
   RotateCcw,
@@ -64,7 +69,7 @@ function byteToBits(num) {
 
 function asciiPreview(val) {
   if (val >= 33 && val <= 126) return String.fromCharCode(val);
-  if (val === 32) return 'فاصله (Space)';
+  if (val === 32) return 'فاصله';
   return '—';
 }
 
@@ -82,7 +87,30 @@ export default function BinaryPixelStudio({
 
   // 8x8 Pixel bitmap stored as 8 bytes
   const [rows, setRows] = useState(PIXEL_PRESETS.rocket);
-  const [painting, setPainting] = useState(null); // 0 or 1 while pointer dragging
+  const painting = useRef(null);
+  const [focusCell, setFocusCell] = useState(0);
+
+  function moveCell(event, index) {
+    const offsets = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -8, ArrowDown: 8 };
+    if (!(event.key in offsets)) return;
+    event.preventDefault();
+    const row = Math.floor(index / 8), col = index % 8;
+    const horizontal = event.key === 'ArrowLeft' || event.key === 'ArrowRight';
+    const next = horizontal
+      ? row * 8 + Math.max(0, Math.min(7, col + offsets[event.key]))
+      : Math.max(0, Math.min(7, row + offsets[event.key] / 8)) * 8 + col;
+    event.currentTarget.closest('.pw-pixel-board').querySelector('[data-pixel="' + next + '"]').focus();
+  }
+
+  function paintAtPointer(event) {
+    if (painting.current?.pointerId !== event.pointerId) return;
+    const hit = document.elementFromPoint(event.clientX, event.clientY)?.closest('[data-pixel]');
+    if (!hit || !event.currentTarget.contains(hit)) return;
+    const index = Number(hit.dataset.pixel);
+    if (index === painting.current.last) return;
+    painting.current.last = index;
+    togglePixel(Math.floor(index / 8), index % 8, painting.current.value);
+  }
 
   const bitString = bits.join('');
 
@@ -134,7 +162,7 @@ export default function BinaryPixelStudio({
     return d;
   })();
 
-  const safeChars = (nameInput || 'PARSA')
+  const safeChars = nameInput
     .toUpperCase()
     .replace(/[^A-Z0-9 !?]/g, '')
     .slice(0, 8)
@@ -143,17 +171,15 @@ export default function BinaryPixelStudio({
   return (
     <div
       id="binary-portrait"
-      className="pw-lab"
-      onPointerUp={() => setPainting(null)}
-      onPointerLeave={() => setPainting(null)}
+      className="pw-lab learning-lab"
     >
       <div className="pw-lab-header">
         <div className="pw-lab-title-group">
           <span className="pw-lab-kicker">
             <Binary size={14} aria-hidden="true" />
-            آزمایشگاهِ زندهٔ صفر و یک
+            کارگاه صفر و یک
           </span>
-          <h4 className="pw-lab-title">یکی از هشت کلید را بزن. کدام عدد عوض شد؟</h4>
+          <h4 className="pw-lab-title">{tab === 'byte' ? 'با هشت کلید رنگ عکس پارسا را عوض کن' : 'با صفر و یک روی خانه‌ها نقاشی کن'}</h4>
         </div>
 
         <div className="pw-seg-tabs" role="tablist" aria-label="حالت آزمایشگاه باینری">
@@ -225,7 +251,7 @@ export default function BinaryPixelStudio({
               <strong className="pw-decoder-big pw-tabular">{byteValue}</strong>
             </div>
             <div className="pw-decoder-cell">
-              <span className="pw-decoder-label">معادلِ حرف در جدولِ ASCII</span>
+              <span className="pw-decoder-label">نشانه‌ی این عدد در جدول ASCII</span>
               <strong className="pw-decoder-big" dir="ltr">
                 {asciiPreview(byteValue)}
               </strong>
@@ -237,10 +263,8 @@ export default function BinaryPixelStudio({
             <summary>موج این هشت بیت را ببین</summary>
             <div className="pw-oscilloscope">
               <div className="pw-osc-meta">
-                <span>موجِ ولتاژِ برق درونِ سیمِ مادربرد (اسیلوسکوپِ زنده)</span>
-                <span dir="ltr" className="pw-mono-muted">
-                  HIGH = 5V (1) · LOW = 0V (0)
-                </span>
+                <span>اگر این بیت‌ها پشت سر هم از یک سیم بگذرند، موجشان این شکلی می‌شود.</span>
+                <span>خط بالا یعنی ۱، خط پایین یعنی ۰</span>
               </div>
               <svg
                 viewBox="0 0 464 68"
@@ -272,7 +296,7 @@ export default function BinaryPixelStudio({
           <div className="pw-name-encoder">
             <div className="pw-name-encoder-top">
               <label htmlFor="parsa-name-input" className="pw-inline-label">
-                نامِ خودت را به انگلیسی بنویس و روی هر حرف کلیک کن تا کدِ برقش روی کلیدها بیفتد:
+                نامت را با حروف انگلیسی بنویس. یک حرف را بزن تا کدش را روی کلیدها ببینی.
               </label>
               <input
                 id="parsa-name-input"
@@ -284,6 +308,7 @@ export default function BinaryPixelStudio({
                 className="pw-text-input"
               />
             </div>
+            {nameInput && !safeChars.length && <p className="pw-lab-intro" role="status">برای این بازی، صفحه‌کلید را روی انگلیسی بگذار. مثلاً PARSA را بنویس.</p>}
             <div className="pw-ascii-chips" dir="ltr">
               {safeChars.map((ch, idx) => {
                 const code = ch.charCodeAt(0) & 255;
@@ -325,10 +350,7 @@ export default function BinaryPixelStudio({
             <p>
               {missionSolved ? (
                 <>
-                  آفرین پارسا! دقیقاً با ترکیبِ کلیدهای برق عددِ{' '}
-                  <strong className="pw-tabular">{byteValue}</strong> (
-                  <code dir="ltr">{bitString}</code>) را ساختی. همین‌طوری یک بایت در کامپیوتر هم می‌تواند عدد باشد، هم حرفِ{' '}
-                  <strong dir="ltr">{asciiPreview(byteValue)}</strong>!
+                  قفل باز شد! رمز ۴۲ از کلیدهای ۳۲، ۸ و ۲ ساخته می‌شود. رمز ۸۰ از کلیدهای ۶۴ و ۱۶. حالا یک کلید را عوض کن و ببین عدد تازه‌ات چیست.
                 </>
               ) : (
                 <>
@@ -360,49 +382,32 @@ export default function BinaryPixelStudio({
         </div>
       ) : (
         <div className="pw-lab-body">
-          <p className="pw-lab-intro">انگشتت را روی خانه‌ها بکش و یک شکل بساز. هر خانه‌ی روشن یک است و هر خانه‌ی خاموش صفر.</p>
+          <p className="pw-lab-intro">یک شکل را انتخاب کن. با ماوس یا انگشت روی خانه‌ها بکش تا روشن یا خاموش شوند. هر خانه‌ی روشن ۱ است و هر خانه‌ی خاموش ۰.</p>
 
           <div className="pw-pixel-toolbar">
-            <button
-              type="button"
-              className="pw-ghost-btn"
-              onClick={() => setRows(PIXEL_PRESETS.rocket)}
-            >
-              سفینهٔ فضایی
-            </button>
-            <button
-              type="button"
-              className="pw-ghost-btn"
-              onClick={() => setRows(PIXEL_PRESETS.invader)}
-            >
-              آدمکِ فضایی
-            </button>
-            <button
-              type="button"
-              className="pw-ghost-btn"
-              onClick={() => setRows(PIXEL_PRESETS.heart)}
-            >
-              قلب
-            </button>
-            <button
-              type="button"
-              className="pw-ghost-btn"
-              onClick={() => setRows(PIXEL_PRESETS.smile)}
-            >
-              لبخند
-            </button>
-            <button
-              type="button"
-              className="pw-ghost-btn"
-              onClick={() => setRows([0, 0, 0, 0, 0, 0, 0, 0])}
-            >
-              <RotateCcw size={13} aria-hidden="true" />
-              <span>پاک کردنِ صفحه</span>
+            {[
+              ['rocket','سفینه',Rocket], ['invader','آدمک فضایی',Bot],
+              ['heart','قلب',Heart], ['smile','لبخند',Smile],
+            ].map(([id,label,Icon]) => (
+              <button type="button" key={id} className="pw-ghost-btn"
+                aria-pressed={rows.every((row,i) => row === PIXEL_PRESETS[id][i])}
+                onClick={() => setRows(PIXEL_PRESETS[id])}>
+                <Icon size={16} aria-hidden="true" />{label}
+              </button>
+            ))}
+            <button type="button" className="pw-ghost-btn" onClick={() => setRows(Array(8).fill(0))}>
+              <RotateCcw size={15} aria-hidden="true" />پاک کردن
             </button>
           </div>
 
           <div className="pw-pixel-studio">
-            <div className="pw-pixel-board" dir="ltr">
+            <div className="pw-pixel-board" dir="ltr" role="group" aria-label="بوم هشت در هشت"
+              onPointerMove={paintAtPointer}
+              onLostPointerCapture={() => { painting.current = null; }}
+              onPointerCancel={() => { painting.current = null; }}>
+              <div className="pixel-board-head pw-pixel-row" aria-hidden="true">
+                <span>نقاشی</span><span>بیت‌های ردیف</span><span>عدد</span>
+              </div>
               {rows.map((rowByte, rIdx) => {
                 const rowBits = byteToBits(rowByte);
                 return (
@@ -413,34 +418,34 @@ export default function BinaryPixelStudio({
                           key={cIdx}
                           type="button"
                           className={`pw-pixel-cell ${bit ? 'is-lit' : ''}`}
-                          onPointerDown={() => {
-                            const nextVal = bit ? 0 : 1;
-                            setPainting(nextVal);
-                            togglePixel(rIdx, cIdx, nextVal);
+                          data-pixel={rIdx * 8 + cIdx}
+                          tabIndex={focusCell === rIdx * 8 + cIdx ? 0 : -1}
+                          onFocus={() => setFocusCell(rIdx * 8 + cIdx)}
+                          onKeyDown={event => moveCell(event, rIdx * 8 + cIdx)}
+                          onClick={event => { if (event.detail === 0) togglePixel(rIdx, cIdx); }}
+                          onPointerDown={event => {
+                            if (event.button !== 0 || !event.isPrimary) return;
+                            event.currentTarget.setPointerCapture(event.pointerId);
+                            painting.current = { pointerId: event.pointerId, value: 1 - bit, last: rIdx * 8 + cIdx };
+                            togglePixel(rIdx, cIdx, 1 - bit);
                           }}
-                          onPointerEnter={() => {
-                            if (painting !== null) {
-                              togglePixel(rIdx, cIdx, painting);
-                            }
-                          }}
+                          aria-pressed={Boolean(bit)}
                           aria-label={`ردیف ${rIdx + 1} ستون ${cIdx + 1}: ${bit ? 'روشن' : 'خاموش'}`}
                         />
                       ))}
                     </div>
                     <code className="pw-pixel-row-bits">{rowBits.join('')}</code>
                     <span className="pw-pixel-row-dec pw-tabular">
-                      = {rowByte}
+                      {rowByte.toLocaleString('fa')}
                     </span>
                   </div>
                 );
               })}
             </div>
             <div className="pw-pixel-note">
-              <strong>چطور یک عکسِ واقعی ذخیره می‌شود؟</strong>
-              <p>
-                این نقاشیِ ۸×۸ فقط به <strong>۸ بایت (۶۴ بیت)</strong> حافظه نیاز دارد.
-                روی مانیتورِ واقعیِ تو بیش از <strong>۲ میلیون پیکسل</strong> کنارِ هم نشسته‌اند و هر پیکسل ۲۴ بیت برای رنگِ قرمز، سبز و آبی دارد — همهٔ دنیای سه‌بعدیِ بازی‌هایت دقیقاً همین‌طور در حافظه زندگی می‌کنند!
-              </p>
+              <strong>هر ردیف یک عدد دارد</strong>
+              <p>یک خانه را بزن. در همان ردیف، یکی از صفرها و یک‌ها عوض می‌شود. هشت خانه‌ی آن ردیف، کنار هم یک عدد می‌سازند.</p>
+              <p>کل نقاشی هشت ردیف دارد. برای نگه داشتنش هشت بایت کافی است. یک تصویر رنگی برای هر خانه به بیت‌های بیشتری نیاز دارد.</p>
             </div>
           </div>
         </div>
