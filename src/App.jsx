@@ -1365,7 +1365,7 @@ export default function App() {
             <BunnyGame lesson="pixels" />
 
             <div className="pw-subsection">
-              <h3 id="gpu-paint-teams">یک مداد یا چهار مداد؟</h3>
+              <h3 id="gpu-paint-teams">رنگ کردن چند خانه در یک نوبت</h3>
               <p>روی دو بوم یک نقش بکش. روی یکی در هر نوبت یک مداد کار می‌کند و روی دیگری چهار مداد با هم. بعد از چند نوبت بایست و خانه‌های رنگ‌شده را بشمار. کارت گرافیک هم بسیاری از حساب‌های تصویر را هم‌زمان انجام می‌دهد.</p>
               <PainterGame />
             </div>

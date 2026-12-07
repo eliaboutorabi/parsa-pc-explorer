@@ -82,28 +82,35 @@ function ColorMixer({ values, setValues }) {
   );
 }
 
-function linkedTab() {
-  const target = window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section');
+function addressTarget() {
+  const url = new URL(window.location.href);
+  return window.history.state?.bookReturnTo || url.hash.slice(1) || url.searchParams.get('section') || url.searchParams.get('focus');
+}
+
+function linkedTab(target) {
+  if (target === 'graphics-workshop' || target === 'part-7') return 'rgb';
   return tabs.find(item => 'graphics-' + item.id === target)?.id;
 }
 
 export default function GpuPixelCanvasLab() {
-  const [tab, setTab] = useState(() => linkedTab() || 'rgb');
+  const [tab, setTab] = useState(() => linkedTab(addressTarget()) || 'rgb');
   useEffect(() => {
-    let frame;
     function followLink() {
-      cancelAnimationFrame(frame);
-      const next = linkedTab();
+      const target = addressTarget();
+      const next = linkedTab(target);
       if (!next) return;
       setTab(next);
-      frame = requestAnimationFrame(() => {
-        document.getElementById('graphics-workshop')?.scrollIntoView({ block: 'start', behavior: 'instant' });
-      });
+      if (target === 'graphics-' + next) {
+        const button = document.getElementById(target);
+        if (button?.getClientRects().length) button.focus({ preventScroll: true });
+      }
     }
+    followLink();
     window.addEventListener('hashchange', followLink);
+    window.addEventListener('popstate', followLink);
     return () => {
-      cancelAnimationFrame(frame);
       window.removeEventListener('hashchange', followLink);
+      window.removeEventListener('popstate', followLink);
     };
   }, []);
 
@@ -112,7 +119,7 @@ export default function GpuPixelCanvasLab() {
     const url = new URL(window.location.href);
     url.searchParams.delete('section');
     url.hash = 'graphics-' + id;
-    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
+    if (url.href !== window.location.href) window.history.pushState(null, '', url);
   }
   function navigateTabs(event) {
     const index = tabs.findIndex(item => item.id === tab);
@@ -127,7 +134,8 @@ export default function GpuPixelCanvasLab() {
     Array.isArray(stored) && stored.length === 3 && stored.every(v => Number.isInteger(v) && v >= 0 && v <= 255)
   );
   return (
-    <div className="pw-lab learning-lab graphics-lab" id="graphics-workshop" data-book-title="کارگاه تصویر">
+    <div className="pw-lab learning-lab graphics-lab" id="graphics-workshop" data-book-title="کارگاه تصویر"
+      onFocus={event => { if (event.target === event.currentTarget) setTab('rgb'); }}>
       <div className="pw-lab-header">
         <div className="pw-lab-title-group">
           <span className="pw-lab-kicker"><MonitorPlay size={15} aria-hidden="true" />کارگاه تصویر</span>
