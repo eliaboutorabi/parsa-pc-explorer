@@ -630,15 +630,16 @@
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
   },
   "satellite": {
-    "name": "ماهواره‌ی مخابراتی",
-    "caption": "در این عکس قدیمی، آدم‌ها کنار یک ماهواره روی زمین هستند. بعد از پرتاب، ماهواره می‌تواند پیام را در فضا دریافت و دوباره ارسال کند.",
-    "width": 900,
-    "height": 697,
-    "title": "INTELSAT I (Early Bird).jpg",
-    "author": "NASA",
-    "url": "https://commons.wikimedia.org/wiki/File:INTELSAT_I_(Early_Bird).jpg",
-    "license": "Public domain",
-    "licenseUrl": ""
+    "name": "بدنه‌ی یک ماهواره‌ی اینترنتی",
+    "caption": "این بدنه‌ی تختِ یک ماهواره‌ی استارلینک در موزه است. صفحه‌ی خورشیدی روی آن نصب نیست. در مدار، ماهواره از راه موج رادیویی با آنتن روی زمین حرف می‌زند.",
+    "width": 760,
+    "height": 329,
+    "large": "satellite-large.webp",
+    "title": "Starlink v1.5 satellite California Science Center.jpg",
+    "author": "Blervis",
+    "url": "https://commons.wikimedia.org/wiki/File:Starlink_v1.5_satellite_California_Science_Center.jpg",
+    "license": "CC0",
+    "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en"
   },
   "fiber": {
     "name": "درون کابل فیبر",
@@ -740,15 +741,16 @@
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
   "microwave": {
-    "name": "ایستگاه رادیویی بین راه",
-    "caption": "آنتن بالای این برج پیام را از راه هوا به ایستگاه دیگری می‌فرستد.",
-    "width": 510,
-    "height": 462,
-    "title": "AT&T microwave relay station Wyoming.jpg",
-    "author": "William Alberts",
-    "url": "https://commons.wikimedia.org/wiki/File:AT%26T_microwave_relay_station_Wyoming.jpg",
-    "license": "Public domain",
-    "licenseUrl": ""
+    "name": "آنتن‌های رادیویی روی دکل",
+    "caption": "بشقاب‌های گرد را ببین. هر کدام رو به دکل دیگری تنظیم شده تا پیام را با موج رادیویی از روی زمین بفرستد. بعضی از بشقاب‌ها پوشش دارند.",
+    "width": 760,
+    "height": 505,
+    "large": "microwave-large.webp",
+    "title": "Parabolic antennas on a telecommunications tower on Willans Hill.jpg",
+    "author": "Bidgee",
+    "url": "https://commons.wikimedia.org/wiki/File:Parabolic_antennas_on_a_telecommunications_tower_on_Willans_Hill.jpg",
+    "license": "CC BY-SA 2.5 au",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/au/deed.en"
   },
   "laser": {
     "name": "ایستگاه ارتباط نوری",
