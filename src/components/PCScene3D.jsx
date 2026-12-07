@@ -15,7 +15,7 @@ import ViewerLoading from './ViewerLoading';
 import { partName } from './PartReference';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
-const MODEL_FILE = './parsa_gaming_pc.glb?v=5';
+const MODEL_FILE = './parsa_gaming_pc.glb?v=6';
 const LIGHTING_FILE = './environments/potsdamer-platz.hdr';
 
 export function clearFailedAsset(error) {
@@ -262,7 +262,7 @@ const ISOLATED_SHOWCASE = {
   '03_Motherboard_Gigabyte_H610MK_Group':{ slot: [0, 0.23, 0], scale: 1.35, rot: [0.10, 0.24, 0] },
   '06_RAM_Crucial_32GB_DDR4_Group':      { slot: [0, 0.23, 0], scale: 2.05, rot: [0.10, -1.06, 0] },
   '07_GPU_Gigabyte_RTX5060Ti_Group':     { slot: [0, 0.23, 0], scale: 1.35, rot: [0.26, -0.32, 0] },
-  '08_Storage_Exascend_SSD_256GB_Group': { slot: [0, 0.23, 0], scale: 2.15, rot: [0.10, 2.84, 0] },
+  '08_Storage_Exascend_SSD_256GB_Group': { slot: [0, 0.23, 0], scale: 2.15, rot: [-1.20, Math.PI, 0] },
   '05_CPU_Cooler_Awest_GTAV904_Group':   { slot: [0, 0.23, 0], scale: 1.75, rot: [0.16, -0.92, 0] },
   '09_PSU_ASRock_PRO850B_Group':         { slot: [0, 0.19, 0], scale: 1.32, rot: [0.22, 0.42, 0] },
   '10_Cables_And_Wiring_Group':          { slot: [0, 0.23, 0], scale: 0.95, rot: [0.12, 0.38, 0] },

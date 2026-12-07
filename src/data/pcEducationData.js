@@ -573,10 +573,10 @@ export const PC_PARTS = [
     actionType: 'toggleFlow',
     actionLabel: 'دیدنِ پروازِ اطلاعات از SSD به رم ⚡',
     views: [
-      { id: 'front', label: 'نمای روبروی برچسبِ Exascend', pos: [0.02, 0.24, 0.42], target: [0, 0.23, 0] },
-      { id: 'back', label: 'نمای پشت و پیچ‌های نصب', pos: [-0.04, 0.24, -0.42], target: [0, 0.23, 0] },
-      { id: 'side', label: 'نمای پورت‌های طلاییِ SATA در پایین', pos: [0.08, 0.06, 0.36], target: [0, 0.21, 0] },
-      { id: 'inCase', label: 'جایِ SSD روی دیوارهٔ کیس (نمای پرتو ایکس)', pos: [0.38, 0.30, 0.48], target: [0.08, 0.31, -0.04] }
+      { id: 'front', label: 'برچسب', pos: [-0.28, 0.59, 0.10], target: [0, 0.23, 0] },
+      { id: 'back', label: 'پشت و پیچ‌ها', pos: [0.07, 0.105, -0.40], target: [0, 0.23, 0] },
+      { id: 'side', label: 'جای دو کابل', pos: [-0.018, 0.32, 0.285], target: [-0.003, 0.192, 0.108] },
+      { id: 'inCase', label: 'داخل کیس', pos: [0.19, 0.34, -0.43], target: [0.10, 0.32, -0.06] }
     ],
     history: {
       thenYear: '۱۹۵۶ میلادی',

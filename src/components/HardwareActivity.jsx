@@ -75,7 +75,7 @@ export default function HardwareActivity({
   const [resetView, setResetView] = useState(0);
   const [activeViewIdx, setActiveViewIdx] = useState(0);
   const defaultCamera = initialCamera ?? (
-    initialPartId === 'cpu_cooler' && initialViewMode === 'isolated'
+    (initialPartId === 'cpu_cooler' || initialPartId === 'ssd') && initialViewMode === 'isolated'
       ? PC_PARTS.find(part => part.id === initialPartId)?.views?.[0]
       : null
   );
@@ -216,6 +216,7 @@ export default function HardwareActivity({
   };
 
   const spreadPercent = Math.round(explodeAmount * 100).toLocaleString('fa-IR') + '٪';
+  const showingSata = currentPart?.id === 'ssd' && viewMode === 'isolated' && currentPart.views[activeViewIdx].id === 'side';
   const cleanSubLabel = subExplodeLabel.replace(/^[^\u0600-\u06FFa-zA-Z0-9]+/, '').trim();
 
   const lightButton = (
@@ -387,7 +388,7 @@ export default function HardwareActivity({
                     >
                       <Layers size={13} aria-hidden="true" />
                       <span>
-                        {subExplode ? 'بستنِ لایه‌های درونی' : cleanSubLabel}
+                        {subExplode ? (selectedPartId === 'ssd' ? 'بستن پیچ‌ها' : 'بستنِ لایه‌های درونی') : cleanSubLabel}
                       </span>
                     </button>
                   )}
@@ -409,7 +410,7 @@ export default function HardwareActivity({
                           {v.id === 'inCase' && (
                             <LocateFixed size={12} aria-hidden="true" />
                           )}
-                          <span>{partsTable || inspectingFan
+                          <span>{partsTable || inspectingFan || selectedPartId === 'ssd'
                             ? (v.id === 'inCase' && currentPart.id !== 'case' ? 'داخل کیس' : v.label.replace(/^نمای[ ِ]+/u, '').split(' (')[0])
                             : `${idx + 1}. ${v.label}`}</span>
                         </button>
@@ -502,7 +503,7 @@ export default function HardwareActivity({
             <div className="pw-3d-hud-foot">
               <span>{viewMode === 'inCase'
                 ? (currentPart?.id === 'cpu' ? 'خنک‌کننده پنهان شده تا پردازنده را ببینی.' : 'بقیهٔ قطعه‌ها شفاف شده‌اند.')
-                : 'برای چرخاندن، مدل را بکش.'}</span>
+                : showingSata ? 'جای باریک‌تر برای داده است (۷ تیغه). جای پهن‌تر برای برق است (۱۵ تیغه).' : 'برای چرخاندن، مدل را بکش.'}</span>
               {explodeAmount > 0 && (
                 <span className="pw-hud-status">
                   ۱۰ گروه قطعه · ۴۴۹ شکل سه‌بعدی
