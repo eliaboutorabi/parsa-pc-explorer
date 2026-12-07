@@ -8,8 +8,6 @@ import {
   EyeOff,
   Cpu,
   Cable,
-  Sparkles,
-  Fan,
   Microscope,
   LayoutGrid,
   X,
@@ -20,7 +18,7 @@ import { partName } from './PartReference';
 import PCScene3D from './LazyPCScene';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
-const defaultFanMotion = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+import FanControls, { defaultFanMotion } from './FanControls';
 
 /**
  * Refined, museum-grade inline 3D Hardware Inspection Stage.
@@ -255,19 +253,6 @@ export default function HardwareActivity({
     if (selectedPartId === 'ram') viewHint = 'روی هر طرف رم ۱۴۴ نوار طلایی هست. شکاف روی لبه را پیدا کن.';
   }
 
-  const lightButton = (
-    <button
-      type="button"
-      className={`pw-pill-btn ${rgbEnabled ? 'is-active' : ''}`}
-      aria-label="چراغ فن"
-      aria-pressed={rgbEnabled}
-      onClick={() => setRgbEnabled(on => !on)}
-    >
-      <Sparkles size={14} aria-hidden="true" />
-      <span>{rgbEnabled ? 'چراغ فن روشن' : 'چراغ فن خاموش'}</span>
-    </button>
-  );
-
   const detailPanel = currentSubpart && (
     <div className={beneathModel ? 'hardware-detail-description' : 'pw-subpart-callout'}>
       <div className="pw-subpart-callout-hdr">
@@ -405,23 +390,14 @@ export default function HardwareActivity({
                   <Cable size={13} aria-hidden="true" />
                   <span>{cablesUnplugged ? 'وصل کردنِ کابل‌ها' : 'جدا کردنِ سوکت‌ها'}</span>
                 </button>
-                {lightButton}
+                <FanControls lit={rgbEnabled} onLight={setRgbEnabled} />
               </div>
             )}
 
             {inspectingFan && !showCaseControls && (
               <div className="pw-pill-row" role="group" aria-label="کنترل فن">
-                {lightButton}
-                <button
-                  type="button"
-                  className={`pw-pill-btn ${fansSpinning ? 'is-active' : ''}`}
-                  aria-label="چرخش فن"
-                  aria-pressed={fansSpinning}
-                  onClick={() => setFansSpinning(turning => !turning)}
-                >
-                  <Fan size={14} aria-hidden="true" />
-                  <span>{fansSpinning ? 'فن می‌چرخد' : 'فن ایستاده'}</span>
-                </button>
+                <FanControls lit={rgbEnabled} onLight={setRgbEnabled}
+                  spinning={fansSpinning} onSpin={setFansSpinning} />
               </div>
             )}
 

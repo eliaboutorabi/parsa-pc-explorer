@@ -34,6 +34,7 @@ import {
 } from 'lucide-react';
 import BackgroundPixels from './components/BackgroundPixels';
 import HardwareActivity from './components/HardwareActivity';
+import FanControls, { defaultFanMotion } from './components/FanControls';
 import PCScene3D from './components/LazyPCScene';
 import ChapterOpening from './components/ChapterOpening';
 import ChapterTrail from './components/ChapterTrail';
@@ -270,6 +271,8 @@ export default function App() {
   const [pgSubExplode, setPgSubExplode] = useState(false);
   const [pgHideCase, setPgHideCase] = useState(false);
   const [pgSocketOpen, setPgSocketOpen] = useState(false);
+  const [pgLight, setPgLight] = useState(true);
+  const [pgSpin, setPgSpin] = useState(defaultFanMotion);
 
   const markMissionComplete = useCallback((missionId) => {
     setProgress((prev) => {
@@ -706,6 +709,9 @@ export default function App() {
                   <Cpu size={13} /><span>{pgSocketOpen ? 'بستن قاب سوکت' : 'باز کردن قاب سوکت'}</span>
                 </button>
               )}
+              {(pgViewMode === 'assembled' || (onPartsTable && (pgPartId === 'case_fans' || pgPartId === 'cpu_cooler'))) && (
+                <FanControls lit={pgLight} onLight={setPgLight} spinning={pgSpin} onSpin={setPgSpin} />
+              )}
               {separationLabels && (
                 <button type="button" className={`pw-pill-btn ${pgSubExplode ? 'is-active' : ''}`}
                   aria-pressed={pgSubExplode} onClick={() => setPgSubExplode(v => !v)}>
@@ -765,6 +771,8 @@ export default function App() {
               onGridLabelMount={focusGridPart}
               explodeAmount={pgViewMode === 'assembled' ? pgExplode : 0}
               subExplode={pgSubExplode}
+              rgbEnabled={pgLight}
+              fansSpinning={pgSpin}
               hideCaseShell={pgViewMode === 'assembled' && pgHideCase}
               socketOpen={pgViewMode !== 'grid' && pgSocketOpen}
               doorOpen={pgSocketOpen}
