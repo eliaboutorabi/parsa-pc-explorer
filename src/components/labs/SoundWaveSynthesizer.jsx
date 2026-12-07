@@ -214,7 +214,7 @@ export default function SoundWaveSynthesizer() {
         <button type="button" className="pw-primary-btn sound-play" aria-pressed={playing}
           onClick={() => playing ? stopAudio() : startAudio()}>
           {playing ? <Square size={15} aria-hidden="true" /> : <Volume2 size={16} aria-hidden="true" />}
-          {playing ? 'قطع صدا' : 'پخش صدا'}
+          {playing ? (amp === 0 ? 'توقف نت' : 'قطع صدا') : 'پخش صدا'}
         </button>
       </div>
       <div className="pw-lab-body">
@@ -242,12 +242,14 @@ export default function SoundWaveSynthesizer() {
           <label>
             <span>زیر و بمی <output>{fa(freq)} هرتز</output></span>
             <input className="pw-range" type="range" min="180" max="660" step="1"
-              aria-label="زیر و بمی صدا" value={Math.round(freq)} onChange={e => setFreq(Number(e.target.value))} />
+              aria-label="زیر و بمی صدا" aria-valuetext={fa(freq) + ' هرتز'}
+              value={Math.round(freq)} onChange={e => setFreq(Number(e.target.value))} />
           </label>
           <label>
-            <span>بلندی صدا <output>{fa(amp * 100)}٪</output></span>
+            <span>بلندی صدا <output>{amp === 0 ? '۰٪ · بی‌صدا' : fa(amp * 100) + '٪'}</output></span>
             <input className="pw-range" type="range" min="0" max="1" step=".05"
-              aria-label="بلندی صدا" value={amp} onChange={e => setAmp(Number(e.target.value))} />
+              aria-label="بلندی صدا" aria-valuetext={amp === 0 ? 'صفر درصد، بی‌صدا' : fa(amp * 100) + ' درصد'}
+              value={amp} onChange={e => setAmp(Number(e.target.value))} />
           </label>
           <fieldset>
             <legend>شکل موج</legend>
