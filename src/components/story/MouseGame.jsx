@@ -37,17 +37,18 @@ function PadSurface({ position = middle, sensor = false }) {
   );
 }
 
-function SensorFrame({ title, position }) {
+function SensorFrame({ title, position, glass }) {
   return (
     <figure className="optical-frame">
       <figcaption>{title}</figcaption>
-      <PadSurface position={position} sensor />
+      {glass ? <div className="optical-glass-frame" aria-hidden="true" /> : <PadSurface position={position} sensor />}
     </figure>
   );
 }
 
 export default function MouseGame() {
   const [frames, setFrames] = useState(start);
+  const [glass, setGlass] = useState(false);
   const drag = useRef(null);
   const padLabel = useId();
   const { previous, current } = frames;
@@ -62,6 +63,13 @@ export default function MouseGame() {
       };
       return next.x === old.current.x && next.y === old.current.y ? old : { previous: old.current, current: next };
     });
+  }
+
+  function changeSurface(next) {
+    if (glass === next) return;
+    drag.current = null;
+    setGlass(next);
+    setFrames(start);
   }
 
   function grab(event) {
@@ -87,23 +95,40 @@ export default function MouseGame() {
     move(step.x, step.y, true);
   }
 
+  let report = 'خال وسطِ هر دو عکس است. اول پیکان راست را بزن.';
+  if (glass) {
+    report = dx || dy
+      ? `دست به ${direction(dx, dy)} رفت. عکس‌ها یک‌رنگ ماندند. حسگرِ این ماوس حرکتی پیدا نکرد و نشانه سر جایش ماند.`
+      : 'حالا روی شیشه‌ای صاف و شفاف هستی. پیکان راست را بزن. آیا نشانه هم می‌رود؟';
+  } else if (dx || dy) {
+    report = `ماوس و نشانه به ${direction(dx, dy)} رفتند. خال در عکس تازه به ${direction(-dx, -dy)} رفت.`;
+  }
+
   return (
     <StoryGame name="mouse-eye" title="از چشم ماوس نگاه کن"
-      prompt="ماوس را روی این میز بکش یا یکی از چهار پیکان را بزن. ببین نشانه‌ی روی صفحه و خالِ توی عکس به کدام طرف می‌روند.">
+      prompt="اول روی پد ماوس را بکش یا پیکان راست را بزن. بعد شیشه را انتخاب کن و همان حرکت را تکرار کن. هر بار از وسط شروع می‌کنی.">
+      <div className="optical-surfaces" role="group" aria-label="سطح زیر ماوس">
+        <button type="button" aria-pressed={!glass} onClick={() => changeSurface(false)}>
+          <i className="optical-pad-sample" aria-hidden="true" /> پدِ نقش‌دار
+        </button>
+        <button type="button" aria-pressed={glass} onClick={() => changeSurface(true)}>
+          <i className="optical-glass-sample" aria-hidden="true" /> شیشه‌ی شفاف
+        </button>
+      </div>
       <div className="optical-views">
         <div>
           <h5 id={padLabel}><Mouse size={17} aria-hidden="true" /> ماوس روی میز</h5>
-          <div className="optical-pad story-mouse-table" role="group" aria-labelledby={padLabel} tabIndex={0}
+          <div className="optical-pad story-mouse-table" data-surface={glass ? 'glass' : 'pad'} role="group" aria-labelledby={padLabel} tabIndex={0}
             onPointerDown={grab} onPointerMove={follow} onPointerUp={release} onPointerCancel={release}
             onLostPointerCapture={release} onKeyDown={arrowKey}>
-            <PadSurface />
+            {!glass && <PadSurface />}
             <div className="optical-mouse" style={crosshair(current)} aria-hidden="true"><i /></div>
           </div>
         </div>
         <div>
           <h5><Monitor size={17} aria-hidden="true" /> نشانه روی صفحه</h5>
           <div className="optical-display" aria-hidden="true">
-            <MousePointer2 className="optical-cursor" size={26} style={crosshair(current)} />
+            <MousePointer2 className="optical-cursor" size={26} style={crosshair(glass ? middle : current)} />
           </div>
         </div>
       </div>
@@ -118,12 +143,10 @@ export default function MouseGame() {
         <button className="optical-reset" type="button" onClick={() => setFrames(start)}><RotateCcw size={15} aria-hidden="true" /> از اول</button>
       </div>
       <div className="optical-frames">
-        <SensorFrame title="عکسِ قبلیِ چشم ماوس" position={previous} />
-        <SensorFrame title="عکسِ تازه‌ی چشم ماوس" position={current} />
+        <SensorFrame title="عکسِ قبلیِ چشم ماوس" position={previous} glass={glass} />
+        <SensorFrame title="عکسِ تازه‌ی چشم ماوس" position={current} glass={glass} />
       </div>
-      <output>{dx || dy
-        ? `ماوس و نشانه به ${direction(dx, dy)} رفتند. خال در عکس تازه به ${direction(-dx, -dy)} رفت.`
-        : 'خال وسطِ هر دو عکس است. اول پیکان راست را بزن.'}</output>
+      <output>{report}</output>
     </StoryGame>
   );
 }

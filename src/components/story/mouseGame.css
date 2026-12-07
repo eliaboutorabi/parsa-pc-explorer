@@ -76,7 +76,7 @@
 .story-game .optical-reset { gap: 5px; color: var(--color-text-muted); border-color: transparent; background: transparent; }
 .optical-frame { margin: 0; min-width: 0; }
 .optical-frame figcaption { color: var(--color-text); font-size: .87rem; margin: 0 0 5px; }
-.optical-frame svg {
+.optical-frame svg, .optical-glass-frame {
   display: block;
   width: 100%;
   height: clamp(59px, 6vw, 78px);
@@ -86,3 +86,33 @@
   box-sizing: border-box;
 }
 [data-story='mouse-eye'] output { margin-top: 11px; }
+
+.optical-surfaces { display: flex; flex-wrap: wrap; gap: 6px; margin-block: 4px 12px; }
+.story-game .optical-surfaces button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+}
+.story-game .optical-surfaces button[aria-pressed=true] {
+  color: var(--color-primary-light);
+  border-color: var(--color-primary);
+  background: var(--color-primary-dim);
+}
+.optical-surfaces i {
+  width: 20px;
+  height: 15px;
+  border-radius: 3px;
+  box-shadow: inset 0 0 0 1px #55464b66;
+}
+.optical-pad-sample {
+  background: radial-gradient(ellipse at 38% 50%, #45343d 0 2px, transparent 2.5px), #e6c49b;
+}
+.optical-glass-sample, .optical-pad[data-surface=glass] {
+  background: linear-gradient(119deg, transparent 25%, #effcfa9c 25.5% 29%, transparent 29.5% 32%, #effcfa9c 32.5% 33.5%, transparent 34%),
+    linear-gradient(137deg, #93b9c1, #cce1dc);
+}
+.optical-pad[data-surface=glass] { box-shadow: inset 0 0 0 2px #6d919b; }
+.optical-frame .optical-glass-frame { border-color: #71878a; background: #cbdad7; }
