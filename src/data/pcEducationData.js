@@ -403,7 +403,7 @@ export const PC_PARTS = [
       { label: 'سرعت توربو', value: '۴٫۴ میلیارد تپش در ثانیه (4.4 GHz)' }
     ],
     subparts: [
-      { id: 'cpu_ihs', label: 'کلاهک فلزی', icon: '🛡️' },
+      { id: 'cpu_ihs', label: 'پشت کلاهک', icon: '🛡️' },
       { id: 'cpu_substrate', label: 'زیر کلاهک', icon: '🔬' },
       { id: 'cpu_contacts', label: 'نقطه‌های طلاییِ پشت پردازنده', icon: '✨' }
     ]
@@ -835,11 +835,12 @@ export const SUBPART_DETAILS = {
     description: 'جای بلند و تیره را کنار شیارهای رَم پیدا کن. کابل پهن پاور به این‌جا می‌رسد. سرِ کابل دو ردیف دوازده‌تایی دارد. برق از این راه به خودِ مادربرد و بعضی قطعه‌های روی آن می‌رسد.',
   },
   cpu_ihs: {
-    id: 'cpu_ihs', parentPartId: 'cpu', viewId: 'front',
+    id: 'cpu_ihs', parentPartId: 'cpu', viewId: 'front', openLayers: true,
     photos: ['cpu-lid'],
-    pins: [{ mesh: 'CPU_IHS_Top_Surface', point: [0, 0.009, 0.001], label: 'کلاهک' }],
-    title: 'کلاهک فلزی روی پردازنده',
-    description: 'روی کلاهک نقره‌ای نام پردازنده نوشته شده است. عکس پایین، پشت همین نوع کلاهک را نشان می‌دهد. جای روشن وسط عکس روبه‌روی تراشه می‌نشیند و گرما از آن‌جا به کلاهک می‌رسد.',
+    cameraPos: [-0.26, 0.203, -0.18], cameraTarget: [-0.034, 0.219, 0.062],
+    pins: [{ mesh: 'CPU_IHS_Underside_Contact_Patch', point: [0, 0.002, -0.00025], label: 'جای تماس با تراشه' }],
+    title: 'پشتِ کلاهک فلزی',
+    description: 'حالا داخل کلاهک را می‌بینی. مثل عکس پایین، وسط آن یک مستطیل روشن است. وقتی کلاهک روی پردازنده می‌نشیند، این مستطیل به تراشه می‌رسد. گرما از این‌جا به کلاهک و بعد به خنک‌کننده می‌رود.',
   },
   cpu_substrate: {
     id: 'cpu_substrate', parentPartId: 'cpu', viewId: 'side', openLayers: true,
