@@ -287,6 +287,12 @@ function CameraRig({
   const desiredPos = useRef(new THREE.Vector3(...DEFAULT_CAMERA.pos));
   const desiredTarget = useRef(new THREE.Vector3(...DEFAULT_CAMERA.target));
   const transitionTimer = useRef(0);
+  const orbit = useMemo(() => ({
+    startTarget: new THREE.Vector3(),
+    start: new THREE.Spherical(),
+    end: new THREE.Spherical(),
+    offset: new THREE.Vector3(),
+  }), []);
   const isExplodedWide = exploded || explodeAmount > 0.35;
 
   // Render behind the glass toolbar, but keep the optical center and scale
@@ -376,6 +382,31 @@ function CameraRig({
       if (finish) zoomTarget.current = null;
     }
     if (!isTransitioningRef.current) return;
+    if (viewMode === 'isolated') {
+      // On an opposite-face preset, a straight line runs through the part and
+      // hits OrbitControls.minDistance. Keep radius independent of direction.
+      if (transitionTimer.current === 0) {
+        orbit.startTarget.copy(controls.target);
+        orbit.start.setFromVector3(orbit.offset.subVectors(camera.position, controls.target));
+        orbit.end.setFromVector3(orbit.offset.subVectors(desiredPos.current, desiredTarget.current));
+        const turn = orbit.end.theta - orbit.start.theta;
+        orbit.end.theta = orbit.start.theta + Math.atan2(Math.sin(turn), Math.cos(turn));
+      }
+      transitionTimer.current += delta;
+      const progress = motionPreference.matches ? 1 : Math.min(1, transitionTimer.current / 0.8);
+      const blend = progress * progress * (3 - 2 * progress);
+      const { start, end } = orbit;
+      orbit.offset.setFromSphericalCoords(
+        THREE.MathUtils.lerp(start.radius, end.radius, blend),
+        THREE.MathUtils.lerp(start.phi, end.phi, blend),
+        THREE.MathUtils.lerp(start.theta, end.theta, blend)
+      );
+      controls.target.lerpVectors(orbit.startTarget, desiredTarget.current, blend);
+      camera.position.copy(controls.target).add(orbit.offset);
+      controls.update();
+      if (progress === 1) isTransitioningRef.current = false;
+      return;
+    }
     transitionTimer.current += delta;
     const rate = viewMode === 'inCase' ? 2.4 : 5.5;
     const maxTime = viewMode === 'inCase' ? 2.2 : 1.4;
