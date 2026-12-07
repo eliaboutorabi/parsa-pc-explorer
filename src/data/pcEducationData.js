@@ -649,7 +649,10 @@ export const PC_PARTS = [
     actionLabel: 'دیدنِ جریانِ انرژی از پاور به قطعات ⚡',
     views: [
       { id: 'front', label: 'بدنهٔ پاور', pos: [0.13, 0.29, 0.43], target: [0, 0.19, 0] },
-      { id: 'back', label: 'کلید و ورودی برق', pins: [{ mesh: 'PSU_Switch_IO_Markings', label: 'کلید' }], pos: [-0.40, 0.22, 0.17], target: [-0.08, 0.19, 0.048] },
+      { id: 'back', label: 'کلید و ورودی برق', photos: ['rear-power-inlet', 'extpower'],
+        pos: [-0.277, 0.198, 0.190], target: [-0.068, 0.174, 0.095],
+        pins: [{ mesh: 'PSU_Rear_IEC_C14_Prongs_3x', point: [-0.186, 0.0546, 0.058], label: 'سه تیغه' }, { mesh: 'PSU_Switch_IO_Markings', point: [-0.1876, 0.081, 0.0618], label: 'کلید' }],
+        hint: 'سه سوراخِ سر سیم روی سه تیغه می‌نشینند. روی کلید کنارش، خط یعنی روشن و دایره یعنی خاموش.' },
       { id: 'harness', label: 'خروجی سیم‌ها', showPowerCables: true, photos: ['psu-fixed-cables'],
         pos: [0.220, 0.318, 0.047], target: [0.065, 0.197, -0.104],
         pins: [{ mesh: 'PSU_Front_Cable_Exit_Grommet', point: [-0.034, 0.064, -0.038], label: 'خروج سیم‌ها' }],
