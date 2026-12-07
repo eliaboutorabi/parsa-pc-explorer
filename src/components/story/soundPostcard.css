@@ -17,3 +17,8 @@
 .postcard-position input { width: min(240px,45%); }
 .postcard-position span:last-child { font-variant-numeric: tabular-nums; }
 .pw-chapter .postcard p { margin: 6px 0 0; font-size: .87rem; color: var(--color-text-secondary); }
+.postcard-detail { margin-block-start: 14px; border-block-start: 1px solid var(--color-border); }
+.postcard-detail summary { width: fit-content; padding-block: 9px; cursor: pointer; font-weight: 700; color: var(--color-text); }
+.postcard-samples { display: block; width: 100%; height: clamp(80px, 7vw, 105px); margin-block: 10px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 9px; }
+.postcard-trace { fill: none; stroke: var(--color-primary-light); stroke-width: 2; vector-effect: non-scaling-stroke; }
+.postcard-detail-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: .85rem; color: var(--color-text-secondary); }

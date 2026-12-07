@@ -5,15 +5,18 @@ import './soundPostcard.css';
 
 const DURATION = 2;
 const BARS = 64;
-const seconds = value => value.toLocaleString('fa-IR', { maximumFractionDigits: 1 });
+const seconds = value => value.toLocaleString('fa-IR', { maximumFractionDigits: 2 });
 
 function makeClip(samples, rate) {
   const peaks = new Float32Array(BARS);
+  let loudest = 0;
   for (let i = 0; i < samples.length; i++) {
     const bar = Math.floor(i * BARS / samples.length);
-    peaks[bar] = Math.max(peaks[bar], Math.abs(samples[i]));
+    const level = Math.abs(samples[i]);
+    peaks[bar] = Math.max(peaks[bar], level);
+    if (level > Math.abs(samples[loudest])) loudest = i;
   }
-  return { samples, rate, peaks };
+  return { samples, rate, peaks, loudest };
 }
 
 function sampleTune() {
@@ -26,6 +29,31 @@ function sampleTune() {
     }
   }
   return makeClip(samples, rate);
+}
+
+function SampleDetail({ clip, cursor, playing, onFindPeak }) {
+  const [open, setOpen] = useState(false);
+  const count = Math.round(.005 * clip.rate);
+  const start = Math.min(Math.round(cursor * clip.rate), clip.samples.length - count);
+  const trace = open ? Array.from(clip.samples.subarray(start, start + count), (sample, i) =>
+    (i ? 'L' : 'M') + (i * 640 / (count - 1)).toFixed(1) + ',' + (50 - 45 * sample).toFixed(1)
+  ).join(' ') : '';
+  return (
+    <details className="postcard-detail" onToggle={event => setOpen(event.currentTarget.open)}>
+      <summary>عددهای پشت این صدا را از نزدیک ببین</summary>
+      {open && <>
+        <p>هر بار که کامپیوتر صدا را اندازه می‌گیرد، یک عدد برمی‌دارد. این خط از روی {count.toLocaleString('fa-IR')} عددِ پشت سر هم در پنج‌هزارمِ ثانیه کشیده شده. خط وسط یعنی صفر.</p>
+        <svg className="postcard-samples" data-start={start} viewBox="0 0 640 100" preserveAspectRatio="none" role="img" aria-label="موجِ پنج‌هزارم ثانیه از صدای انتخاب‌شده">
+          <path className="postcard-guides" d="M0 50H640 M160 0V100 M320 0V100 M480 0V100"/>
+          <path className="postcard-trace" d={trace}/>
+        </svg>
+        <div className="postcard-detail-controls">
+          <button type="button" disabled={playing} onClick={onFindPeak}>برو به بلندترین صدا</button>
+          <span>با نوارِ زمان، جای دیگری را نگاه کن.</span>
+        </div>
+      </>}
+    </details>
+  );
 }
 
 export default function SoundPostcard() {
@@ -41,11 +69,11 @@ export default function SoundPostcard() {
   const clip = source === 'recorded' && recording ? recording : sample;
   const recordingNow = mode === 'recording' || mode === 'asking';
   const peaks = mode === 'recording' && livePeaks ? livePeaks : clip.peaks;
-  const scale = Math.max(.04, ...peaks);
 
   const stop = useCallback(() => {
     const s = session.current;
     s.epoch++;
+    s.capturing = false;
     cancelAnimationFrame(s.frame);
     clearTimeout(s.captureTimeout);
     if (s.player) {
@@ -65,15 +93,22 @@ export default function SoundPostcard() {
   }, []);
 
   useEffect(() => {
-    const observer = new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) stop(); });
+    function leave() {
+      if (session.current.capturing) {
+        setCursor(0);
+        setNotice('ضبطِ نیمه‌کاره متوقف شد. صدای قبلی هنوز اینجاست.');
+      }
+      stop();
+    }
+    const observer = new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) leave(); });
     observer.observe(panel.current);
-    const hide = () => { if (document.hidden) stop(); };
+    const hide = () => { if (document.hidden) leave(); };
     document.addEventListener('visibilitychange', hide);
-    window.addEventListener('pagehide', stop);
+    window.addEventListener('pagehide', leave);
     return () => {
       observer.disconnect();
       document.removeEventListener('visibilitychange', hide);
-      window.removeEventListener('pagehide', stop);
+      window.removeEventListener('pagehide', leave);
       stop();
       session.current.audio?.close().catch(() => {});
       session.current.audio = null;
@@ -128,6 +163,7 @@ export default function SoundPostcard() {
     setNotice('');
     setMode('asking');
     const s = session.current;
+    s.capturing = true;
     const request = s.epoch;
     try {
       const ctx = await audioContext();
@@ -192,11 +228,11 @@ export default function SoundPostcard() {
       searchAliases="ضبط|ضبط صدا|ضبط صوت|صدای من|میکروفون|میکروفن|کارت پستال صوتی|mic|microphone|record|recording|voice recorder|voice recording|audio recording|sound postcard"
       prompt="سه نت نمونه را پخش کن. کدام نت آرام‌تر است؟ اگر خواستی «با میکروفون ضبط کن» را بزن و دو بار بگو «سلام». صدایت فقط در همین صفحه می‌ماند.">
       <div className="postcard" ref={panel}>
-        <div className="postcard-plot" aria-label={mode === 'recording' ? 'بلندی صدای در حال ضبط' : 'بلندی صدا در دو ثانیه'}>
+        <div className="postcard-plot" role="img" aria-label={mode === 'recording' ? 'بلندی صدای در حال ضبط' : 'بلندی صدا در دو ثانیه'}>
           <svg viewBox="0 0 640 110" preserveAspectRatio="none" aria-hidden="true">
             <path className="postcard-guides" d="M0 54H640 M160 10V98 M320 10V98 M480 10V98" />
             {Array.from(peaks, (peak, i) => {
-              const height = 2 + peak / scale * 72;
+              const height = 2 + Math.min(1, peak) * 96;
               return <rect key={i} x={i * 10 + 2} y={54 - height / 2} width="6" height={height} rx="3" className="postcard-bar" />;
             })}
             <path className="postcard-needle" d={`M${Math.max(1, Math.min(639, 640 * cursor / DURATION))} 5v97`}/>
@@ -222,6 +258,8 @@ export default function SoundPostcard() {
           <span>{seconds(cursor)} ثانیه</span>
         </label>
         <p role="status">{mode === 'asking' ? 'برای ضبط، مرورگر اجازه‌ی میکروفون را می‌پرسد.' : mode === 'recording' ? 'حالا حرف بزن. میکروفون بعد از دو ثانیه خاموش می‌شود.' : notice || 'ستون بلندتر یعنی صدا در آن لحظه قوی‌تر بوده. فاصله‌ی دو صدا را پیدا کن.'}</p>
+        {!recordingNow && <SampleDetail clip={clip} cursor={cursor} playing={mode === 'playing'}
+          onFindPeak={() => setCursor(clip.loudest / clip.rate)} />}
       </div>
     </StoryGame>
   );
