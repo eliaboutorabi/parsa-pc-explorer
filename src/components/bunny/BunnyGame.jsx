@@ -1,4 +1,5 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import {
   ArrowUp,
   Backpack,
@@ -303,7 +304,7 @@ function Game({ lesson, activityId, onClose }) {
           <h3>{lesson === 'trail' ? 'راه خانه‌ی خرگوش' : lessons[lesson][0]}</h3>
           <p>{lessons[lesson][1]}</p>
         </div>
-        {onClose && <button type="button" className="bunny-close" onClick={onClose} aria-label="بستن بازی و برگشت به جلد">
+        {onClose && <button type="button" className="bunny-close" onClick={onClose} aria-label={lesson === 'trail' ? 'بستن بازی و برگشت به جلد' : 'بستن بازی خرگوش'}>
           <X size={17} aria-hidden="true" /> بستن بازی
         </button>}
       </header>
@@ -471,29 +472,40 @@ function Game({ lesson, activityId, onClose }) {
 }
 
 export default function BunnyGame({ lesson = 'trail', expanded = false, activityId = 'bunny-' + lesson, onClose }) {
-  const [open, setOpen] = useState(expanded);
-  const [started, setStarted] = useState(expanded);
+  const [open, setOpen] = useState(() => {
+    const url = new URL(window.location.href);
+    return expanded || (url.hash.slice(1) || url.searchParams.get('section')) === activityId;
+  });
+  const [started, setStarted] = useState(open);
+  const launcher = useRef(null);
+  const content = useRef(null);
+  const contentId = useId();
   if (expanded) return <Game lesson={lesson} activityId={activityId} onClose={onClose} />;
+
+  function show() {
+    setStarted(true);
+    setOpen(true);
+  }
+
   return (
-    <div id={activityId} className="bunny-insert">
-      <button
-        type="button"
-        className="bunny-launcher"
-        aria-expanded={open}
+    <div id={activityId} className="bunny-insert" data-book-title={lessons[lesson][0]}
+      onFocus={event => { if (event.target === event.currentTarget) show(); }}>
+      {!open && <button ref={launcher} type="button" className="bunny-launcher"
+        aria-expanded={false} aria-controls={contentId}
         onClick={() => {
-          setStarted(true);
-          setOpen((v) => !v);
-        }}
-      >
-        <Rabbit size={19} />
+          flushSync(show);
+          content.current.querySelector('.bunny-letter, .bunny-jump')?.focus({ preventScroll: true });
+        }}>
+        <Rabbit size={19} aria-hidden="true" />
         <span>{lessons[lesson][0]}</span>
-        {open ? <ChevronDown size={16} /> : <Play size={15} />}
-      </button>
-      {started && (
-        <div hidden={!open}>
-          <Game lesson={lesson} />
-        </div>
-      )}
+        <Play size={15} aria-hidden="true" />
+      </button>}
+      <div ref={content} id={contentId} hidden={!open}>
+        {started && <Game lesson={lesson} onClose={() => {
+          flushSync(() => setOpen(false));
+          launcher.current?.focus({ preventScroll: true });
+        }} />}
+      </div>
     </div>
   );
 }
