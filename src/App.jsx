@@ -208,6 +208,10 @@ export default function App() {
       // chapter becomes hidden during Back or Forward navigation.
       document.querySelector('.pw-lightbox-dialog[open]')?.close();
       const targetParams = readParams();
+      setCheatSheetOpen(false);
+      if (targetParams.playground || window.matchMedia('(max-width: 1080px)').matches) {
+        setPlaygroundOpen(targetParams.playground);
+      }
       setParams(targetParams);
       cancelAnimationFrame(frame);
       const returnTo = event.state?.bookReturnTo;
