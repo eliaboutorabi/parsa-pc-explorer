@@ -30,6 +30,7 @@ import {
 import BackgroundPixels from './components/BackgroundPixels';
 import HardwareActivity from './components/HardwareActivity';
 import PCScene3D from './components/LazyPCScene';
+import ChapterOpening from './components/ChapterOpening';
 import ExpandableImage from './components/ExpandableImage';
 import PartPhotos from './components/PartPhotos';
 import { LampGame, BridgeGame, MessageGame, CoolingGame, BatteryCar } from './components/story/WorkshopGames';
@@ -808,9 +809,15 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-1' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۱</div>
-            <h2 className="pw-chapter-title">خرگوش چطور می‌پرد؟</h2>
-            <p className="pw-lead">در بازی، پارسا دکمه‌ای را می‌زند و خرگوش از روی سنگ می‌پرد. بین زدن دکمه و پریدن خرگوش چه می‌گذرد؟</p>
+            <ChapterOpening
+              number="۰۱"
+              title="خرگوش چطور می‌پرد؟"
+              src="./illustrations/concept_ipmo_workshop.jpg"
+              alt="چهار ایستگاه اصلی در کارگاه کامپیوتر: ورودی، پردازش، حافظه و خروجی"
+              caption="ماوس پیام را می‌فرستد. کامپیوتر روی آن کار می‌کند و نتیجه را نشان می‌دهد."
+            >
+              در بازی، پارسا دکمه‌ای را می‌زند و خرگوش از روی سنگ می‌پرد. بین زدن دکمه و پریدن خرگوش چه می‌گذرد؟
+            </ChapterOpening>
             <p>فرض کن خرگوش کنار یک سنگ ایستاده. اگر پارسا با انگشت روی میز بزند، بازی ادامه پیدا می‌کند و خرگوش همان‌جا می‌ماند. اما اگر دکمه‌ی پرش را بزند، بازی خبرش را می‌گیرد. بیا این خبر را از انگشت پارسا تا تصویر خرگوش دنبال کنیم.</p>
             <BunnyGame expanded />
 
@@ -818,14 +825,6 @@ export default function App() {
               <h3>یک پرش، چهار کار</h3>
 
               <JumpSteps />
-              <details className="pw-details">
-                <summary>نقاشی مسیر پرش را ببین</summary>
-                <ExpandableImage
-                src="./illustrations/concept_ipmo_workshop.jpg"
-                alt="چهار ایستگاه اصلی در کارگاه کامپیوتر: ورودی، پردازش، حافظه و خروجی"
-                caption="ماوس پیام را می‌فرستد. کامپیوتر روی آن کار می‌کند و نتیجه را نشان می‌دهد."
-              />
-              </details>
               <LandingGame />
             </div>
 
@@ -881,9 +880,15 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-2' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۲</div>
-            <h2 className="pw-chapter-title">بازی با دو کلید</h2>
-            <p className="pw-lead">فرض کن برای روشن شدن یک چراغ باید دو کلید را با هم بزنی. اگر فقط یکی را بزنی، چه می‌شود؟</p>
+            <ChapterOpening
+              number="۰۲"
+              title="بازی با دو کلید"
+              src="./illustrations/concept_transistor_gates.jpg"
+              alt="مقطع ماکرو از یک تراشه سیلیکونی که در آن دو رودخانه برق طلایی در یک دروازه منطقی AND به هم می‌رسند"
+              caption="دو راه را با انگشت دنبال کن. هر دو باید روشن باشند تا چراغ روشن شود."
+            >
+              فرض کن برای روشن شدن یک چراغ باید دو کلید را با هم بزنی. اگر فقط یکی را بزنی، چه می‌شود؟
+            </ChapterOpening>
             <LampGame two />
 
             <div className="pw-subsection">
@@ -893,11 +898,6 @@ export default function App() {
               <p>یک پل کوچک را تصور کن. وقتی پل پایین است، ماشین‌ها رد می‌شوند. وقتی بالا می‌رود، باید بایستند. ترانزیستور هم می‌تواند راه عبور برق را باز کند یا ببندد. برای این کار انگشتی روی کلید نمی‌زند؛ یک پیام برقی آن را کنترل می‌کند.</p>
               <BridgeGame />
 
-              <ExpandableImage
-                src="./illustrations/concept_transistor_gates.jpg"
-                alt="مقطع ماکرو از یک تراشه سیلیکونی که در آن دو رودخانه برق طلایی در یک دروازه منطقی AND به هم می‌رسند"
-                caption="دو راه را با انگشت دنبال کن. هر دو باید روشن باشند تا چراغ روشن شود."
-              />
 
               <PartPhotos items={['logic']} />
               <p>در بازی زیر، قانون «و» را انتخاب کن. یک کلید را روشن کن. حالا دومی را هم روشن کن. چراغ کی روشن شد؟</p>
@@ -928,9 +928,15 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-3' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۳</div>
-            <h2 className="pw-chapter-title">گشتی در شهر مادربرد</h2>
-            <p className="pw-lead">در این میز مجازی، قطعه‌های کامپیوتر را کنار هم چیده‌ایم. روی یکی بزن و از نزدیک نگاهش کن.</p>
+            <ChapterOpening
+              number="۰۳"
+              title="گشتی در شهر مادربرد"
+              src="./illustrations/motherboard_city.jpg?v=2"
+              alt="مادربرد به شکل یک شهر شبانه با بزرگراه‌های مسی نورانی و گنبد مرکزی پردازنده"
+              caption="این خط‌های باریک، راه پیام‌ها بین قطعه‌ها هستند."
+            >
+              در این میز مجازی، قطعه‌های کامپیوتر را کنار هم چیده‌ایم. روی یکی بزن و از نزدیک نگاهش کن.
+            </ChapterOpening>
             <p>اول بزرگ‌ترین تخته را پیدا کن. این همان مادربرد است. بعد قطعه‌ای را پیدا کن که دو پنکه رویش دارد. روی میز جدا از هم هستند، اما داخل کیس باید به هم وصل شوند. وگرنه کارت گرافیک چطور خبردار می‌شود که بازی چه تصویری می‌خواهد؟</p>
 
             <HardwareActivity
@@ -951,11 +957,6 @@ export default function App() {
               <p>به عکس نگاه کن. بعضی راه‌ها از کنار جای پردازنده می‌گذرند و به شیار رَم می‌رسند. وقتی پردازنده امتیاز بازی را لازم دارد، از همین راه‌ها آن را از رَم می‌گیرد. روی مادربرد چیزی مثل ماشین حرکت نمی‌کند؛ خبر به شکل پیام برقی می‌رسد.</p>
               <BunnyGame lesson="board" />
 
-              <ExpandableImage
-                src="./illustrations/motherboard_city.jpg?v=2"
-                alt="مادربرد به شکل یک شهر شبانه با بزرگراه‌های مسی نورانی و گنبد مرکزی پردازنده"
-                caption="این خط‌های باریک، راه پیام‌ها بین قطعه‌ها هستند."
-              />
 
               <div className="pw-card-grid-2">
                 <div className="pw-concept-card">
@@ -1018,18 +1019,19 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-4' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۴</div>
-            <h2 className="pw-chapter-title">چه کسی دستور بازی را انجام می‌دهد؟</h2>
-            <p className="pw-lead">فرض کن بازی می‌گوید «یک امتیاز به پارسا بده». قطعه‌ای که این دستور را انجام می‌دهد «پردازنده» نام دارد.</p>
+            <ChapterOpening
+              number="۰۴"
+              title="چه کسی دستور بازی را انجام می‌دهد؟"
+              src="./illustrations/concept_cpu_fetch_execute.jpg"
+              alt="مقطع داخلی پردازنده ۶ هسته‌ای زیر کلاهک نقره‌ای با ساعت مرکزی و ۱۷۰۰ پین طلایی"
+              caption="زیر این کلاهک، پردازنده دستورهای بازی را انجام می‌دهد."
+            >
+              فرض کن بازی می‌گوید «یک امتیاز به پارسا بده». قطعه‌ای که این دستور را انجام می‌دهد «پردازنده» نام دارد.
+            </ChapterOpening>
             <p>پارسا در بازی پنج ستاره دارد. چهار ستاره‌ی دیگر پیدا می‌کند. سازنده‌ی بازی از قبل نوشته که هر ستاره به امتیاز اضافه شود. پردازنده آن دستور را دنبال می‌کند و جواب تازه، یعنی نُه، را نگه می‌دارد.</p>
             <PartPhotos items={['cpu', 'cpuunder']} />
             <BunnyGame lesson="score" expanded />
 
-            <ExpandableImage
-              src="./illustrations/concept_cpu_fetch_execute.jpg"
-              alt="مقطع داخلی پردازنده ۶ هسته‌ای زیر کلاهک نقره‌ای با ساعت مرکزی و ۱۷۰۰ پین طلایی"
-              caption="زیر این کلاهک، پردازنده دستورهای بازی را انجام می‌دهد."
-            />
 
             <div className="pw-subsection">
               <h3>نوبت دستور بعدی است</h3>
@@ -1074,19 +1076,20 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-5' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۵</div>
-            <h2 className="pw-chapter-title">پنکه‌ی کوچک چه کار می‌کند؟</h2>
-            <p className="pw-lead">وقتی پردازنده کار می‌کند، گرم می‌شود. کنارش یک پنکه‌ی کوچک هست که به آن «فن» می‌گوییم.</p>
+            <ChapterOpening
+              number="۰۵"
+              title="پنکه‌ی کوچک چه کار می‌کند؟"
+              src="./illustrations/cooling_heatpipes.jpg?v=2"
+              alt="کولر برجکی با ۴ لوله حرارتی مسی و فن نورانی که باد خنک را از میان پره‌های آلومینیومی عبور می‌دهد"
+              caption="لوله‌های مسی را از پردازنده تا پره‌ها دنبال کن."
+            >
+              وقتی پردازنده کار می‌کند، گرم می‌شود. کنارش یک پنکه‌ی کوچک هست که به آن «فن» می‌گوییم.
+            </ChapterOpening>
             <p>لوله‌های مسی گرما را از پردازنده می‌گیرند و به پره‌های فلزی می‌رسانند. فن بین پره‌ها هوا می‌دمد تا خنک شوند.</p>
             <p>چرا به جای یک تکه فلز کلفت، این همه پره‌ی نازک می‌بینی؟ یک حوله‌ی خیس را تصور کن. وقتی آن را باز می‌کنی، هوای بیشتری به آن می‌رسد. پره‌ها هم سطح بیشتری جلوی هوا می‌گذارند. فن هوای گرم کنارشان را دور می‌کند و هوای خنک‌تر جایش را می‌گیرد.</p>
             <PartPhotos items={['fan', 'heatsink', 'paste']} />
             <CoolingGame />
 
-            <ExpandableImage
-              src="./illustrations/cooling_heatpipes.jpg?v=2"
-              alt="کولر برجکی با ۴ لوله حرارتی مسی و فن نورانی که باد خنک را از میان پره‌های آلومینیومی عبور می‌دهد"
-              caption="لوله‌های مسی را از پردازنده تا پره‌ها دنبال کن."
-            />
 
             <div className="pw-subsection">
               <h3>ببین فن چقدر خنک می‌کند</h3>
@@ -1129,16 +1132,17 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-6' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۶</div>
-            <h2 className="pw-chapter-title">میز و کشوی کامپیوتر</h2>
-            <p className="pw-lead">وقتی نقاشی می‌کشی، مدادهایت روی میز هستند. وقتی کارت تمام می‌شود، نقاشی را در کشو می‌گذاری. کامپیوتر هم یک جای کار به نام «رَم» و یک جای نگهداری به نام «اس‌اس‌دی» دارد.</p>
-            <p>پارسا یک نقاشی ذخیره‌شده را باز می‌کند و یک خورشید به آن می‌کشد. برنامه برای کشیدن خورشید از رَم کمک می‌گیرد. وقتی «ذخیره» را می‌زند، نقاشی تازه در اس‌اس‌دی هم نوشته می‌شود. اگر پیش از ذخیره برق قطع شود، ممکن است فردا نقاشی قبلی را ببیند، بدون خورشید!</p>
-
-            <ExpandableImage
+            <ChapterOpening
+              number="۰۶"
+              title="میز و کشوی کامپیوتر"
               src="./illustrations/ram_workbench.jpg?v=2"
               alt="مقایسه میز کار نورانی رم در جلوی دست و کشوهای گاوصندوق دائمی اس‌اس‌دی در عقب"
               caption="میز برای کار الان است. قفسه برای چیزهایی است که بعداً لازم داری."
-            />
+            >
+              وقتی نقاشی می‌کشی، مدادهایت روی میز هستند. وقتی کارت تمام می‌شود، نقاشی را در کشو می‌گذاری. کامپیوتر هم یک جای کار به نام «رَم» و یک جای نگهداری به نام «اس‌اس‌دی» دارد.
+            </ChapterOpening>
+            <p>پارسا یک نقاشی ذخیره‌شده را باز می‌کند و یک خورشید به آن می‌کشد. برنامه برای کشیدن خورشید از رَم کمک می‌گیرد. وقتی «ذخیره» را می‌زند، نقاشی تازه در اس‌اس‌دی هم نوشته می‌شود. اگر پیش از ذخیره برق قطع شود، ممکن است فردا نقاشی قبلی را ببیند، بدون خورشید!</p>
+
 
             <p>در آزمایش روی صفحه، یک برنامه‌ی دیگر باز کن. ببین روی میز رَم چقدر جا می‌گیرد. حالا برق را با دکمه‌ی داخل بازی قطع کن. میز خالی می‌شود، ولی چیزهایی که در قفسه‌ی اس‌اس‌دی ذخیره شده‌اند هنوز آنجا هستند.</p>
             <PartPhotos items={['ram', 'ssd', 'drive']} />
@@ -1193,18 +1197,19 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-7' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۷</div>
-            <h2 className="pw-chapter-title">نقاش کوچک کامپیوتر</h2>
-            <p className="pw-lead">از نزدیک به صفحه نگاه کن. هر تصویر از نقطه‌های ریز رنگی ساخته شده است. اسم هر نقطه «پیکسل» است. کارت گرافیک رنگ این نقطه‌ها را حساب می‌کند.</p>
+            <ChapterOpening
+              number="۰۷"
+              title="نقاش کوچک کامپیوتر"
+              src="./illustrations/gpu_pixels.jpg?v=2"
+              alt="مقایسه بازی ساده Pong در تلویزیون قدیمی با دنیای سه‌بعدی رنگارنگ ساخته شده توسط کارت گرافیک RTX"
+              caption="کارت گرافیک با نقطه‌های رنگی یک دنیای بازی می‌سازد."
+            >
+              از نزدیک به صفحه نگاه کن. هر تصویر از نقطه‌های ریز رنگی ساخته شده است. اسم هر نقطه «پیکسل» است. کارت گرافیک رنگ این نقطه‌ها را حساب می‌کند.
+            </ChapterOpening>
             <p>روی کاغذ شطرنجی می‌توانی با چند خانه‌ی قرمز یک قلب بکشی. از دور، خانه‌ها کنار هم یک قلب دیده می‌شوند. صفحه‌ی کامپیوتر هم کلی خانه‌ی ریز دارد. برای اینکه آن قلب در بازی به سمت راست برود، رنگ خانه‌های قبلی و خانه‌های کناری عوض می‌شود.</p>
             <PartPhotos items={['gpu', 'monitor', 'pixel']} />
             <BunnyGame lesson="pixels" />
 
-            <ExpandableImage
-              src="./illustrations/gpu_pixels.jpg?v=2"
-              alt="مقایسه بازی ساده Pong در تلویزیون قدیمی با دنیای سه‌بعدی رنگارنگ ساخته شده توسط کارت گرافیک RTX"
-              caption="کارت گرافیک با نقطه‌های رنگی یک دنیای بازی می‌سازد."
-            />
 
             <p>در مسابقه‌ی نقاشی، به دو بوم نگاه کن. فرض کن یک گروه مدادرنگی دارد و هر نفر گوشه‌ای از کاغذ را رنگ می‌کند. کارت گرافیک هم می‌تواند روی بخش‌های زیادی از تصویر هم‌زمان کار کند. این کمک می‌کند تصویر بعدی بازی زود آماده شود.</p>
             <PainterGame />
@@ -1253,18 +1258,19 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-8' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۸</div>
-            <h2 className="pw-chapter-title">برق از کجا می‌آید؟</h2>
-            <p className="pw-lead">قطعه‌ها برای کار کردن برق می‌خواهند. جعبه‌ای به نام «پاور» برق پریز را برایشان آماده می‌کند. سیم‌ها برق را به هر قطعه می‌رسانند.</p>
+            <ChapterOpening
+              number="۰۸"
+              title="برق از کجا می‌آید؟"
+              src="./illustrations/concept_psu_powerhouse.jpg"
+              alt="مقطع داخلی پاور ۸۵۰ وات با ورود برق ۲۲۰ ولت، سیم‌پیچ مسی، دو ترانسفورماتور زرد، هیت‌سینک، فن ۱۲۰ میلی‌متری بالا و خروج جریان‌های ۱۲ و ۵ و ۳.۳ ولت"
+              caption="این تصویر نقاشیِ درون پاور است. پنکه‌اش را پیدا کن."
+            >
+              قطعه‌ها برای کار کردن برق می‌خواهند. جعبه‌ای به نام «پاور» برق پریز را برایشان آماده می‌کند. سیم‌ها برق را به هر قطعه می‌رسانند.
+            </ChapterOpening>
             <p>به ماشین اسباب‌بازی فکر کن که با دو باتری کوچک راه می‌افتد. وسایل مختلف به برق یکسان نیاز ندارند. قطعه‌های کامپیوتر هم هر کدام برق مناسبی می‌خواهند. پاور برق پریز را به چند اندازه‌ی مناسب تبدیل می‌کند. بعد هر قطعه از راه سیم خودش برق می‌گیرد.</p>
             <PartPhotos items={['psu', 'transformer', 'capacitor']} />
             <BatteryCar />
 
-            <ExpandableImage
-              src="./illustrations/concept_psu_powerhouse.jpg"
-              alt="مقطع داخلی پاور ۸۵۰ وات با ورود برق ۲۲۰ ولت، سیم‌پیچ مسی، دو ترانسفورماتور زرد، هیت‌سینک، فن ۱۲۰ میلی‌متری بالا و خروج جریان‌های ۱۲ و ۵ و ۳.۳ ولت"
-              caption="این تصویر نقاشیِ درون پاور است. پنکه‌اش را پیدا کن."
-            />
 
             <div className="pw-subsection">
               <h3>نگاهی به درون پاور</h3>
@@ -1317,9 +1323,15 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-9' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۰۹</div>
-            <h2 className="pw-chapter-title">از ماوس تا هدفون</h2>
-            <p className="pw-lead">پارسا با ماوس نقاشی می‌کشد و با هدفون آهنگ می‌شنود. هر کدام از این وسایل چطور به کامپیوتر کمک می‌کند؟</p>
+            <ChapterOpening
+              number="۰۹"
+              title="از ماوس تا هدفون"
+              src="./illustrations/concept_mouse_keyboard_inside.jpg"
+              alt="مقطع ماکرو از فنرها و شبکه سیم‌های زیر دکمه‌های کیبورد در کنار دوربین نوری قرمز زیر ماوس روی پد"
+              caption="زیر ماوس را ببین. چشم کوچک آن رو به میز است."
+            >
+              پارسا با ماوس نقاشی می‌کشد و با هدفون آهنگ می‌شنود. هر کدام از این وسایل چطور به کامپیوتر کمک می‌کند؟
+            </ChapterOpening>
 
             {/* 9.1 Inside Keyboard & Optical Mouse */}
             <div className="pw-subsection">
@@ -1331,11 +1343,6 @@ export default function App() {
               <PartPhotos items={['keyfront', 'mouse']} />
               <MouseGame />
 
-              <ExpandableImage
-                src="./illustrations/concept_mouse_keyboard_inside.jpg"
-                alt="مقطع ماکرو از فنرها و شبکه سیم‌های زیر دکمه‌های کیبورد در کنار دوربین نوری قرمز زیر ماوس روی پد"
-                caption="زیر ماوس را ببین. چشم کوچک آن رو به میز است."
-              />
             </div>
 
             {/* 9.2 Rear Ports Map + 3D Explorer + Interactive Wiring Mission */}
@@ -1424,9 +1431,15 @@ export default function App() {
           className={`pw-chapter ${params.focus === 'part-10' ? 'is-focused' : ''}`}
         >
           <div className="pw-chapter-inner">
-            <div className="pw-eyebrow">فصل ۱۰</div>
-            <h2 className="pw-chapter-title">پارسا، کارآگاه کامپیوتر</h2>
-            <p className="pw-lead">کارآگاه پیش از حدس زدن، دنبال سرنخ می‌گردد. فرض کن پارسا آهنگی گذاشته ولی صدایی نمی‌شنود. آیا نوار آهنگ روی صفحه جلو می‌رود؟ اگر جلو می‌رود، برنامه هنوز کار می‌کند. حالا می‌شود سراغ صدای برنامه و هدفون رفت.</p>
+            <ChapterOpening
+              number="۱۰"
+              title="پارسا، کارآگاه کامپیوتر"
+              src="./illustrations/parsa-detective.webp"
+              alt="پارسا سیم هدفون را تا فیشِ روی میز دنبال می‌کند."
+              caption="با چشم، سیم را دنبال کن. سرِ آن کجاست؟"
+            >
+              کارآگاه پیش از حدس زدن، دنبال سرنخ می‌گردد. فرض کن پارسا آهنگی گذاشته ولی صدایی نمی‌شنود. آیا نوار آهنگ روی صفحه جلو می‌رود؟ اگر جلو می‌رود، برنامه هنوز کار می‌کند. حالا می‌شود سراغ صدای برنامه و هدفون رفت.
+            </ChapterOpening>
             <SoundDetective />
             <p>در هر پرونده اول بگو چه چیزی کار می‌کند و چه چیزی کار نمی‌کند. بعد از بین جواب‌ها یکی را انتخاب کن. توضیحش را بخوان و ببین با کدام سرنخ جور درمی‌آید. می‌توانی مثل یک کارآگاه بگویی «من این را حدس زدم، چون…»؟</p>
             <DoctorPcCapstone
