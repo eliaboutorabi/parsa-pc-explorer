@@ -1,0 +1,85 @@
+.book-search { position: relative; }
+.book-search-trigger[aria-expanded="true"] { border-color: var(--color-brass); }
+.book-search-panel {
+  position: absolute;
+  inset-block-start: calc(100% + 10px);
+  inset-inline-start: 0;
+  width: min(365px, 90vw);
+  max-height: calc(100dvh - var(--header-height) - 16px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  text-align: start;
+  z-index: 5;
+  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-elevated);
+  color: var(--color-text);
+  box-shadow: 0 12px 32px #0003;
+}
+.book-search-field {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 14px 8px 8px;
+  border-bottom: 1px solid var(--color-border);
+  color: var(--color-brass);
+}
+.book-search-field input {
+  flex: 1;
+  min-width: 0;
+  padding: 6px 0;
+  font: inherit;
+  font-size: .92rem;
+  text-align: start;
+  color: var(--color-text);
+  background: transparent;
+  border: 0;
+  outline: 0;
+}
+.book-search-field input::placeholder { color: var(--color-text-muted); }
+.book-search-close {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  cursor: pointer;
+  border-radius: 6px;
+  border: 0;
+  background: transparent;
+  color: var(--color-text-secondary);
+}
+.book-search-close:is(:hover, :focus-visible) { background: var(--color-bg-tertiary); }
+.book-search-options {
+  list-style: none;
+  margin: 0;
+  padding: 5px;
+  max-height: min(300px, 48dvh);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.book-search-options:empty { padding: 0; }
+.book-search-options li {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: center;
+  gap: 9px;
+  line-height: 1.55;
+  padding: 9px;
+  min-height: 42px;
+  cursor: pointer;
+  border-radius: 8px;
+  font-size: .84rem;
+  font-weight: 650;
+}
+.book-search-options li:is([aria-selected="true"], :hover) { background: var(--color-brass-dim); }
+.book-search-options svg { color: var(--color-brass); }
+.book-search-options small { font-weight: 500; color: var(--color-text-secondary); white-space: nowrap; }
+.book-search-empty { margin: 0; padding: 15px; color: var(--color-text-secondary); font-size: .84rem; }
+@media (max-width: 780px) {
+  .book-search-panel {
+    position: fixed;
+    inset-block-start: calc(var(--header-height) + 3px);
+    inset-inline: 8px;
+    width: auto;
+  }
+}

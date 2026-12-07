@@ -4,7 +4,6 @@ import {
   X,
   Sun,
   Moon,
-  Search,
   Box,
   BookOpen,
   Compass,
@@ -36,7 +35,7 @@ import PartPhotos from './components/PartPhotos';
 import { LampGame, BridgeGame, MessageGame, CoolingGame, BatteryCar } from './components/story/WorkshopGames';
 import { LandingGame, MouseGame, EnvelopeGame, PainterGame, SoundDetective } from './components/story/DiscoveryGames';
 import BunnyGame from './components/bunny/BunnyGame';
-import SearchModal from './components/SearchModal';
+import BookSearch from './components/SearchModal';
 import BinaryPixelStudio from './components/labs/BinaryPixelStudio';
 import LogicCpuLab from './components/labs/LogicCpuLab';
 import ThermalPhysicsLab from './components/labs/ThermalPhysicsLab';
@@ -139,7 +138,6 @@ export default function App() {
   const [playgroundOpen, setPlaygroundOpen] = useState(params.playground);
   const [cheatSheetOpen, setCheatSheetOpen] = useState(false);
   const [coverGameOpen, setCoverGameOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
   const [activeSection, setActiveSection] = useState('hero');
   const [scrollFraction, setScrollFraction] = useState(0);
 
@@ -237,18 +235,6 @@ export default function App() {
     applySchemeToDocument(next, true);
   };
 
-  // Global Cmd+K / Ctrl+K Search Shortcut
-  useEffect(() => {
-    const onKeyDown = (e) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') {
-        e.preventDefault();
-        setSearchOpen((v) => !v);
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, []);
-
   // Scroll-spy + Progress persistence
   useEffect(() => {
     if (window.innerWidth < 1080) {
@@ -314,9 +300,9 @@ export default function App() {
     };
   }, [params.section]);
 
-  const scrollToChapter = useCallback((id) => {
+  const scrollToChapter = useCallback((id, targetId = id) => {
     setActiveSection(id);
-    const el = document.getElementById(id);
+    const el = document.getElementById(targetId);
     if (el) {
       const top = el.getBoundingClientRect().top + window.scrollY - 62;
       window.scrollTo({ top, behavior: 'smooth' });
@@ -392,16 +378,7 @@ export default function App() {
         </nav>
 
         <div className="pw-header-left">
-          <button
-            type="button"
-            className="pw-hdr-btn"
-            onClick={() => setSearchOpen(true)}
-            title="جستجو در مفاهیم و فرهنگ واژگان (⌘K)"
-          >
-            <Search size={14} aria-hidden="true" />
-            <span className="pw-hdr-btn-lbl">جستجو</span>
-            <kbd className="pw-hdr-kbd" dir="ltr">⌘K</kbd>
-          </button>
+          <BookSearch onNavigate={scrollToChapter} />
 
           <button
             type="button"
@@ -690,13 +667,6 @@ export default function App() {
           </div>
         </aside>
       )}
-
-      {/* ── Native <dialog> Concept Search Modal (Cmd/Ctrl+K) ─────────────── */}
-      <SearchModal
-        open={searchOpen}
-        onClose={() => setSearchOpen(false)}
-        onNavigate={scrollToChapter}
-      />
 
       {/* ── Main Scrollable Interactive Book (<main>) ─────────────────────── */}
       <main
