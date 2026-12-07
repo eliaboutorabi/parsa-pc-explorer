@@ -36,6 +36,7 @@ import PCScene3D from './components/LazyPCScene';
 import ChapterOpening from './components/ChapterOpening';
 import ExpandableImage from './components/ExpandableImage';
 import PartPhotos from './components/PartPhotos';
+import SavedDrawing from './components/story/SavedDrawing';
 import { LampGame, BridgeGame, CoolingGame, BatteryCar } from './components/story/WorkshopGames';
 import { MessageGame, MotherboardRoles } from './components/story/MotherboardMessages';
 import { LandingGame, MouseGame, EnvelopeGame, PainterGame, SoundDetective } from './components/story/DiscoveryGames';
@@ -1188,11 +1189,14 @@ export default function App() {
             >
               وقتی نقاشی می‌کشی، مدادهایت روی میز هستند. وقتی کارت تمام می‌شود، نقاشی را در کشو می‌گذاری. کامپیوتر هم یک جای کار به نام «رَم» و یک جای نگهداری به نام «اس‌اس‌دی» دارد.
             </ChapterOpening>
-            <p>پارسا یک نقاشی ذخیره‌شده را باز می‌کند و یک خورشید به آن می‌کشد. برنامه برای کشیدن خورشید از رَم کمک می‌گیرد. وقتی «ذخیره» را می‌زند، نقاشی تازه در اس‌اس‌دی هم نوشته می‌شود. اگر پیش از ذخیره برق قطع شود، ممکن است فردا نقاشی قبلی را ببیند، بدون خورشید!</p>
+            <p>پارسا یک نقاشی ذخیره‌شده را باز می‌کند. برنامه یک نسخه از آن را به رم می‌آورد تا پارسا رویش نقاشی کند. وقتی «ذخیره» را می‌زند، شکل‌های تازه‌اش در فایل اس‌اس‌دی هم نوشته می‌شوند. خودت امتحان کن.</p>
+            <SavedDrawing />
 
-
-            <p>در آزمایش روی صفحه، یک برنامه‌ی دیگر باز کن. ببین روی میز رَم چقدر جا می‌گیرد. حالا برق را با دکمه‌ی داخل بازی قطع کن. میز خالی می‌شود، ولی چیزهایی که در قفسه‌ی اس‌اس‌دی ذخیره شده‌اند هنوز آنجا هستند.</p>
-            <MemoryRaceLab />
+            <div className="pw-subsection">
+              <h3>چقدر جا روی میز رم مانده؟</h3>
+              <p>در آزمایش زیر یک برنامه‌ی دیگر باز کن. ببین چند خانه از رم را پُر می‌کند. حالا برقِ بازی را قطع کن. کدام چیزها هنوز در اس‌اس‌دی هستند؟</p>
+              <MemoryRaceLab />
+            </div>
 
             <div className="pw-subsection">
               <h3>خرگوش دفعه‌ی بعد از کجا شروع می‌کند؟</h3>

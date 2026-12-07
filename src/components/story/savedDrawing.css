@@ -1,0 +1,79 @@
+#play-saved-drawing {
+  text-align: start;
+  padding: clamp(17px, 2.2vw, 28px);
+}
+#play-saved-drawing > :is(h4, .story-prompt) { text-align: start; }
+.sketch-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(10px, 2vw, 22px);
+  margin-block: 16px;
+}
+.sketch-copy {
+  margin: 0;
+  min-width: 0;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-secondary);
+  border-radius: 12px;
+  overflow: hidden;
+}
+.sketch-copy figcaption {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 42px;
+  padding: 5px 13px;
+  font-weight: 700;
+  font-size: .9rem;
+  color: var(--color-text);
+}
+.sketch-copy figcaption svg { flex: none; color: var(--color-primary-light); }
+.sketch-copy canvas, .sketch-asleep { display: block; width: 100%; aspect-ratio: 40 / 19; }
+.sketch-asleep {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  background: #242a37;
+  color: #e4e7f4;
+}
+.sketch-controls, .sketch-tools, .sketch-file-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+}
+.sketch-controls { justify-content: space-between; gap: 10px 18px; }
+#play-saved-drawing button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-inline: 12px;
+  border-color: var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+}
+#play-saved-drawing button[aria-pressed="true"] {
+  background: var(--color-primary-dim);
+  border-color: var(--color-primary);
+  color: var(--color-primary-light);
+}
+#play-saved-drawing .sketch-file-actions button:first-child:enabled {
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+}
+#play-saved-drawing .sketch-status {
+  margin-block: 12px 0;
+  min-height: 1.9em;
+  font-size: .9rem;
+  color: var(--color-text-secondary);
+}
+@media (max-width: 600px) {
+  .sketch-pair { gap: 6px; }
+  .sketch-copy figcaption { font-size: .8rem; line-height: 1.6; min-height: 48px; padding: 4px 7px; }
+  .sketch-copy figcaption svg { display: none; }
+  .sketch-asleep { font-size: .78rem; gap: 1px; }
+  .sketch-asleep svg { width: 18px; }
+}
