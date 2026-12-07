@@ -34,6 +34,7 @@ import ExpandableImage from './components/ExpandableImage';
 import PartPhotos from './components/PartPhotos';
 import { LampGame, BridgeGame, MessageGame, CoolingGame, BatteryCar } from './components/story/WorkshopGames';
 import { LandingGame, MouseGame, EnvelopeGame, PainterGame, SoundDetective } from './components/story/DiscoveryGames';
+import JumpSteps from './components/story/JumpSteps';
 import BunnyGame from './components/bunny/BunnyGame';
 import BookSearch from './components/SearchModal';
 import BinaryPixelStudio from './components/labs/BinaryPixelStudio';
@@ -803,38 +804,16 @@ export default function App() {
             <div className="pw-subsection">
               <h3>یک پرش، چهار کار</h3>
 
-              <ExpandableImage
+              <JumpSteps />
+              <details className="pw-details">
+                <summary>نقاشی مسیر پرش را ببین</summary>
+                <ExpandableImage
                 src="./illustrations/concept_ipmo_workshop.jpg"
                 alt="چهار ایستگاه اصلی در کارگاه کامپیوتر: ورودی، پردازش، حافظه و خروجی"
                 caption="ماوس پیام را می‌فرستد. کامپیوتر روی آن کار می‌کند و نتیجه را نشان می‌دهد."
               />
-
-              <div className="pw-card-grid-2">
-                <div className="pw-concept-card">
-                  <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🎮</span>ورودی</span>
-                  <h4>دکمه را بزن!</h4>
-                  <p>پارسا دکمه‌ی پرش را می‌زند. پیامش وارد کامپیوتر می‌شود. به این پیام می‌گوییم «ورودی». کیبورد خبر می‌دهد که کدام دکمه پایین رفته است. خود بازی از روی قانونش می‌فهمد که آن دکمه یعنی «بپر».</p>
-                </div>
-
-                <div className="pw-concept-card">
-                  <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🧮</span>پردازش</span>
-                  <h4>خرگوش چقدر بالا بپرد؟</h4>
-                  <p>کامپیوتر حساب می‌کند که خرگوش چقدر بالا بپرد. اسم این کار «پردازش» است. بازی هر بار جای تازه‌ای برای خرگوش پیدا می‌کند. اول کمی بالاتر می‌رود، بعد پایین می‌آید. برای همین پرش شبیه حرکت واقعی دیده می‌شود.</p>
-                </div>
-
-                <div className="pw-concept-card">
-                  <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🧠</span>حافظه</span>
-                  <h4>سنگ کجا بود؟</h4>
-                  <p>بازی باید جای خرگوش و سنگ را به یاد داشته باشد. این اطلاعات را در «حافظه» نگه می‌دارد. فرض کن خرگوش دوباره بپرد. بازی باید بداند دفعه‌ی پیش کجا فرود آمد تا پرش بعدی را از همان‌جا شروع کند.</p>
-                  <LandingGame />
-                </div>
-
-                <div className="pw-concept-card">
-                  <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🐇</span>خروجی</span>
-                  <h4>خرگوش پرید!</h4>
-                  <p>حالا پارسا پرش خرگوش را روی صفحه می‌بیند. این تصویر «خروجی» بازی است. اگر موقع فرود صدای «تاپ» هم بشنوی، یک خروجی دیگر پیدا کرده‌ای. یک دکمه را زدی، ولی هم تصویر گرفتی و هم صدا!</p>
-                </div>
-              </div>
+              </details>
+              <LandingGame />
             </div>
 
             <div className="pw-subsection">
@@ -981,7 +960,6 @@ export default function App() {
                   <h4>راهنمای پیام‌ها</h4>
                   <PartPhotos items={['chipset']} />
                   <p>این تراشه کمک می‌کند پیام وسایلی مثل ماوس به مقصد برسد. فرض کن پارسا هم‌زمان ماوس را تکان بدهد و یک عکس باز کند. هر خبر باید به جای خودش برسد. این تراشه بخشی از رفت‌وآمد پیام‌ها را اداره می‌کند.</p>
-                  <MessageGame />
                 </div>
                 <div className="pw-concept-card">
                   <span className="pw-concept-tag"><span className="pw-story-icon" aria-hidden="true">🕰️</span>باتری</span>
@@ -990,6 +968,8 @@ export default function App() {
                   <p>این باتری گرد کمک می‌کند ساعت کامپیوتر در زمان خاموشی هم کار کند. ساعت برق خیلی کمی لازم دارد. وقتی کامپیوتر را دوباره روشن می‌کنی، به کمک همین باتری می‌داند صبح شده یا هنوز شب است.</p>
                 </div>
               </div>
+
+              <MessageGame />
 
               <HardwareActivity
                 id="activity-motherboard"
