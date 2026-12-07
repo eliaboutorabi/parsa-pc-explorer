@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useId } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import './learningLabs.css';
 import './cpuLesson.css';
 import './logicTable.css';
@@ -108,6 +108,29 @@ const ACTIVITY_TITLES = {
   cpu: 'امتیاز پارسا را قدم به قدم حساب کن.',
 };
 
+const ACTIVITIES = [
+  { mode: 'gates', label: 'کلید و چراغ', Icon: GitFork },
+  { mode: 'adder', label: 'جمع دو بیت', Icon: PlusCircle },
+  { mode: 'cpu', label: 'قدم‌های پردازنده', Icon: Cpu },
+];
+
+// The logic and processor chapters each contain their own copy of this workshop.
+function tabAnchor(workshop, mode) {
+  if (workshop === 'cpu' && mode === 'cpu') return 'cpu-instructions';
+  return (workshop === 'gates' ? 'logic' : workshop) + '-' + mode;
+}
+
+function addressTarget() {
+  const url = new URL(window.location.href);
+  return window.history.state?.bookReturnTo || url.hash.slice(1) || url.searchParams.get('section') || url.searchParams.get('focus');
+}
+
+function linkedMode(workshop, target) {
+  if (workshop === 'gates' && (target === 'part-2' || target === 'mission-logic-alarm')) return 'gates';
+  if (workshop === 'cpu' && target === 'part-4') return 'cpu';
+  return ACTIVITIES.find(item => tabAnchor(workshop, item.mode) === target)?.mode;
+}
+
 const PHASES = [
   { id: 'fetch', label: '۱. گرفتن دستور' },
   { id: 'decode', label: '۲. فهمیدن دستور' },
@@ -119,8 +142,7 @@ export default function LogicCpuLab({
   missionSolved = false,
   onMissionComplete,
 }) {
-  const [mode, setMode] = useState(initialMode);
-  const groupId = useId();
+  const [mode, setMode] = useState(() => linkedMode(initialMode, addressTarget()) || initialMode);
   const [gateId, setGateId] = useState('OR');
   const [gateInputs, setGateInputs] = useState([1, 0]);
   const [addends, setAddends] = useState([0, 0]);
@@ -171,8 +193,37 @@ export default function LogicCpuLab({
   }, [gateId, inA, inB, gateOut, mode, missionSolved, onMissionComplete]);
 
   function setActivity(next) {
-    setClock(current => current.running ? { ...current, running: false } : current);
+    if (next !== 'cpu') setClock(current => current.running ? { ...current, running: false } : current);
     setMode(next);
+  }
+
+  useEffect(() => {
+    function followAddress() {
+      const target = addressTarget();
+      const next = linkedMode(initialMode, target);
+      if (!next) return;
+      setActivity(next);
+      if (target === tabAnchor(initialMode, next)) {
+        const tab = document.getElementById(target);
+        if (tab?.getClientRects().length) tab.focus({ preventScroll: true });
+      }
+    }
+    followAddress();
+    window.addEventListener('hashchange', followAddress);
+    window.addEventListener('popstate', followAddress);
+    return () => {
+      window.removeEventListener('hashchange', followAddress);
+      window.removeEventListener('popstate', followAddress);
+    };
+  }, [initialMode]);
+
+  function chooseTab(next, updateAddress) {
+    setActivity(next);
+    if (!updateAddress) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('section');
+    url.hash = tabAnchor(initialMode, next);
+    if (url.href !== window.location.href) window.history.pushState(null, '', url);
   }
 
   function navigateTabs(event) {
@@ -182,9 +233,9 @@ export default function LogicCpuLab({
     const next = { ArrowLeft: index + 1, ArrowRight: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
     if (next === undefined) return;
     event.preventDefault();
-    const tab = tabs[(next + tabs.length) % tabs.length];
-    tab.focus();
-    tab.click();
+    const indexToFocus = (next + tabs.length) % tabs.length;
+    tabs[indexToFocus].focus();
+    chooseTab(ACTIVITIES[indexToFocus].mode, true);
   }
 
   function stepCpu() {
@@ -236,48 +287,28 @@ export default function LogicCpuLab({
         </div>
 
         <div className="pw-seg-tabs" role="tablist" aria-label="آزمایش مدار و پردازنده" onKeyDown={navigateTabs}>
-          <button
-            type="button"
-            role="tab"
-            data-reveals-mission={initialMode === 'gates' ? 'mission-logic-alarm' : undefined}
-            aria-selected={mode === 'gates'}
-            tabIndex={mode === 'gates' ? 0 : -1}
-            id={groupId + '-gates-tab'} aria-controls={mode === 'gates' ? groupId + '-gates-panel' : undefined}
-            className={`pw-seg-tab ${mode === 'gates' ? 'is-active' : ''}`}
-            onClick={() => setActivity('gates')}
-          >
-            <GitFork size={14} aria-hidden="true" />
-            <span>کلید و چراغ</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'adder'}
-            tabIndex={mode === 'adder' ? 0 : -1}
-            id={groupId + '-adder-tab'} aria-controls={mode === 'adder' ? groupId + '-adder-panel' : undefined}
-            className={`pw-seg-tab ${mode === 'adder' ? 'is-active' : ''}`}
-            onClick={() => setActivity('adder')}
-          >
-            <PlusCircle size={14} aria-hidden="true" />
-            <span>جمع دو بیت</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === 'cpu'}
-            tabIndex={mode === 'cpu' ? 0 : -1}
-            id={groupId + '-cpu-tab'} aria-controls={mode === 'cpu' ? groupId + '-cpu-panel' : undefined}
-            className={`pw-seg-tab ${mode === 'cpu' ? 'is-active' : ''}`}
-            onClick={() => setActivity('cpu')}
-          >
-            <Cpu size={14} aria-hidden="true" />
-            <span>قدم‌های پردازنده</span>
-          </button>
+          {ACTIVITIES.map(({ mode: tab, label, Icon }) => {
+            const anchor = tabAnchor(initialMode, tab);
+            const simulator = anchor === 'cpu-instructions';
+            return (
+              <button key={tab} type="button" role="tab" id={anchor}
+                data-reveals-mission={initialMode === 'gates' && tab === 'gates' ? 'mission-logic-alarm' : undefined}
+                data-book-title={simulator ? label : undefined}
+                data-book-aliases={simulator ? 'گرفتن دستور|فهمیدن دستور|انجام دادن دستور|چرخه دستور|نوبت دستور بعدی است|امتیاز پارسا را قدم به قدم حساب کن|LOAD 5|ADD 4|MUL 2|fetch decode execute|instruction cycle' : undefined}
+                data-book-terms={simulator ? 'شبیه‌ساز دستورهای برنامه امتیاز ستاره پردازنده واکشی اجرا CPU instructions LOAD ADD MUL SHOW' : undefined}
+                aria-selected={mode === tab} tabIndex={mode === tab ? 0 : -1}
+                aria-controls={mode === tab ? anchor + '-panel' : undefined}
+                className={'pw-seg-tab' + (mode === tab ? ' is-active' : '')}
+                onFocus={() => setActivity(tab)} onClick={event => chooseTab(tab, event.isTrusted)}>
+                <Icon size={14} aria-hidden="true" /><span>{label}</span>
+              </button>
+            );
+          })}
         </div>
       </div>
 
       {mode === 'gates' && (
-        <div className="pw-lab-body" role="tabpanel" id={groupId + '-gates-panel'} aria-labelledby={groupId + '-gates-tab'}>
+        <div className="pw-lab-body" role="tabpanel" id={tabAnchor(initialMode, 'gates') + '-panel'} aria-labelledby={tabAnchor(initialMode, 'gates')}>
           <div className="pw-gate-selector">
             {Object.values(GATES).map((g) => (
               <button
@@ -419,7 +450,7 @@ export default function LogicCpuLab({
       )}
 
       {mode === 'adder' && (
-        <div className="pw-lab-body" role="tabpanel" id={groupId + '-adder-panel'} aria-labelledby={groupId + '-adder-tab'}>
+        <div className="pw-lab-body" role="tabpanel" id={tabAnchor(initialMode, 'adder') + '-panel'} aria-labelledby={tabAnchor(initialMode, 'adder')}>
           <p className="pw-lab-intro">دو چراغ جواب را نشان می‌دهند. چراغ یکی‌ها برای یک دانه است و چراغ دوتایی‌ها برای یک جفت. اول فقط یک کلید را روشن کن. حالا دومی را هم روشن کن. دو دانه با هم یک جفت شد! ببین چطور چراغ یکی‌ها خاموش و چراغ دوتایی‌ها روشن می‌شود.</p>
 
           <div className="pw-circuit-stage" dir="ltr">
@@ -480,7 +511,7 @@ export default function LogicCpuLab({
       )}
 
       {mode === 'cpu' && (
-        <div className="pw-lab-body" role="tabpanel" id={groupId + '-cpu-panel'} aria-labelledby={groupId + '-cpu-tab'} ref={cpuPanel}>
+        <div className="pw-lab-body" role="tabpanel" id={tabAnchor(initialMode, 'cpu') + '-panel'} aria-labelledby={tabAnchor(initialMode, 'cpu')} ref={cpuPanel}>
           <div className="pw-cpu-controls">
             <button type="button" className="pw-primary-btn" onClick={finished ? undefined : stepCpu}
               aria-disabled={finished} tabIndex={finished ? -1 : undefined}>

@@ -37,6 +37,7 @@ const glossary = GLOSSARY_SEARCH_ITEMS.map(item => ({
   chapterId: item.chapterId,
   title: item.term.split(' (')[0],
   target: details[item.id],
+  aliases: item.id === 'g-cpu' ? ['CPU'] : undefined,
   terms: item.term + ' ' + item.keywords,
   description: item.summary,
 }));
