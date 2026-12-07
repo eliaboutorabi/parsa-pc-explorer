@@ -74,7 +74,12 @@ export default function HardwareActivity({
   const [rgbEnabled, setRgbEnabled] = useState(true);
   const [resetView, setResetView] = useState(0);
   const [activeViewIdx, setActiveViewIdx] = useState(0);
-  const [customCamera, setCustomCamera] = useState(initialCamera);
+  const defaultCamera = initialCamera ?? (
+    initialPartId === 'cpu_cooler' && initialViewMode === 'isolated'
+      ? PC_PARTS.find(part => part.id === initialPartId)?.views?.[0]
+      : null
+  );
+  const [customCamera, setCustomCamera] = useState(defaultCamera);
 
   useEffect(() => {
     const el = stageRef.current;
@@ -123,7 +128,7 @@ export default function HardwareActivity({
     setRgbEnabled(true);
     setFansSpinning(defaultFanMotion());
     setActiveViewIdx(0);
-    setCustomCamera(initialCamera);
+    setCustomCamera(defaultCamera);
   };
 
   const handleSelectViewPreset = (idx, v) => {
@@ -144,7 +149,7 @@ export default function HardwareActivity({
 
   const closeDetail = () => {
     setSelectedSubpartId(null);
-    if (!currentSubpart?.viewId) setCustomCamera(initialCamera);
+    if (!currentSubpart?.viewId) setCustomCamera(defaultCamera);
     activeDetailButton.current?.focus({ preventScroll: true });
   };
 
@@ -404,7 +409,7 @@ export default function HardwareActivity({
                           {v.id === 'inCase' && (
                             <LocateFixed size={12} aria-hidden="true" />
                           )}
-                          <span>{partsTable
+                          <span>{partsTable || inspectingFan
                             ? (v.id === 'inCase' && currentPart.id !== 'case' ? 'داخل کیس' : v.label.replace(/^نمای[ ِ]+/u, '').split(' (')[0])
                             : `${idx + 1}. ${v.label}`}</span>
                         </button>
