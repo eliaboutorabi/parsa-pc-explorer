@@ -139,6 +139,11 @@ function missionTarget(id) {
   return target;
 }
 
+function focusBookTarget(element) {
+  if (!element.matches('button, a[href], input, select, textarea, [tabindex]')) element.tabIndex = -1;
+  element.focus({ preventScroll: true });
+}
+
 function positionBelowHeader(element) {
   const headerHeight = document.querySelector('.pw-header').offsetHeight;
   const container = element.matches('[role="tab"]') ? element.closest('.pw-lab') : element.closest('.pw-certificate');
@@ -170,16 +175,18 @@ export default function App() {
   useEffect(() => {
     let frame;
     function onHistory(event) {
-      setParams(readParams());
+      const targetParams = readParams();
+      setParams(targetParams);
       cancelAnimationFrame(frame);
       const returnTo = event.state?.bookReturnTo;
-      const id = returnTo || window.location.hash.slice(1);
-      if (!returnTo && !MISSIONS.some(mission => mission.id === id)) return;
+      const id = returnTo || window.location.hash.slice(1) || targetParams.section || targetParams.focus;
+      if (!id) return;
       frame = requestAnimationFrame(() => {
         const target = missionTarget(id);
         if (!target?.getClientRects().length) return;
-        if (returnTo) target.focus({ preventScroll: true });
-        positionBelowHeader(target);
+        focusBookTarget(target);
+        // Ordinary history entries keep the browser's saved reading position.
+        if (returnTo || MISSIONS.some(mission => mission.id === id)) positionBelowHeader(target);
       });
     }
     window.addEventListener('popstate', onHistory);
@@ -406,8 +413,7 @@ export default function App() {
     if (changeFocus) flushSync(() => setParams(readParams()));
     if (window.innerWidth <= 1080) setSidebarOpen(false);
     setActiveSection(id);
-    if (!el.matches('button, a[href], input, select, textarea, [tabindex]')) el.tabIndex = -1;
-    el.focus({ preventScroll: true });
+    focusBookTarget(el);
     // Jump directly so chapters passed on the way aren't marked as visited.
     positionBelowHeader(el);
   }, [params.focus]);
