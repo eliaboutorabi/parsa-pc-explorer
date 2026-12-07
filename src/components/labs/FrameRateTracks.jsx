@@ -62,7 +62,7 @@ export default function FrameRateTracks({ active }) {
 
   return (
     <div className="pw-lab-body graphics-frame-lab" ref={panel}>
-      <p className="pw-lab-intro">هر سه توپ یک مسیر را در چهار ثانیه می‌روند. فرقشان این است که چند بار جای تازهٔ هر توپ را می‌بینی. «حرکت توپ‌ها» را بزن. بعد مکث کن و با «یک قدم زمان» جلو برو.</p>
+      <p className="pw-lab-intro">هر سه توپ از یک جا راه می‌افتند. حدس بزن کدام توپ زودتر به خط شطرنجی می‌رسد. بعد «حرکت توپ‌ها» را بزن. برای تماشای آهسته، مکث کن و «یک قدم زمان» را بزن.</p>
       <div className="graphics-tracks">
         {rates.map(rate => {
           const updates = Math.floor(tick / (ticksPerSecond / rate));
@@ -72,7 +72,7 @@ export default function FrameRateTracks({ active }) {
               <small>{fa(updates)} بار جابه‌جایی</small>
             </div>
             <div className="graphics-rail" dir="ltr" aria-hidden="true">
-              <div style={{ transform: `translateX(${percent}%)` }}><i /></div>
+              <i style={{ left: percent + '%' }} />
             </div>
           </div>;
         })}
@@ -89,7 +89,9 @@ export default function FrameRateTracks({ active }) {
         </GraphicsActionButton>
         <output aria-live={playing ? 'off' : 'polite'}>زمان {timeLabel}</output>
       </div>
-      <p className="graphics-result">هر ثانیه را به ۶۰ قدم کوچک تقسیم کردیم. در ۶ قدم، توپ اول یک بار جابه‌جا می‌شود، توپ وسط سه بار و توپ آخر شش بار. بیشتر دیدنِ جای توپ، حرکتش را نرم‌تر نشان می‌دهد.</p>
+      <p className="graphics-result">{finished
+        ? 'هر سه توپ بعد از ۴ ثانیه با هم به خط پایان رسیدند! توپ بالا را در ۴۰ جای تازه دیدی و توپ پایین را در ۲۴۰ جا. توپ پایین نرم‌تر حرکت کرد چون فاصلهٔ بین دو تصویرش کمتر بود.'
+        : 'هر ثانیه را به ۶۰ قدم کوچک تقسیم کردیم. از اول ۶ قدم جلو برو. توپ بالا یک بار، توپ وسط سه بار و توپ پایین شش بار جابه‌جا می‌شوند. حالا ببین هر سه کجای مسیرند.'}</p>
     </div>
   );
 }
