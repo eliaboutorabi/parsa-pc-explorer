@@ -49,7 +49,7 @@ function indexItem(item) {
 }
 
 function indexActivities() {
-  const nodes = document.querySelectorAll('.story-game[id], .bunny-game[id], .bunny-insert[id], .pw-lab[id], .pw-subsection > h3[id]');
+  const nodes = document.querySelectorAll('.story-game[id], .bunny-game[id], .bunny-insert[id], .pw-lab[id], [data-book-terms][id], .pw-subsection > h3[id]');
   return Array.from(nodes, node => {
     const heading = node.matches('h3') ? node : node.querySelector('.bunny-launcher, h3, h4');
     const chapter = node.closest('.pw-chapter');
@@ -61,7 +61,7 @@ function indexActivities() {
       target: node.id,
       title: heading.textContent.trim(),
       game,
-      terms: game ? 'بازی آزمایش کارگاه' : '',
+      terms: [game && 'بازی آزمایش کارگاه', node.dataset.bookTerms].filter(Boolean).join(' '),
       description: node.querySelector('.story-prompt, .bunny-intro p')?.textContent,
     });
   }).filter(Boolean);

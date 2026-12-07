@@ -106,7 +106,8 @@ export default function PowerRoutes() {
   }
 
   return (
-    <section className="psu-bench" id="power-routes" aria-labelledby={heading}>
+    <section className="psu-bench" id="power-routes" aria-labelledby={heading}
+      data-book-terms="پاور منبع تغذیه توان وات برق سیم کابل کابل‌ها ساتا ATX CPU EPS PCI-E PCIe SATA PSU">
       <header>
         <h3 id={heading}>برق کدام قطعه را دنبال می‌کنی؟</h3>
         <p>از میز کار به بازی برو. کدام قطعه حالا برق بیشتری می‌خواهد؟ روی همان قطعه بزن تا راهِ برقش را ببینی.</p>
