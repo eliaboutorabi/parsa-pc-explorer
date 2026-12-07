@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { FlagTriangleRight, Power, RotateCcw } from 'lucide-react';
 import { StoryGame } from './StoryGame';
 import './batteryCar.css';
@@ -20,9 +20,14 @@ export function BatteryCar() {
   }
 
   useEffect(() => clearTrip, []);
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!moving) {
-      ride.current?.pause();
+      const animation = ride.current;
+      if (animation) {
+        const stoppedAt = animation.currentTime;
+        animation.pause();
+        if (stoppedAt !== null) animation.currentTime = stoppedAt;
+      }
       return;
     }
     function finish() {
