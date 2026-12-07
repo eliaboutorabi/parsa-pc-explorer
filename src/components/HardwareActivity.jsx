@@ -75,7 +75,7 @@ export default function HardwareActivity({
   const [resetView, setResetView] = useState(0);
   const [activeViewIdx, setActiveViewIdx] = useState(0);
   const defaultCamera = initialCamera ?? (
-    (initialPartId === 'cpu_cooler' || initialPartId === 'ssd') && initialViewMode === 'isolated'
+    ['cpu_cooler', 'ram', 'ssd'].includes(initialPartId) && initialViewMode === 'isolated'
       ? PC_PARTS.find(part => part.id === initialPartId)?.views?.[0]
       : null
   );
@@ -216,8 +216,18 @@ export default function HardwareActivity({
   };
 
   const spreadPercent = Math.round(explodeAmount * 100).toLocaleString('fa-IR') + '٪';
-  const showingSata = currentPart?.id === 'ssd' && viewMode === 'isolated' && currentPart.views[activeViewIdx].id === 'side';
   const cleanSubLabel = subExplodeLabel.replace(/^[^\u0600-\u06FFa-zA-Z0-9]+/, '').trim();
+  let layerButtonLabel = subExplode ? 'بستنِ لایه‌های درونی' : cleanSubLabel;
+  if (selectedPartId === 'ram') layerButtonLabel = subExplode ? 'نزدیک‌تر' : 'فاصلهٔ بیشتر';
+  if (selectedPartId === 'ssd' && subExplode) layerButtonLabel = 'بستن پیچ‌ها';
+
+  let viewHint = 'برای چرخاندن، مدل را بکش.';
+  if (viewMode === 'inCase') {
+    viewHint = selectedPartId === 'cpu' ? 'خنک‌کننده پنهان شده تا پردازنده را ببینی.' : 'بقیهٔ قطعه‌ها شفاف شده‌اند.';
+  } else if (viewMode === 'isolated' && currentPart?.views?.[activeViewIdx]?.id === 'side') {
+    if (selectedPartId === 'ssd') viewHint = 'جای باریک‌تر برای داده است (۷ تیغه). جای پهن‌تر برای برق است (۱۵ تیغه).';
+    if (selectedPartId === 'ram') viewHint = 'روی هر طرف رم ۱۴۴ نوار طلایی هست. شکاف روی لبه را پیدا کن.';
+  }
 
   const lightButton = (
     <button
@@ -388,7 +398,7 @@ export default function HardwareActivity({
                     >
                       <Layers size={13} aria-hidden="true" />
                       <span>
-                        {subExplode ? (selectedPartId === 'ssd' ? 'بستن پیچ‌ها' : 'بستنِ لایه‌های درونی') : cleanSubLabel}
+                        {layerButtonLabel}
                       </span>
                     </button>
                   )}
@@ -410,7 +420,7 @@ export default function HardwareActivity({
                           {v.id === 'inCase' && (
                             <LocateFixed size={12} aria-hidden="true" />
                           )}
-                          <span>{partsTable || inspectingFan || selectedPartId === 'ssd'
+                          <span>{partsTable || inspectingFan || ['ram', 'ssd'].includes(selectedPartId)
                             ? (v.id === 'inCase' && currentPart.id !== 'case' ? 'داخل کیس' : v.label.replace(/^نمای[ ِ]+/u, '').split(' (')[0])
                             : `${idx + 1}. ${v.label}`}</span>
                         </button>
@@ -501,9 +511,7 @@ export default function HardwareActivity({
 
             {/* Subtle Bottom HUD */}
             <div className="pw-3d-hud-foot">
-              <span>{viewMode === 'inCase'
-                ? (currentPart?.id === 'cpu' ? 'خنک‌کننده پنهان شده تا پردازنده را ببینی.' : 'بقیهٔ قطعه‌ها شفاف شده‌اند.')
-                : showingSata ? 'جای باریک‌تر برای داده است (۷ تیغه). جای پهن‌تر برای برق است (۱۵ تیغه).' : 'برای چرخاندن، مدل را بکش.'}</span>
+              <span>{viewHint}</span>
               {explodeAmount > 0 && (
                 <span className="pw-hud-status">
                   ۱۰ گروه قطعه · ۴۴۹ شکل سه‌بعدی

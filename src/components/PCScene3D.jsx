@@ -15,7 +15,7 @@ import ViewerLoading from './ViewerLoading';
 import { partName } from './PartReference';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
-const MODEL_FILE = './parsa_gaming_pc.glb?v=6';
+const MODEL_FILE = './parsa_gaming_pc.glb?v=7';
 const LIGHTING_FILE = './environments/potsdamer-platz.hdr';
 
 export function clearFailedAsset(error) {
@@ -252,7 +252,7 @@ const GRID_PARTS = PC_PARTS.filter(part => GRID_SHOWCASE[part.groupName]).sort((
 /**
  * Isolated single-part showcase transform — camera sits on +Z ([0, 0.25, 0.56]).
  * World-space hero face normals verified from parsa_gaming_pc.glb:
- *   RAM Crucial/Micron DRAM face: +X -> rotY = -1.25 aims directly at +Z (3/4 front)
+ *   RAM label faces +Z with the long edge across the table and the contacts below.
  *   SSD Exascend front label:     -Z -> rotY =  2.84 aims directly at +Z (3/4 front)
  *   Cooler 92mm FRGB fan:         +X -> rotY = -0.92 shows fan + fins + copper pipes
  *   CPU IHS & MB PCB top face:    +Z -> gentle 3/4 tilt facing +Z
@@ -260,7 +260,7 @@ const GRID_PARTS = PC_PARTS.filter(part => GRID_SHOWCASE[part.groupName]).sort((
 const ISOLATED_SHOWCASE = {
   '04_CPU_Intel_i5_12400F_Group':        { slot: [0, 0.23, 0], scale: 3.4, rot: [0.22, 0.26, 0] },
   '03_Motherboard_Gigabyte_H610MK_Group':{ slot: [0, 0.23, 0], scale: 1.35, rot: [0.10, 0.24, 0] },
-  '06_RAM_Crucial_32GB_DDR4_Group':      { slot: [0, 0.23, 0], scale: 2.05, rot: [0.10, -1.06, 0] },
+  '06_RAM_Crucial_32GB_DDR4_Group':      { slot: [0, 0.23, 0], scale: 2.05, rot: [-Math.PI / 2, 0, -Math.PI / 2] },
   '07_GPU_Gigabyte_RTX5060Ti_Group':     { slot: [0, 0.23, 0], scale: 1.35, rot: [0.26, -0.32, 0] },
   '08_Storage_Exascend_SSD_256GB_Group': { slot: [0, 0.23, 0], scale: 2.15, rot: [-1.20, Math.PI, 0] },
   '05_CPU_Cooler_Awest_GTAV904_Group':   { slot: [0, 0.23, 0], scale: 1.75, rot: [0.16, -0.92, 0] },
@@ -832,12 +832,18 @@ function PCModel({
       const rest = obj.userData.subRestPos;
       if (!rest) return;
       const isCablePlug = obj.name.startsWith('Cable_') && obj.name.endsWith('_Plug');
-      const factor =
-        isCablePlug && cablesUnplugged
-          ? Math.max(1, subSpread)
-          : subSpread;
+      const ramOnTable = viewMode === 'isolated' && selectedPartId === 'ram' && obj.name.startsWith('RAM_Stick_');
+      let factor = isCablePlug && cablesUnplugged ? Math.max(1, subSpread) : subSpread;
+      // The two DIMMs overlap head-on in their sockets. Lay them apart on the
+      // inspection table, and return both to their mounts in the case view.
+      if (ramOnTable) {
+        const pullLowerStick = subExplode && obj.name.endsWith('_SlotA1');
+        factor = pullLowerStick ? 1.56 : 0.59;
+      }
 
-      const tx = rest.x + offset.x * factor;
+      const tx = ramOnTable
+        ? topGroupsRef.current[PART_BY_ID.ram.groupName].userData.restCenter.x
+        : rest.x + offset.x * factor;
       const ty = rest.y + offset.y * factor;
       const tz = rest.z + offset.z * factor;
       obj.position.x = THREE.MathUtils.lerp(obj.position.x, tx, step);

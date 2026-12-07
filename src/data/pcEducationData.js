@@ -477,10 +477,10 @@ export const PC_PARTS = [
     actionType: 'toggleFlow',
     actionLabel: 'دیدنِ حرکتِ پرسرعت داده‌ها 🌊',
     views: [
-      { id: 'front', label: 'نمای تراشه‌های Micron و برچسبِ Crucial', pos: [0.04, 0.24, 0.48], target: [0, 0.23, 0] },
-      { id: 'back', label: 'نمای پشتِ دو شاخه رم', pos: [-0.06, 0.24, -0.48], target: [0, 0.23, 0] },
-      { id: 'side', label: 'نمای ۲۸۸ پینِ طلاییِ لبهٔ رم', pos: [0.38, 0.23, 0.22], target: [0, 0.23, 0] },
-      { id: 'inCase', label: 'جایِ رم کنارِ CPU در کیس (نمای پرتو ایکس)', pos: [0.32, 0.33, 0.46], target: [-0.02, 0.30, -0.03] }
+      { id: 'front', label: 'دو شاخهٔ رم', pos: [0.035, 0.255, 0.47], target: [0.008, 0.244, 0] },
+      { id: 'back', label: 'پشت شاخه‌ها', pos: [-0.035, 0.25, -0.48], target: [0.008, 0.244, 0] },
+      { id: 'side', label: 'لبهٔ طلایی و شکاف', pos: [0.031, 0.24, 0.23], target: [0.043, 0.247, 0.035] },
+      { id: 'inCase', label: 'داخل کیس', pos: [0.18, 0.34, 0.42], target: [-0.025, 0.31, -0.045] }
     ],
     history: {
       thenYear: '۱۹۶۹ میلادی',
