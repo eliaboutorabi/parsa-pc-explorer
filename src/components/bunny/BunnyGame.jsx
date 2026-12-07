@@ -8,6 +8,7 @@ import {
   Grid2X2,
   HardDrive,
   MemoryStick,
+  NotebookPen,
   Save,
   Pause,
   Play,
@@ -45,8 +46,8 @@ const lessons = {
     '«بپر» را بزن و با «یک قاب جلو» حرکت کن. نقطه‌ی زرد جای پای خرگوش را روی شبکه نشان می‌دهد.',
   ],
   keys: [
-    'با کلید و ماوس بازی کن',
-    'روی دشت بزن تا بپری. حالا کلید فاصله را بزن. هر دو فرمان پرش می‌دهند. کلید «ب» کوله‌ی ستاره‌هایت را باز می‌کند.',
+    'یک کلید، دو برنامه',
+    'اول در دفتر روی کلید «ب» بزن. بعد «بازی خرگوش» را انتخاب کن و همان کلید را دوباره بزن. این بار چه شد؟',
   ],
 };
 const fa = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
@@ -92,6 +93,8 @@ function Game({ lesson, activityId }) {
   const [grid, setGrid] = useState(lesson === 'pixels');
   const [input, setInput] = useState('هنوز پیامی نرسیده');
   const [bag, setBag] = useState(false);
+  const [writing, setWriting] = useState(lesson === 'keys');
+  const notebook = useRef(null);
   const [checkpoint, setCheckpoint] = useState(() => (lesson === 'memory' ? readCheckpoint() : null));
   const [temporarySave, setTemporarySave] = useState(false);
   const [saveNote, setSaveNote] = useState('');
@@ -107,7 +110,7 @@ function Game({ lesson, activityId }) {
 
   // Keep the child's play mode when leaving the tab, closing a lesson or scrolling away.
   useEffect(() => {
-    if (!moving || manual) return;
+    if (!moving || manual || writing) return;
     let inView = false;
     let timer;
     function syncClock() {
@@ -125,7 +128,7 @@ function Game({ lesson, activityId }) {
       observer.disconnect();
       document.removeEventListener('visibilitychange', syncClock);
     };
-  }, [moving, manual]);
+  }, [moving, manual, writing]);
   useEffect(
     () => () => {
       audio.current?.close().catch(() => {});
@@ -167,8 +170,24 @@ function Game({ lesson, activityId }) {
     setBag((prev) => !prev);
     setInput(source);
   }
+  function pressLetter() {
+    if (writing) {
+      const field = notebook.current;
+      field.setRangeText('ب', field.selectionStart, field.selectionEnd, 'end');
+      field.focus({ preventScroll: true });
+    } else {
+      openBag('کلید «ب»');
+    }
+  }
   function keys(event) {
-    if (event.ctrlKey || event.metaKey || event.altKey || event.target.tagName === 'SELECT') return;
+    if (event.ctrlKey || event.metaKey || event.altKey || event.target.matches('input, select')) return;
+    if (writing) {
+      if (event.key === 'ب') {
+        event.preventDefault();
+        pressLetter();
+      }
+      return;
+    }
     if (
       event.key === 'ArrowUp' ||
       (event.code === 'Space' && event.target.classList.contains('bunny-scene'))
@@ -177,7 +196,7 @@ function Game({ lesson, activityId }) {
       if (!event.repeat) leap('کلید پرش');
     } else if (event.key === 'ب' || event.key.toLowerCase() === 'b') {
       event.preventDefault();
-      if (!event.repeat) openBag('کلید کوله');
+      if (!event.repeat) openBag('کلید «' + event.key + '»');
     }
   }
   function reset() {
@@ -241,7 +260,29 @@ function Game({ lesson, activityId }) {
           <p>{lessons[lesson][1]}</p>
         </div>
       </header>
-      <div className="bunny-stage">
+      {lesson === 'keys' && (
+        <div className="bunny-key-lab">
+          <div className="bunny-key-ribbon">
+            <div className="bunny-programs" role="group" aria-label="انتخاب برنامه">
+              <button type="button" aria-pressed={writing} onClick={() => setWriting(true)}>
+                <NotebookPen size={16} aria-hidden="true" /> دفتر پارسا
+              </button>
+              <button type="button" aria-pressed={!writing} onClick={() => setWriting(false)}>
+                <Rabbit size={16} aria-hidden="true" /> بازی خرگوش
+              </button>
+            </div>
+            <button className="bunny-letter" type="button" onClick={pressLetter} aria-label="زدن کلید ب">
+              <kbd aria-hidden="true">ب</kbd> کلید «ب» را بزن
+            </button>
+          </div>
+          <label className="bunny-notebook" hidden={!writing}>
+            نوشته‌ی من
+            <input ref={notebook} type="text" autoComplete="off" placeholder="اینجا هم می‌توانی با کیبورد بنویسی." />
+          </label>
+          {!writing && <p>کلید «ب» کوله را باز و بسته می‌کند. برای پرش، روی دشت بزن. بعد کلید فاصله را هم امتحان کن.</p>}
+        </div>
+      )}
+      <div className="bunny-stage" hidden={writing}>
         <button
           type="button"
           className="bunny-scene"
@@ -268,7 +309,7 @@ function Game({ lesson, activityId }) {
           </div>
         )}
       </div>
-      <div className="bunny-deck">
+      <div className="bunny-deck" hidden={writing}>
         <div className="bunny-actions">
           <button
             type="button"
@@ -342,7 +383,7 @@ function Game({ lesson, activityId }) {
           </div>
         )}
       </div>
-      <div className="bunny-inspector">
+      <div className="bunny-inspector" hidden={writing}>
         <button
           className="bunny-inspect-toggle"
           type="button"
