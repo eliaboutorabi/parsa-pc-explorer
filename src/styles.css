@@ -318,84 +318,42 @@ dialog {
   color: var(--color-text-muted);
 }
 
-/* Continuous Thread Rail in Header */
 .pw-thread-rail {
-  flex: 1;
-  max-width: 440px;
+  flex: 1 1 280px;
+  max-width: 330px;
+  min-width: 0;
+}
+.pw-trail-caption {
   display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.pw-thread-track {
-  position: relative;
-  flex: 1;
-  height: 2px;
-  background: var(--color-border);
-  border-radius: 2px;
-}
-
-.pw-thread-fill {
-  position: absolute;
-  top: 0;
-  right: 0;
-  height: 100%;
-  background: var(--color-primary);
-  border-radius: 2px;
-  transition: width 0.15s ease-out;
-}
-
-.pw-thread-nodes {
-  position: absolute;
-  inset: -7px 0;
-  display: flex;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
+  gap: 12px;
+  line-height: 1.2;
+  font-size: .73rem;
 }
-
+.pw-trail-caption span { color: var(--color-text-muted); }
+.pw-thread-nodes { display: flex; align-items: center; }
 .pw-thread-node {
-  width: 8px;
-  height: 8px;
-  padding: 0;
-  border-radius: 50%;
-  border: 1.5px solid var(--color-border);
-  background: var(--color-bg);
+  flex: 1;
+  min-width: 0;
+  height: 20px;
+  padding: 7px 2px 3px;
+  background: none;
+  border: 0;
   cursor: pointer;
-  transition: transform 0.15s ease, background 0.15s ease, border-color 0.15s ease;
 }
-
-.pw-thread-node.is-visited {
-  border-color: var(--color-primary);
-  background: color-mix(in srgb, var(--color-primary) 35%, var(--color-bg));
-}
-
-.pw-thread-node.has-mission {
+.pw-thread-node::before {
+  content: '';
+  display: block;
+  height: 4px;
   border-radius: 2px;
-  transform: rotate(45deg);
-  border-color: var(--color-challenge);
+  background: var(--color-border);
 }
-
-.pw-thread-node.is-mission-done {
-  background: var(--color-earned-bright);
-  border-color: var(--color-earned-bright);
-}
-
-.pw-thread-node.is-active {
-  transform: scale(1.45);
-  background: var(--color-brass);
-  border-color: var(--color-brass);
-}
-
-.pw-thread-node.has-mission.is-active {
-  transform: rotate(45deg) scale(1.35);
-}
-
-.pw-rail-stat {
-  font-size: 0.71rem;
-  font-weight: 700;
-  color: var(--color-text-muted);
-  white-space: nowrap;
-}
+.pw-thread-node[data-visited='true']::before { background: var(--color-text-muted); }
+.pw-thread-node[data-solved='true']::before { background: var(--color-brass); }
+.pw-thread-node[aria-current='step']::before,
+.pw-thread-node:hover::before { background: var(--color-primary); height: 6px; }
+.pw-thread-node:focus-visible { outline: 2px solid var(--color-primary); border-radius: 4px; }
 
 /* ── Right RTL Sidebar ───────────────────────────────────────────────────── */
 .pw-sidebar {

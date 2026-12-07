@@ -369,41 +369,27 @@ export default function App() {
           </a>
         </div>
 
-        {/* Continuous Thread Rail with Chapter Dots & Solved Mission Rhomboids */}
-        <div className="pw-thread-rail" aria-label="نوار پیشرفت مطالعه و ماموریت‌ها">
-          <div className="pw-thread-track">
-            <div
-              className="pw-thread-fill"
-              style={{ width: `${Math.round(scrollFraction * 100)}%` }}
-            />
-            <div className="pw-thread-nodes">
-              {CHAPTERS.map((ch) => {
-                const isActive = activeSection === ch.id;
-                const isVisited = progress.visited.includes(ch.id);
-                const hasMission = Boolean(ch.missionId);
-                const isMissionDone =
-                  hasMission && progress.missions.includes(ch.missionId);
-                return (
-                  <button
-                    key={ch.id}
-                    type="button"
-                    className={`pw-thread-node ${isActive ? 'is-active' : ''} ${isVisited ? 'is-visited' : ''} ${hasMission ? 'has-mission' : ''} ${isMissionDone ? 'is-mission-done' : ''}`}
-                    onClick={() => scrollToChapter(ch.id)}
-                    title={
-                      hasMission
-                        ? `${ch.navLabel} — ${isMissionDone ? 'ماموریت حل شد' : 'دارای ماموریت عملی'}`
-                        : ch.navLabel
-                    }
-                    aria-label={ch.navLabel}
-                  />
-                );
-              })}
-            </div>
+        <nav className="pw-thread-rail" aria-label="مسیر فصل‌های کتاب">
+          <div className="pw-trail-caption">
+            <strong>{CHAPTERS.find(ch => ch.id === activeSection)?.partLabel}</strong>
+            <span>{missionsCount.toLocaleString('fa-IR')} از {MISSIONS.length.toLocaleString('fa-IR')} مأموریت</span>
           </div>
-          <span className="pw-rail-stat pw-tabular" title="ماموریت‌های عملی حل‌شده">
-            {missionsCount}/{MISSIONS.length} ماموریت
-          </span>
-        </div>
+          <div className="pw-thread-nodes">
+            {CHAPTERS.map(ch => (
+              <button
+                key={ch.id}
+                type="button"
+                className="pw-thread-node"
+                data-visited={progress.visited.includes(ch.id)}
+                data-solved={Boolean(ch.missionId && progress.missions.includes(ch.missionId))}
+                aria-current={activeSection === ch.id ? 'step' : undefined}
+                aria-label={ch.partLabel + '، ' + ch.navLabel}
+                title={ch.navLabel}
+                onClick={() => scrollToChapter(ch.id)}
+              />
+            ))}
+          </div>
+        </nav>
 
         <div className="pw-header-left">
           <button
