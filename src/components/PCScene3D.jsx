@@ -670,7 +670,7 @@ function PCModel({
         obj.receiveShadow = true;
       }
 
-      if (obj.name.endsWith('_Blades')) {
+      if (obj.name.endsWith('_Impeller_Blades_9x')) {
         blades.push(obj);
       } else if (obj.name.startsWith('GPU_Windforce_Hawk_Fan_')) {
         gpuFans.push(obj);
@@ -735,7 +735,7 @@ function PCModel({
     // 1. Spin fans around their true local blade axes
     if (speed > 0) {
       fanBladesRef.current.forEach((blade) => {
-        blade.rotation.z += delta * 9.5 * speed;
+        blade.rotation.x += delta * 9.5 * speed;
       });
       gpuFansRef.current.forEach((fan, idx) => {
         const dir = idx % 2 === 0 ? 1 : -1;
