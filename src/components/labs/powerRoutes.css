@@ -6,20 +6,24 @@
 .psu-jobs, .psu-modes { display: flex; flex-wrap: wrap; gap: 5px; }
 .psu-jobs button, .psu-modes button, .psu-next { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; padding: 5px 10px; border: 1px solid var(--color-border); border-radius: 7px; background: var(--color-surface); }
 .psu-bench :is(.psu-jobs,.psu-modes) button[aria-pressed=true] { background: var(--color-primary); color: var(--color-primary-ink); border-color: var(--color-primary); }
-.psu-meter > div, .psu-question { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.psu-meter > div:first-child, .psu-question { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
 .psu-meter span, .psu-meter small, .psu-question > span { color: var(--color-text-secondary); font-size: .8rem; }
 .psu-meter strong { color: var(--color-primary-light); font-variant-numeric: tabular-nums; }
-.psu-meter meter { display: block; width: 100%; height: 12px; margin-block: 4px; background: none; border: 0; }
-.psu-meter meter::-webkit-meter-bar { height: 7px; border: none; border-radius: 6px; background: var(--color-border); }
-.psu-meter meter::-webkit-meter-optimum-value { background: var(--color-primary); border-radius: 6px; }
-.psu-meter meter::-moz-meter-bar { background: var(--color-primary); }
+.psu-load-bar { display: flex; height: 8px; margin-block: 5px; overflow: hidden; border-radius: 5px; background: var(--color-border); }
+.psu-load-bar i { flex: none; }
+.psu-power-control { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem .65rem; margin-top: .65rem; }
+.psu-wall-switch { display: inline-flex; align-items: center; gap: .4rem; min-height: 36px; padding: .28rem .65rem; border: 1px solid var(--color-border); border-radius: .45rem; background: var(--color-surface); }
+.psu-power-control span { font-size: .83rem; color: var(--color-text-secondary); }
+.psu-destinations small { display: inline-flex; align-items: center; gap: .35em; }
+.psu-swatch { display: inline-block; width: .65em; height: .65em; border-radius: 50%; }
 .psu-destinations { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 6px; margin-block: 14px; }
 .psu-destinations button { display: grid; grid-template-columns: auto 1fr; align-items: center; text-align: start; gap: 1px 8px; padding: 7px 10px; border-radius: 8px; border: 1px solid var(--color-border); background: var(--color-surface); }
 .psu-destinations button[aria-pressed=true], .psu-choices button[aria-pressed=true] { background: var(--color-primary-dim); border-color: var(--color-primary); }
 .psu-destinations svg { grid-row: span 2; color: var(--color-primary-light); }
 .psu-destinations small, .psu-station small { color: var(--color-text-secondary); font-size: .77rem; }
-.psu-route { display: grid; grid-template-columns: minmax(0,1fr) 28px minmax(0,1fr) 28px minmax(0,1fr); align-items: center; padding: 13px; margin-block: 11px; border-radius: 11px; background: var(--color-bg); }
-.psu-arrow { justify-self: center; color: var(--color-primary-light); }
+.psu-route { display: grid; grid-template-columns: repeat(3, minmax(0,1fr) 22px) minmax(0,1fr); align-items: center; padding: 13px; margin-block: 11px; border-radius: 11px; background: var(--color-bg); }
+.psu-arrow { justify-self: center; color: var(--color-brass); }
+.psu-route[data-powered=false] .psu-arrow { visibility: hidden; }
 .psu-station { display: grid; gap: 2px; justify-items: center; min-width: 0; text-align: center; }
 .psu-station strong { font-size: .9rem; }
 .psu-station .pw-figure { margin: 0; width: min(160px,100%); }
@@ -46,7 +50,11 @@
 @media (max-width: 715px) {
   .psu-work { grid-template-columns: 1fr; }
   .psu-destinations { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  .psu-route { grid-template-columns: minmax(0,1fr) 16px minmax(0,1fr) 16px minmax(0,1fr); padding: 8px 3px; }
+  .psu-route { grid-template-columns: minmax(0,1fr) 20px minmax(0,1fr); grid-template-rows: auto 15px auto; gap: 4px; padding: 9px; }
+  .psu-route > :nth-child(4) { grid-column: 3; grid-row: 2; transform: rotate(-90deg); }
+  .psu-route > :nth-child(5) { grid-column: 3; grid-row: 3; }
+  .psu-route > :nth-child(6) { grid-column: 2; grid-row: 3; transform: rotate(180deg); }
+  .psu-route > :nth-child(7) { grid-column: 1; grid-row: 3; }
   .psu-station .pw-figure-trigger, .psu-face { height: 62px; }
   .psu-arrow { width: 15px; }
   .psu-station strong { font-size: .78rem; }

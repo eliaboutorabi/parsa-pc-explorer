@@ -1,5 +1,5 @@
 import { useId, useRef, useState } from 'react';
-import { ArrowLeft, Cable, Check, CircleHelp, CircuitBoard, Cpu, Gamepad2, HardDrive, Monitor, Pencil, Rabbit, RotateCcw } from 'lucide-react';
+import { ArrowLeft, Cable, Check, CircleHelp, CircuitBoard, Cpu, Gamepad2, HardDrive, Monitor, Pencil, PlugZap, Rabbit, RotateCcw, Unplug } from 'lucide-react';
 import ExpandableImage from '../ExpandableImage';
 import photos from '../../data/partPhotos.json';
 import './powerRoutes.css';
@@ -19,7 +19,7 @@ const cables = {
 };
 
 const parts = [
-  { name: 'مادربرد', group: 'مادربرد و بقیه', Icon: CircuitBoard, photo: 'motherboard', cable: 'atx', size: '۲۴ خانه',
+  { name: 'مادربرد', group: 'بُرد، رَم و فن‌ها', Icon: CircuitBoard, photo: 'motherboard', cable: 'atx', size: '۲۴ خانه',
     detail: 'دو ردیف دوازده‌تایی را ببین. این سیم از پاور به مادربرد می‌رسد. مادربرد برق را به بخش‌هایی مثل رَم هم می‌رساند.',
     voltage: 'از این کابل چند ولتاژ، از جمله ۳٫۳ و ۵ و ۱۲ ولت، به بُرد می‌رسد.' },
   { name: 'پردازنده', group: 'پردازنده', Icon: Cpu, photo: 'cpu-lid', cable: 'eps', size: '۴ + ۴ خانه',
@@ -33,6 +33,8 @@ const parts = [
     voltage: 'اس‌اس‌دی ساتای پارسا از این راه برق ۵ ولت می‌گیرد.' },
 ];
 
+const capacity = 850;
+const loadColors = ['#8473b0', '#c58458', '#6399b1', '#aa7798'];
 const fa = n => n.toLocaleString('fa-IR');
 
 function GraphicsCard({ size, ...props }) {
@@ -69,6 +71,7 @@ function RoutePhoto({ id }) {
 
 export default function PowerRoutes() {
   const [work, setWork] = useState(0);
+  const [connected, setConnected] = useState(true);
   const [selected, setSelected] = useState(0);
   const [practice, setPractice] = useState(false);
   const [guess, setGuess] = useState(null);
@@ -80,7 +83,8 @@ export default function PowerRoutes() {
   const connector = cables[part.cable];
   const right = guess === part.cable;
   const showCable = !practice || right;
-  const total = workloads[work].watts.reduce((sum, watts) => sum + watts, 0);
+  const watts = workloads[work].watts.map(load => connected ? load : 0);
+  const total = watts.reduce((sum, load) => sum + load, 0);
 
   function choosePart(i) {
     setSelected(i);
@@ -102,15 +106,15 @@ export default function PowerRoutes() {
     const next = parts.findIndex((_, i) => !solved.includes(i));
     if (next === -1) setSolved([]);
     choosePart(next === -1 ? 0 : next);
-    requestAnimationFrame(() => optionGroup.current?.querySelector('button')?.focus());
+    optionGroup.current?.querySelector('button')?.focus();
   }
 
   return (
     <section className="psu-bench" id="power-routes" aria-labelledby={heading}
-      data-book-terms="پاور منبع تغذیه توان وات برق سیم کابل کابل‌ها ساتا ATX CPU EPS PCI-E PCIe SATA PSU">
+      data-book-aliases="برق پریز تا قطعه|مصرف قطعات|وات پاور|سیم برق کیس" data-book-terms="پاور منبع تغذیه توان وات برق سیم کابل کابل‌ها ساتا ATX CPU EPS PCI-E PCIe SATA PSU">
       <header>
         <h3 id={heading}>برق کدام قطعه را دنبال می‌کنی؟</h3>
-        <p>از میز کار به بازی برو. کدام قطعه حالا برق بیشتری می‌خواهد؟ روی همان قطعه بزن تا راهِ برقش را ببینی.</p>
+        <p>«بازی سه‌بعدی» را بزن. کدام قطعه بیشتر برق می‌خواهد؟ روی آن بزن و سیمش را از پریز تا خودِ قطعه دنبال کن.</p>
       </header>
       <div className="psu-work">
         <div className="psu-jobs" role="group" aria-label="کار کامپیوتر">
@@ -119,22 +123,34 @@ export default function PowerRoutes() {
           </button>)}
         </div>
         <div className="psu-meter">
-          <div><span>توانی که به قطعه‌ها می‌رسد</span><strong>{fa(total)} وات</strong></div>
-          <meter min="0" max="850" value={total} aria-label="توان خروجی از ظرفیت ۸۵۰ وات" aria-valuetext={fa(total) + ' از ۸۵۰ وات'} />
-          <small>توان را با وات می‌سنجیم. سقف پاور ۸۵۰ وات است. عددهای مصرف نمونه‌اند.</small>
+          <div><span>توان همه‌ی قطعه‌ها روی هم</span><strong>{fa(total)} وات</strong></div>
+          <div className="psu-load-bar" role="meter" aria-label="توانی که به قطعه‌ها می‌رسد" aria-valuemin={0} aria-valuemax={capacity}
+            aria-valuenow={total} aria-valuetext={`${fa(total)} از ${fa(capacity)} وات`}>
+            {watts.map((load, i) => <i key={parts[i].cable} style={{ width: `${100 * load / capacity}%`, backgroundColor: loadColors[i] }} />)}
+          </div>
+          <small>{connected ? `${fa(capacity - total)} وات تا سقفِ ۸۵۰ وات جا مانده.` : 'سیم برق جداست. هیچ‌کدام از قطعه‌ها برق نمی‌گیرد.'} وات نشان می‌دهد در هر ثانیه چقدر انرژی مصرف می‌شود. عددها نمونه‌اند.</small>
         </div>
       </div>
       <div className="psu-destinations" role="group" aria-label="قطعه و سهم آن از توان">
         {parts.map(({ group, Icon }, i) => <button key={group} type="button" aria-pressed={selected === i} onClick={() => choosePart(i)}>
-          <Icon size={18} aria-hidden="true" /><span>{group}</span><small>{fa(workloads[work].watts[i])} وات</small>
+          <Icon size={18} aria-hidden="true" /><span>{group}</span><small><i className="psu-swatch" style={{ background: loadColors[i] }} />{fa(watts[i])} وات</small>
         </button>)}
       </div>
       <div className="psu-modes" role="group" aria-label="روش بازی">
         <button type="button" aria-pressed={!practice} onClick={() => chooseMode(false)}><Cable size={15} aria-hidden="true" />مسیر را ببین</button>
         <button type="button" aria-pressed={practice} onClick={() => chooseMode(true)}><Pencil size={15} aria-hidden="true" />خودم سیم را پیدا می‌کنم</button>
       </div>
-      <div className="psu-route" aria-label={'راه برق ' + part.name}>
-        <div className="psu-station"><RoutePhoto id="psu" /><strong>پاور</strong><small>برق را آماده می‌کند</small></div>
+      <div className="psu-power-control">
+        <button type="button" className="psu-wall-switch" aria-pressed={connected} onClick={() => setConnected(value => !value)}>
+          {connected ? <Unplug size={16} aria-hidden="true" /> : <PlugZap size={16} aria-hidden="true" />}
+          {connected ? 'سیم برق را جدا کن' : 'سیم برق را وصل کن'}
+        </button>
+        <span role="status">{connected ? 'سیمِ پریز به پاور وصل است.' : 'سیم از پشت پاور جدا شد. به عددهای وات نگاه کن.'}</span>
+      </div>
+      <div className="psu-route" role="group" aria-label={'راه برق ' + part.name} data-powered={connected}>
+        <div className="psu-station"><RoutePhoto id="extpower" /><strong>سیمِ پریز</strong><small>این سر به پشت پاور می‌رسد</small></div>
+        <ArrowLeft size={21} aria-hidden="true" className="psu-arrow" />
+        <div className="psu-station"><RoutePhoto id="psu" /><strong>پاور</strong><small>{connected ? 'برق را برای قطعه‌ها آماده می‌کند' : 'برق ورودی قطع است'}</small></div>
         <ArrowLeft size={21} aria-hidden="true" className="psu-arrow" />
         <div className="psu-station psu-wire">
           <div className="psu-face">{showCable ? <ConnectorFace id={part.cable} /> : <CircleHelp size={35} aria-hidden="true" />}</div>
@@ -142,7 +158,7 @@ export default function PowerRoutes() {
           <small>{showCable ? part.size : 'از پایین انتخاب کن'}</small>
         </div>
         <ArrowLeft size={21} aria-hidden="true" className="psu-arrow" />
-        <div className="psu-station"><RoutePhoto id={part.photo} /><strong>{part.name}</strong><small>{fa(workloads[work].watts[selected])} وات{selected === 0 ? ' با بقیه' : ''}</small></div>
+        <div className="psu-station"><RoutePhoto id={part.photo} /><strong>{part.name}</strong><small>{selected === 0 ? 'با رَم و فن‌ها' : 'کلِ قطعه'} · {fa(watts[selected])} وات</small></div>
       </div>
       {practice && <div className="psu-challenge">
         <div className="psu-question"><h4>{'برای ' + part.name + ' کدام سیم را برمی‌داری؟'}</h4><span>{fa(solved.length)} از ۴ مسیر پیدا شده</span></div>
