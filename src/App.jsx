@@ -151,6 +151,17 @@ function positionBelowHeader(element) {
   window.scrollTo({ top: scrollY + target.getBoundingClientRect().top - headerHeight - 10, behavior: 'instant' });
 }
 
+const bookmarkKey = 'parsa-reading-chapter';
+
+function savedChapter() {
+  try {
+    const id = localStorage.getItem(bookmarkKey);
+    return CHAPTERS.find(chapter => chapter.id === id && id !== 'hero') || null;
+  } catch {
+    return null;
+  }
+}
+
 function getSystemScheme() {
   if (typeof window === 'undefined' || !window.matchMedia) return 'dark';
   return window.matchMedia('(prefers-color-scheme: light)').matches
@@ -212,6 +223,19 @@ export default function App() {
   const coverGameButton = useRef(null);
   const [activeSection, setActiveSection] = useState('hero');
   const [scrollFraction, setScrollFraction] = useState(0);
+  const [bookmark, setBookmark] = useState(savedChapter);
+
+  useEffect(() => {
+    if (activeSection === 'hero') return;
+    const chapter = CHAPTERS.find(chapter => chapter.id === activeSection);
+    if (!chapter) return;
+    setBookmark(chapter);
+    try {
+      localStorage.setItem(bookmarkKey, chapter.id);
+    } catch {
+      // Keep the bookmark in memory when this browser disables storage.
+    }
+  }, [activeSection]);
 
   // Persisted learner progress (visited chapters + solved missions)
   const [progress, setProgress] = useState(() => loadProgress());
@@ -820,7 +844,17 @@ export default function App() {
                 <p>پارسا دکمه را زد. چراغ‌ها روشن شدند. پشت شیشه، یک پنکه‌ی کوچک شروع به چرخیدن کرد. تو هم آن را در عکس می‌بینی؟</p>
                 <p>این جعبه «کیس» نام دارد. بیا ببینیم داخلش چه خبر است!</p>
                 <p>به عکس نگاه کن. روی صفحه یک مکعب آبی می‌بینی. پارسا دستش را روی ماوس گذاشته. اگر در یک برنامه‌ی نقاشی رنگ آبی را انتخاب کند، ماوس انتخابش را خبر می‌دهد. قطعه‌های توی کیس با هم کار می‌کنند تا رنگ تازه روی صفحه پیدا شود.</p>
-                <nav className="pw-story-paths" aria-label="یک داستان انتخاب کن">
+                <nav className="pw-story-paths" aria-label="خواندن یا بازی کردن">
+                  <a className="cover-reading-link" href={'#' + (bookmark?.id || 'part-1')}
+                    onClick={event => {
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+                      event.preventDefault();
+                      scrollToChapter(bookmark?.id || 'part-1');
+                    }}>
+                    <BookOpen size={17} aria-hidden="true" />
+                    {bookmark ? 'ادامه‌ی ' + bookmark.partLabel + ' · ' + bookmark.navLabel : 'خواندن فصل ۱ · پرش خرگوش'}
+                    <ArrowLeft size={15} aria-hidden="true" />
+                  </a>
                   <button type="button" ref={coverGameButton} aria-expanded={coverGameOpen} aria-controls="cover-bunny"
                     onClick={() => { setCoverGameStarted(true); setCoverGameOpen(v => !v); }}>
                     <span aria-hidden="true">🐇</span> {coverGameOpen ? 'بستن بازی خرگوش' : coverGameStarted ? 'ادامه‌ی بازی خرگوش' : 'با خرگوش بپر'}

@@ -658,29 +658,31 @@ dialog {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 22px;
+  gap: 8px;
+  margin-top: 20px;
 }
-.pw-story-paths button {
+.pw-story-paths :is(button, a) {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 14px;
-  border: 1px solid transparent;
+  gap: 7px;
+  padding: 7px 11px;
+  border: 1px solid var(--color-border);
   border-radius: 9px;
-  background: var(--color-brass);
-  color: var(--color-bg);
-  font: inherit;
-  font-size: .93rem;
-  font-weight: 750;
-  cursor: pointer;
-}
-.pw-story-paths button:nth-child(2) {
   background: var(--color-surface);
   color: var(--color-text);
-  border-color: var(--color-border);
+  font: inherit;
+  font-size: .9rem;
+  font-weight: 700;
+  text-decoration: none;
+  cursor: pointer;
 }
-.pw-story-paths button:is(:hover, :focus-visible) {
+.pw-story-paths .cover-reading-link {
+  background: var(--color-brass);
+  color: var(--color-bg);
+  border-color: transparent;
+}
+.cover-reading-link svg { flex: none; }
+.pw-story-paths :is(button, a):is(:hover, :focus-visible) {
   outline: 2px solid var(--color-brass);
   outline-offset: 2px;
 }
