@@ -1,0 +1,44 @@
+.logic-checks {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+  align-items: start;
+  gap: clamp(14px, 2vw, 26px);
+}
+.logic-checks .pw-mission-box { margin: 0; text-align: start; }
+.logic-states {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: start;
+  color: var(--color-text);
+  font-size: .83rem;
+}
+.logic-states caption { padding-block-end: 7px; font-weight: 750; text-align: start; }
+.logic-states th, .logic-states td { padding: 5px 8px; text-align: start; }
+.logic-states th { color: var(--color-text-secondary); font-weight: 600; }
+.logic-states tbody tr { border-top: 1px solid var(--color-border); }
+.logic-states tr[aria-current] { background: color-mix(in srgb, var(--color-primary) 10%, transparent); }
+.logic-states button {
+  min-height: 29px;
+  padding: 2px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  cursor: pointer;
+}
+.logic-states button[aria-pressed='true'] { color: var(--color-primary); border-color: currentColor; }
+.logic-state-lamp {
+  display: inline-block;
+  width: .66em;
+  height: .66em;
+  margin-inline-end: .4em;
+  border-radius: 100%;
+  border: 1px solid currentColor;
+  vertical-align: .03em;
+}
+.logic-state-lamp.is-lit { border-color: var(--color-primary); background: var(--color-primary); }
+@media (max-width: 720px) {
+  .logic-checks { grid-template-columns: minmax(0, 1fr); }
+  .logic-states th, .logic-states td { padding-inline: 4px; }
+}

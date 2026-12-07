@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useId } from 'react';
 import './learningLabs.css';
 import './cpuLesson.css';
+import './logicTable.css';
 import {
   GitFork,
   ArrowLeft,
@@ -106,8 +107,15 @@ export default function LogicCpuLab({
   const [mode, setMode] = useState(initialMode);
   const groupId = useId();
   const [gateId, setGateId] = useState('OR');
-  const [inA, setInA] = useState(1);
-  const [inB, setInB] = useState(0);
+  const [gateInputs, setGateInputs] = useState([1, 0]);
+  const [addends, setAddends] = useState([0, 0]);
+  const [inA, inB] = mode === 'adder' ? addends : gateInputs;
+  const testInputs = gateId === 'NOT' ? [[0], [1]] : [[0, 0], [0, 1], [1, 0], [1, 1]];
+
+  function flipInput(index) {
+    const update = mode === 'adder' ? setAddends : setGateInputs;
+    update(([a, b]) => index === 0 ? [1 - a, b] : [a, 1 - b]);
+  }
 
   // Track mission 2: prove AND alarm works (select AND, test both on -> output 1)
   const [testedFalseAlarm, setTestedFalseAlarm] = useState(false);
@@ -130,12 +138,12 @@ export default function LogicCpuLab({
   const adderDecimal = carryBit * 2 + sumBit;
 
   useEffect(() => {
+    if (mode !== 'gates') return;
     if (gateId === 'AND' && ((inA === 1 && inB === 0) || (inA === 0 && inB === 1))) {
       setTestedFalseAlarm(true);
     }
     if (
       !missionSolved &&
-      mode === 'gates' &&
       gateId === 'AND' &&
       inA === 1 &&
       inB === 1 &&
@@ -199,7 +207,8 @@ export default function LogicCpuLab({
   }, [autoRun]);
 
   return (
-    <div className="pw-lab learning-lab logic-lab">
+    <div className="pw-lab learning-lab logic-lab"
+      id={initialMode === 'gates' && mode === 'gates' ? 'mission-logic-alarm' : undefined}>
       <div className="pw-lab-header">
         <div className="pw-lab-title-group">
           <span className="pw-lab-kicker">
@@ -274,7 +283,7 @@ export default function LogicCpuLab({
                 type="button"
                 className={`pw-io-toggle ${inA ? 'is-on' : ''}`}
                 aria-pressed={Boolean(inA)}
-                onClick={() => setInA((v) => (v ? 0 : 1))}
+                onClick={() => flipInput(0)}
               >
                 <span>درِ کارگاه · A</span>
                 <strong>{inA ? '۱ · باز' : '۰ · بسته'}</strong>
@@ -284,7 +293,7 @@ export default function LogicCpuLab({
                   type="button"
                   className={`pw-io-toggle ${inB ? 'is-on' : ''}`}
                     aria-pressed={Boolean(inB)}
-                  onClick={() => setInB((v) => (v ? 0 : 1))}
+                  onClick={() => flipInput(1)}
                 >
                   <span>دزدگیر · B</span>
                   <strong>{inB ? '۱ · آماده' : '۰ · خاموش'}</strong>
@@ -345,33 +354,60 @@ export default function LogicCpuLab({
             </div>
           </div>
 
-          <div
-            className={`pw-mission-box ${missionSolved ? 'is-solved' : ''}`}
-            id={initialMode === 'gates' ? 'mission-logic-alarm' : undefined}
-          >
-            <div className="pw-mission-head">
-              {missionSolved ? (
-                <CheckCircle2 size={18} aria-hidden="true" />
-              ) : (
-                <Puzzle size={18} aria-hidden="true" />
-              )}
-              <strong>
-                {missionSolved
-                  ? 'ماموریت ۲ حل شد! دزدگیرِ هوشمندِ کارگاه آماده است!'
-                  : 'ماموریت ۲: مدارِ دزدگیرِ هوشمند را بساز!'}
-              </strong>
+          <div className="logic-checks">
+            <table className="logic-states">
+              <caption>حالت‌های این مدار را امتحان کن</caption>
+              <thead><tr>
+                <th scope="col">درِ کارگاه <bdi>A</bdi></th>
+                {gateId !== 'NOT' && <th scope="col">دزدگیر <bdi>B</bdi></th>}
+                <th scope="col">چراغ</th>
+                <th scope="col">آزمایش</th>
+              </tr></thead>
+              <tbody>
+                {testInputs.map(([a, b]) => {
+                  const output = gate.fn(a, b);
+                  const active = a === inA && (b === undefined || b === inB);
+                  const bits = b === undefined ? String(a) : `${a}${b}`;
+                  return <tr key={bits} data-inputs={bits} aria-current={active ? 'true' : undefined}>
+                    <td>{fa(a)}</td>
+                    {b !== undefined && <td>{fa(b)}</td>}
+                    <td><span className={`logic-state-lamp ${output ? 'is-lit' : ''}`} />{output ? 'روشن' : 'خاموش'}</td>
+                    <td><button type="button" aria-pressed={active}
+                      aria-label={`آزمایش ورودی ${fa(a)}${b === undefined ? '' : ' و ' + fa(b)}`}
+                      onClick={() => setGateInputs([a, b ?? inB])}>
+                      {active ? 'روی مدار' : 'امتحان کن'}
+                    </button></td>
+                  </tr>;
+                })}
+              </tbody>
+            </table>
+            <div
+              className={`pw-mission-box ${missionSolved ? 'is-solved' : ''}`}
+            >
+              <div className="pw-mission-head">
+                {missionSolved ? (
+                  <CheckCircle2 size={18} aria-hidden="true" />
+                ) : (
+                  <Puzzle size={18} aria-hidden="true" />
+                )}
+                <strong>
+                  {missionSolved
+                    ? 'ماموریت ۲ حل شد! دزدگیرِ هوشمندِ کارگاه آماده است!'
+                    : 'مأموریت ۲ · دزدگیر کارگاه را بساز'}
+                </strong>
+              </div>
+              <p>
+                {missionSolved ? (
+                  <>
+                    آفرین مهندس! با دروازهٔ <strong dir="ltr">AND</strong>، آژیر فقط وقتی به صدا درمی‌آید که <strong>هم</strong> در باز باشد و <strong>هم</strong> دزدگیر آماده باشد! {testedFalseAlarm ? 'با یک کلیدِ روشن هم دیدی که آژیر خاموش ماند.' : ''}
+                  </>
+                ) : (
+                  <>
+                    می‌خواهیم آژیر فقط زمانی روشن شود (<strong>خروجی ۱</strong>) که <strong>هم در باز باشد (A=1)</strong> و <strong>هم دزدگیر آماده باشد (B=1)</strong>. دروازهٔ درست را انتخاب کن و روشن شدنش را آزمایش کن!
+                  </>
+                )}
+              </p>
             </div>
-            <p>
-              {missionSolved ? (
-                <>
-                  آفرین مهندس! با دروازهٔ <strong dir="ltr">AND</strong>، آژیر فقط وقتی به صدا درمی‌آید که <strong>هم</strong> در باز باشد و <strong>هم</strong> دزدگیر آماده باشد! {testedFalseAlarm ? 'حتی حالتِ خطا را هم امتحان کردی!' : ''}
-                </>
-              ) : (
-                <>
-                  می‌خواهیم آژیر فقط زمانی روشن شود (<strong>خروجی ۱</strong>) که <strong>هم در باز باشد (A=1)</strong> و <strong>هم دزدگیر آماده باشد (B=1)</strong>. دروازهٔ درست را انتخاب کن و روشن شدنش را آزمایش کن!
-                </>
-              )}
-            </p>
           </div>
         </div>
       )}
@@ -386,7 +422,7 @@ export default function LogicCpuLab({
                 type="button"
                 className={`pw-io-toggle ${inA ? 'is-on' : ''}`}
                 aria-pressed={Boolean(inA)}
-                onClick={() => setInA((v) => (v ? 0 : 1))}
+                onClick={() => flipInput(0)}
               >
                 <span>عددِ اول (بیت A)</span>
                 <strong dir="ltr">{inA}</strong>
@@ -395,7 +431,7 @@ export default function LogicCpuLab({
                 type="button"
                 className={`pw-io-toggle ${inB ? 'is-on' : ''}`}
                 aria-pressed={Boolean(inB)}
-                onClick={() => setInB((v) => (v ? 0 : 1))}
+                onClick={() => flipInput(1)}
               >
                 <span>عددِ دوم (بیت B)</span>
                 <strong dir="ltr">{inB}</strong>
