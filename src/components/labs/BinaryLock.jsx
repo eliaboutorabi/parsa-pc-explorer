@@ -5,7 +5,7 @@ import './binaryLock.css';
 const weights = [128, 64, 32, 16, 8, 4, 2, 1];
 const fa = number => number.toLocaleString('fa-IR');
 
-export default function BinaryLock({ earned, onComplete }) {
+export default function BinaryLock({ visible, earned, onComplete }) {
   const [value, setValue] = useState(0);
   const [result, setResult] = useState(null);
   const open = result === 'open';
@@ -32,7 +32,7 @@ export default function BinaryLock({ earned, onComplete }) {
   }
 
   return (
-    <section id="mission-binary-lock" className="byte-lock" aria-labelledby="byte-lock-title">
+    <section id={visible ? 'mission-binary-lock' : undefined} className="byte-lock" aria-labelledby="byte-lock-title">
       <header className="byte-lock-heading">
         <span className="byte-lock-symbol" data-open={open}><Lock size={25} aria-hidden="true" /></span>
         <div>

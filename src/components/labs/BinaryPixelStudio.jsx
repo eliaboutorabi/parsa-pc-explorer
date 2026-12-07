@@ -1,6 +1,7 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import BinaryPortrait from './BinaryPortrait';
 import BinaryLock from './BinaryLock';
+import { useGraphicsCheckpoint } from './useGraphicsCheckpoint';
 import { PORTRAIT_BYTES } from './parsaPortrait';
 import './binaryPortrait.css';
 import './learningLabs.css';
@@ -14,6 +15,24 @@ import {
   Cpu,
   RotateCcw,
 } from 'lucide-react';
+
+const tabs = [
+  { id: 'byte', label: 'با کلیدها بازی کن', title: 'رنگ‌های عکس پیکسلی پارسا', Icon: Cpu,
+    terms: 'تصویر پارسا عکس پیکسلی بیت بایت رنگ عکس parsa portrait byte' },
+  { id: 'drawing', label: 'با خانه‌ها نقاشی کن', title: 'نقاشی با نقطه‌ها روی بوم هشت در هشت', Icon: Grid3X3,
+    terms: 'نقاشی با نقطه ها پیکسل شکل با مربع ساختن قلب نقاشی پیکسلی binary drawing pixel art bitmap' },
+];
+
+function linkedTab() {
+  const target = window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section');
+  if (target === 'mission-binary-lock' || target === 'binary-portrait') return 'byte';
+  return tabs.find(item => 'binary-' + item.id === target)?.id;
+}
+
+function validBytes(value, length) {
+  return Array.isArray(value) && value.length === length &&
+    value.every(byte => Number.isInteger(byte) && byte >= 0 && byte <= 255);
+}
 
 const PIXEL_PRESETS = {
   rocket: [
@@ -75,16 +94,44 @@ export default function BinaryPixelStudio({
   missionSolved = false,
   onMissionComplete,
 }) {
-  const [tab, setTab] = useState('byte'); // 'byte' | 'pixels'
-  const [bytes, setBytes] = useState(PORTRAIT_BYTES);
-  const [group, setGroup] = useState(START_GROUP);
+  const [tab, setTab] = useState(() => linkedTab() || 'byte');
+  const [bytes, setBytes] = useGraphicsCheckpoint('binary-portrait', PORTRAIT_BYTES, value => validBytes(value, PORTRAIT_BYTES.length));
+  const [group, setGroup] = useGraphicsCheckpoint('binary-group', START_GROUP,
+    value => Number.isInteger(value) && value >= 0 && value < PORTRAIT_BYTES.length);
+  useEffect(() => {
+    function followLink() {
+      const next = linkedTab();
+      if (next) setTab(next);
+    }
+    window.addEventListener('hashchange', followLink);
+    return () => window.removeEventListener('hashchange', followLink);
+  }, []);
+
+  function chooseTab(id, updateAddress) {
+    setTab(id);
+    if (!updateAddress) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('section');
+    url.hash = 'binary-' + id;
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
+  }
+
+  function navigateTabs(event) {
+    const index = tabs.findIndex(item => item.id === tab);
+    const next = { ArrowLeft: index + 1, ArrowRight: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const item = tabs[(next + tabs.length) % tabs.length];
+    document.getElementById('binary-' + item.id).focus();
+    chooseTab(item.id, true);
+  }
   const byteValue = bytes[group];
   const bits = byteToBits(byteValue);
   const [nameInput, setNameInput] = useState('PARSA');
   const [selectedCharIdx, setSelectedCharIdx] = useState(0);
 
   // 8x8 Pixel bitmap stored as 8 bytes
-  const [rows, setRows] = useState(PIXEL_PRESETS.rocket);
+  const [rows, setRows] = useGraphicsCheckpoint('binary-drawing', PIXEL_PRESETS.rocket, value => validBytes(value, 8));
   const painting = useRef(null);
   const [focusCell, setFocusCell] = useState(0);
 
@@ -177,32 +224,21 @@ export default function BinaryPixelStudio({
           <h4 className="pw-lab-title">{tab === 'byte' ? 'با هشت کلید رنگ عکس پارسا را عوض کن' : 'با صفر و یک روی خانه‌ها نقاشی کن'}</h4>
         </div>
 
-        <div className="pw-seg-tabs" role="tablist" aria-label="حالت آزمایشگاه باینری">
-          <button
-            type="button"
-            role="tab"
-            data-reveals-mission="mission-binary-lock"
-            aria-selected={tab === 'byte'}
-            className={`pw-seg-tab ${tab === 'byte' ? 'is-active' : ''}`}
-            onClick={() => setTab('byte')}
-          >
-            <Cpu size={14} aria-hidden="true" />
-            <span>با کلیدها بازی کن</span>
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={tab === 'pixels'}
-            className={`pw-seg-tab ${tab === 'pixels' ? 'is-active' : ''}`}
-            onClick={() => setTab('pixels')}
-          >
-            <Grid3X3 size={14} aria-hidden="true" />
-            <span>با خانه‌ها نقاشی کن</span>
-          </button>
+        <div className="pw-seg-tabs" role="tablist" aria-label="حالت کارگاه صفر و یک" onKeyDown={navigateTabs}>
+          {tabs.map(({ id, label, title, terms, Icon }) => (
+            <button key={id} type="button" role="tab" id={'binary-' + id}
+              data-book-title={title} data-book-terms={terms}
+              data-reveals-mission={id === 'byte' ? 'mission-binary-lock' : undefined}
+              aria-controls={'binary-panel-' + id} aria-selected={tab === id} tabIndex={tab === id ? 0 : -1}
+              className={'pw-seg-tab' + (tab === id ? ' is-active' : '')}
+              onFocus={() => setTab(id)} onClick={event => chooseTab(id, event.isTrusted)}>
+              <Icon size={14} aria-hidden="true" /><span>{label}</span>
+            </button>
+          ))}
         </div>
       </div>
 
-      <div className="pw-lab-body" hidden={tab !== 'byte'}>
+      <div className="pw-lab-body" id="binary-panel-byte" role="tabpanel" aria-labelledby="binary-byte" hidden={tab !== 'byte'}>
           <BinaryPortrait
             bytes={bytes}
             group={group}
@@ -305,9 +341,9 @@ export default function BinaryPixelStudio({
             </div>
           </div>
 
-          <BinaryLock earned={missionSolved} onComplete={onMissionComplete} />
+          <BinaryLock visible={tab === 'byte'} earned={missionSolved} onComplete={onMissionComplete} />
         </div>
-        <div className="pw-lab-body" hidden={tab !== 'pixels'}>
+        <div className="pw-lab-body" id="binary-panel-drawing" role="tabpanel" aria-labelledby="binary-drawing" hidden={tab !== 'drawing'}>
           <p className="pw-lab-intro">یک شکل را انتخاب کن. با ماوس یا انگشت روی خانه‌ها بکش تا روشن یا خاموش شوند. هر خانه‌ی روشن ۱ است و هر خانه‌ی خاموش ۰.</p>
 
           <div className="pw-pixel-toolbar">
