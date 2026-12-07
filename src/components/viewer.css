@@ -82,6 +82,19 @@
   border-radius: 6px;
   cursor: pointer;
 }
+.viewer-canvas.is-close .viewer-fit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  inline-size: auto;
+  padding-inline: 9px;
+  font: inherit;
+  font-size: .77rem;
+  border-inline-start: 1px solid var(--color-border);
+}
+.viewer-shell:has(.viewer-canvas.is-close) .pw-3d-hud-foot > span:first-child { display: none; }
+.viewer-shell:has(.viewer-canvas.is-close) .pw-3d-hud-foot:not(:has(.pw-hud-status)) { display: none; }
 .viewer-zoom-buttons button:is(:hover,:focus-visible) { background: var(--color-bg-tertiary); }
 .viewer-close-label { font-size: .75rem; padding: 4px 8px; }
 .viewer-shell:has(.viewer-canvas.is-close) .pw-3d-stage,
@@ -116,6 +129,5 @@
   .pw-3d-card .pw-3d-header,
   .pw-3d-card .pw-3d-toolbar { padding: 10px 12px; }
   .viewer-zoom-buttons button { width: 34px; height: 34px; }
-  .viewer-canvas.is-close + .viewer-annotations .pw-3d-hud-foot > span:first-child { display: none; }
-  .viewer-canvas.is-close + .viewer-annotations .pw-3d-hud-foot:not(:has(.pw-hud-status)) { display: none; }
+
 }

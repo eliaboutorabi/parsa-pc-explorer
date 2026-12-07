@@ -1009,6 +1009,7 @@ export default function PCScene3D({
   const isTransitioningRef = useRef(false);
   const framingDistance = useRef(1);
   const closeRef = useRef(false);
+  const viewportRef = useRef(null);
   const [isClose, setIsClose] = useState(false);
   const [fitRequest, setFitRequest] = useState(0);
 
@@ -1042,7 +1043,21 @@ export default function PCScene3D({
   const gridSection = isLight ? '#9caab5' : '#4b5663';
 
   return (
-    <div className={`tv-canvas-wrap viewer-canvas ${isClose ? 'is-close' : ''}`} dir="ltr">
+    <div
+      ref={viewportRef}
+      className={`tv-canvas-wrap viewer-canvas ${isClose ? 'is-close' : ''}`}
+      dir="ltr"
+      role="group"
+      aria-label="نمای سه‌بعدی"
+      tabIndex={-1}
+      onKeyDown={(event) => {
+        if (isClose && event.key === 'Escape') {
+          event.preventDefault();
+          event.stopPropagation();
+          setFitRequest((n) => n + 1);
+        }
+      }}
+    >
       <Canvas
         shadows
         dpr={[1, 2]}
@@ -1114,7 +1129,7 @@ export default function PCScene3D({
           maxDistance={2.8}
           maxPolarAngle={Math.PI / 2 + 0.35}
           onStart={() => {
-            // Immediately stop automated camera lerping when user grabs the scene
+            viewportRef.current?.focus({ preventScroll: true });
             isTransitioningRef.current = false;
           }}
         />
@@ -1139,7 +1154,17 @@ export default function PCScene3D({
         <div className="viewer-zoom-buttons" role="group" aria-label="اندازه‌ی مدل">
           <button type="button" aria-label="نزدیک‌تر" title="نزدیک‌تر" onClick={() => zoom(true)}><Plus size={16} /></button>
           <button type="button" aria-label="دورتر" title="دورتر" onClick={() => zoom(false)}><Minus size={16} /></button>
-          <button type="button" aria-label="جا دادن مدل در کادر" title="جا دادن مدل در کادر" onClick={() => setFitRequest((n) => n + 1)}><Maximize size={15} /></button>
+          <button
+            className="viewer-fit"
+            type="button"
+            aria-label="جا دادن مدل در کادر"
+            aria-keyshortcuts="Escape"
+            title="نمای کامل (Esc)"
+            onClick={() => setFitRequest((n) => n + 1)}
+          >
+            <Maximize size={15} />
+            {isClose && <span>نمای کامل</span>}
+          </button>
         </div>
         {isClose && <span role="status" className="viewer-close-label">نمای نزدیک</span>}
       </div>
