@@ -39,6 +39,7 @@ import ExpandableImage from './components/ExpandableImage';
 import PartPhotos from './components/PartPhotos';
 import SavedDrawing from './components/story/SavedDrawing';
 import NetworkBunny from './components/story/NetworkBunny';
+import SoundPostcard from './components/story/SoundPostcard';
 import PixelHeart from './components/story/PixelHeart';
 import { LampGame, BridgeGame, CoolingGame, BatteryCar } from './components/story/WorkshopGames';
 import { MessageGame, MotherboardRoles } from './components/story/MotherboardMessages';
@@ -1491,7 +1492,7 @@ export default function App() {
             {/* 9.3 Where Sound Comes From + REAL Web Audio Synthesizer */}
             <div className="pw-subsection">
               <h3 id="parsa-sound-picture">صدا چطور به گوش تو می‌رسد؟</h3>
-              <PartPhotos items={['headphones', 'mic', 'speaker', 'dac']} />
+              <PartPhotos items={['headphones', 'speaker']} />
               <p>داخل هدفون یک صفحه‌ی نازک هست. با رسیدن پیام برقی، این صفحه می‌لرزد. هوای کنارش هم می‌لرزد و تو صدا را می‌شنوی.</p>
               <p>دستت را آرام روی گلویت بگذار و بگو «آآآ». لرزش را حس می‌کنی؟ در هدفون هم چیزی باید بلرزد تا صدا درست شود. در بازی صدا، دو نت مختلف را امتحان کن. برای نت زیرتر، لرزش‌ها تندترند و شکل موج روی صفحه فشرده‌تر دیده می‌شود.</p>
 
@@ -1502,6 +1503,14 @@ export default function App() {
               />
 
               <SoundWaveSynthesizer />
+            </div>
+
+            <div className="pw-subsection">
+              <h3 id="mic-to-speaker">صدای من چطور وارد کامپیوتر می‌شود؟</h3>
+              <p>وقتی «سلام» می‌گویی، هوای کنار دهانت می‌لرزد. این لرزش به صفحه‌ی ریزِ میکروفون می‌رسد. میکروفون آن را به پیام برقی تبدیل می‌کند. برای ضبط، مدارِ صدا بارها این پیام را اندازه می‌گیرد و عددها را به کامپیوتر می‌دهد.</p>
+              <PartPhotos items={['mic', 'dac']} />
+              <p>موقع پخش، راه برعکس می‌شود. مدار صدا عددها را می‌خواند و برای بلندگو پیام برقی می‌سازد. در بازی زیر بلندیِ صدایی را که ضبط شده در طولِ دو ثانیه می‌بینی.</p>
+              <SoundPostcard />
             </div>
 
             {/* 9.4 How PC Connects to the Internet + Live Packet Lab */}

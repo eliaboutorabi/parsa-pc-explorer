@@ -1,0 +1,19 @@
+.postcard-plot {
+  padding: 10px 12px 4px;
+  border-radius: 11px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+}
+.postcard-plot svg { width: 100%; height: clamp(88px, 11vw, 130px); display: block; }
+.postcard-guides { stroke: var(--color-border); fill: none; }
+.postcard-bar { fill: var(--color-primary-light); }
+.postcard-needle { stroke: var(--color-brass); stroke-width: 2; }
+.postcard-axis, .postcard-buttons, .postcard-sources, .postcard-position, .postcard-buttons button { display: flex; align-items: center; gap: 7px; }
+.postcard-axis { justify-content: space-between; color: var(--color-text-secondary); font-size: .8rem; }
+.postcard-buttons { flex-wrap: wrap; margin-block: 12px; }
+.postcard-buttons button { background: var(--color-surface); border-color: var(--color-border); }
+.postcard-buttons .postcard-play { background: var(--color-primary); color: var(--color-primary-ink); }
+.postcard-position { flex-wrap: wrap; font-size: .86rem; }
+.postcard-position input { width: min(240px,45%); }
+.postcard-position span:last-child { font-variant-numeric: tabular-nums; }
+.pw-chapter .postcard p { margin: 6px 0 0; font-size: .87rem; color: var(--color-text-secondary); }
