@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { ArrowLeft, Laptop, Pause, Play, RotateCcw, Router, Smartphone, StepForward } from 'lucide-react';
 import Meadow from '../bunny/Meadow';
 import { HOP_FRAMES, TRAIL, jump, newRun, tick } from '../bunny/trail';
@@ -11,7 +11,10 @@ function jumpFrames(start, power) {
   return frames;
 }
 
-const initial = () => ({ frames: [newRun()], time: 0, delay: 0, paused: true });
+const initial = () => ({
+  frames: [newRun()], time: 0, delay: 0,
+  paused: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+});
 
 function Screen({ label, Icon, run }) {
   return (
@@ -24,6 +27,7 @@ function Screen({ label, Icon, run }) {
 }
 
 export default function NetworkBunny() {
+  const screens = useRef(null);
   const [game, setGame] = useState(initial);
   const [busyRouter, setBusyRouter] = useState(false);
   const last = game.frames.length - 1;
@@ -37,10 +41,26 @@ export default function NetworkBunny() {
 
   useEffect(() => {
     if (!active || game.paused) return;
-    const interval = setInterval(() => {
-      setGame(current => ({ ...current, time: Math.min(current.time + 1, finish) }));
-    }, 75);
-    return () => clearInterval(interval);
+    let timer;
+    function hold() {
+      clearInterval(timer);
+      setGame(current => ({ ...current, paused: true }));
+    }
+    function checkVisibility() { if (document.hidden) hold(); }
+    const observer = new IntersectionObserver(([entry]) => {
+      clearInterval(timer);
+      if (!entry.isIntersecting || document.hidden) { hold(); return; }
+      timer = setInterval(() => setGame(current => ({ ...current, time: Math.min(current.time + 1, finish) })), 75);
+    });
+    observer.observe(screens.current.closest('.story-game'));
+    document.addEventListener('visibilitychange', checkVisibility);
+    window.addEventListener('pagehide', hold);
+    return () => {
+      clearInterval(timer);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', checkVisibility);
+      window.removeEventListener('pagehide', hold);
+    };
   }, [active, finish, game.paused]);
 
   function sendJump(power) {
@@ -50,7 +70,7 @@ export default function NetworkBunny() {
       frames: jumpFrames(source, power),
       time: 1,
       delay: busyRouter ? 15 : 5,
-      paused: window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+      paused: game.paused,
     });
   }
 
@@ -66,7 +86,7 @@ export default function NetworkBunny() {
   return (
     <StoryGame name="network-bunny" title="یک پرش روی دو صفحه"
       prompt="پارسا و دوستش روی یک وای‌فای بازی می‌کنند. یک پرش بفرست و ببین اول کدام خرگوش می‌پرد. اینجا سفر پیام را آهسته می‌بینی.">
-      <div className="network-bunny-screens">
+      <div className="network-bunny-screens" ref={screens}>
         <Screen label="رایانه‌ی پارسا" Icon={Laptop} run={source} />
         <Screen label="گوشی دوستش" Icon={Smartphone} run={destination} />
       </div>
@@ -84,7 +104,7 @@ export default function NetworkBunny() {
         <button type="button" aria-disabled={!active} onClick={() => active && setGame(s => ({ ...s, paused: !s.paused }))}>
           {game.paused || !active ? <Play size={14} aria-hidden="true"/> : <Pause size={14} aria-hidden="true"/>}{game.paused || !active ? 'ادامه' : 'مکث'}</button>
         <button type="button" aria-disabled={!active} onClick={() => active && setGame(s => ({ ...s, paused: true, time: Math.min(s.time + 1, finish) }))}><StepForward size={15} aria-hidden="true"/>یک گام</button>
-        <button type="button" onClick={() => setGame(initial())}><RotateCcw size={14} aria-hidden="true"/>از اول</button>
+        <button type="button" onClick={() => setGame({ ...initial(), paused: game.paused })}><RotateCcw size={14} aria-hidden="true"/>از اول</button>
       </div>
       <output>{news}</output>
     </StoryGame>
