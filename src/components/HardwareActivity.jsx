@@ -200,6 +200,12 @@ export default function HardwareActivity({
     });
   };
 
+  const setSpread = (value) => {
+    setCustomCamera(null);
+    setExplodeAmount(value);
+  };
+
+  const spreadPercent = Math.round(explodeAmount * 100).toLocaleString('fa-IR') + '٪';
   const cleanSubLabel = subExplodeLabel.replace(/^[^\u0600-\u06FFa-zA-Z0-9]+/, '').trim();
 
   return (
@@ -257,35 +263,29 @@ export default function HardwareActivity({
           <div className="pw-3d-toolbar">
             {showExplosionSlider && (
               <div className="pw-explode-row">
-                <button
-                  type="button"
-                  className={`pw-primary-btn ${explodeAmount > 0.5 ? 'is-alt' : ''}`}
-                  onClick={() => {
-                    setCustomCamera(null);
-                    setExplodeAmount(explodeAmount > 0.5 ? 0 : 1);
-                  }}
-                >
-                  <Layers size={14} aria-hidden="true" />
-                  <span>
-                    {explodeAmount > 0.5
-                      ? 'قطعه‌ها را کنار هم بگذار'
-                      : 'قطعه‌ها را از هم جدا کن'}
-                  </span>
-                </button>
+                <div className="spread-presets" role="group" aria-label="حالت قطعه‌ها">
+                  <button type="button" aria-pressed={explodeAmount === 0} onClick={() => setSpread(0)}>
+                    <Box size={14} aria-hidden="true" /> کنار هم
+                  </button>
+                  <button type="button" aria-pressed={explodeAmount === 1} onClick={() => setSpread(1)}>
+                    <Layers size={14} aria-hidden="true" /> جدا از هم
+                  </button>
+                </div>
 
                 <label className="pw-explode-slider">
-                  <span>باز شدنِ لایه‌ها:</span>
+                  <span>فاصله‌ی قطعه‌ها</span>
                   <input
                     type="range"
                     min="0"
                     max="1"
                     step="0.01"
                     value={explodeAmount}
-                    onChange={(e) => setExplodeAmount(parseFloat(e.target.value))}
+                    aria-valuetext={spreadPercent}
+                    onChange={(e) => setSpread(e.target.valueAsNumber)}
                     className="pw-range"
                   />
-                  <strong className="pw-tabular">
-                    {Math.round(explodeAmount * 100)}٪
+                  <strong className="pw-tabular" aria-hidden="true">
+                    {spreadPercent}
                   </strong>
                 </label>
               </div>
@@ -427,7 +427,6 @@ export default function HardwareActivity({
               onSelectPart={handleGridPartSelect}
               onGridLabelMount={focusOnMount}
               onSelectSubpart={setSelectedSubpartId}
-              exploded={explodeAmount > 0.85}
               explodeAmount={explodeAmount}
               subExplode={subExplode}
               fansSpinning={fansSpinning}
@@ -473,12 +472,12 @@ export default function HardwareActivity({
               <span>{viewMode === 'inCase'
                 ? (currentPart?.id === 'cpu' ? 'خنک‌کننده پنهان شده تا پردازنده را ببینی.' : 'بقیهٔ قطعه‌ها شفاف شده‌اند.')
                 : 'برای چرخاندن، مدل را بکش.'}</span>
-              {explodeAmount > 0.05 && (
+              {explodeAmount > 0 && (
                 <span className="pw-hud-status">
-                  نمای انفجاریِ لایه‌لایه ({Math.round(explodeAmount * 100)}٪ — ۶۵ زیرمجموعه و ۴۶۸ قطعه)
+                  ۱۰ گروه قطعه · ۴۴۹ شکل سه‌بعدی
                 </span>
               )}
-              {socketOpen && explodeAmount <= 0.05 && (
+              {socketOpen && explodeAmount === 0 && (
                 <span className="pw-hud-status">
                   قفلِ سوکتِ LGA1700 باز شد تا ۱۷۰۰ پینِ طلایی دیده شوند
                 </span>

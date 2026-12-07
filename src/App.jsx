@@ -171,6 +171,7 @@ export default function App() {
   const [pgViewMode, setPgViewMode] = useState('assembled');
   const [pgPartId, setPgPartId] = useState(null);
   const [pgExplode, setPgExplode] = useState(params.explode ? 1 : 0);
+  const pgSpreadPercent = Math.round(pgExplode * 100).toLocaleString('fa-IR') + '٪';
   const [pgSubExplode, setPgSubExplode] = useState(true);
   const [pgHideCase, setPgHideCase] = useState(false);
   const [pgSocketOpen, setPgSocketOpen] = useState(false);
@@ -684,18 +685,19 @@ export default function App() {
 
             {pgViewMode === 'assembled' && (
               <label className="pw-explode-slider">
-                <span>درجهٔ انفجار:</span>
+                <span>فاصله‌ی قطعه‌ها</span>
                 <input
                   type="range"
                   min="0"
                   max="1"
                   step="0.01"
                   value={pgExplode}
+                  aria-valuetext={pgSpreadPercent}
                   onChange={(e) => setPgExplode(parseFloat(e.target.value))}
                   className="pw-range"
                 />
-                <strong className="pw-tabular">
-                  {Math.round(pgExplode * 100)}٪
+                <strong className="pw-tabular" aria-hidden="true">
+                  {pgSpreadPercent}
                 </strong>
               </label>
             )}
@@ -731,7 +733,6 @@ export default function App() {
                 setPgPartId(id);
                 setPgViewMode('isolated');
               }}
-              exploded={pgViewMode === 'assembled' && pgExplode > 0.85}
               explodeAmount={pgViewMode === 'assembled' ? pgExplode : 0}
               subExplode={pgSubExplode}
               hideCaseShell={pgHideCase}
@@ -758,7 +759,7 @@ export default function App() {
         } ${params.focus ? 'with-focus' : ''}`}
       >
         {/* ══════════════════════════════════════════════════════════════════
-            HERO: Signature Workshop Opening & Full 468-Piece 3D Explosion
+            HERO: Workshop opening and interactive 3D cutaway
            ══════════════════════════════════════════════════════════════════ */}
         <section id="hero" className={`pw-chapter pw-hero-section ${params.focus === 'hero' ? 'is-focused' : ''}`}>
           <div className="pw-chapter-inner">

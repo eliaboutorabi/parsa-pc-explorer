@@ -20,6 +20,43 @@
 .pw-3d-card .pw-3d-sub { grid-column: 1/-1; color: var(--color-text-secondary); }
 .pw-3d-card .pw-3d-toolbar { gap: 12px; padding: 12px 18px; }
 .viewer-shell :is(.pw-3d-split-row, .pw-subpart-strip, .pw-pill-row) { justify-content: flex-start; }
+.spread-presets {
+  display: inline-flex;
+  gap: 2px;
+  padding: 3px;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  background: var(--color-bg-secondary);
+}
+.spread-presets button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 11px;
+  border: 1px solid transparent;
+  border-radius: 6px;
+  color: var(--color-text-secondary);
+  background: transparent;
+  font: inherit;
+  font-size: .8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+.spread-presets button:hover { background: var(--color-bg-tertiary); }
+.spread-presets button[aria-pressed="true"] {
+  background: var(--color-primary);
+  color: var(--color-primary-ink);
+}
+@media (max-width: 600px) {
+  .viewer-annotations .pw-3d-hud-foot:has(.pw-hud-status) > span:first-child {
+    display: none;
+  }
+}
+.pw-explode-slider .pw-tabular {
+  flex: 0 0 2.6rem;
+  min-width: 0;
+  text-align: end;
+}
 .viewer-shell .pw-explode-slider { max-width: 360px; min-width: min(225px, 100%); }
 .viewer-shell .pw-3d-stage { height: clamp(340px, 52vh, 540px); }
 .viewer-annotations {

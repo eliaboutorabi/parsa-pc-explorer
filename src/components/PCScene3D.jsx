@@ -49,8 +49,8 @@ const DEFAULT_CAMERA = {
 };
 
 const EXPLODED_CAMERA = {
-  pos: [0.82, 0.44, 1.05],
-  target: [0.02, 0.22, 0.12],
+  pos: new THREE.Vector3(1, 0.52, 1.26),
+  target: new THREE.Vector3(0.02, 0.256, 0.12),
 };
 
 const SOCKET_CAMERA = {
@@ -85,9 +85,8 @@ const EXPLODE_GROUP_OFFSETS = {
 };
 
 /**
- * Fine-grained sub-node explosion offsets (applied to the 468 child nodes
- * inside the 10 groups so EVERY panel, filter, fan, screw, heatsink, RAM stick,
- * GPU layer, PSU transformer, and cable plug separates in 3D).
+ * Offsets for the individual panels, fans, socket latches, and other details
+ * that separate within their top-level groups.
  */
 function getSubNodeExplodeOffset(name) {
   if (!name) return null;
@@ -274,8 +273,8 @@ const ISOLATED_SHOWCASE = {
 function CameraRig({
   selectedPart,
   selectedSubpartId,
-  exploded,
   explodeAmount,
+  manualFraming,
   subExplode,
   socketOpen,
   viewMode,
@@ -300,7 +299,28 @@ function CameraRig({
     end: new THREE.Spherical(),
     offset: new THREE.Vector3(),
   }), []);
-  const isExplodedWide = exploded || explodeAmount > 0.35;
+  const frame = useMemo(() => {
+    if (customCamera) return customCamera;
+    if (viewMode === 'grid') return GRID_CAMERA;
+    const detail = SUBPART_DETAILS[selectedSubpartId];
+    if (detail) {
+      if (viewMode === 'isolated') {
+        return selectedPart?.views?.find(view => view.id === detail.viewId)
+          ?? { pos: [0, 0.26, 0.42], target: [0, 0.23, 0] };
+      }
+      if (detail.cameraPos && detail.cameraTarget) {
+        return { pos: detail.cameraPos, target: detail.cameraTarget };
+      }
+    }
+    if (viewMode === 'isolated' && selectedPart) {
+      return { pos: [0, 0.25, subExplode ? 0.76 : 0.56], target: [0, subExplode ? 0.21 : 0.23, 0] };
+    }
+    if (socketOpen && viewMode === 'assembled') return SOCKET_CAMERA;
+    if (selectedPart) return { pos: selectedPart.cameraPos, target: selectedPart.cameraTarget };
+    return DEFAULT_CAMERA;
+  }, [customCamera, viewMode, selectedSubpartId, selectedPart, subExplode, socketOpen]);
+  const frameSpread = viewMode === 'assembled' && (frame === DEFAULT_CAMERA || frame === SOCKET_CAMERA)
+    ? explodeAmount : 0;
 
   // Render behind the glass toolbar, but keep the optical center and scale
   // in the unobstructed part of the widget. Only layout changes the frustum.
@@ -320,40 +340,18 @@ function CameraRig({
     return () => observer.disconnect();
   }, [camera, size.width, size.height, viewportRef]);
 
+  // A new preset or an explicit Fit gives the camera back to the lesson.
+  // Moving parts while examining them by hand keeps the reader's framing.
   useEffect(() => {
-    zoomTarget.current = null;
-    if (customCamera) {
-      desiredPos.current.set(...customCamera.pos);
-      desiredTarget.current.set(...customCamera.target);
-    } else if (viewMode === 'grid') {
-      desiredPos.current.set(...GRID_CAMERA.pos);
-      desiredTarget.current.set(...GRID_CAMERA.target);
-    } else if (selectedSubpartId && SUBPART_DETAILS[selectedSubpartId]) {
-      const sp = SUBPART_DETAILS[selectedSubpartId];
-      if (viewMode === 'isolated') {
-        desiredPos.current.set(0.0, 0.26, 0.42);
-        desiredTarget.current.set(0.0, 0.23, 0.0);
-      } else {
-        desiredPos.current.set(...sp.cameraPos);
-        desiredTarget.current.set(...sp.cameraTarget);
-      }
-    } else if (viewMode === 'isolated' && selectedPart) {
-      desiredPos.current.set(0.0, 0.25, subExplode ? 0.76 : 0.56);
-      desiredTarget.current.set(0.0, subExplode ? 0.21 : 0.23, 0.0);
-    } else if (socketOpen && viewMode === 'assembled' && !isExplodedWide) {
-      desiredPos.current.set(...SOCKET_CAMERA.pos);
-      desiredTarget.current.set(...SOCKET_CAMERA.target);
-    } else if (selectedPart) {
-      desiredPos.current.set(...selectedPart.cameraPos);
-      desiredTarget.current.set(...selectedPart.cameraTarget);
-    } else if (isExplodedWide) {
-      desiredPos.current.set(...EXPLODED_CAMERA.pos);
-      desiredTarget.current.set(...EXPLODED_CAMERA.target);
-    } else {
-      desiredPos.current.set(...DEFAULT_CAMERA.pos);
-      desiredTarget.current.set(...DEFAULT_CAMERA.target);
-    }
+    manualFraming.current = false;
+  }, [frame, resetView, fitRequest, manualFraming]);
+
+  useEffect(() => {
+    desiredPos.current.fromArray(frame.pos).lerp(EXPLODED_CAMERA.pos, frameSpread);
+    desiredTarget.current.fromArray(frame.target).lerp(EXPLODED_CAMERA.target, frameSpread);
     framingDistance.current = desiredPos.current.distanceTo(desiredTarget.current);
+    if (manualFraming.current) return;
+    zoomTarget.current = null;
     // The first visible model opens at its own preset, including an isolated
     // part selected while the download is pending.
     if (!sceneReady.current && controlsRef.current) {
@@ -365,17 +363,8 @@ function CameraRig({
       isTransitioningRef.current = true;
     }
     transitionTimer.current = 0;
-  }, [
-    selectedPart?.id,
-    selectedSubpartId,
-    isExplodedWide,
-    subExplode,
-    socketOpen,
-    viewMode,
-    customCamera,
-    resetView,
-    fitRequest,
-  ]);
+  }, [frame, frameSpread, resetView, fitRequest, camera, controlsRef, isTransitioningRef,
+    framingDistance, manualFraming, sceneReady, zoomTarget]);
 
   useFrame((_, delta) => {
     const controls = controlsRef.current;
@@ -515,8 +504,7 @@ function PCModel({
   selectedPartId,
   onSelectPart,
   onGridLabelMount,
-  exploded,
-  explodeAmount = 0,
+  explodeAmount: spread,
   subExplode = false,
   fansSpinning,
   fanSpeedMultiplier,
@@ -742,14 +730,7 @@ function PCModel({
     const step = firstFrame ? 1 : Math.min(1, delta * 7);
     const speed = fansSpinning ? fanSpeedMultiplier : 0;
 
-    // Continuous 0..1 explosion factor
-    const effectiveExplode = Math.max(exploded ? 1 : 0, explodeAmount);
-    const effectiveSubExplode =
-      viewMode === 'isolated'
-        ? subExplode
-          ? 1
-          : effectiveExplode
-        : effectiveExplode;
+    const subSpread = viewMode === 'isolated' && subExplode ? 1 : spread;
 
     // 1. Spin fans around their true local blade axes
     if (speed > 0) {
@@ -767,21 +748,20 @@ function PCModel({
 
     // 2. Swing Tempered Glass Door around its rear hinge (+Y axis)
     if (glassDoorPivotRef.current) {
-      const shouldOpenDoor =
-        (viewMode === 'assembled' || viewMode === 'inCase') &&
-        (doorOpen ||
-          viewMode === 'inCase' ||
-          socketOpen ||
-          effectiveExplode > 0.1 ||
-          (selectedPartId && selectedPartId !== 'case'));
-      const targetAngle = shouldOpenDoor ? -1.18 : 0.0;
+      const doorFullyOpen = doorOpen || socketOpen || (selectedPartId && selectedPartId !== 'case');
+      let doorFraction = 0;
+      if (viewMode === 'inCase') doorFraction = 1;
+      if (viewMode === 'assembled') {
+        doorFraction = doorFullyOpen ? 1 : THREE.MathUtils.smoothstep(spread, 0, 0.25);
+      }
+      const targetAngle = -1.18 * doorFraction;
       glassDoorPivotRef.current.rotation.y = THREE.MathUtils.lerp(
         glassDoorPivotRef.current.rotation.y,
         targetAngle,
         step
       );
       const targetZ =
-        viewMode === 'assembled' ? effectiveExplode * 0.22 : 0;
+        viewMode === 'assembled' ? spread * 0.22 : 0;
       glassDoorPivotRef.current.position.z = THREE.MathUtils.lerp(
         glassDoorPivotRef.current.position.z,
         glassDoorPivotRef.current.userData.subRestPos.z + targetZ,
@@ -790,11 +770,10 @@ function PCModel({
     }
 
     // 3. LGA1700 Socket ILM Retention Frame & Lever
-    const openSocketNow =
-      socketOpen ||
-      effectiveExplode > 0.25 ||
+    const socketFullyOpen = socketOpen ||
       (viewMode === 'isolated' && selectedPartId === 'motherboard' && subExplode);
-    const targetSocketAngle = openSocketNow ? -1.25 : 0;
+    const socketFraction = socketFullyOpen ? 1 : THREE.MathUtils.smoothstep(spread, 0.1, 0.45);
+    const targetSocketAngle = -1.25 * socketFraction;
     [ilmRetentionRef.current, ilmLeverRef.current].forEach((mesh) => {
       if (!mesh) return;
       if (!mesh.userData.socketStored) {
@@ -820,15 +799,15 @@ function PCModel({
       mesh.rotation.x = mesh.userData.socketRestRotX + curAngle;
     });
 
-    // 4. Animate all 65+ sub-nodes (panels, filters, fans, GPU layers, PSU shell, cooler parts, RAM sticks, cables)
+    // 4. Separate the individual layers within each group.
     subNodesRef.current.forEach(({ obj, offset }) => {
       const rest = obj.userData.subRestPos;
       if (!rest) return;
       const isCablePlug = obj.name.startsWith('Cable_') && obj.name.endsWith('_Plug');
       const factor =
         isCablePlug && cablesUnplugged
-          ? Math.max(1, effectiveSubExplode)
-          : effectiveSubExplode;
+          ? Math.max(1, subSpread)
+          : subSpread;
 
       const tx = rest.x + offset.x * factor;
       const ty = rest.y + offset.y * factor;
@@ -973,32 +952,24 @@ function PCModel({
         grp.visible = nextOpacity > 0.01;
 
         const exp = EXPLODE_GROUP_OFFSETS[groupName] || [0, 0, 0];
-        let tx = restPos.x + exp[0] * effectiveExplode;
-        let ty = restPos.y + exp[1] * effectiveExplode;
-        let tz = restPos.z + exp[2] * effectiveExplode;
+        let tx = restPos.x + exp[0] * spread;
+        let ty = restPos.y + exp[1] * spread;
+        let tz = restPos.z + exp[2] * spread;
 
         if (partId === 'cables' && cablesUnplugged) {
           tx += 0.04;
           tz -= 0.08;
         }
-        // Move the cooler out of the way for the socket-opening demonstration.
-        if (
-          partId === 'cpu' &&
-          socketOpen &&
-          effectiveExplode < 0.2
-        ) {
-          ty += 0.015;
-          tz += 0.045;
+        // The socket needs extra clearance until the spread itself exposes it.
+        const clearance = 1 - THREE.MathUtils.smoothstep(spread, 0, 0.45);
+        if (partId === 'cpu' && socketOpen) {
+          ty += 0.015 * clearance;
+          tz += 0.045 * clearance;
         }
-        if (
-          partId === 'cpu_cooler' &&
-          viewMode !== 'inCase' &&
-          (socketOpen || selectedPartId === 'cpu') &&
-          effectiveExplode < 0.2
-        ) {
-          tx -= 0.16;
-          ty += 0.08;
-          tz += 0.20;
+        if (partId === 'cpu_cooler' && viewMode !== 'inCase' && (socketOpen || selectedPartId === 'cpu')) {
+          tx -= 0.16 * clearance;
+          ty += 0.08 * clearance;
+          tz += 0.20 * clearance;
         }
 
         // Smooth cinematic flight speed (delta * 2.2) when gliding from isolated showcase into the case
@@ -1096,7 +1067,7 @@ export default function PCScene3D({
   onGridLabelMount,
   onSelectSubpart,
   exploded = false,
-  explodeAmount = 0,
+  explodeAmount = exploded ? 1 : 0,
   subExplode = false,
   fansSpinning = true,
   fanSpeedMultiplier = 1,
@@ -1118,6 +1089,8 @@ export default function PCScene3D({
     sceneReady.current = true;
     setReady(true);
   }, []);
+  const spread = THREE.MathUtils.clamp(explodeAmount, 0, 1);
+  const manualFraming = useRef(false);
   const isTransitioningRef = useRef(false);
   const framingDistance = useRef(1);
   const zoomTarget = useRef(null);
@@ -1142,6 +1115,7 @@ export default function PCScene3D({
   const requestZoom = useCallback((factor) => {
     const controls = controlsRef.current;
     if (!controls || !sceneReady.current) return;
+    manualFraming.current = true;
     isTransitioningRef.current = false;
     fitHandled.current = false;
     const start = zoomTarget.current ?? controls.getDistance();
@@ -1259,8 +1233,7 @@ export default function PCScene3D({
             selectedPartId={selectedPartId}
             onSelectPart={onSelectPart}
             onGridLabelMount={onGridLabelMount}
-            exploded={exploded}
-            explodeAmount={explodeAmount}
+            explodeAmount={spread}
             subExplode={subExplode}
             fansSpinning={fansSpinning}
             fanSpeedMultiplier={fanSpeedMultiplier}
@@ -1307,6 +1280,7 @@ export default function PCScene3D({
           maxDistance={2.8}
           maxPolarAngle={Math.PI / 2 + 0.35}
           onStart={() => {
+            manualFraming.current = true;
             zoomTarget.current = null;
             fitHandled.current = false;
             viewportRef.current?.focus({ preventScroll: true });
@@ -1317,8 +1291,8 @@ export default function PCScene3D({
         <CameraRig
           selectedPart={selectedPart}
           selectedSubpartId={selectedSubpartId}
-          exploded={exploded}
-          explodeAmount={explodeAmount}
+          manualFraming={manualFraming}
+          explodeAmount={spread}
           subExplode={subExplode}
           socketOpen={socketOpen}
           viewMode={viewMode}
