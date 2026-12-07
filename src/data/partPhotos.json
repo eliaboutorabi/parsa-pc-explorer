@@ -209,8 +209,8 @@
     "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
   },
   "ram": {
-    "name": "رم",
-    "caption": "لبه‌ی طلایی و شکاف کوچک آن را پیدا کن. این لبه داخل شیار رم روی مادربرد می‌نشیند.",
+    "name": "رو و پشت یک رَم",
+    "caption": "هر دو عکس یک رَم را نشان می‌دهند. بریدگی کوچک روی لبه‌ی طلایی کمک می‌کند رَم از جهت درست در شیار مادربرد جا بگیرد.",
     "width": 900,
     "height": 561,
     "title": "DDR4 DIMM 4GB -2133 IMGP5813 smial wp.jpg",
@@ -220,13 +220,13 @@
     "licenseUrl": "http://artlibre.org/licence/lal/en"
   },
   "ssd": {
-    "name": "اس‌اس‌دی",
-    "caption": "این نمونه‌ی حافظه‌ی باریک را ببین. عکس و بازی روی حافظه‌ی آن می‌مانند، حتی وقتی برق قطع شود.",
-    "width": 900,
-    "height": 619,
-    "title": "SAMSUNG M.2 NVMe SSD 990 PRO 4TB (2).jpg",
-    "author": "Dinkun Chen",
-    "url": "https://commons.wikimedia.org/wiki/File:SAMSUNG_M.2_NVMe_SSD_990_PRO_4TB_(2).jpg",
+    "name": "اس‌اس‌دی و دو جای کابل",
+    "caption": "این نمونه مثل اس‌اس‌دی تو یک قاب تخت دارد. روی لبه‌اش دو جا برای کابل هست. جای پهن‌تر برای برق است و جای باریک‌تر برای داده.",
+    "width": 1080,
+    "height": 608,
+    "title": "Crucial CT128M4SSD2-2883.jpg",
+    "author": "Raimond Spekking",
+    "url": "https://commons.wikimedia.org/wiki/File:Crucial_CT128M4SSD2-2883.jpg",
     "license": "CC BY-SA 4.0",
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
@@ -801,5 +801,16 @@
     "url": "https://commons.wikimedia.org/wiki/File:Intel@intel7(10nmESF)@AlderLake@ADL-S(6P%2B0E)@i5-12400F@SRL5Z_DSCx04@VIS.jpg",
     "license": "CC0 1.0",
     "licenseUrl": "https://creativecommons.org/publicdomain/zero/1.0/"
+  },
+  "ssd-inside": {
+    "name": "اس‌اس‌دی بازشده",
+    "caption": "این یک اس‌اس‌دی دیگر است که قابش برداشته شده. فایل‌ها در تراشه‌های حافظه‌ی روی بُرد می‌مانند. لبه‌ی طلایی پایینِ عکس به کابل‌ها وصل می‌شود.",
+    "width": 1080,
+    "height": 780,
+    "title": "2023 Dysk SSD Patriot P210 1TB wewnątrz.jpg",
+    "author": "Jacek Halicki",
+    "url": "https://commons.wikimedia.org/wiki/File:2023_Dysk_SSD_Patriot_P210_1TB_wewn%C4%85trz.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   }
 }
