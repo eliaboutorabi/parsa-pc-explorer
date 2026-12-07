@@ -32,8 +32,8 @@
 .optical-mouse {
   position: absolute;
   transform: translate(-50%, -50%);
-  width: 29px;
-  height: 45px;
+  width: clamp(22px, 2.7vw, 29px);
+  height: clamp(32px, 4vw, 45px);
   border-radius: 48% 48% 44% 44%;
   border: 2px solid #463b50;
   background: linear-gradient(90deg, #d7cfe3, #fbf7ff 52%, #c4b9d6);
