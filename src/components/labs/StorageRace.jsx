@@ -31,11 +31,11 @@ export default function StorageRace({ active, pencilRef, fileRef }) {
             {running ? <Pause size={16} aria-hidden="true" /> : finished ? <RotateCcw size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}
             {running ? 'مکث' : finished ? 'مسابقهٔ دوباره' : elapsed ? reduced ? 'جواب بعدی' : 'ادامه‌ی مسابقه' : 'شروع مسابقه'}
           </button>
-          {!reduced && <button type="button" className="memory-step-btn" disabled={finished} onClick={nextReply}>
-            <StepForward size={15} aria-hidden="true" />جواب بعدی
+          {!reduced && <button type="button" className="memory-step-btn" onClick={nextReply}>
+            <StepForward size={15} aria-hidden="true" />{finished ? 'اولین جوابِ دور تازه' : 'جواب بعدی'}
           </button>}
           <span role="status">
-            {finished ? 'همه جواب دادند. کَش اول رسید و هارد چرخان آخر.' : arrivals ? `جوابِ ${tiers[arrivals - 1].name} رسید.` : running ? 'درخواست فرستاده شد.' : 'هر چهار حافظه با هم شروع می‌کنند.'}
+            {finished ? 'همه جواب دادند. کَش اول رسید و هارد چرخان آخر.' : arrivals ? `جوابِ ${tiers[arrivals - 1].name} رسید.` : running ? 'درخواست فرستاده شد.' : elapsed ? 'مسابقه همین‌جا مکث کرده است. می‌توانی جواب بعدی را ببینی.' : 'هر چهار حافظه با هم شروع می‌کنند.'}
           </span>
           <label className="memory-scale-switch">
             <input type="checkbox" checked={humanScale} onChange={event => setHumanScale(event.target.checked)} />

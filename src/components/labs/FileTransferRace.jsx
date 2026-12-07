@@ -56,8 +56,8 @@ export default function FileTransferRace({ active }) {
         {running ? <Pause size={16} /> : finished ? <RotateCcw size={16} /> : <Play size={16} />}
         {running ? 'مکث' : finished ? 'دوباره از اول' : reduced && elapsed ? 'قدم بعدی' : elapsed ? 'ادامه‌ی خواندن' : 'شروع خواندن'}
       </button>
-      {!reduced && <button className="memory-step-btn" type="button" disabled={finished} onClick={next}>
-        <StepForward size={15} aria-hidden="true" />یک قدم جلو
+      {!reduced && <button className="memory-step-btn" type="button" onClick={next}>
+        <StepForward size={15} aria-hidden="true" />{finished ? 'اولین قدمِ دور تازه' : 'یک قدم جلو'}
       </button>}
       <span role="status">{feedback}</span>
     </div>

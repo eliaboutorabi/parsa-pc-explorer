@@ -103,7 +103,6 @@
 
 .memory-latency { display: grid; gap: .75rem; min-width: 0; }
 .memory-step-btn { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.4rem; padding: .35rem .65rem; border-radius: .45rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: 650 .86rem var(--font-sans); cursor: pointer; }
-.memory-step-btn:disabled { opacity: .55; cursor: default; }
 
 .memory-file-study { padding: .3rem .85rem; border: 1px solid var(--color-border); border-radius: .7rem; background: var(--color-surface); }
 .memory-file-study > summary { padding: .55rem 0; font: 750 1.02rem var(--font-sans); cursor: pointer; }
