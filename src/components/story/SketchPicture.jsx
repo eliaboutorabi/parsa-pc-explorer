@@ -1,4 +1,5 @@
 import React, { useEffect, useRef } from 'react';
+import SketchPen from './SketchPen';
 
 const names = { sun: 'خورشید', cloud: 'ابر', flowers: 'گل' };
 
@@ -71,15 +72,30 @@ function drawPicture(ctx, marks) {
   }
 }
 
-export default function SketchPicture({ marks }) {
+export default function SketchPicture({ marks, strokes, onDraw }) {
   const canvas = useRef(null);
   useEffect(() => {
     const ctx = canvas.current?.getContext('2d');
     if (!ctx) return;
     ctx.setTransform(2, 0, 0, 2, 0, 0);
     drawPicture(ctx, marks);
-  }, [marks]);
+    ctx.strokeStyle = ctx.fillStyle = '#583e74';
+    ctx.lineWidth = 3;
+    for (const line of strokes) {
+      ctx.beginPath();
+      if (line.length === 1) {
+        ctx.arc(...line[0], 1.5, 0, 2 * Math.PI);
+        ctx.fill();
+      } else {
+        ctx.moveTo(...line[0]);
+        for (let i = 1; i < line.length; i++) ctx.lineTo(...line[i]);
+        ctx.stroke();
+      }
+    }
+  }, [marks, strokes]);
   const additions = marks.map(id => names[id]).join(' و ');
-  const description = 'نقاشی خانه و درخت' + (additions ? ' با ' + additions : '');
-  return <canvas ref={canvas} width="960" height="456" role="img" aria-label={description}>{description}</canvas>;
+  const description = 'نقاشی خانه و درخت' + (additions ? ' با ' + additions : '') +
+    (strokes.length ? `، ${strokes.length.toLocaleString('fa-IR')} خط مداد` : '');
+  const paper = <canvas ref={canvas} width="960" height="456" role="img" aria-label={description}>{description}</canvas>;
+  return onDraw ? <div className="sketch-sheet">{paper}<SketchPen onStroke={onDraw} /></div> : paper;
 }

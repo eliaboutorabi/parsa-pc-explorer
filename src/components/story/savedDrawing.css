@@ -105,3 +105,18 @@
 .sketch-open-file[aria-disabled='true'] { cursor: default; }
 .sketch-open-file[aria-disabled='true'] span { background: var(--color-surface); color: var(--color-text-secondary); }
 #play-saved-drawing .sketch-file-actions button[aria-disabled='true'] { background: var(--color-surface); color: var(--color-text-muted); cursor: default; }
+
+.sketch-sheet { position: relative; }
+.sketch-pen { position: absolute; inset: 0 auto auto 0; width: 100%; aspect-ratio: 40 / 19; cursor: crosshair; touch-action: none; }
+.sketch-pen:focus-visible { outline: 3px solid var(--color-brass); outline-offset: -3px; }
+.sketch-pen-cursor, .sketch-pen-help { display: none; }
+.sketch-pen:focus-visible .sketch-pen-cursor { display: block; }
+.sketch-pen[data-drawing] .sketch-pen-cursor circle:last-child { fill: #583e74; }
+.sketch-pen:focus-visible + .sketch-pen-help {
+  display: block;
+  padding: 5px 8px;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-size: .75rem;
+}
+#play-saved-drawing .sketch-tools button[aria-disabled='true'] { color: var(--color-text-muted); cursor: default; }
