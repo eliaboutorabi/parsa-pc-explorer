@@ -4,7 +4,7 @@ import { StoryGame } from './StoryGame';
 import './mouseGame.css';
 
 const middle = { x: 0, y: 0 };
-const start = { previous: middle, current: middle };
+const start = { previous: middle, current: middle, atEdge: false };
 const steps = {
   ArrowLeft: { x: -1, y: 0, label: 'چپ', Icon: ArrowLeft },
   ArrowUp: { x: 0, y: -1, label: 'بالا', Icon: ArrowUp },
@@ -57,11 +57,16 @@ export default function MouseGame() {
 
   function move(x, y, relative = false) {
     setFrames(old => {
-      const next = {
-        x: Math.max(-3, Math.min(3, relative ? old.current.x + x : x)),
-        y: Math.max(-2, Math.min(2, relative ? old.current.y + y : y)),
-      };
-      return next.x === old.current.x && next.y === old.current.y ? old : { previous: old.current, current: next };
+      const wantedX = relative ? old.current.x + x : x;
+      const wantedY = relative ? old.current.y + y : y;
+      const next = { x: Math.max(-3, Math.min(3, wantedX)), y: Math.max(-2, Math.min(2, wantedY)) };
+      if (next.x !== old.current.x || next.y !== old.current.y) {
+        return { previous: old.current, current: next, atEdge: false };
+      }
+      if (!old.atEdge && (wantedX !== next.x || wantedY !== next.y)) {
+        return { previous: old.current, current: old.current, atEdge: true };
+      }
+      return old;
     });
   }
 
@@ -96,7 +101,9 @@ export default function MouseGame() {
   }
 
   let report = 'خال وسطِ هر دو عکس است. اول پیکان راست را بزن.';
-  if (glass) {
+  if (frames.atEdge) {
+    report = 'ماوس به لبه‌ی این میز رسیده است. این بار تکان نخورد و دو عکس یکسان ماندند. جهت دیگری را امتحان کن.';
+  } else if (glass) {
     report = dx || dy
       ? `دست به ${direction(dx, dy)} رفت. عکس‌ها یک‌رنگ ماندند. حسگرِ این ماوس حرکتی پیدا نکرد و نشانه سر جایش ماند.`
       : 'حالا روی شیشه‌ای صاف و شفاف هستی. پیکان راست را بزن. آیا نشانه هم می‌رود؟';
