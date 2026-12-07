@@ -650,6 +650,8 @@ export const PC_PARTS = [
     views: [
       { id: 'front', label: 'بدنهٔ پاور', pos: [0.13, 0.29, 0.43], target: [0, 0.19, 0] },
       { id: 'back', label: 'کلید و ورودی برق', pins: [{ mesh: 'PSU_Switch_IO_Markings', label: 'کلید' }], pos: [-0.40, 0.22, 0.17], target: [-0.08, 0.19, 0.048] },
+      { id: 'intake', label: 'توری فن', pos: [0.101, 0.606, 0.146], target: [0, 0.208, 0],
+        hint: 'زیر توری، پره‌های فن می‌چرخند. نشان وسط با توری سر جایش می‌ماند. برای دیدن پره‌ها «فن پاور» را بزن.' },
       { id: 'side', label: 'فن پاور', hideMeshes: ['PSU_ASRock_PRO850B_Chassis', 'PSU_Front_Cable_Exit_Grommet'], pos: [0.06, 0.53, 0.19], target: [0, 0.21, 0] },
       { id: 'layers', label: 'لایه‌های جدا', pins: [{ mesh: 'PSU_Internal_120mm_Fan', label: 'فن' }], pos: [0.39, 0.44, 0.67], target: [-0.04, 0.25, 0] },
       { id: 'inCase', label: 'داخل کیس', pos: [0.36, 0.20, 0.52], target: [-0.08, 0.08, 0.01] }
