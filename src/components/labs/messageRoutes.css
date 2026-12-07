@@ -34,6 +34,7 @@
 
 .message-route-lab .pw-lab-body {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.05rem;
 }
 
@@ -213,6 +214,7 @@
 .route-receipt:not(.has-trip) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; }
 .route-receipt.has-trip {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: .65rem;
   padding: .85rem 1rem;
   background: var(--color-bg-secondary);
@@ -223,11 +225,45 @@
 .route-delivery-bar { justify-content: space-between; flex-wrap: wrap; }
 .route-playback { flex-wrap: wrap; }
 .route-playback button { font-size: .82rem; min-height: 34px; }
-.route-receipt .pw-packet-chips { list-style: none; margin: 0; padding: 0; gap: .45rem; }
-.route-receipt .pw-packet-chip { gap: .45rem; font-size: .83rem; }
-.route-receipt .pw-packet-chip strong { color: var(--color-text-muted); }
-.route-receipt .pw-packet-chip bdi { color: var(--color-text); font-weight: 700; white-space: pre-wrap; }
+.route-slot-hint, .route-arrivals { margin: 0; color: var(--color-text-secondary); font-size: .86rem; }
+.route-receipt .pw-packet-chips {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 108px), 1fr));
+  max-inline-size: 42rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  gap: .45rem;
+}
+.route-receipt .pw-packet-chip {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-content: start;
+  column-gap: .5rem;
+  row-gap: .2rem;
+  font-size: .83rem;
+  border-style: dashed;
+}
+.route-receipt .pw-packet-chip.is-arrived { border-style: solid; }
+.route-receipt .pw-packet-chip strong, .route-arrivals li {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.55em;
+  border-radius: 50%;
+  color: var(--color-primary-light);
+  background: var(--color-primary-dim);
+}
+.route-receipt .pw-packet-chip bdi {
+  color: var(--color-text);
+  font-size: .98rem;
+  font-weight: 700;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.route-receipt .pw-packet-chip span { grid-column: 1 / -1; color: var(--color-text-secondary); }
 .route-receipt .pw-packet-chip.is-dropped { border-color: var(--route-lost); }
+.route-arrivals, .route-arrivals ol { display: flex; align-items: center; gap: .5rem; }
+.route-arrivals ol { list-style: none; margin: 0; padding: 0; gap: .3rem; }
 .route-trip-status { margin: 0; font-size: .9rem; color: var(--color-text-secondary); }
 
 .route-photos {

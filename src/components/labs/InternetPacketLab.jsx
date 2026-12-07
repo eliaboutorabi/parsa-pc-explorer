@@ -37,6 +37,11 @@ function packetAt(tick, index, retry, distance) {
     : { progress: 1, status: 'arrived' };
 }
 
+function arrivalTime(index, lostIndex, distance) {
+  const retryTicks = index === lostIndex ? Math.floor(distance / 2) + RETRY_WAIT : 0;
+  return index * STAGGER + distance + retryTicks;
+}
+
 const states = {
   queued: 'منتظر',
   flying: 'در راه',
@@ -66,13 +71,13 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss }) {
   const playbackHadFocus = useRef(false);
   const [lostIndex, setLostIndex] = useState(-1);
   const distance = (route.stops.length - 1) * HOP;
-  const finish = chunks.reduce((last, _, i) => Math.max(last, i * STAGGER + distance +
-    (i === lostIndex ? Math.floor(distance / 2) + RETRY_WAIT : 0)), 0);
+  const finish = chunks.reduce((last, _, i) => Math.max(last, arrivalTime(i, lostIndex, distance)), 0);
   const started = chunks.length > 0;
   const active = tick < finish;
   const isTag = route.id === 'nfc';
   const packets = chunks.map((chunk, i) => ({ chunk, ...packetAt(tick, i, i === lostIndex, distance) }));
-  const delivered = packets.filter(({ status }) => status === 'arrived').length;
+  const arrivals = packets.map((_, i) => i).filter(i => packets[i].status === 'arrived')
+    .sort((a, b) => arrivalTime(a, lostIndex, distance) - arrivalTime(b, lostIndex, distance));
   const lostStatus = packets[lostIndex]?.status;
 
   useEffect(() => {
@@ -114,7 +119,7 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss }) {
     if (!active) status = `پیام رسید! «${chunks.join('')}»`;
     else if (lostStatus === 'dropped') status = `تکه‌ی ${fa(lostIndex + 1)} در راه گم شد.`;
     else if (lostStatus === 'retransmitting') status = `فرستنده تکه‌ی ${fa(lostIndex + 1)} را دوباره فرستاد.`;
-    else status = `${fa(delivered)} از ${fa(chunks.length)} تکه به مقصد رسیده است.`;
+    else status = `${fa(arrivals.length)} از ${fa(chunks.length)} تکه به مقصد رسیده است.`;
   }
 
   return (
@@ -144,7 +149,7 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss }) {
         {started && (
           <>
             <div className="route-delivery-bar">
-              <h6><CheckCheck size={16} aria-hidden="true" /> تکه‌های پیام</h6>
+              <h6><CheckCheck size={16} aria-hidden="true" /> روی دستگاه گیرنده</h6>
               {active && <div className="route-playback"
                 onFocus={() => { playbackHadFocus.current = true; }}
                 onBlur={event => {
@@ -160,13 +165,22 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss }) {
                 </button>}
               </div>}
             </div>
-            <ol className="pw-packet-chips" aria-label="تکه‌های پیام به ترتیب">
+            <p className="route-slot-hint">هر تکه که برسد، دستگاه نوشته‌اش را در خانه‌ی هم‌شماره‌ی آن می‌گذارد.</p>
+            <ol className="pw-packet-chips" aria-label="خانه‌های شماره‌دار پیام">
               {packets.map((p, i) => (
                 <li key={i} className={`pw-packet-chip is-${p.status}`}>
-                  <strong>{fa(i + 1)}</strong><bdi>{p.chunk}</bdi><span>{states[p.status]}</span>
+                  <strong>{fa(i + 1)}</strong>
+                  <bdi>{p.status === 'arrived' ? p.chunk : '…'}</bdi>
+                  <span>{states[p.status]}</span>
                 </li>
               ))}
             </ol>
+            <div className="route-arrivals">
+              <span>ترتیب رسیدن</span>
+              {arrivals.length ? <ol aria-label="ترتیب رسیدن تکه‌ها">
+                {arrivals.map(i => <li key={i}>{fa(i + 1)}</li>)}
+              </ol> : <span>هنوز تکه‌ای نرسیده.</span>}
+            </div>
           </>
         )}
         <p ref={statusRef} role="status" tabIndex="-1" className="route-trip-status">{status}</p>
