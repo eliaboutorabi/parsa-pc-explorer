@@ -819,15 +819,16 @@
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.0"
   },
   "panel": {
-    "name": "درگاه‌های پشت مادربرد",
-    "caption": "شکل سوراخ‌های گرد و دهانه‌های چهارگوش را مقایسه کن. این‌ها نمونه‌ای از جای وصل شدن سیم‌ها هستند.",
-    "width": 900,
-    "height": 214,
-    "title": "Motherboard external connections.jpg",
-    "author": "Mixabest",
-    "url": "https://commons.wikimedia.org/wiki/File:Motherboard_external_connections.jpg",
-    "license": "Public domain",
-    "licenseUrl": ""
+    "name": "پشتِ یک کیس واقعی",
+    "caption": "بالا سمت چپ، ردیف درگاه‌های مادربرد را پیدا کن. پایین‌تر، دو جای کابلِ تصویر روی یک نوار افقی دیده می‌شود. کلید و ورودی برق نزدیک کف کیس هستند.",
+    "width": 428,
+    "height": 750,
+    "title": "ATX computer case - back - 2018-03-18.jpg (برشِ عکس)",
+    "author": "Bretwa",
+    "url": "https://commons.wikimedia.org/wiki/File:ATX_computer_case_-_back_-_2018-03-18.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "large": "panel-large.webp"
   },
   "gpuports": {
     "name": "دیسپلی‌پورت و HDMI",
