@@ -163,30 +163,6 @@
   bottom: 22%;
   font-size: 30px;
 }
-.story-pencil {
-  background: linear-gradient(#eeeadb 65%, #c79d72 65%);
-}
-.story-pencil span {
-  position: absolute;
-  font-size: 30px;
-}
-.desk-prop {
-  left: 20%;
-  bottom: 10%;
-}
-.drawer-prop {
-  right: 5%;
-  bottom: 10%;
-}
-.waiting-pencil {
-  top: 17%;
-  transform: translateX(-50%);
-}
-.moving-hand {
-  top: 7%;
-  transform: translateX(-45%);
-  transition: left 0.4s;
-}
 .story-post {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(34px, 7vw, 92px) minmax(0, 1fr);

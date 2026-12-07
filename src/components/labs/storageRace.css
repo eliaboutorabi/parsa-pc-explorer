@@ -82,8 +82,6 @@
   font-weight: 700;
 }
 .memory-pencil .story-game { margin-block: 7px; }
-.memory-pencil .desk-prop { left: 6%; transform: translateX(-50%); }
-.memory-pencil .drawer-prop { left: 90%; right: auto; transform: translateX(-50%); }
 .memory-pencil .story-actions button[aria-pressed=true] {
   color: var(--color-text);
   background: var(--color-brass-dim);
@@ -96,9 +94,6 @@
   }
   .memory-race .pw-race-bar-track { grid-column: 2 / -1; grid-row: 2; }
   .memory-tier-result { grid-column: 3; grid-row: 1; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .memory-pencil .moving-hand { transition: none; }
 }
 
 .memory-latency { display: grid; gap: .75rem; min-width: 0; }
