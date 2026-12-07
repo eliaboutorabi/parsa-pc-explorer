@@ -113,6 +113,33 @@ function correctCables(connections) {
     .map(([, cable]) => cable);
 }
 
+const sessionKey = 'parsa-cable-workbench-v1';
+
+function loadWorkbench() {
+  const fresh = { connected: {}, selectedCableId: 'monitor', psuSwitchOn: true, running: false };
+  try {
+    const saved = JSON.parse(sessionStorage.getItem(sessionKey));
+    if (!saved?.connected || typeof saved.connected !== 'object') return fresh;
+    const connected = {};
+    const used = new Set();
+    for (const [id, cableId] of Object.entries(saved.connected)) {
+      const port = portsById[id];
+      const cable = CABLES.find(item => item.id === cableId);
+      if (!port?.accepts || !cable || used.has(cableId)) continue;
+      if (!port.accepts.includes(cableId) && !(port.mismatch && port.kind === cable.plug)) continue;
+      connected[id] = cableId;
+      used.add(cableId);
+    }
+    const correct = correctCables(connected);
+    const pending = CABLES.filter(cable => !correct.includes(cable.id));
+    const selectedCableId = pending.find(cable => cable.id === saved.selectedCableId)?.id ?? pending[0]?.id ?? null;
+    const psuSwitchOn = saved.psuSwitchOn !== false;
+    return { connected, selectedCableId, psuSwitchOn, running: saved.running === true && psuSwitchOn && Boolean(connected.psu_iec) };
+  } catch {
+    return fresh;
+  }
+}
+
 function PortIcon({ kind, tint, plugged }) {
   const stroke = plugged ? '#0d0906' : tint || '#c6bba5';
   const fillInner = plugged ? 'rgba(13,9,6,0.22)' : '#0b0805';
@@ -189,13 +216,16 @@ export default function CableWorkbenchMission({
   missionSolved = false,
   onMissionComplete,
 }) {
-  const [selectedCableId, setSelectedCableId] = useState('monitor');
-  const [connected, setConnected] = useState({}); // portId -> cableId
-  const [psuSwitchOn, setPsuSwitchOn] = useState(true);
-  const [running, setRunning] = useState(false);
+  const [initial] = useState(loadWorkbench);
+  const [selectedCableId, setSelectedCableId] = useState(initial.selectedCableId);
+  const [connected, setConnected] = useState(initial.connected); // portId -> cableId
+  const [psuSwitchOn, setPsuSwitchOn] = useState(initial.psuSwitchOn);
+  const [running, setRunning] = useState(initial.running);
   const [feedback, setFeedback] = useState({
     type: 'info',
-    text: 'یک کابل را انتخاب کن. شکل سرِ آن را ببین و روی جای درستش در پشت کیس بزن.',
+    text: Object.keys(initial.connected).length
+      ? 'کابل‌هایی که وصل کردی سر جای خودشان هستند. می‌توانی آزمایشت را ادامه بدهی.'
+      : 'یک کابل را انتخاب کن. شکل سرِ آن را ببین و روی جای درستش در پشت کیس بزن.',
   });
 
   const connectedCableIds = Object.values(connected);
@@ -204,6 +234,14 @@ export default function CableWorkbenchMission({
   const powerPlugged = Boolean(connected.psu_iec);
 
   const hasPicture = running && Boolean(connected.gpu_hdmi);
+
+  useEffect(() => {
+    try {
+      sessionStorage.setItem(sessionKey, JSON.stringify({ connected, selectedCableId, psuSwitchOn, running }));
+    } catch {
+      // Private browsing can disable storage; the board still works in memory.
+    }
+  }, [connected, selectedCableId, psuSwitchOn, running]);
 
   function togglePower() {
     if (!powerPlugged || !psuSwitchOn) {
