@@ -6,12 +6,22 @@ import {
   ContactShadows,
   Html,
   useGLTF,
+  useEnvironment,
   Grid,
 } from '@react-three/drei';
 import * as THREE from 'three';
 import { Maximize, Minus, Plus } from 'lucide-react';
 import ViewerLoading from './ViewerLoading';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
+
+const MODEL_FILE = './parsa_gaming_pc.glb?v=5';
+const LIGHTING_FILE = './environments/potsdamer-platz.hdr';
+
+export function clearFailedAsset(error) {
+  const message = error?.message || '';
+  if (message.includes(MODEL_FILE)) useGLTF.clear(MODEL_FILE);
+  if (message.includes(LIGHTING_FILE)) useEnvironment.clear({ files: LIGHTING_FILE });
+}
 
 const GROUP_TO_PART_ID = Object.fromEntries(
   PC_PARTS.map((p) => [p.groupName, p.id])
@@ -464,7 +474,7 @@ function PCModel({
   showGridLabels = true,
   onModelDrawn,
 }) {
-  const { scene: rawScene } = useGLTF('./parsa_gaming_pc.glb?v=5');
+  const { scene: rawScene } = useGLTF(MODEL_FILE);
 
   // Clone scene per mount so multiple inline chapter stages can coexist cleanly
   const scene = useMemo(() => rawScene.clone(true), [rawScene]);
@@ -1147,7 +1157,7 @@ export default function PCScene3D({
         />
         <Suspense fallback={null}>
           {/* Potsdamer Platz HDRI by Greg Zaal / Poly Haven, CC0. */}
-          <Environment files="./environments/potsdamer-platz.hdr" environmentIntensity={isLight ? 0.85 : 0.7} />
+          <Environment files={LIGHTING_FILE} environmentIntensity={isLight ? 0.85 : 0.7} />
 
           <PCModel
             selectedPartId={selectedPartId}

@@ -18,26 +18,6 @@ import PartPhotos from './PartPhotos';
 import PCScene3D from './LazyPCScene';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
-class SceneErrorBoundary extends React.Component {
-  constructor(props) {
-    super(props);
-    this.state = { hasError: false };
-  }
-  static getDerivedStateFromError() {
-    return { hasError: true };
-  }
-  render() {
-    if (this.state.hasError) {
-      return (
-        <div className="pw-3d-placeholder">
-          <span>نمایشگرِ سه‌بعدی در این مرورگر موقتاً در دسترس نیست (نیاز به WebGL).</span>
-        </div>
-      );
-    }
-    return this.props.children;
-  }
-}
-
 /**
  * Refined, museum-grade inline 3D Hardware Inspection Stage.
  * Uses IntersectionObserver to mount WebGL smoothly near the viewport.
@@ -409,28 +389,26 @@ export default function HardwareActivity({
         {/* 3D Viewport */}
         <div className="pw-3d-stage" ref={stageRef}>
           {isVisible ? (
-            <SceneErrorBoundary>
-              <PCScene3D
-                resetView={resetView}
-                selectedPartId={selectedPartId}
-                selectedSubpartId={selectedSubpartId}
-                onSelectPart={handleGridPartSelect}
-                onSelectSubpart={setSelectedSubpartId}
-                exploded={explodeAmount > 0.85}
-                explodeAmount={explodeAmount}
-                subExplode={subExplode}
-                fansSpinning={fansSpinning}
-                fanSpeedMultiplier={fanSpeedMultiplier}
-                rgbEnabled={rgbEnabled}
-                doorOpen={doorOpen}
-                cablesUnplugged={cablesUnplugged}
-                socketOpen={socketOpen}
-                hideCaseShell={hideCaseShell}
-                viewMode={viewMode}
-                customCamera={customCamera}
-                theme={theme}
-              />
-            </SceneErrorBoundary>
+            <PCScene3D
+              resetView={resetView}
+              selectedPartId={selectedPartId}
+              selectedSubpartId={selectedSubpartId}
+              onSelectPart={handleGridPartSelect}
+              onSelectSubpart={setSelectedSubpartId}
+              exploded={explodeAmount > 0.85}
+              explodeAmount={explodeAmount}
+              subExplode={subExplode}
+              fansSpinning={fansSpinning}
+              fanSpeedMultiplier={fanSpeedMultiplier}
+              rgbEnabled={rgbEnabled}
+              doorOpen={doorOpen}
+              cablesUnplugged={cablesUnplugged}
+              socketOpen={socketOpen}
+              hideCaseShell={hideCaseShell}
+              viewMode={viewMode}
+              customCamera={customCamera}
+              theme={theme}
+            />
           ) : (
             <div className="pw-3d-placeholder">
               <span>در حالِ آماده‌سازیِ صحنهٔ سه‌بعدی...</span>
