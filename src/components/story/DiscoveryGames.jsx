@@ -28,70 +28,7 @@ export function LandingGame() {
   );
 }
 
-export function MouseGame() {
-  const [x, setX] = useState(0);
-  const [previous, setPrevious] = useState(0);
-  function move(n) {
-    if (n !== x) {
-      setPrevious(x);
-      setX(n);
-    }
-  }
-  function followPointer(event) {
-    const box = event.currentTarget.getBoundingClientRect();
-    move(Math.max(-3, Math.min(3, Math.round((6 * (event.clientX - box.left)) / box.width - 3))));
-  }
-  const snapshot = (n) => (
-    <div className="story-sensor" aria-hidden="true">
-      <i style={{ left: 50 - 12 * n + '%' }} />
-    </div>
-  );
-  return (
-    <StoryGame
-      name="mouse-eye"
-      title="از چشم ماوس نگاه کن"
-      prompt="ماوس را روی میز بکش. خال در عکس قبلی کجا بود و در عکس تازه کجاست؟"
-    >
-      <div
-        className="story-scene story-mouse-table"
-        aria-hidden="true"
-        onPointerDown={(e) => {
-          e.currentTarget.setPointerCapture(e.pointerId);
-          followPointer(e);
-        }}
-        onPointerMove={(e) => {
-          if (e.currentTarget.hasPointerCapture(e.pointerId)) followPointer(e);
-        }}
-      >
-        <i />
-        <span style={{ left: 50 + 15 * x + '%' }}>🖱️</span>
-      </div>
-      <label className="story-slider">
-        جای ماوس روی میز
-        <input
-          aria-label="جای ماوس روی میز، از چپ به راست"
-          type="range"
-          min="-3"
-          max="3"
-          value={x}
-          dir="ltr"
-          onChange={(e) => move(Number(e.target.value))}
-        />
-      </label>
-      <div className="story-frames">
-        <div>عکس قبلی{snapshot(previous)}</div>
-        <div>عکس تازه{snapshot(x)}</div>
-      </div>
-      <output>
-        {x === previous
-          ? 'هر دو عکس یکسان‌اند. ماوس را تکان بده.'
-          : x > previous
-            ? 'دست به راست رفت. خال در عکس تازه به چپ رفت.'
-            : 'دست به چپ رفت. خال در عکس تازه به راست رفت.'}
-      </output>
-    </StoryGame>
-  );
-}
+export { default as MouseGame } from './MouseGame';
 
 const packetOrder = [2, 0, 3, 1];
 const portraitPreview = './illustrations/previews/parsa-and-robot-512.webp';

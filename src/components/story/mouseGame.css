@@ -1,0 +1,88 @@
+.optical-views, .optical-frames {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(8px, 1.6vw, 18px);
+}
+.story-game .optical-views h5 {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 5px 0 7px;
+  color: var(--color-text);
+  font-size: .92rem;
+}
+.optical-views h5 svg { color: var(--color-primary); }
+.optical-pad, .optical-display {
+  position: relative;
+  overflow: hidden;
+  box-sizing: border-box;
+  height: clamp(95px, 12vw, 137px);
+  border-radius: 11px;
+}
+.optical-pad {
+  background: #e6c49b;
+  box-shadow: inset 0 0 0 1px #795a3f75;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.optical-pad:active { cursor: grabbing; }
+.optical-pad:focus-visible { outline: 3px solid var(--color-primary); outline-offset: 2px; }
+.optical-texture { display: block; width: 100%; height: 100%; }
+.optical-mouse {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 29px;
+  height: 45px;
+  border-radius: 48% 48% 44% 44%;
+  border: 2px solid #463b50;
+  background: linear-gradient(90deg, #d7cfe3, #fbf7ff 52%, #c4b9d6);
+  box-shadow: 1px 4px 5px #69513f59;
+}
+.optical-mouse::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  height: 45%;
+  left: calc(50% - .5px);
+  border-left: 1px solid #71627b;
+}
+.optical-mouse i { position: absolute; inset: 7px auto auto calc(50% - 2px); width: 4px; height: 9px; border-radius: 3px; background: #69537f; }
+.optical-display {
+  border: 4px solid #45465e;
+  background: radial-gradient(ellipse at 19% 115%, #617fb7 0 37%, transparent 37.4%),
+    radial-gradient(ellipse at 23% 110%, #504e8b 0 50%, transparent 50.5%),
+    linear-gradient(125deg, #303556, #5b5992);
+}
+.optical-cursor {
+  position: absolute;
+  transform: translate(-4px, -4px);
+  fill: #ffedbc;
+  stroke: #312938;
+  stroke-width: 1.8;
+  filter: drop-shadow(0 1px 2px #24203c);
+}
+.optical-controls, .optical-arrows { display: flex; align-items: center; gap: 5px; }
+.optical-controls { flex-wrap: wrap; gap: 12px; margin: 10px 0 15px; }
+.optical-arrows button, .story-game .optical-reset { display: inline-flex; justify-content: center; align-items: center; }
+.story-game .optical-arrows button {
+  min-width: 37px;
+  min-height: 37px;
+  padding: 4px;
+  color: var(--color-primary);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+}
+.story-game .optical-reset { gap: 5px; color: var(--color-text-muted); border-color: transparent; background: transparent; }
+.optical-frame { margin: 0; min-width: 0; }
+.optical-frame figcaption { color: var(--color-text); font-size: .87rem; margin: 0 0 5px; }
+.optical-frame svg {
+  display: block;
+  width: 100%;
+  height: clamp(59px, 6vw, 78px);
+  background: #e6c49b;
+  border-radius: 7px;
+  border: 2px solid #766555;
+  box-sizing: border-box;
+}
+[data-story='mouse-eye'] output { margin-top: 11px; }
