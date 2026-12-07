@@ -5,8 +5,8 @@ import {
   AlertTriangle,
   CheckCircle2,
   Puzzle,
-  Sparkles,
 } from 'lucide-react';
+import './thermalLab.css';
 
 const WORKLOADS = [
   { id: 'idle', label: 'بیکار (صفحهٔ دسکتاپ)', watts: 15 },
@@ -25,9 +25,14 @@ export default function ThermalPhysicsLab({
   const [thermalPaste, setThermalPaste] = useState(true);
   const [crisisActive, setCrisisActive] = useState(false);
 
-  const [temp, setTemp] = useState(54);
-  const [history, setHistory] = useState(() => Array(36).fill(52));
-  const [tick, setTick] = useState(0);
+  const panel = useRef(null);
+  const [inView, setInView] = useState(false);
+  const [simulation, setSimulation] = useState(() => ({
+    history: Array(36).fill(54),
+    tick: 0,
+  }));
+  const { history, tick } = simulation;
+  const temp = history[history.length - 1];
 
   const workload = WORKLOADS.find((w) => w.id === workloadId) || WORKLOADS[2];
 
@@ -39,7 +44,7 @@ export default function ThermalPhysicsLab({
   const effectiveCooling = fanCooling * caseAirflowBonus;
   const targetTemp = Math.min(
     102,
-    Math.max(27, ambient + (workload.watts * 0.56) / effectiveCooling + pastePenalty)
+    Math.max(27, ambient + (workload.watts * 0.45) / effectiveCooling + pastePenalty)
   );
 
   // Noise level (dB)
@@ -55,42 +60,37 @@ export default function ThermalPhysicsLab({
       ? '4.4'
       : '3.6';
 
-  const targetRef = useRef(targetTemp);
-  targetRef.current = targetTemp;
-
   useEffect(() => {
-    const id = setInterval(() => {
-      setTick((t) => t + 1);
-      setTemp((cur) => {
-        const next = cur + (targetRef.current - cur) * 0.16;
-        setHistory((h) => [...h.slice(1), next]);
-        return next;
-      });
-    }, 180);
-    return () => clearInterval(id);
+    if (!window.IntersectionObserver) {
+      setInView(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting));
+    observer.observe(panel.current);
+    return () => observer.disconnect();
   }, []);
 
-  // Mission 3 win detection: heavy gaming (95W), stabilized below 68°C & noise <= 42 dB & thermalPaste ON
   useEffect(() => {
-    if (
-      !missionSolved &&
-      crisisActive &&
-      workloadId === 'heavy' &&
-      thermalPaste &&
-      temp <= 68 &&
-      noiseDb <= 42
-    ) {
-      onMissionComplete?.('mission-thermal-rescue');
+    if (!inView) return;
+    const timer = setInterval(() => {
+      setSimulation(({ history: samples, tick: frame }) => {
+        const previous = samples[samples.length - 1];
+        const next = previous + (targetTemp - previous) * 0.16;
+        return { history: [...samples.slice(1), next], tick: frame + 1 };
+      });
+    }, 180);
+    return () => clearInterval(timer);
+  }, [inView, targetTemp]);
+
+  // Check the equilibrium as well as the thermometer: switching briefly to idle
+  // must not award the mission for a setup that will overheat in the game.
+  useEffect(() => {
+    if (crisisActive && workloadId === 'heavy' && thermalPaste &&
+        targetTemp <= 68 && temp <= 68 && noiseDb <= 42) {
+      setCrisisActive(false);
+      if (!missionSolved) onMissionComplete?.('mission-thermal-rescue');
     }
-  }, [
-    crisisActive,
-    workloadId,
-    thermalPaste,
-    temp,
-    noiseDb,
-    missionSolved,
-    onMissionComplete,
-  ]);
+  }, [crisisActive, workloadId, thermalPaste, targetTemp, temp, noiseDb, missionSolved, onMissionComplete]);
 
   const startCrisis = () => {
     setCrisisActive(true);
@@ -98,27 +98,29 @@ export default function ThermalPhysicsLab({
     setCoolerFanPct(12);
     setCaseFans(0);
     setThermalPaste(false);
-    setTemp(97);
+    setSimulation({ history: Array(36).fill(99), tick: 0 });
   };
 
   const dieColor =
     temp >= 88 ? '#ef4444' : temp >= 70 ? '#f59e0b' : '#4d9874';
 
+  const showCompleted = missionSolved && !crisisActive;
+  const chartY = (degrees) => 78 - ((degrees - 20) / 85) * 66;
   const chartPoints = history
     .map((v, i) => {
       const x = 12 + (i / (history.length - 1)) * 276;
-      const y = 78 - ((Math.min(105, Math.max(20, v)) - 20) / 85) * 66;
+      const y = chartY(v);
       return `${x.toFixed(1)},${y.toFixed(1)}`;
     })
     .join(' ');
 
   return (
-    <div className="pw-lab">
+    <div ref={panel} className="pw-lab thermal-lab">
       <div className="pw-lab-header">
         <div className="pw-lab-title-group">
           <span className="pw-lab-kicker">
             <Flame size={14} aria-hidden="true" />
-            آزمایشگاهِ فیزیکِ گرما و لوله‌های حرارتی
+            آزمایش خنک‌کردن
           </span>
           <h4 className="pw-lab-title">با فن، پردازنده را خنک کن.</h4>
         </div>
@@ -128,7 +130,7 @@ export default function ThermalPhysicsLab({
           onClick={startCrisis}
         >
           <AlertTriangle size={14} aria-hidden="true" />
-          <span>شروعِ بحرانِ ۹۹ درجه (ماموریت ۳)</span>
+          <span>شروع چالش ۹۹ درجه</span>
         </button>
       </div>
 
@@ -196,6 +198,16 @@ export default function ThermalPhysicsLab({
                 stroke="#475569"
                 strokeWidth="2"
               />
+              <g transform="translate(77 93) scale(.26 1)" aria-hidden="true">
+                <circle r="47" fill="#141c2a" stroke="#5f7185" strokeWidth="3" />
+                <g transform={`rotate(${coolerFanPct ? tick * coolerFanPct * .09 : 0})`}>
+                  {[0, 72, 144, 216, 288].map(angle => (
+                    <path key={angle} transform={`rotate(${angle})`}
+                      d="M0 -5 Q-18 -28 -10 -42 Q7 -47 17 -32 Q13 -16 4 -4Z" fill="#9ebad3" />
+                  ))}
+                </g>
+                <circle r="8" fill="#d5dfeb" />
+              </g>
               {/* Animated airflow streaks */}
               {coolerFanPct > 5 &&
                 [52, 78, 104, 130].map((ay, idx) => {
@@ -277,7 +289,7 @@ export default function ThermalPhysicsLab({
                 </strong>
               </div>
               <div className="pw-tele-card">
-                <span>سرعتِ واقعیِ CPU</span>
+                <span>سرعت پردازنده</span>
                 <strong className="pw-tabular" dir="ltr">
                   {clockGhz} GHz
                 </strong>
@@ -294,7 +306,7 @@ export default function ThermalPhysicsLab({
               <div className="pw-throttle-alert">
                 <AlertTriangle size={15} aria-hidden="true" />
                 <span>
-                  هشدارِ Thermal Throttling! پردازنده برای نسوختن سرعتش را به {clockGhz} GHz پایین آورد (بازی تیک می‌زند!).
+                  پردازنده داغ شده و آرام‌تر کار می‌کند. ببین با زیاد کردن باد چه می‌شود.
                 </span>
               </div>
             )}
@@ -303,13 +315,14 @@ export default function ThermalPhysicsLab({
           {/* Controls + Live Temperature Graph */}
           <div className="pw-thermal-controls">
             <div className="pw-control-block">
-              <span className="pw-control-label">۱. بارِ کاریِ پردازنده:</span>
+              <span className="pw-control-label">کارِ کامپیوتر</span>
               <div className="pw-workload-grid">
                 {WORKLOADS.map((w) => (
                   <button
                     key={w.id}
                     type="button"
                     className={`pw-pill-btn ${workloadId === w.id ? 'is-active' : ''}`}
+                    aria-pressed={workloadId === w.id}
                     onClick={() => setWorkloadId(w.id)}
                   >
                     <span>{w.label}</span>
@@ -323,13 +336,14 @@ export default function ThermalPhysicsLab({
               <div className="pw-slider-head">
                 <span className="pw-control-label">
                   <Fan size={14} aria-hidden="true" />
-                  ۲. سرعتِ فنِ ۹۲ میلی‌متریِ کولر:
+                  سرعت فن پردازنده
                 </span>
                 <strong className="pw-tabular">{coolerFanPct}٪</strong>
               </div>
               <input
                 type="range"
                 min="0"
+                aria-label="سرعت فن پردازنده"
                 max="100"
                 value={coolerFanPct}
                 onChange={(e) => setCoolerFanPct(Number(e.target.value))}
@@ -340,13 +354,14 @@ export default function ThermalPhysicsLab({
             <div className="pw-control-block">
               <div className="pw-slider-head">
                 <span className="pw-control-label">
-                  ۳. تعداد فن‌های روشنِ تونلِ بادِ کیس (۰ تا ۳):
+                  تعداد فن‌های روشن کیس
                 </span>
                 <strong className="pw-tabular">{caseFans} فن</strong>
               </div>
               <input
                 type="range"
                 min="0"
+                aria-label="تعداد فن‌های روشن کیس"
                 max="3"
                 value={caseFans}
                 onChange={(e) => setCaseFans(Number(e.target.value))}
@@ -358,10 +373,11 @@ export default function ThermalPhysicsLab({
               <button
                 type="button"
                 className={`pw-toggle-row ${thermalPaste ? 'is-on' : 'is-off'}`}
+                aria-pressed={thermalPaste}
                 onClick={() => setThermalPaste((v) => !v)}
               >
-                <span>۴. خمیرِ حرارتی بینِ CPU و کفهٔ مسی (Thermal Paste):</span>
-                <strong>{thermalPaste ? 'نصب‌شده (انتقال گرمای کامل)' : 'حذف‌شده! (شکافِ هوا +۲۲°C)'}</strong>
+                <span>خمیر بین پردازنده و خنک‌کننده</span>
+                <strong>{thermalPaste ? 'هست' : 'نیست'}</strong>
               </button>
             </div>
 
@@ -372,7 +388,7 @@ export default function ThermalPhysicsLab({
                 <span className="pw-danger-mark">خطِ قرمز: ۹۲°C (محدودیتِ گرمایی)</span>
               </div>
               <svg viewBox="0 0 300 88" className="pw-chart-svg">
-                <line x1="12" y1="22" x2="288" y2="22" stroke="#ef4444" strokeDasharray="4 3" opacity="0.65" />
+                <line x1="12" y1={chartY(92)} x2="288" y2={chartY(92)} stroke="#ef4444" strokeDasharray="4 3" opacity="0.65" />
                 <polyline
                   fill="none"
                   stroke={dieColor}
@@ -386,32 +402,31 @@ export default function ThermalPhysicsLab({
         </div>
 
         <div
-          className={`pw-mission-box ${missionSolved ? 'is-solved' : ''}`}
+          className={`pw-mission-box ${showCompleted ? 'is-solved' : ''}`}
           id="mission-thermal-rescue"
         >
           <div className="pw-mission-head">
-            {missionSolved ? (
+            {showCompleted ? (
               <CheckCircle2 size={18} aria-hidden="true" />
             ) : (
               <Puzzle size={18} aria-hidden="true" />
             )}
             <strong>
-              {missionSolved
-                ? 'ماموریت ۳ حل شد! پردازنده در بازیِ سنگین خنک و بی‌صدا ماند!'
-                : 'ماموریت ۳: نجاتِ پردازنده از ذوب شدن!'}
+              {showCompleted ? 'چالش خنک‌کردن حل شد!' : 'چالش خنک‌کردن بازی'}
             </strong>
           </div>
           <p>
-            {missionSolved ? (
-              <>
-                مهندسیِ بی‌نقص پارسا! با زدنِ خمیرِ حرارتی، روشن کردنِ تونلِ بادِ کیس و تنظیمِ دقیقِ سرعتِ فن، دما را زیرِ ۶۸ درجه نگه داشتی تا <strong>i5-12400F</strong> با حداکثر قدرتِ <strong dir="ltr">4.4 GHz</strong> و صدای آرام کار کند!
-              </>
-            ) : (
-              <>
-                دکمهٔ <strong>«شروعِ بحرانِ ۹۹ درجه»</strong> را بالا بزن! سپس زیرِ بارِ <strong>بازیِ سنگین (95W)</strong>، خمیرِ حرارتی و فن‌ها را طوری تنظیم کن که دمای پردازنده به <strong>۶۸ درجه یا کمتر</strong> برسد و هم‌زمان صدای فن‌ها از <strong>42 dB</strong> بیشتر نشود!
-              </>
-            )}
+            {showCompleted
+              ? 'بازی سنگین اجرا شد و پردازنده خنک ماند. حالا یک تنظیم دیگر را آزمایش کن.'
+              : 'چالش ۹۹ درجه را شروع کن. خمیر را بگذار و فن‌ها را تنظیم کن. بازی سنگین باید هم خنک بماند، هم کم‌صدا.'}
           </p>
+          <div className="thermal-goals" aria-label="هدف‌های چالش">
+            <span data-met={workloadId === 'heavy'}>بازی سنگین</span>
+            <span data-met={thermalPaste}>خمیر حرارتی</span>
+            <span data-met={temp <= 68 && targetTemp <= 68}>دما تا ۶۸ درجه</span>
+            <span data-met={noiseDb <= 42}>صدا تا ۴۲ دسی‌بل</span>
+          </div>
+          <small>عددها برای این آزمایش شبیه‌سازی شده‌اند.</small>
         </div>
       </div>
     </div>
