@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useGraphicsCheckpoint } from './useGraphicsCheckpoint';
 import { Pause, Play, RotateCcw, StepForward } from 'lucide-react';
 
 const GRID_W = 24;
@@ -80,7 +81,8 @@ function PaintBoard({ name, chip, batch, turn }) {
 
 export default function PixelRace({ active }) {
   const panel = useRef(null);
-  const [turn, setTurn] = useState(0);
+  const [turn, setTurn] = useGraphicsCheckpoint('race', 0,
+    value => Number.isInteger(value) && value >= 0 && value <= lastTurn);
   const [auto, setAuto] = useState(false);
   const finished = turn === lastTurn;
   const playing = auto && !finished;

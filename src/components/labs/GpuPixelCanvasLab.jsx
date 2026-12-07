@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import { MonitorPlay, Palette, Gauge, Play } from 'lucide-react';
 import PixelRace from './PixelRace';
+import { useGraphicsCheckpoint } from './useGraphicsCheckpoint';
 import FrameRateTracks from './FrameRateTracks';
 import './learningLabs.css';
 import './graphicsLab.css';
@@ -118,7 +119,9 @@ export default function GpuPixelCanvasLab() {
     document.getElementById('graphics-' + item.id).focus();
     chooseTab(item.id);
   }
-  const [values, setValues] = useState([235, 175, 55]);
+  const [values, setValues] = useGraphicsCheckpoint('rgb', [235, 175, 55], stored =>
+    Array.isArray(stored) && stored.length === 3 && stored.every(v => Number.isInteger(v) && v >= 0 && v <= 255)
+  );
   return (
     <div className="pw-lab learning-lab graphics-lab" id="graphics-workshop" data-book-title="کارگاه تصویر">
       <div className="pw-lab-header">

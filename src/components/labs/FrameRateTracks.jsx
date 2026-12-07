@@ -1,4 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
+import { useGraphicsCheckpoint } from './useGraphicsCheckpoint';
 import { Pause, Play, RotateCcw, StepForward } from 'lucide-react';
 
 const ticksPerSecond = 60;
@@ -9,8 +10,9 @@ const fa = (value) => value.toLocaleString('fa');
 
 export default function FrameRateTracks({ active }) {
   const panel = useRef(null);
-  const clock = useRef(0);
-  const [tick, setTick] = useState(0);
+  const [tick, setTick] = useGraphicsCheckpoint('fps', 0,
+    value => Number.isInteger(value) && value >= 0 && value <= finish);
+  const clock = useRef(tick);
   const [auto, setAuto] = useState(false);
   const finished = tick === finish;
   const playing = auto && !finished;
