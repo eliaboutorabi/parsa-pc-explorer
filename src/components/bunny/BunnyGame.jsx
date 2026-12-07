@@ -138,6 +138,7 @@ function Game({ lesson, activityId, onClose }) {
   const [input, setInput] = useState('هنوز پیامی نرسیده');
   const [bag, setBag] = useState(false);
   const [writing, setWriting] = useState(lesson === 'keys');
+  const [keyResult, setKeyResult] = useState(null);
   const notebook = useRef(null);
   const [checkpoint, setCheckpoint] = useState(() => (lesson === 'memory' ? readCheckpoint() : null));
   const [temporarySave, setTemporarySave] = useState(false);
@@ -197,6 +198,7 @@ function Game({ lesson, activityId, onClose }) {
   }, [run.phase, sound]);
 
   function leap(source) {
+    if (lesson === 'keys') setKeyResult(null);
     setBag(false);
     if (finished) {
       reset();
@@ -214,11 +216,26 @@ function Game({ lesson, activityId, onClose }) {
   function openBag(source) {
     setBag((prev) => !prev);
     setInput(source);
+    if (lesson === 'keys') setKeyResult({ bag: true, text: bag ? 'بازی کوله را بست.' : 'بازی کوله را باز کرد.' });
+  }
+  function selectProgram(nextWriting) {
+    if (nextWriting !== writing) {
+      setKeyResult(null);
+      flushSync(() => setWriting(nextWriting));
+    }
+    if (nextWriting) notebook.current.focus({ preventScroll: true });
+  }
+  function showEdit(data, type) {
+    const erased = type?.startsWith('delete');
+    const text = erased ? 'دفتر نوشته‌ی انتخاب‌شده یا حرف کنار نشانگر را پاک کرد.'
+      : data?.length === 1 ? 'دفتر «' + data + '» را جای نشانگر نوشت.' : 'نوشته‌ی دفتر تغییر کرد.';
+    setKeyResult({ text });
   }
   function pressLetter() {
     if (writing) {
       const field = notebook.current;
       field.setRangeText('ب', field.selectionStart, field.selectionEnd, 'end');
+      showEdit('ب', 'insertText');
       field.focus({ preventScroll: true });
     } else {
       openBag('کلید «ب»');
@@ -239,12 +256,13 @@ function Game({ lesson, activityId, onClose }) {
     ) {
       event.preventDefault();
       if (!event.repeat) leap('کلید پرش');
-    } else if (event.key === 'ب' || event.key.toLowerCase() === 'b') {
+    } else if (event.key === 'ب' || event.key.toLowerCase() === 'b' || (lesson === 'keys' && event.code === 'KeyF')) {
       event.preventDefault();
       if (!event.repeat) openBag('کلید «' + event.key + '»');
     }
   }
   function reset() {
+    if (lesson === 'keys') setKeyResult(null);
     setRun(newRun(scoreLesson ? startingScore : 0));
     setBag(false);
     setInput('شروع دوباره');
@@ -329,10 +347,10 @@ function Game({ lesson, activityId, onClose }) {
         <div className="bunny-key-lab">
           <div className="bunny-key-ribbon">
             <div className="bunny-programs" role="group" aria-label="انتخاب برنامه">
-              <button type="button" aria-pressed={writing} onClick={() => setWriting(true)}>
+              <button type="button" aria-pressed={writing} onClick={() => selectProgram(true)}>
                 <NotebookPen size={16} aria-hidden="true" /> دفتر پارسا
               </button>
-              <button type="button" aria-pressed={!writing} onClick={() => setWriting(false)}>
+              <button type="button" aria-pressed={!writing} onClick={() => selectProgram(false)}>
                 <Rabbit size={16} aria-hidden="true" /> بازی خرگوش
               </button>
             </div>
@@ -342,9 +360,12 @@ function Game({ lesson, activityId, onClose }) {
           </div>
           <label className="bunny-notebook" hidden={!writing}>
             نوشته‌ی من
-            <input ref={notebook} type="text" autoComplete="off" placeholder="اینجا هم می‌توانی با کیبورد بنویسی." />
+            <input ref={notebook} type="text" dir="auto" autoComplete="off"
+              onInput={e => showEdit(e.nativeEvent.data, e.nativeEvent.inputType)}
+              placeholder="اینجا هم می‌توانی با کیبورد بنویسی." />
           </label>
-          {!writing && <p>کلید «ب» کوله را باز و بسته می‌کند. برای پرش، روی دشت بزن. بعد کلید فاصله را هم امتحان کن.</p>}
+          {!writing && <p>کلید «ب» کوله را باز و بسته می‌کند. روی کیبورد انگلیسی، همین جای کلید با <bdi>F</bdi> نشان داده می‌شود. برای پرش، روی دشت بزن و کلید فاصله را امتحان کن.</p>}
+          <div className="bunny-key-result" role="status">{keyResult?.text}</div>
         </div>
       )}
       <div className="bunny-stage" hidden={writing}>
@@ -479,12 +500,12 @@ function Game({ lesson, activityId, onClose }) {
           </div>
           <div>
             <strong>پردازش</strong>
-            <span>{scoreLesson ? <ScoreCalculation run={run} /> : calculation}</span>
+            <span>{scoreLesson ? <ScoreCalculation run={run} /> : keyResult?.bag ? 'فرمان کلید، حالت کوله را عوض کرد.' : calculation}</span>
           </div>
           <div>
             <strong>حافظه</strong>
             <span>
-              {scoreLesson || run.lastSum === null
+              {keyResult?.bag ? (bag ? 'کوله باز است' : 'کوله بسته است') : scoreLesson || run.lastSum === null
                 ? fa(run.stars) + ' ستاره'
                 : fa(run.lastSum) + ' به‌علاوه‌ی ۱ شد ' + fa(run.lastSum + 1)}
             </span>
@@ -492,7 +513,7 @@ function Game({ lesson, activityId, onClose }) {
           <div>
             <strong>خروجی</strong>
             <span>
-              {scoreLesson ? `عدد ${fa(run.stars)} کنار ستاره‌ی بالای بازی` :
+              {keyResult?.bag ? (bag ? 'کوله در دشت دیده می‌شود.' : 'کوله از دشت کنار رفت.') : scoreLesson ? `عدد ${fa(run.stars)} کنار ستاره‌ی بالای بازی` :
                 <>جلو {fa(Math.round(pos.x))} · بالا {fa(pos.y)} پیکسل</>}
             </span>
           </div>
