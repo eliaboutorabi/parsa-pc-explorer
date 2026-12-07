@@ -1,12 +1,18 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useId } from 'react';
 import './learningLabs.css';
+import './cpuLesson.css';
 import {
   GitFork,
+  ArrowLeft,
+  ChevronRight,
+  MemoryStick,
+  Monitor,
+  Star,
   PlusCircle,
   Cpu,
   Play,
   Pause,
-  StepForward,
+  ChevronLeft,
   RotateCcw,
   CheckCircle2,
   Puzzle,
@@ -41,10 +47,10 @@ const GATES = {
 
 const fa = n => n.toLocaleString('fa');
 const CPU_PROGRAM = [
-  { op: 'LOAD', operand: 5, meaning: 'با پنج ستاره شروع کن.' },
-  { op: 'ADD', operand: 4, meaning: 'چهار ستاره به امتیاز اضافه کن.' },
-  { op: 'MUL', operand: 2, meaning: 'امتیاز را دو برابر کن.' },
-  { op: 'SHOW', meaning: 'امتیاز را روی نمایشگر نشان بده.' },
+  { op: 'LOAD', operand: 5, label: 'شروع با ۵', meaning: 'با پنج ستاره شروع کن.' },
+  { op: 'ADD', operand: 4, label: '۴ تا بیشتر', meaning: 'چهار ستاره به امتیاز اضافه کن.' },
+  { op: 'MUL', operand: 2, label: 'دو برابر', meaning: 'امتیاز را دو برابر کن.' },
+  { op: 'SHOW', label: 'نمایش امتیاز', meaning: 'امتیاز را روی نمایشگر نشان بده.' },
 ];
 
 function command(instruction) {
@@ -87,9 +93,9 @@ const ACTIVITY_TITLES = {
 };
 
 const PHASES = [
-  { id: 'fetch', label: '۱. دستور را بگیر', detail: 'پردازنده دستور بعدی را از حافظه می‌گیرد.' },
-  { id: 'decode', label: '۲. دستور را بخوان', detail: 'پردازنده می‌فهمد دستور چه کاری می‌خواهد.' },
-  { id: 'execute', label: '۳. انجامش بده', detail: 'پردازنده عدد را عوض می‌کند یا به نمایشگر می‌فرستد.' },
+  { id: 'fetch', label: '۱. گرفتن دستور' },
+  { id: 'decode', label: '۲. فهمیدن دستور' },
+  { id: 'execute', label: '۳. انجام دادن' },
 ];
 
 export default function LogicCpuLab({
@@ -98,6 +104,7 @@ export default function LogicCpuLab({
   onMissionComplete,
 }) {
   const [mode, setMode] = useState(initialMode);
+  const groupId = useId();
   const [gateId, setGateId] = useState('OR');
   const [inA, setInA] = useState(1);
   const [inB, setInB] = useState(0);
@@ -143,6 +150,18 @@ export default function LogicCpuLab({
     setMode(next);
   }
 
+  function navigateTabs(event) {
+    const tabs = Array.from(event.currentTarget.querySelectorAll('[role="tab"]'));
+    const index = tabs.indexOf(event.target);
+    if (index < 0) return;
+    const next = { ArrowLeft: index + 1, ArrowRight: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const tab = tabs[(next + tabs.length) % tabs.length];
+    tab.focus();
+    tab.click();
+  }
+
   function stepCpu() {
     setClock(current => ({ tick: Math.min(LAST_TICK, current.tick + 1), running: false }));
   }
@@ -172,6 +191,7 @@ export default function LogicCpuLab({
     });
     observer.observe(cpuPanel.current);
     document.addEventListener('visibilitychange', watchTab);
+    watchTab();
     return () => {
       observer.disconnect();
       document.removeEventListener('visibilitychange', watchTab);
@@ -189,11 +209,13 @@ export default function LogicCpuLab({
           <h4 className="pw-lab-title">{ACTIVITY_TITLES[mode]}</h4>
         </div>
 
-        <div className="pw-seg-tabs" role="tablist" aria-label="آزمایش مدار و پردازنده">
+        <div className="pw-seg-tabs" role="tablist" aria-label="آزمایش مدار و پردازنده" onKeyDown={navigateTabs}>
           <button
             type="button"
             role="tab"
             aria-selected={mode === 'gates'}
+            tabIndex={mode === 'gates' ? 0 : -1}
+            id={groupId + '-gates-tab'} aria-controls={mode === 'gates' ? groupId + '-gates-panel' : undefined}
             className={`pw-seg-tab ${mode === 'gates' ? 'is-active' : ''}`}
             onClick={() => setActivity('gates')}
           >
@@ -204,6 +226,8 @@ export default function LogicCpuLab({
             type="button"
             role="tab"
             aria-selected={mode === 'adder'}
+            tabIndex={mode === 'adder' ? 0 : -1}
+            id={groupId + '-adder-tab'} aria-controls={mode === 'adder' ? groupId + '-adder-panel' : undefined}
             className={`pw-seg-tab ${mode === 'adder' ? 'is-active' : ''}`}
             onClick={() => setActivity('adder')}
           >
@@ -214,6 +238,8 @@ export default function LogicCpuLab({
             type="button"
             role="tab"
             aria-selected={mode === 'cpu'}
+            tabIndex={mode === 'cpu' ? 0 : -1}
+            id={groupId + '-cpu-tab'} aria-controls={mode === 'cpu' ? groupId + '-cpu-panel' : undefined}
             className={`pw-seg-tab ${mode === 'cpu' ? 'is-active' : ''}`}
             onClick={() => setActivity('cpu')}
           >
@@ -224,7 +250,7 @@ export default function LogicCpuLab({
       </div>
 
       {mode === 'gates' && (
-        <div className="pw-lab-body">
+        <div className="pw-lab-body" role="tabpanel" id={groupId + '-gates-panel'} aria-labelledby={groupId + '-gates-tab'}>
           <div className="pw-gate-selector">
             {Object.values(GATES).map((g) => (
               <button
@@ -256,8 +282,8 @@ export default function LogicCpuLab({
                 <button
                   type="button"
                   className={`pw-io-toggle ${inB ? 'is-on' : ''}`}
-                  aria-pressed={Boolean(inB)}
-                onClick={() => setInB((v) => (v ? 0 : 1))}
+                    aria-pressed={Boolean(inB)}
+                  onClick={() => setInB((v) => (v ? 0 : 1))}
                 >
                   <span>دزدگیر · B</span>
                   <strong>{inB ? '۱ · آماده' : '۰ · خاموش'}</strong>
@@ -350,7 +376,7 @@ export default function LogicCpuLab({
       )}
 
       {mode === 'adder' && (
-        <div className="pw-lab-body">
+        <div className="pw-lab-body" role="tabpanel" id={groupId + '-adder-panel'} aria-labelledby={groupId + '-adder-tab'}>
           <p className="pw-lab-intro">دو چراغ جواب را نشان می‌دهند. چراغ یکی‌ها برای یک دانه است و چراغ دوتایی‌ها برای یک جفت. اول فقط یک کلید را روشن کن. حالا دومی را هم روشن کن. دو دانه با هم یک جفت شد! ببین چطور چراغ یکی‌ها خاموش و چراغ دوتایی‌ها روشن می‌شود.</p>
 
           <div className="pw-circuit-stage" dir="ltr">
@@ -413,15 +439,19 @@ export default function LogicCpuLab({
       )}
 
       {mode === 'cpu' && (
-        <div className="pw-lab-body" ref={cpuPanel}>
+        <div className="pw-lab-body" role="tabpanel" id={groupId + '-cpu-panel'} aria-labelledby={groupId + '-cpu-tab'} ref={cpuPanel}>
           <div className="pw-cpu-controls">
             <button type="button" className="pw-primary-btn" onClick={stepCpu} disabled={finished}>
-              <StepForward size={15} aria-hidden="true" />
+              <ChevronLeft size={15} aria-hidden="true" />
               <span>قدم بعدی</span>
+            </button>
+            <button type="button" className="pw-pill-btn cpu-back" disabled={clock.tick === 0}
+              onClick={() => setClock(current => ({ tick: Math.max(0, current.tick - 1), running: false }))}>
+              <ChevronRight size={15} aria-hidden="true" />قدم قبل
             </button>
             <button
               type="button"
-              className={`pw-pill-btn ${autoRun ? 'is-active' : ''}`}
+              className={`pw-pill-btn cpu-autoplay ${autoRun ? 'is-active' : ''}`}
               disabled={finished}
               aria-pressed={autoRun}
               onClick={() => setClock(current => ({ ...current, running: !current.running }))}
@@ -429,7 +459,7 @@ export default function LogicCpuLab({
               {autoRun ? <Pause size={14} /> : <Play size={14} />}
               <span>{autoRun ? 'مکث' : 'اجرای خودکار'}</span>
             </button>
-            <button type="button" className="pw-ghost-btn" onClick={resetCpu}>
+            <button type="button" className="pw-ghost-btn cpu-reset" onClick={resetCpu}>
               <RotateCcw size={14} aria-hidden="true" />
               <span>از اول</span>
             </button>
@@ -450,66 +480,57 @@ export default function LogicCpuLab({
             </label>
           </div>
 
-          {/* 3-phase status indicator */}
-          <div className="pw-cpu-phases">
-            {PHASES.map((ph, idx) => (
-              <div
-                key={ph.id}
-                className={`pw-cpu-phase-pill ${frame.phase === idx ? 'is-active' : ''}`}
-              >
-                <strong>{ph.label}</strong>
-                <span>{ph.detail}</span>
-              </div>
-            ))}
+          <div className="cpu-step-record">
+            <div className="cpu-step-heading">
+              <strong>در این قدم چه شد؟</strong>
+              <span>{fa(clock.tick)} از {fa(LAST_TICK)} قدم</span>
+            </div>
+            <div className="pw-cpu-phases cpu-step-strip" aria-label="سه قدم هر دستور">
+              {PHASES.map((phase, index) => (
+                <div key={phase.id} aria-current={frame.phase === index ? 'step' : undefined}
+                  className={'pw-cpu-phase-pill' + (frame.phase === index ? ' is-active' : '')}>
+                  <strong>{phase.label}</strong>
+                </div>
+              ))}
+            </div>
+            <p className="pw-cpu-explain" aria-live={autoRun ? 'off' : 'polite'}>{frame.message}</p>
           </div>
-
-          {/* Mini-Computer Visual Architecture */}
-          <div className="pw-cpu-board">
-            <div className={`pw-cpu-unit ${frame.phase === 0 ? 'is-lit' : ''}`}>
-              <div className="pw-cpu-unit-title">حافظهٔ رم (RAM)</div>
-              <div className="pw-ram-list" dir="ltr">
-                {CPU_PROGRAM.map((ins, idx) => (
-                  <div
-                    key={ins.op}
-                    className={`pw-ram-row ${frame.pc === idx ? 'is-current' : ''}`}
-                  >
-                    <span className="pw-ram-addr">{fa(idx + 1)}</span>
-                    <code>{command(ins)}</code>
+          <div className="pw-cpu-board cpu-pipeline">
+            <div className={'pw-cpu-unit cpu-memory' + (frame.phase === 0 ? ' is-lit' : '')}>
+              <div className="pw-cpu-unit-title"><MemoryStick aria-hidden="true" />حافظه‌ی رم</div>
+              <div className="pw-ram-list">
+                {CPU_PROGRAM.map((item, index) => (
+                  <div key={item.op} className={'pw-ram-row' + (frame.pc === index ? ' is-current' : '')}>
+                    <span className="pw-ram-addr">{fa(index + 1)}</span>
+                    <strong>{item.label}</strong><code dir="ltr">{command(item)}</code>
                   </div>
                 ))}
               </div>
             </div>
-
-            <div className={`pw-cpu-unit ${frame.phase !== null && !finished ? 'is-lit' : ''}`}>
-              <div className="pw-cpu-unit-title">داخل پردازنده</div>
+            <div className={'cpu-transfer' + (frame.phase === 0 ? ' active' : '')} aria-hidden="true"><ArrowLeft /></div>
+            <div className={'pw-cpu-unit cpu-core' + (frame.pc !== null && !finished ? ' is-lit' : '')}>
+              <div className="pw-cpu-unit-title"><Cpu aria-hidden="true" />داخل پردازنده</div>
               <div className="pw-cpu-regs">
-                <div className="pw-reg-box">
-                  <span>دستور</span>
-                  <code dir="ltr">{instruction ? command(instruction) : '—'}</code>
-                </div>
-                <div className="pw-reg-box is-highlight">
-                  <span>خانه‌ی امتیاز</span>
-                  <strong className="pw-tabular">{fa(frame.score)}</strong>
-                </div>
-                <div className="pw-reg-box">
-                  <span>تپش‌ها</span>
-                  <strong className="pw-tabular">{fa(clock.tick)}</strong>
-                </div>
+                <div className="pw-reg-box"><span>دستور رسیده</span><code dir="ltr">{instruction ? command(instruction) : '—'}</code></div>
+                <div className="pw-reg-box is-highlight"><span>خانه‌ی امتیاز</span><strong>{fa(frame.score)}</strong></div>
               </div>
-              <p className="pw-cpu-explain">{frame.message}</p>
+              <div className="cpu-stars" aria-hidden="true">
+                {Array.from({ length: frame.score }, (_, index) => <Star key={index} />)}
+              </div>
             </div>
-
-            <div className={`pw-cpu-unit ${frame.output !== null ? 'is-lit-out' : ''}`}>
-              <div className="pw-cpu-unit-title">خروجی (مانیتور)</div>
-              <div className="pw-mini-screen">
-                <span className="pw-mini-screen-lbl">امتیاز</span>
-                <strong className="pw-tabular">{frame.output === null ? '—' : fa(frame.output)}</strong>
+            <div className={'cpu-transfer' + (finished ? ' active' : '')} aria-hidden="true"><ArrowLeft /></div>
+            <div className={'pw-cpu-unit cpu-output' + (frame.output !== null ? ' is-lit-out' : '')}>
+              <div className="pw-cpu-unit-title"><Monitor aria-hidden="true" />نمایشگر</div>
+              <div className="cpu-monitor">
+                <div className="pw-mini-screen">
+                  <span className="pw-mini-screen-lbl">{frame.output === null ? 'منتظر پیام' : 'امتیاز بازی'}</span>
+                  <strong>{frame.output === null ? '—' : fa(frame.output)}</strong>
+                </div>
               </div>
             </div>
           </div>
-
           <p className="pw-lab-footnote">
-            در این بازی هر دستور سه قدم دارد. با «اجرای خودکار» ببین عددِ خانه‌ی امتیاز چه وقت عوض می‌شود. پردازنده‌ی کامپیوترت در یک ثانیه میلیاردها تپش دارد.
+            هر ستاره در این شکل یک امتیاز است. پردازنده خودِ عدد را نگه می‌دارد. اگر یک قدم از چشمت گذشت، «قدم قبل» را بزن و دوباره نگاه کن.
           </p>
         </div>
       )}
