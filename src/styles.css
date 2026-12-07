@@ -405,7 +405,7 @@ dialog {
   pointer-events: none;
 }
 
-@media (min-width: 1081px) {
+@media (width > 1080px) {
   :root { --header-height: 60px; }
   .pw-header { padding-inline: 20px; }
   .pw-header .pw-icon-btn { width: 36px; height: 36px; }
@@ -3923,6 +3923,17 @@ input[type='range']:focus-visible {
 }
 
 /* ── Responsive Layout ───────────────────────────────────────────────────── */
+/* A larger browser font can crowd the chapter rail before the compact layout starts. */
+@media (width > 1080px) and (max-width: 60em) {
+  .pw-wordmark-sub,
+  .pw-hdr-kbd { display: none; }
+  .pw-trail-caption { white-space: nowrap; }
+  .pw-trail-caption > strong {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
 @media (max-width: 1080px) {
   .pw-thread-rail,
   .pw-wordmark-sub,
@@ -3943,6 +3954,16 @@ input[type='range']:focus-visible {
 @media (min-width: 860px) and (max-width: 1080px) {
   .pw-thread-rail { display: block; max-width: 240px; }
   .pw-trail-name { display: none; }
+}
+
+@media (min-width: 860px) and (max-width: 46em) {
+  .book-search-trigger .pw-hdr-btn-lbl { display: none; }
+  .pw-thread-rail { max-width: 300px; }
+}
+
+@media (min-width: 860px) and (max-width: 40em) {
+  .is-playground .pw-hdr-btn-lbl { display: none; }
+  .book-search .book-search-panel { inset-inline: auto 0; }
 }
 
 @media (max-width: 780px) {
