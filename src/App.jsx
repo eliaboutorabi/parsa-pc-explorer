@@ -483,6 +483,7 @@ export default function App() {
 
   const selectedPgPart = PC_PARTS.find(part => part.id === pgPartId);
   const onPartsTable = pgViewMode === 'isolated';
+  const tableFanHasLights = pgViewMode === 'assembled' || (onPartsTable && ['case_fans', 'cpu_cooler'].includes(pgPartId));
   const separationLabels = onPartsTable && workbenchParts[pgPartId];
   const viewId = pgSocketOpen && pgPartId === 'motherboard' ? 'side'
     : pgSubExplode ? 'layers' : 'front';
@@ -746,8 +747,8 @@ export default function App() {
                   <Cpu size={13} /><span>{pgSocketOpen ? 'بستن قاب سوکت' : 'باز کردن قاب سوکت'}</span>
                 </button>
               )}
-              {(pgViewMode === 'assembled' || (onPartsTable && (pgPartId === 'case_fans' || pgPartId === 'cpu_cooler'))) && (
-                <FanControls lit={pgLight} onLight={setPgLight} spinning={pgSpin} onSpin={setPgSpin} />
+              {(tableFanHasLights || (onPartsTable && pgPartId === 'gpu')) && (
+                <FanControls lit={pgLight} onLight={tableFanHasLights ? setPgLight : undefined} spinning={pgSpin} onSpin={setPgSpin} />
               )}
               {separationLabels && (
                 <button type="button" className={`pw-pill-btn ${pgSubExplode ? 'is-active' : ''}`}

@@ -113,7 +113,8 @@ export default function HardwareActivity({
   const isPortDetail = currentSubpart?.parentPartId === 'case';
   const isBoardDetail = currentSubpart?.parentPartId === 'motherboard';
   const beneathModel = isPortDetail || isBoardDetail || currentSubpart?.parentPartId === 'cpu';
-  const inspectingFan = selectedPartId === 'cpu_cooler' || selectedPartId === 'case_fans';
+  const fanHasLights = selectedPartId === 'cpu_cooler' || selectedPartId === 'case_fans';
+  const inspectingFan = fanHasLights || selectedPartId === 'gpu';
   const inspectingPart = partsTable && viewMode !== 'grid' && currentPart;
 
   const handleReset = () => {
@@ -400,7 +401,7 @@ export default function HardwareActivity({
 
             {inspectingFan && !showCaseControls && (
               <div className="pw-pill-row" role="group" aria-label="کنترل فن">
-                <FanControls lit={rgbEnabled} onLight={setRgbEnabled}
+                <FanControls lit={rgbEnabled} onLight={fanHasLights ? setRgbEnabled : undefined}
                   spinning={fansSpinning} onSpin={setFansSpinning} />
               </div>
             )}

@@ -536,7 +536,7 @@ export const PC_PARTS = [
     actionType: 'toggleCables',
     actionLabel: 'جدا کردن / وصل کردنِ کابل برقِ گرافیک 🔌',
     views: [
-      { id: 'front', label: 'دو فن', pos: [-0.025, 0.20, -0.45], target: [0, 0.23, 0] },
+      { id: 'front', label: 'دو فن', pos: [-0.025, 0.20, -0.45], target: [0, 0.23, 0], hint: 'تیغه‌های دو فن را نگاه کن. یکی به چپ و دیگری به راست می‌چرخد.' },
       { id: 'back', label: 'پشت کارت', pos: [0.025, 0.35, 0.46], target: [0, 0.23, 0] },
       { id: 'side', label: 'درگاه‌های تصویر', pins: [{ mesh: 'GPU_RearPort_HDMI1_D_Shell', label: 'HDMI' }], pos: [-0.45, 0.24, 0.008], target: [-0.146, 0.217, 0.018] },
       { id: 'layers', label: 'لایه‌های جدا', pos: [0.36, 0.91, -0.41], target: [0, 0.20, -0.065] },
