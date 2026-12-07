@@ -49,7 +49,7 @@ export default function PixelHeart() {
   }
 
   return (
-    <StoryGame name="pixel-heart" title="قلب را یک خانه ببر"
+    <StoryGame name="pixel-heart" title="قلب پیکسلی را یک خانه ببر"
       prompt="دو تصویرِ پشت سر هم را ببین. قلب را یک قدم به چپ یا راست ببر. کدام خانه‌ها عوض شدند؟">
       <div onKeyDown={handleArrows}>
         <div className="heart-frames">

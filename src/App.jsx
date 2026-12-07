@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useCallback, useRef } from 'react';
+import { flushSync } from 'react-dom';
 import {
   Menu,
   X,
@@ -127,7 +128,8 @@ function NextChapterBridge({ nextId, label, question, onJump }) {
 
 function positionBelowHeader(element) {
   const headerHeight = document.querySelector('.pw-header').offsetHeight;
-  window.scrollTo({ top: scrollY + element.getBoundingClientRect().top - headerHeight - 10, behavior: 'instant' });
+  const target = element.matches('[role="tab"]') ? element.closest('.pw-lab') || element : element;
+  window.scrollTo({ top: scrollY + target.getBoundingClientRect().top - headerHeight - 10, behavior: 'instant' });
 }
 
 function getSystemScheme() {
@@ -150,7 +152,12 @@ function getInitialColorScheme(urlTheme) {
 }
 
 export default function App() {
-  const params = useMemoParams();
+  const [params, setParams] = useState(readParams);
+  useEffect(() => {
+    const onHistory = () => setParams(readParams());
+    window.addEventListener('popstate', onHistory);
+    return () => window.removeEventListener('popstate', onHistory);
+  }, []);
 
   const [theme, setTheme] = useState(() => getInitialColorScheme(params.theme));
   const [sidebarOpen, setSidebarOpen] = useState(() => window.innerWidth > 1080);
@@ -360,16 +367,17 @@ export default function App() {
     const url = new URL(window.location.href);
     url.searchParams.delete('section');
     url.hash = targetId;
-    if (params.focus && params.focus !== id) {
+    const changeFocus = params.focus && params.focus !== id;
+    if (changeFocus) {
       if (id === 'hero') url.searchParams.delete('focus');
       else url.searchParams.set('focus', id);
-      window.location.assign(url);
-      return;
     }
     if (url.href !== window.location.href) window.history.pushState(null, '', url);
+    // Reveal the next chapter before focusing a search result inside it.
+    if (changeFocus) flushSync(() => setParams(readParams()));
     if (window.innerWidth <= 1080) setSidebarOpen(false);
     setActiveSection(id);
-    el.tabIndex = -1;
+    if (!el.matches('button, a[href], input, select, textarea, [tabindex]')) el.tabIndex = -1;
     el.focus({ preventScroll: true });
     // Jump directly so chapters passed on the way aren't marked as visited.
     positionBelowHeader(el);
@@ -1533,7 +1541,7 @@ export default function App() {
   );
 }
 
-function useMemoParams() {
+function readParams() {
   if (typeof window === 'undefined') {
     return {
       theme: '',

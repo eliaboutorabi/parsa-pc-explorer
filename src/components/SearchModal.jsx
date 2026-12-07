@@ -52,16 +52,17 @@ function indexActivities() {
   const nodes = document.querySelectorAll('.story-game[id], .bunny-game[id], .bunny-insert[id], .pw-lab[id], [data-book-terms][id], .pw-subsection > h3[id]');
   return Array.from(nodes, node => {
     const heading = node.matches('h3') ? node : node.querySelector('.bunny-launcher, h3, h4');
+    const title = node.dataset.bookTitle || heading?.textContent.trim();
     const chapter = node.closest('.pw-chapter');
-    if (!heading || !chapter) return null;
+    if (!title || !chapter) return null;
     const game = !node.matches('h3');
     return indexItem({
       id: 'activity-' + node.id,
       chapterId: chapter.id,
       target: node.id,
-      title: heading.textContent.trim(),
+      title,
       game,
-      terms: [game && 'بازی آزمایش کارگاه', node.dataset.bookTerms].filter(Boolean).join(' '),
+      terms: [game && 'بازی آزمایش کارگاه', node.dataset.bookTerms, node.id.replace(/-/g, ' ')].filter(Boolean).join(' '),
       description: node.querySelector('.story-prompt, .bunny-intro p')?.textContent,
     });
   }).filter(Boolean);

@@ -1,4 +1,4 @@
-import React, { useState, useId } from 'react';
+import React, { useEffect, useState } from 'react';
 import { MonitorPlay, Palette, Gauge, Play } from 'lucide-react';
 import PixelRace from './PixelRace';
 import FrameRateTracks from './FrameRateTracks';
@@ -7,9 +7,21 @@ import './graphicsLab.css';
 
 const fa = (number) => number.toLocaleString('fa');
 const tabs = [
-  { id: 'rgb', label: 'ترکیب سه نور', title: 'با سه چراغ چه رنگی می‌سازی؟', Icon: Palette },
-  { id: 'race', label: 'مسابقه‌ی نقاشی', title: 'کدام نقاش زودتر تصویر را رنگ می‌کند؟', Icon: Play },
-  { id: 'fps', label: 'حرکت توپ', title: 'چرا حرکت یک توپ نرم‌تر دیده می‌شود؟', Icon: Gauge },
+  {
+    id: 'rgb', label: 'ترکیب سه نور', Icon: Palette,
+    title: 'با سه چراغ چه رنگی می‌سازی؟', searchTitle: 'ترکیب سه نور (RGB)',
+    terms: 'ترکیب رنگ پیکسل قرمز سبز آبی چراغ آر جی بی رنگی color colour mixer subpixel red green blue',
+  },
+  {
+    id: 'race', label: 'مسابقه‌ی نقاشی', Icon: Play,
+    title: 'کدام نقاش زودتر تصویر را رنگ می‌کند؟', searchTitle: 'مسابقه‌ی نقاشی پیکسل‌ها',
+    terms: 'مسابقه پیکسلی نقاش‌ها نقاشان موازی همزمان هم‌زمان pixel race painting parallel cpu gpu',
+  },
+  {
+    id: 'fps', label: 'حرکت توپ', Icon: Gauge,
+    title: 'چرا حرکت یک توپ نرم‌تر دیده می‌شود؟', searchTitle: 'حرکت توپ و فریم در ثانیه (FPS)',
+    terms: 'توپ‌ها حرکت نرم تصویر در ثانیه نرخ فریم بر ثانیه اف پی اس frame rate frames per second',
+  },
 ];
 
 const channels = ['قرمز', 'سبز', 'آبی'];
@@ -65,40 +77,70 @@ function ColorMixer({ values, setValues }) {
   );
 }
 
+function linkedTab() {
+  const target = window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section');
+  return tabs.find(item => 'graphics-' + item.id === target)?.id;
+}
+
 export default function GpuPixelCanvasLab() {
-  const [tab, setTab] = useState('rgb');
-  const group = useId();
+  const [tab, setTab] = useState(() => linkedTab() || 'rgb');
+  useEffect(() => {
+    let frame;
+    function followLink() {
+      cancelAnimationFrame(frame);
+      const next = linkedTab();
+      if (!next) return;
+      setTab(next);
+      frame = requestAnimationFrame(() => {
+        document.getElementById('graphics-workshop')?.scrollIntoView({ block: 'start', behavior: 'instant' });
+      });
+    }
+    window.addEventListener('hashchange', followLink);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('hashchange', followLink);
+    };
+  }, []);
+
+  function chooseTab(id) {
+    setTab(id);
+    const url = new URL(window.location.href);
+    url.searchParams.delete('section');
+    url.hash = 'graphics-' + id;
+    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
+  }
   function navigateTabs(event) {
     const index = tabs.findIndex(item => item.id === tab);
     const next = { ArrowLeft: index + 1, ArrowRight: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
     if (next === undefined) return;
     event.preventDefault();
     const item = tabs[(next + tabs.length) % tabs.length];
-    document.getElementById(group + '-' + item.id).focus();
-    setTab(item.id);
+    document.getElementById('graphics-' + item.id).focus();
+    chooseTab(item.id);
   }
   const [values, setValues] = useState([235, 175, 55]);
   return (
-    <div className="pw-lab learning-lab graphics-lab">
+    <div className="pw-lab learning-lab graphics-lab" id="graphics-workshop" data-book-title="کارگاه تصویر">
       <div className="pw-lab-header">
         <div className="pw-lab-title-group">
           <span className="pw-lab-kicker"><MonitorPlay size={15} aria-hidden="true" />کارگاه تصویر</span>
           <h4 className="pw-lab-title">{tabs.find(t => t.id === tab).title}</h4>
         </div>
         <div className="pw-seg-tabs" role="tablist" aria-label="آزمایش تصویر" onKeyDown={navigateTabs}>
-          {tabs.map(({id,label,Icon}) => <button key={id} type="button" role="tab" id={group + '-' + id} aria-controls={group + '-panel-' + id} tabIndex={tab === id ? 0 : -1} aria-selected={tab === id}
-            className={'pw-seg-tab' + (tab === id ? ' is-active' : '')} onClick={() => setTab(id)}>
+          {tabs.map(({id,label,searchTitle,terms,Icon}) => <button key={id} type="button" role="tab" id={'graphics-' + id} data-book-title={searchTitle} data-book-terms={terms}
+            aria-controls={'graphics-panel-' + id} tabIndex={tab === id ? 0 : -1} aria-selected={tab === id}
+            className={'pw-seg-tab' + (tab === id ? ' is-active' : '')} onFocus={() => setTab(id)} onClick={() => chooseTab(id)}>
             <Icon size={15} aria-hidden="true" />{label}
           </button>)}
         </div>
       </div>
-      <div hidden={tab !== 'race'} id={group + '-panel-race'} role="tabpanel" aria-labelledby={group + '-race'}>
+      <div hidden={tab !== 'race'} id="graphics-panel-race" role="tabpanel" aria-labelledby="graphics-race">
         <PixelRace active={tab === 'race'} />
       </div>
-      <div hidden={tab !== 'rgb'} id={group + '-panel-rgb'} role="tabpanel" aria-labelledby={group + '-rgb'}>
+      <div hidden={tab !== 'rgb'} id="graphics-panel-rgb" role="tabpanel" aria-labelledby="graphics-rgb">
         <ColorMixer values={values} setValues={setValues} />
       </div>
-      <div hidden={tab !== 'fps'} id={group + '-panel-fps'} role="tabpanel" aria-labelledby={group + '-fps'}>
+      <div hidden={tab !== 'fps'} id="graphics-panel-fps" role="tabpanel" aria-labelledby="graphics-fps">
         <FrameRateTracks active={tab === 'fps'} />
       </div>
     </div>
