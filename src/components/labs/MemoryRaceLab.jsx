@@ -1,12 +1,11 @@
-import { PencilGame } from '../story/WorkshopGames';
-import React, { useState, useEffect } from 'react';
+import StorageRace from './StorageRace';
+import React, { useState, useId } from 'react';
 import {
   HardDrive,
   Zap,
   PowerOff,
   Power,
   Play,
-  RotateCcw,
   Monitor,
   Blocks,
   Gamepad2,
@@ -17,41 +16,6 @@ import {
   ArrowLeftRight,
 } from 'lucide-react';
 import './memoryDesk.css';
-
-const STORAGE_TIERS = [
-  {
-    id: 'l1',
-    name: 'کشِ داخلِ پردازنده (CPU L1 Cache)',
-    latency: '۱ نانوثانیه',
-    humanScale: 'مثلِ چیزی که همین الان در مشتِ دستت گرفته‌ای (۱ ثانیه)',
-    durationMs: 180,
-    color: '#67b177',
-  },
-  {
-    id: 'ram',
-    name: 'حافظهٔ رمِ پارسا (Crucial 32GB DDR4)',
-    latency: '۶۰ نانوثانیه',
-    humanScale: 'مثلِ برداشتنِ کتاب از روی میزِ جلوی دستت (۱ دقیقه)',
-    durationMs: 650,
-    color: '#d4a359',
-  },
-  {
-    id: 'ssd',
-    name: 'اس‌اس‌دیِ پارسا (Exascend 256GB SSD)',
-    latency: '۵۰٬۰۰۰ نانوثانیه',
-    humanScale: 'مثلِ رفتن به کمدِ کتابخانهٔ اتاقِ بغلی (۱۴ ساعت)',
-    durationMs: 2200,
-    color: '#5c9ad2',
-  },
-  {
-    id: 'hdd',
-    name: 'هاردِ مکانیکیِ قدیمی با دیسکِ چرخان (HDD)',
-    latency: '۸٬۰۰۰٬۰۰۰ نانوثانیه',
-    humanScale: 'مثلِ سفر کردن به شهرِ دیگر و برگشتن! (۳ ماه)',
-    durationMs: 4800,
-    color: '#d5725f',
-  },
-];
 
 const APPS = [
   { id: 'win', name: 'ویندوز', gb: 4, color: '#79aef2', icon: Monitor },
@@ -69,8 +33,7 @@ export default function MemoryRaceLab() {
   const [tab, setTab] = useState('desk');
   const [openAppIds, setOpenAppIds] = useState(['win', 'mc']);
   const powerOn = openAppIds.includes('win');
-  const [racing, setRacing] = useState(false);
-  const [racePct, setRacePct] = useState({ l1: 0, ram: 0, ssd: 0, hdd: 0 });
+  const groupId = useId();
 
   const openApps = APPS.filter((app) => openAppIds.includes(app.id));
   const workingSet = openApps.flatMap((app) => Array(app.gb).fill(app));
@@ -85,34 +48,17 @@ export default function MemoryRaceLab() {
     });
   }
 
-  useEffect(() => {
-    if (!racing) return;
-    const start = performance.now();
-    let raf = 0;
-    const step = (now) => {
-      const elapsed = now - start;
-      const next = {};
-      let allDone = true;
-      STORAGE_TIERS.forEach((t) => {
-        const p = Math.min(100, (elapsed / t.durationMs) * 100);
-        next[t.id] = p;
-        if (p < 100) allDone = false;
-      });
-      setRacePct(next);
-      if (allDone) {
-        setRacing(false);
-      } else {
-        raf = requestAnimationFrame(step);
-      }
-    };
-    raf = requestAnimationFrame(step);
-    return () => cancelAnimationFrame(raf);
-  }, [racing]);
-
-  const startRace = () => {
-    setRacePct({ l1: 0, ram: 0, ssd: 0, hdd: 0 });
-    setRacing(true);
-  };
+  function navigateTabs(event) {
+    const tabs = Array.from(event.currentTarget.querySelectorAll('[role="tab"]'));
+    const index = tabs.indexOf(event.target);
+    if (index < 0) return;
+    const next = { ArrowLeft: index + 1, ArrowRight: index - 1, Home: 0, End: tabs.length - 1 }[event.key];
+    if (next === undefined) return;
+    event.preventDefault();
+    const destination = tabs[(next + tabs.length) % tabs.length];
+    destination.focus();
+    destination.click();
+  }
 
   return (
     <div className="pw-lab memory-lab">
@@ -122,14 +68,16 @@ export default function MemoryRaceLab() {
             <HardDrive size={14} aria-hidden="true" />
             آزمایش حافظه
           </span>
-          <h4 className="pw-lab-title">وقتی برق می‌رود، چه چیزی در حافظه می‌ماند؟</h4>
+          <h4 className="pw-lab-title">{tab === 'desk' ? 'وقتی برق می‌رود، چه چیزی در حافظه می‌ماند؟' : 'کدام حافظه زودتر جواب می‌دهد؟'}</h4>
         </div>
 
-        <div className="pw-seg-tabs" role="tablist">
+        <div className="pw-seg-tabs" role="tablist" aria-label="آزمایش حافظه" onKeyDown={navigateTabs}>
           <button
             type="button"
             role="tab"
             aria-selected={tab === 'desk'}
+            tabIndex={tab === 'desk' ? 0 : -1}
+            id={groupId + '-desk-tab'} aria-controls={groupId + '-desk-panel'}
             className={`pw-seg-tab ${tab === 'desk' ? 'is-active' : ''}`}
             onClick={() => setTab('desk')}
           >
@@ -140,6 +88,8 @@ export default function MemoryRaceLab() {
             type="button"
             role="tab"
             aria-selected={tab === 'race'}
+            tabIndex={tab === 'race' ? 0 : -1}
+            id={groupId + '-race-tab'} aria-controls={groupId + '-race-panel'}
             className={`pw-seg-tab ${tab === 'race' ? 'is-active' : ''}`}
             onClick={() => setTab('race')}
           >
@@ -149,7 +99,7 @@ export default function MemoryRaceLab() {
         </div>
       </div>
 
-      {tab === 'desk' ? (
+      <div hidden={tab !== 'desk'} id={groupId + '-desk-panel'} role="tabpanel" aria-labelledby={groupId + '-desk-tab'}>
         <div className="pw-lab-body">
           <div className="memory-desk-actions">
             <p>یک برنامه را باز کن و ببین چند خانه از رم را می‌گیرد. دوباره روی آن بزن تا بسته شود.</p>
@@ -216,47 +166,10 @@ export default function MemoryRaceLab() {
               : 'رم خالی است. برای ادامه، کامپیوتر را روشن کن.'}</span>
           </div>
         </div>
-      ) : (
-        <div className="pw-lab-body">
-          <p className="pw-lab-intro">فرض کن یک مداد روی میزت هست و مداد دیگری در کشوی اتاق کناری. هر دو کار یکسانی می‌کنند، اما به اولی زودتر می‌رسی. در مسابقه، همه منتظر یک خبرند. دکمه را بزن و ببین خبر از کدام حافظه زودتر می‌رسد. زمان‌ها نمونه‌اند. فاصلهٔ بین آن‌ها را برای دیدن مسابقه کوتاه کرده‌ایم.</p>
-          <PencilGame />
-          <div className="pw-race-top">
-            <button
-              type="button"
-              className="pw-primary-btn"
-              onClick={startRace}
-              disabled={racing}
-            >
-              {racing ? <RotateCcw size={15} /> : <Play size={15} />}
-              <span>{racing ? 'در حالِ مسابقه...' : 'شروعِ مسابقهٔ سرعت!'}</span>
-            </button>
-          </div>
-
-          <div className="pw-race-tracks">
-            {STORAGE_TIERS.map((tier) => {
-              const p = racePct[tier.id] || 0;
-              return (
-                <div key={tier.id} className="pw-race-row">
-                  <div className="pw-race-meta">
-                    <strong>{tier.name}</strong>
-                    <span className="pw-race-lat">{tier.latency}</span>
-                  </div>
-                  <div className="pw-race-bar-track">
-                    <div
-                      className="pw-race-bar-fill"
-                      style={{
-                        width: `${p}%`,
-                        backgroundColor: tier.color,
-                      }}
-                    />
-                  </div>
-                  <div className="pw-race-scale">{tier.humanScale}</div>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      )}
+      </div>
+      <div hidden={tab !== 'race'} id={groupId + '-race-panel'} role="tabpanel" aria-labelledby={groupId + '-race-tab'}>
+        <StorageRace active={tab === 'race'} />
+      </div>
     </div>
   );
 }
