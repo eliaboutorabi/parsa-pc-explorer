@@ -17,6 +17,7 @@ import {
   Star,
   Volume2,
   VolumeX,
+  X,
 } from 'lucide-react';
 import CenteredSelect from '../CenteredSelect';
 import Meadow from './Meadow';
@@ -84,7 +85,7 @@ function status(run) {
   return 'خرگوش آماده است. برای اولین پرش «بپر» را بزن.';
 }
 
-function Game({ lesson, activityId }) {
+function Game({ lesson, activityId, onClose }) {
   const [run, setRun] = useState(() => newRun(lesson === 'score' ? 5 : 0));
   const [power, setPower] = useState(1);
   const [manual, setManual] = useState(
@@ -259,6 +260,9 @@ function Game({ lesson, activityId }) {
           <h3>{lesson === 'trail' ? 'راه خانه‌ی خرگوش' : lessons[lesson][0]}</h3>
           <p>{lessons[lesson][1]}</p>
         </div>
+        {onClose && <button type="button" className="bunny-close" onClick={onClose} aria-label="بستن بازی و برگشت به جلد">
+          <X size={17} aria-hidden="true" /> بستن بازی
+        </button>}
       </header>
       {lesson === 'keys' && (
         <div className="bunny-key-lab">
@@ -422,10 +426,10 @@ function Game({ lesson, activityId }) {
   );
 }
 
-export default function BunnyGame({ lesson = 'trail', expanded = false, activityId = 'bunny-' + lesson }) {
+export default function BunnyGame({ lesson = 'trail', expanded = false, activityId = 'bunny-' + lesson, onClose }) {
   const [open, setOpen] = useState(expanded);
   const [started, setStarted] = useState(expanded);
-  if (expanded) return <Game lesson={lesson} activityId={activityId} />;
+  if (expanded) return <Game lesson={lesson} activityId={activityId} onClose={onClose} />;
   return (
     <div id={activityId} className="bunny-insert">
       <button

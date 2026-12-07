@@ -60,6 +60,21 @@
   color: var(--bunny-muted);
   text-align: start;
 }
+.bunny-game .bunny-close {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: none;
+  margin-inline-start: auto;
+  padding: 5px 9px;
+  min-height: 35px;
+  border: 1px solid var(--bunny-line);
+  border-radius: 8px;
+  font-size: .82rem;
+  color: var(--bunny-muted);
+  background: var(--bunny-surface);
+  cursor: pointer;
+}
 .bunny-key-lab {
   padding: 0 clamp(16px, 3vw, 26px) 18px;
 }

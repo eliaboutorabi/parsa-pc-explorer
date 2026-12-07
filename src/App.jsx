@@ -200,7 +200,9 @@ export default function App() {
   const returnToReference = useRef(null);
   const [referencePart, setReferencePart] = useState(null);
   const [coverGameOpen, setCoverGameOpen] = useState(false);
+  const [coverGameStarted, setCoverGameStarted] = useState(false);
   const coverGame = useRef(null);
+  const coverGameButton = useRef(null);
   const [activeSection, setActiveSection] = useState('hero');
   const [scrollFraction, setScrollFraction] = useState(0);
 
@@ -416,6 +418,11 @@ export default function App() {
     game.querySelector('.bunny-jump')?.focus({ preventScroll: true });
     if (game.getBoundingClientRect().top > window.innerHeight / 3) positionBelowHeader(game);
   }, [coverGameOpen]);
+
+  function closeCoverGame() {
+    setCoverGameOpen(false);
+    coverGameButton.current?.focus();
+  }
 
   const selectedPgPart = PC_PARTS.find(part => part.id === pgPartId);
   const selectModel = (partId) => {
@@ -808,8 +815,9 @@ export default function App() {
                 <p>این جعبه «کیس» نام دارد. بیا ببینیم داخلش چه خبر است!</p>
                 <p>به عکس نگاه کن. روی صفحه یک مکعب آبی می‌بینی. پارسا دستش را روی ماوس گذاشته. اگر در یک برنامه‌ی نقاشی رنگ آبی را انتخاب کند، ماوس انتخابش را خبر می‌دهد. قطعه‌های توی کیس با هم کار می‌کنند تا رنگ تازه روی صفحه پیدا شود.</p>
                 <nav className="pw-story-paths" aria-label="یک داستان انتخاب کن">
-                  <button type="button" aria-expanded={coverGameOpen} aria-controls="cover-bunny" onClick={() => setCoverGameOpen(v => !v)}>
-                    <span aria-hidden="true">🐇</span> {coverGameOpen ? 'بستن بازی خرگوش' : 'با خرگوش بپر'}
+                  <button type="button" ref={coverGameButton} aria-expanded={coverGameOpen} aria-controls="cover-bunny"
+                    onClick={() => { setCoverGameStarted(true); setCoverGameOpen(v => !v); }}>
+                    <span aria-hidden="true">🐇</span> {coverGameOpen ? 'بستن بازی خرگوش' : coverGameStarted ? 'ادامه‌ی بازی خرگوش' : 'با خرگوش بپر'}
                   </button>
                   <button type="button" onClick={() => scrollToChapter('part-7', 'play-painters')}>
                     <span aria-hidden="true">🎨</span> با نقطه‌ها نقاشی کن
@@ -826,8 +834,11 @@ export default function App() {
               />
             </div>
 
-            <div id="cover-bunny" ref={coverGame} hidden={!coverGameOpen}>
-              {coverGameOpen && <BunnyGame expanded activityId={null} />}
+            <div id="cover-bunny" ref={coverGame} hidden={!coverGameOpen}
+              onKeyDown={event => {
+                if (event.key === 'Escape' && !event.defaultPrevented) closeCoverGame();
+              }}>
+              {coverGameStarted && <BunnyGame expanded activityId={null} onClose={closeCoverGame} />}
             </div>
 
             <HardwareActivity
