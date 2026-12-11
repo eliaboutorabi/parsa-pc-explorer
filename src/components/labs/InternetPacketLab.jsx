@@ -225,7 +225,7 @@ function linkedRoute(target) {
 }
 
 function locationTarget() {
-  return window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section');
+  return window.history.state?.bookReturnTo || window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section');
 }
 
 export default function InternetPacketLab() {
@@ -273,6 +273,10 @@ export default function InternetPacketLab() {
   function chooseRoute(id) {
     setRouteId(id);
     const url = new URL(window.location.href);
+    if (!url.hash && !url.searchParams.has('section')) {
+      // The reader reached this activity by scrolling. Back should return to the route they left.
+      window.history.replaceState({ ...window.history.state, bookReturnTo: messageRouteAnchor(routeId) }, '');
+    }
     url.searchParams.delete('section');
     url.hash = messageRouteAnchor(id);
     if (url.href !== window.location.href) window.history.pushState(null, '', url);
