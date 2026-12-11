@@ -91,13 +91,25 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss, lastDelivery })
     const timer = setInterval(() => setTick(t => Math.min(t + 1, finish)), 150);
     const pause = () => setPaused(true);
     const visibility = () => { if (document.hidden) pause(); };
-    const observer = new IntersectionObserver(([entry]) => { if (!entry.isIntersecting) pause(); });
-    observer.observe(statusRef.current.closest('.message-route-lab'));
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const motionChanged = event => { if (event.matches) pause(); };
+    const visible = new Set();
+    const observer = new IntersectionObserver(entries => {
+      for (const entry of entries) {
+        if (entry.isIntersecting) visible.add(entry.target);
+        else visible.delete(entry.target);
+      }
+      if (!visible.size) pause();
+    });
+    const lab = statusRef.current.closest('.message-route-lab');
+    for (const area of lab.querySelectorAll('.route-map, .route-console, .route-receipt')) observer.observe(area);
+    motion.addEventListener('change', motionChanged);
     document.addEventListener('visibilitychange', visibility);
     window.addEventListener('pagehide', pause);
     return () => {
       clearInterval(timer);
       observer.disconnect();
+      motion.removeEventListener('change', motionChanged);
       document.removeEventListener('visibilitychange', visibility);
       window.removeEventListener('pagehide', pause);
     };
