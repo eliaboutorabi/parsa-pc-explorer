@@ -150,9 +150,17 @@ function focusBookTarget(element) {
 
 function positionBelowHeader(element) {
   const headerHeight = document.querySelector('.pw-header').offsetHeight;
-  const container = element.matches('[role="tab"]') ? element.closest('.pw-lab') : element.closest('.pw-certificate');
+  const certificate = element.closest('.pw-certificate');
+  const container = element.matches('[role="tab"]') ? element.closest('.pw-lab') : certificate;
   const target = container || element;
-  window.scrollTo({ top: scrollY + target.getBoundingClientRect().top - headerHeight - 10, behavior: 'instant' });
+  let offset = target.getBoundingClientRect().top - headerHeight - 10;
+  if (certificate && element !== certificate) {
+    // Keep the report heading in view whenever the focused stamp fits below it.
+    const stamp = element.getBoundingClientRect();
+    const showStamp = Math.min(stamp.bottom - window.innerHeight + 10, stamp.top - headerHeight - 10);
+    offset = Math.max(offset, showStamp);
+  }
+  window.scrollTo({ top: scrollY + offset, behavior: 'instant' });
 }
 
 // Leave room for all four screws when they slide out of the SSD housing.
@@ -476,6 +484,7 @@ export default function App() {
     const badge = document.getElementById('badge-' + currentMission.id);
     if (!badge) return;
     badge.focus({ preventScroll: true });
+    positionBelowHeader(badge);
     window.history.replaceState({ ...window.history.state, bookReturnTo: badge.id }, '');
   }
 
