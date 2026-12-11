@@ -144,7 +144,7 @@ function missionTarget(id) {
 }
 
 function focusBookTarget(element) {
-  if (!element.matches('button, a[href], input, select, textarea, [tabindex]')) element.tabIndex = -1;
+  if (!element.matches('button, a[href], input, select, textarea, summary, [tabindex]')) element.tabIndex = -1;
   element.focus({ preventScroll: true });
 }
 
