@@ -5,6 +5,7 @@
   border-radius: 10px;
   background: linear-gradient(to bottom, var(--color-primary-dim), var(--color-bg) 51%, #af9376 51% 57%, #595b6d 57% 95%, #a58b72 95%);
 }
+.story-game[data-story="batteries"] { container: battery-car / inline-size; }
 .battery-road::before {
   content: '';
   position: absolute;
@@ -53,4 +54,6 @@
 .battery-pivot { fill: var(--color-text-secondary); }
 .battery-empty-cell { fill: none; stroke: var(--color-text-muted); stroke-width: 1.6; stroke-dasharray: 3 3; }
 .battery-arrows { stroke: var(--color-text); }
-@media (max-width: 900px) { .battery-workbench { grid-template-columns: 1fr; gap: .7rem; } }
+@container battery-car (max-width: 29rem) {
+  .battery-workbench { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+}
