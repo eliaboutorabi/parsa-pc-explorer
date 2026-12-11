@@ -3,6 +3,7 @@ import { ArrowLeft, Award, Check, CheckCircle2, ChevronDown, Fingerprint, Rotate
 import WorkshopCertificate from './WorkshopCertificate';
 import CasePhotoClues from './CasePhotoClues';
 import CaseNetworkTrial from './CaseNetworkTrial';
+import { useTabCheckpoint } from '../useTabCheckpoint';
 import { CASES } from './doctorCases';
 import './doctorCases.css';
 
@@ -53,6 +54,21 @@ function readGuesses() {
   } catch {
     return {};
   }
+}
+
+function CaseReport({ file }) {
+  const [open, setOpen] = useTabCheckpoint('parsa.doctor.report.' + file.id, false,
+    value => typeof value === 'boolean', { saveOnChange: true });
+  return <details className="doctor-report" open={open} onToggle={event => setOpen(event.currentTarget.open)}>
+    <summary onClick={event => { event.preventDefault(); setOpen(value => !value); }}>
+      گزارش فنی این پرونده <ChevronDown size={15} aria-hidden="true" />
+    </summary>
+    <dl>
+      {file.report.map(([label, value]) => (
+        <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
+      ))}
+    </dl>
+  </details>;
 }
 
 export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplete, onNavigate }) {
@@ -214,14 +230,7 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
             <h5><Search size={16} aria-hidden="true" /> از نزدیک ببین</h5>
             <CasePhotoClues caseId={current.id} photos={current.photos} />
             {current.id === 'case-ping-spike' && <CaseNetworkTrial />}
-            <details className="doctor-report">
-              <summary>گزارش فنی این پرونده <ChevronDown size={15} aria-hidden="true" /></summary>
-              <dl>
-                {current.report.map(([label, value]) => (
-                  <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
-                ))}
-              </dl>
-            </details>
+            <CaseReport file={current} />
             <button type="button" className="doctor-experiment" id={'experiment-' + current.id}
               onClick={event => visitActivity(current.experiment.chapter, current.experiment.target, event.currentTarget)}>
               <Wrench size={15} aria-hidden="true" />{current.experiment.label}<ArrowLeft size={14} aria-hidden="true" />
