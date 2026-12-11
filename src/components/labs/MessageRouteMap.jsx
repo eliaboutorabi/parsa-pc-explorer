@@ -31,7 +31,7 @@ function pointOnLeg(points, progress) {
   return interpolate(points[index], points[index + 1], f - index);
 }
 
-function positionPackets(packets, legs) {
+function positionPackets(packets, legs, stops) {
   const placed = [];
   packets.forEach(({ progress, status }, index) => {
     if (status === 'queued' || status === 'arrived') return;
@@ -45,7 +45,15 @@ function positionPackets(packets, legs) {
     const above = point.y - lift;
     const below = point.y + Math.max(lift, 19);
     const slots = [above, below, above - 19, below + 19, above - 38].map(y => Math.max(10, Math.min(116, y)));
-    const labelY = slots.find(y => placed.every(other => Math.abs(point.x - other.x) >= 20 || Math.abs(y - other.labelY) >= 18)) ?? slots[0];
+    const labelY = slots.find(y => {
+      const clearsStops = stops.every(stop => {
+        // Measure from the station's centre to the nearest edge of the 18 × 16 badge.
+        const dx = Math.max(0, Math.abs(point.x - stop.x) - 9);
+        const dy = Math.max(0, Math.abs(y - stop.y) - 8);
+        return Math.hypot(dx, dy) >= 19;
+      });
+      return clearsStops && placed.every(other => Math.abs(point.x - other.x) >= 20 || Math.abs(y - other.labelY) >= 18);
+    }) ?? slots[0];
     placed.push({ ...point, index, status, labelY });
   });
   return placed;
@@ -102,7 +110,7 @@ export default function MessageRouteMap({ route, packets }) {
     }
     return [start, end];
   });
-  const visiblePackets = positionPackets(packets, legs);
+  const visiblePackets = positionPackets(packets, legs, points);
 
   return (
     <div ref={map} className={`route-map map-${route.scene}${layout.stackedStops ? ' has-stop-key' : ''}`}>
