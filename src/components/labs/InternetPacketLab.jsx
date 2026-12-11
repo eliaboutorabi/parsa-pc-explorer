@@ -265,15 +265,19 @@ export default function InternetPacketLab() {
       if (target === 'packet-travel-time' || target === 'packet-ping-link') timingNote.current.open = true;
       if (id) setRouteId(id);
     }
-    function followHistory() {
+    function followHistory(event) {
       const target = locationTarget();
       const id = routeAtLocation();
+      const previousFocus = document.activeElement;
       revealTarget(target, id);
       cancelAnimationFrame(frame);
       if (id && target === messageRouteAnchor(id)) {
         frame = requestAnimationFrame(() => {
           const header = document.getElementById(target);
           if (!header?.getClientRects().length) return;
+          // Route rendering takes a frame. Keep a control the reader has already entered.
+          const focused = document.activeElement;
+          if (focused !== document.body && focused !== header && (!event || focused !== previousFocus)) return;
           header.focus({ preventScroll: true });
           header.scrollIntoView({ block: 'start', behavior: 'instant' });
         });
