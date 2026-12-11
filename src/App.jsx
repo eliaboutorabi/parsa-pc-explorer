@@ -226,8 +226,15 @@ export default function App() {
       cancelAnimationFrame(frame);
       const returnTo = event.state?.bookReturnTo;
       const id = returnTo || window.location.hash.slice(1) || targetParams.section || targetParams.focus;
-      if (!id) return;
+      const fromReading = event.state?.reportFromReading;
+      if (!id && !fromReading) return;
       frame = requestAnimationFrame(() => {
+        if (!id) {
+          const report = document.querySelector('.pw-trail-report');
+          const opener = report?.getClientRects().length ? report : menuButton.current;
+          opener?.focus({ preventScroll: true });
+          return;
+        }
         const target = missionTarget(id);
         if (!target?.getClientRects().length) return;
         focusBookTarget(target);
@@ -498,6 +505,10 @@ export default function App() {
       focusBookTarget(target);
       positionBelowHeader(target);
       return;
+    }
+    if (!address && !params.focus && !window.history.state?.bookReturnTo) {
+      // Browser Back restores the scroll position in the continuous book.
+      window.history.replaceState({ ...window.history.state, reportFromReading: true }, '');
     }
     const currentMission = MISSIONS.find(mission => mission.chapterId === activeSection);
     scrollToChapter('part-10', 'doctor-certificate');
