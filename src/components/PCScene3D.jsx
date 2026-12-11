@@ -269,7 +269,7 @@ function CameraRig({
   customCamera,
   controlsRef,
   isTransitioningRef,
-  framingDistance,
+  fittedView,
   zoomTarget,
   motionPreference,
   viewportRef,
@@ -278,8 +278,7 @@ function CameraRig({
   fitRequest,
 }) {
   const { camera, size } = useThree();
-  const desiredPos = useRef(new THREE.Vector3(...DEFAULT_CAMERA.pos));
-  const desiredTarget = useRef(new THREE.Vector3(...DEFAULT_CAMERA.target));
+  const { position: desiredPos, target: desiredTarget } = fittedView;
   const transitionTimer = useRef(0);
   const orbit = useMemo(() => ({
     startTarget: new THREE.Vector3(),
@@ -335,16 +334,16 @@ function CameraRig({
   }, [frame, resetView, fitRequest, manualFraming]);
 
   useEffect(() => {
-    desiredPos.current.fromArray(frame.pos).lerp(EXPLODED_CAMERA.pos, frameSpread);
-    desiredTarget.current.fromArray(frame.target).lerp(EXPLODED_CAMERA.target, frameSpread);
-    framingDistance.current = desiredPos.current.distanceTo(desiredTarget.current);
+    desiredPos.fromArray(frame.pos).lerp(EXPLODED_CAMERA.pos, frameSpread);
+    desiredTarget.fromArray(frame.target).lerp(EXPLODED_CAMERA.target, frameSpread);
+    fittedView.distance = desiredPos.distanceTo(desiredTarget);
     if (manualFraming.current) return;
     zoomTarget.current = null;
     // The first visible model opens at its own preset, including an isolated
     // part selected while the download is pending.
     if (!sceneReady.current && controlsRef.current) {
-      camera.position.copy(desiredPos.current);
-      controlsRef.current.target.copy(desiredTarget.current);
+      camera.position.copy(desiredPos);
+      controlsRef.current.target.copy(desiredTarget);
       controlsRef.current.update();
       isTransitioningRef.current = false;
     } else {
@@ -352,7 +351,7 @@ function CameraRig({
     }
     transitionTimer.current = 0;
   }, [frame, frameSpread, resetView, fitRequest, camera, controlsRef, isTransitioningRef,
-    framingDistance, manualFraming, sceneReady, zoomTarget]);
+    fittedView, manualFraming, sceneReady, zoomTarget]);
 
   useFrame((_, delta) => {
     const controls = controlsRef.current;
@@ -378,7 +377,7 @@ function CameraRig({
       if (transitionTimer.current === 0) {
         orbit.startTarget.copy(controls.target);
         orbit.start.setFromVector3(orbit.offset.subVectors(camera.position, controls.target));
-        orbit.end.setFromVector3(orbit.offset.subVectors(desiredPos.current, desiredTarget.current));
+        orbit.end.setFromVector3(orbit.offset.subVectors(desiredPos, desiredTarget));
         const turn = orbit.end.theta - orbit.start.theta;
         orbit.end.theta = orbit.start.theta + Math.atan2(Math.sin(turn), Math.cos(turn));
       }
@@ -391,7 +390,7 @@ function CameraRig({
         THREE.MathUtils.lerp(start.phi, end.phi, blend),
         THREE.MathUtils.lerp(start.theta, end.theta, blend)
       );
-      controls.target.lerpVectors(orbit.startTarget, desiredTarget.current, blend);
+      controls.target.lerpVectors(orbit.startTarget, desiredTarget, blend);
       camera.position.copy(controls.target).add(orbit.offset);
       controls.update();
       if (progress === 1) isTransitioningRef.current = false;
@@ -401,13 +400,13 @@ function CameraRig({
     const rate = viewMode === 'inCase' ? 2.4 : 5.5;
     const maxTime = viewMode === 'inCase' ? 2.2 : 1.4;
     const step = motionPreference.matches ? 1 : 1 - Math.exp(-delta * rate);
-    camera.position.lerp(desiredPos.current, step);
-    controlsRef.current.target.lerp(desiredTarget.current, step);
+    camera.position.lerp(desiredPos, step);
+    controlsRef.current.target.lerp(desiredTarget, step);
     controlsRef.current.update();
 
     if (
-      (camera.position.distanceTo(desiredPos.current) < 0.004 &&
-        controlsRef.current.target.distanceTo(desiredTarget.current) < 0.004) ||
+      (camera.position.distanceTo(desiredPos) < 0.004 &&
+        controlsRef.current.target.distanceTo(desiredTarget) < 0.004) ||
       transitionTimer.current > maxTime
     ) {
       isTransitioningRef.current = false;
@@ -1151,7 +1150,11 @@ export default function PCScene3D({
   const spread = THREE.MathUtils.clamp(explodeAmount, 0, 1);
   const manualFraming = useRef(false);
   const isTransitioningRef = useRef(false);
-  const framingDistance = useRef(1);
+  const fittedView = useMemo(() => ({
+    position: new THREE.Vector3(...DEFAULT_CAMERA.pos),
+    target: new THREE.Vector3(...DEFAULT_CAMERA.target),
+    distance: 1,
+  }), []);
   const zoomTarget = useRef(null);
   const fitHandled = useRef(false);
   const viewportRef = useRef(null);
@@ -1161,7 +1164,7 @@ export default function PCScene3D({
   function updateGlass() {
     const controls = controlsRef.current;
     if (!controls || !viewportRef.current) return;
-    const ratio = controls.getDistance() / framingDistance.current;
+    const ratio = controls.getDistance() / fittedView.distance;
     const proximity = 1 - THREE.MathUtils.smoothstep(ratio, 0.25, 1);
     viewportRef.current.style.setProperty('--viewer-proximity', proximity.toFixed(3));
   }
@@ -1255,14 +1258,15 @@ export default function PCScene3D({
       aria-busy={!ready}
       tabIndex={-1}
       onKeyDown={(event) => {
-        const distance = controlsRef.current?.getDistance();
-        // Fit once, then let the next Escape reach the drawer as the camera settles.
-        if (event.key === 'Escape' && !fitHandled.current && distance &&
-            (zoomTarget.current !== null || Math.abs(Math.log(distance / framingDistance.current)) > 0.005)) {
-          event.preventDefault();
-          event.stopPropagation();
-          fitModel();
-        }
+        const controls = controlsRef.current;
+        if (event.key !== 'Escape' || !controls || fitHandled.current || !manualFraming.current) return;
+        // Rotation and panning can move the picture without changing its scale.
+        const tolerance = fittedView.distance * 0.005;
+        if (zoomTarget.current === null && controls.object.position.distanceTo(fittedView.position) <= tolerance &&
+            controls.target.distanceTo(fittedView.target) <= tolerance) return;
+        event.preventDefault();
+        event.stopPropagation();
+        fitModel();
       }}
     >
       <Canvas
@@ -1360,7 +1364,7 @@ export default function PCScene3D({
           customCamera={customCamera}
           controlsRef={controlsRef}
           isTransitioningRef={isTransitioningRef}
-          framingDistance={framingDistance}
+          fittedView={fittedView}
           zoomTarget={zoomTarget}
           motionPreference={motionPreference}
           viewportRef={viewportRef}
