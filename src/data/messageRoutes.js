@@ -143,7 +143,7 @@ export const routeGroups = [
         id: 'ftth',
         terms: 'ftth fiber fibre to the home فیبر نوری خانگی تار شیشه',
         links: ['wifi', 'fiber', 'internet'],
-        photos: ['fiber'],
+        photos: ['fiber', 'server'],
         name: 'فیبر تا خانه',
         scene: 'light',
         stops: [pc, ['router', 'دستگاه فیبر خانه'], provider, server],
@@ -263,7 +263,7 @@ export const routeGroups = [
         id: 'mixed',
         terms: 'mixed hybrid routes ترکیبی چند راه چند مسیر سفر دور دو خانه دو سوی دریا',
         links: ['wifi', 'fiber', 'subsea', 'internet', 'wifi'],
-        photos: ['router', 'subsea', 'server'],
+        photos: ['router', 'fiber', 'subsea'],
         name: 'چند راه در یک سفر',
         scene: 'mixed',
         stops: [
