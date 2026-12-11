@@ -259,7 +259,7 @@ export default function InternetPacketLab() {
     const lab = labRef.current;
     let frame;
     function revealTarget(target, id = linkedRoute(target)) {
-      if (target === 'packet-travel-time') timingNote.current.open = true;
+      if (target === 'packet-travel-time' || target === 'packet-ping-link') timingNote.current.open = true;
       if (id) setRouteId(id);
     }
     function followHistory() {
@@ -343,6 +343,15 @@ export default function InternetPacketLab() {
             بسته‌ها را در بازی آهسته می‌بینی تا بتوانی دنبالشان کنی. خط «شبکه‌های اینترنت» چند دستگاه و راهِ بین آن‌ها را یک‌جا نشان می‌دهد. در دنیای واقعی، بلندی راه،
             شلوغی شبکه و دستگاه‌های بین راه روی زمان رسیدن اثر می‌گذارند. «پینگ» زمان رفتن یک پیام
             آزمایشی و برگشتن جوابش است.
+          </p>
+          <p>
+            <a id="packet-ping-link" href="#mission-cable-workbench" onClick={event => {
+              if (!event.ctrlKey && !event.metaKey && !event.shiftKey && !event.altKey) {
+                window.history.replaceState({ ...window.history.state, bookReturnTo: event.currentTarget.id }, '');
+              }
+            }}>خودت یک پیام تا روتر بفرست</a>
+            {' '}و ببین جوابش چطور برمی‌گردد. اول کابل برق را به پاور وصل کن. کلید پشت کیس باید روی ۱ باشد.
+            دکمه‌ی جلوی کیس را بزن تا روشن شود. بعد کابل شبکه را به درگاه «شبکه» وصل کن و «فرستادن پیام به روتر» را بزن.
           </p>
           <p>
             اینجا هر تکه با چند حرف نشان داده می‌شود تا خواندنش آسان باشد. دستگاه‌های واقعی داده را با عددها می‌فرستند و هر راه، قانون خودش را دارد. در این بازی اگر تکه‌ای نرسد، فرستنده همان تکه را دوباره می‌فرستد. در بعضی بازی‌های آنلاین، به‌جای صبر کردن برای پیام قبلی، جای تازه‌ی بازیکن را می‌فرستند.
