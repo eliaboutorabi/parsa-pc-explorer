@@ -178,13 +178,21 @@ function TemperatureChart({ history, note, onNote }) {
   );
 }
 
+const diagramTargets = { cooler: 'cooler-cutaway', case: 'case-airflow' };
+
+function linkedDiagram() {
+  const url = new URL(window.location.href);
+  const target = window.history.state?.bookReturnTo || url.hash.slice(1) || url.searchParams.get('section');
+  return Object.keys(diagramTargets).find(view => diagramTargets[view] === target);
+}
+
 export default function ThermalPhysicsLab({ missionSolved = false, onMissionComplete }) {
   const [workloadId, setWorkloadId] = useState('minecraft');
   const [speed, setSpeed] = useState(55);
   const [fans, setFans] = useState(3);
   const [paste, setPaste] = useState(true);
   const [blocked, setBlocked] = useState(false);
-  const [view, setView] = useState('cooler');
+  const [view, setView] = useState(() => linkedDiagram() || 'cooler');
   const [step, setStep] = useState(0);
   const [challenge, setChallenge] = useState('idle');
   const [note, setNote] = useState(null);
@@ -262,10 +270,43 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
     }
   }, [running, workloadId, paste, blocked, coolEnough, noise, missionSolved, onMissionComplete]);
 
+  useEffect(() => {
+    function followLink() {
+      const next = linkedDiagram() || window.history.state?.coolingDiagram;
+      if (next) setView(next);
+    }
+    window.addEventListener('popstate', followLink);
+    window.addEventListener('hashchange', followLink);
+    return () => {
+      window.removeEventListener('popstate', followLink);
+      window.removeEventListener('hashchange', followLink);
+    };
+  }, []);
+
+  function showDiagram(next, fromButton = false) {
+    setView(next);
+    if (!fromButton && !linkedDiagram()) return;
+    const url = new URL(window.location.href);
+    url.searchParams.delete('section');
+    url.hash = diagramTargets[next];
+    if (url.href === window.location.href) return;
+    if (fromButton) {
+      const state = { ...window.history.state, coolingDiagram: view };
+      if (!window.location.hash && !new URLSearchParams(window.location.search).get('section')) {
+        state.bookReturnTo = diagramTargets[view];
+      }
+      window.history.replaceState(state, '');
+      window.history.pushState(null, '', url);
+    } else {
+      // Sliders reveal the diagram they control without adding a history entry for each edit.
+      window.history.replaceState(null, '', url);
+    }
+  }
+
   function editSetting(update, value, nextView, nextStep) {
     if (challenge === 'won') setChallenge('active');
     update(value);
-    if (nextView) setView(nextView);
+    if (nextView) showDiagram(nextView);
     if (nextStep !== undefined) setStep(nextStep);
   }
 
@@ -277,7 +318,7 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
     setFans(0);
     setPaste(false);
     setBlocked(true);
-    setView('case');
+    showDiagram('case');
     setStep(0);
     clock.current.at = performance.now();
     setHistory([99]);
@@ -293,7 +334,7 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
     setFans(saved.fans);
     setPaste(saved.paste);
     setBlocked(saved.blocked);
-    setView(saved.view);
+    showDiagram(saved.view);
     setStep(saved.step);
     clock.current.at = performance.now();
     setHistory(saved.history);
@@ -336,8 +377,14 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
         <div className="pw-thermal-layout">
           <div className="pw-thermal-visual">
             <div className="thermal-views" role="group" aria-label="انتخاب شکل">
-              <button type="button" aria-pressed={view === 'cooler'} onClick={() => setView('cooler')}>راه گرما در خنک‌کننده</button>
-              <button type="button" aria-pressed={view === 'case'} onClick={() => setView('case')}>راه هوا در کیس</button>
+              <button type="button" id={diagramTargets.cooler} data-book-title="راه گرما در خنک‌کننده"
+                data-book-terms="برش خمیر لوله مسی پره‌های فلزی heatsink heat flow cooler cutaway"
+                aria-pressed={view === 'cooler'} onFocus={() => { if (linkedDiagram() === 'cooler') setView('cooler'); }}
+                onClick={() => showDiagram('cooler', true)}>راه گرما در خنک‌کننده</button>
+              <button type="button" id={diagramTargets.case} data-book-title="راه هوا در کیس"
+                data-book-terms="فن جلو عقب دریچه باز بسته باد ورودی خروجی airflow intake exhaust"
+                aria-pressed={view === 'case'} onFocus={() => { if (linkedDiagram() === 'case') setView('case'); }}
+                onClick={() => showDiagram('case', true)}>راه هوا در کیس</button>
             </div>
             {view === 'cooler'
               ? <CoolerDiagram speed={speed} paste={paste} temp={temp} running={inView} step={step} onStep={setStep} />
