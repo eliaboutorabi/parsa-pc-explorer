@@ -33,10 +33,11 @@ const deskTab = 'memory-desk';
 const raceTab = 'storage-race';
 
 function linkedMemoryTab() {
-  const target = window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section');
+  const params = new URLSearchParams(window.location.search);
+  const target = window.location.hash.slice(1) || params.get('section') || params.get('focus');
   if (target === 'play-pencil' || target === 'storage-files') return { tab: 'race', activity: target };
   if (target === raceTab) return { tab: 'race' };
-  if (target === deskTab) return { tab: 'desk' };
+  if ([deskTab, 'memory-workshop', 'part-6'].includes(target)) return { tab: 'desk' };
   return {};
 }
 
@@ -77,7 +78,7 @@ export default function MemoryRaceLab() {
     const url = new URL(window.location.href);
     url.searchParams.delete('section');
     url.hash = next === 'desk' ? deskTab : raceTab;
-    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
+    if (url.href !== window.location.href) window.history.pushState(null, '', url);
   }
 
   const openApps = openAppIds.map(id => APPS.find(app => app.id === id));
@@ -108,7 +109,8 @@ export default function MemoryRaceLab() {
   }
 
   return (
-    <div ref={lab} id="memory-workshop" className="pw-lab memory-lab" data-book-title="آزمایش حافظه">
+    <div ref={lab} id="memory-workshop" className="pw-lab memory-lab" data-book-title="آزمایش حافظه"
+      onFocus={event => { if (event.target === lab.current) setTab('desk'); }}>
       <div className="pw-lab-header">
         <div className="pw-lab-title-group">
           <span className="pw-lab-kicker">
@@ -128,7 +130,7 @@ export default function MemoryRaceLab() {
             data-book-aliases="وقتی برق می‌رود، چه چیزی در حافظه می‌ماند؟|چقدر جا روی میز رم مانده؟|پر کردن رم|RAM desk"
             data-book-terms="خالی کردن رم خاموش کردن کامپیوتر برنامه‌ها میز حافظه paging memory desk power RAM full"
             className={`pw-seg-tab ${tab === 'desk' ? 'is-active' : ''}`}
-            onFocus={() => setTab('desk')} onClick={() => chooseTab('desk')}
+            onFocus={() => { if (linkedMemoryTab().tab === 'desk') setTab('desk'); }} onClick={() => chooseTab('desk')}
           >
             <Zap size={14} aria-hidden="true" />
             <span>میز کار و قطع برق</span>
@@ -142,7 +144,7 @@ export default function MemoryRaceLab() {
             data-book-aliases="کدام حافظه زودتر جواب می‌دهد؟|مسابقه حافظه|مسابقه سرعت حافظه|storage race|memory race"
             data-book-terms="کش رم اس اس دی هارد سرعت جواب زمان تاخیر خواندن latency cache ram ssd hdd"
             className={`pw-seg-tab ${tab === 'race' ? 'is-active' : ''}`}
-            onFocus={() => setTab('race')} onClick={() => chooseTab('race')}
+            onFocus={() => { if (linkedMemoryTab().tab === 'race') setTab('race'); }} onClick={() => chooseTab('race')}
           >
             <Play size={14} aria-hidden="true" />
             <span>مسابقهٔ حافظه‌ها</span>
