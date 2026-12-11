@@ -29,6 +29,30 @@ const APPS = [
 const RAM_GB = 32;
 const fa = (number) => number.toLocaleString('fa-IR');
 
+function arrangeDesk(openAppIds, previousCells = Array(RAM_GB).fill(null)) {
+  const openApps = openAppIds.map(id => APPS.find(app => app.id === id));
+  const requestedGb = openApps.reduce((sum, app) => sum + app.gb, 0);
+  const pagingGb = Math.max(0, requestedGb - RAM_GB);
+  // Windows stays resident. Apps are ordered from least to most recently used.
+  let toPage = pagingGb;
+  const allocations = openApps.map(app => {
+    const onDisk = app.id === 'win' ? 0 : Math.min(app.gb, toPage);
+    toPage -= onDisk;
+    return { app, onDisk, inRam: app.gb - onDisk };
+  });
+  const needed = new Map(allocations.map(({ app, inRam }) => [app, inRam]));
+  const retained = previousCells.map(app => {
+    const count = needed.get(app);
+    if (!count) return null;
+    needed.set(app, count - 1);
+    return app;
+  });
+  const incoming = Array.from(needed).flatMap(([app, count]) => Array(count).fill(app));
+  let next = 0;
+  const cells = retained.map(app => app ?? incoming[next++] ?? null);
+  return { openAppIds, allocations, requestedGb, pagingGb, cells };
+}
+
 const deskTab = 'memory-desk';
 const raceTab = 'storage-race';
 
@@ -43,7 +67,8 @@ function linkedMemoryTab() {
 
 export default function MemoryRaceLab() {
   const [tab, setTab] = useState(() => linkedMemoryTab().tab || 'desk');
-  const [openAppIds, setOpenAppIds] = useState(['win', 'mc']);
+  const [desk, setDesk] = useState(() => arrangeDesk(['win', 'mc']));
+  const { openAppIds, allocations, requestedGb, pagingGb, cells } = desk;
   const powerOn = openAppIds.includes('win');
   const lab = useRef(null);
   const pencil = useRef(null);
@@ -81,18 +106,24 @@ export default function MemoryRaceLab() {
     if (url.href !== window.location.href) window.history.pushState(null, '', url);
   }
 
-  const openApps = openAppIds.map(id => APPS.find(app => app.id === id));
-  const workingSet = openApps.flatMap((app) => Array(app.gb).fill(app));
-  const usedGb = Math.min(RAM_GB, workingSet.length);
-  const pagingGb = workingSet.length - usedGb;
-  const pagedApp = workingSet[RAM_GB];
-  const PagedIcon = pagedApp?.icon;
+  const paged = allocations.filter(({ onDisk }) => onDisk > 0);
+  const usedGb = requestedGb - pagingGb;
 
   function toggleApp(appId) {
     if (appId === 'win') return;
-    setOpenAppIds((ids) => {
-      if (!ids.includes('win')) return ids;
-      return ids.includes(appId) ? ids.filter((id) => id !== appId) : [...ids, appId];
+    setDesk(previous => {
+      const ids = previous.openAppIds;
+      if (!ids.includes('win')) return previous;
+      const next = ids.includes(appId) ? ids.filter(id => id !== appId) : [...ids, appId];
+      return arrangeDesk(next, previous.cells);
+    });
+  }
+
+  function usePagedApp() {
+    const id = paged[0].app.id;
+    setDesk(previous => {
+      if (!previous.openAppIds.includes(id)) return previous;
+      return arrangeDesk([...previous.openAppIds.filter(other => other !== id), id], previous.cells);
     });
   }
 
@@ -157,7 +188,7 @@ export default function MemoryRaceLab() {
           <div className="memory-desk-actions">
             <p>یک برنامه را باز کن و رنگ و نشانش را روی رم پیدا کن. دوباره روی آن بزن تا بسته شود. عددهای کنار برنامه‌ها برای این آزمایش هستند.</p>
             <button type="button" className={powerOn ? 'pw-danger-btn' : 'pw-primary-btn'}
-              onClick={() => setOpenAppIds(powerOn ? [] : ['win'])}>
+              onClick={() => setDesk(previous => arrangeDesk(previous.openAppIds.length ? [] : ['win']))}>
               {powerOn ? <PowerOff size={16} /> : <Power size={16} />}
               {powerOn ? 'برق را قطع کن' : 'کامپیوتر را روشن کن'}
             </button>
@@ -182,12 +213,11 @@ export default function MemoryRaceLab() {
             <div className="memory-bay">
               <div className="memory-bay-heading"><MemoryStick aria-hidden="true" size={20} /><h5>رم · میز کار</h5></div>
               <strong className="memory-capacity">{fa(usedGb)} از {fa(RAM_GB)} گیگابایت</strong>
-              <div className="memory-cells" role="img" aria-label={`${fa(usedGb)} خانه پر از ۳۲ خانه`}>
-                {Array.from({ length: RAM_GB }, (_, i) => {
-                  const app = workingSet[i];
+              <div className="memory-cells" role="img" aria-label={`${fa(usedGb)} خانه پر از ۳۲ خانه. ${allocations.map(({ app, inRam }) => app.name + ' ' + fa(inRam)).join('، ')}`}>
+                {cells.map((app, i) => {
                   const Icon = app?.icon;
                   return <span key={i} style={{ backgroundColor: app?.color }} title={app?.name || 'خالی'}>
-                    {app && app !== workingSet[i - 1] && <Icon size={12} aria-hidden="true" />}
+                    {app && app !== cells[i - 1] && <Icon size={12} aria-hidden="true" />}
                   </span>;
                 })}
               </div>
@@ -203,23 +233,29 @@ export default function MemoryRaceLab() {
                   <span key={id}><Icon size={15} aria-hidden="true" style={{ color }} />{name}</span>
                 ))}
               </div>
-              {pagingGb > 0 && (
-                <div className="memory-paging">
-                  <span style={{ backgroundColor: pagedApp.color }}>
-                    <PagedIcon size={13} aria-hidden="true" /><b>{pagedApp.name}</b>
-                  </span>
-                  <strong>{fa(pagingGb)} گیگابایت فضای موقت</strong>
-                </div>
-              )}
               <p>{powerOn
                 ? 'نسخهٔ ذخیره‌شدهٔ برنامه اینجا می‌ماند. وقتی آن را باز می‌کنی، رم جای کار به آن می‌دهد.'
                 : 'برق قطع است، اما هر شش برنامه هنوز اینجا هستند. دوباره روشن کن و یک برنامه را باز کن.'}</p>
+              {pagingGb > 0 && <div className="memory-paging">
+                <strong>{fa(pagingGb)} گیگابایت داده در جای موقت</strong>
+                {paged.map(({ app, onDisk }) =>
+                  <div key={app.id} className="memory-page-row">
+                    <app.icon size={16} aria-hidden="true" /><b>{app.name}</b>
+                    <div className="memory-pages" role="img" aria-label={`${fa(onDisk)} خانه از ${app.name} روی اس‌اس‌دی`}>
+                      {Array.from({ length: onDisk }, (_, i) => <span key={i} style={{ backgroundColor: app.color }} />)}
+                    </div>
+                  </div>
+                )}
+                <button type="button" className="memory-page-in pw-ghost-btn" onClick={usePagedApp}>
+                  <ArrowLeftRight size={16} aria-hidden="true" /> از {paged[0].app.name} استفاده کن
+                </button>
+              </div>}
             </div>
           </div>
           <div className="memory-status" role="status" data-paging={pagingGb > 0}>
             <ArrowLeftRight size={17} aria-hidden="true" />
             <span>{pagingGb > 0
-              ? `برنامه‌ها ${fa(workingSet.length)} گیگابایت جا می‌خواهند، ولی رم فقط ۳۲ خانه دارد. در این بازی، ${fa(pagingGb)} گیگابایت از داده‌ها موقتاً روی اس‌اس‌دی می‌رود. خواندنشان کندتر می‌شود. یک برنامه را ببند. حالا همه روی رم جا می‌شوند؟`
+              ? `برنامه‌ها ${fa(requestedGb)} گیگابایت می‌خواهند و رم ۳۲ خانه دارد. در این بازی، ${fa(pagingGb)} خانه از داده‌ها روی اس‌اس‌دی منتظرند. خواندن از آن‌جا کندتر است. دوباره از ${paged[0].app.name} استفاده کن. کدام رنگ روی رم جا باز می‌کند؟`
               : !powerOn ? 'رم خالی است. برای ادامه، کامپیوتر را روشن کن.'
               : usedGb === RAM_GB ? 'تمام ۳۲ خانه پُر است. هنوز هیچ داده‌ای به فضای موقت نرفته. برنامه‌ی باقی‌مانده را هم باز کن. دو خانه‌ی تازه را کجا پیدا می‌کنی؟'
               : `${fa(RAM_GB - usedGb)} گیگابایت جا روی رم مانده است. داده‌های در حال استفاده، همه روی رم جا می‌شوند.`}</span>

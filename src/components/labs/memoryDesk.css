@@ -91,21 +91,24 @@
 .memory-files span { color: var(--color-text-secondary); font-size: .77rem; gap: 5px; }
 .memory-files svg { flex: none; }
 .memory-paging {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 5px;
-  font-size: .76rem;
+  display: grid;
+  justify-items: start;
+  gap: .45rem;
+  padding-block-start: .65rem;
+  border-block-start: 1px dashed var(--color-border);
+  font-size: .82rem;
   color: var(--color-text-secondary);
 }
-.memory-paging > span {
-  display: inline-flex;
-  align-items: center;
-  gap: .25rem;
-  padding: .1rem .35rem;
-  color: #232532;
+.memory-page-row, .memory-pages { display: flex; align-items: center; gap: .32rem; }
+.memory-page-row { color: var(--color-text); flex-wrap: wrap; }
+.memory-pages { gap: 3px; }
+.memory-pages span {
+  width: 1rem;
+  height: 1rem;
+  border: 1px solid var(--color-border);
   border-radius: 3px;
 }
+.memory-paging .memory-page-in { text-align: start; white-space: normal; }
 .memory-status {
   display: flex;
   align-items: center;
