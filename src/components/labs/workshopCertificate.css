@@ -38,6 +38,17 @@
   .pw-cert-badge { padding: .55rem; }
 }
 @container (max-width: 19rem) {
-  .certificate-portrait { width: 3.7rem; }
   .pw-cert-badges { gap: .35rem; }
+}
+@container (max-width: 24rem) {
+  .certificate-heading {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: .5rem .75rem;
+  }
+  .certificate-heading .pw-cert-body { display: contents; }
+  .certificate-heading .certificate-portrait { grid-column: 2; grid-row: 1; width: 3.25rem; }
+  .certificate-heading .pw-cert-kicker { grid-column: 1; grid-row: 1; }
+  .doctor-files .certificate-heading :is(h4, p) { grid-column: 1 / -1; margin: 0; }
 }
