@@ -662,7 +662,7 @@ export const PC_PARTS = [
       { id: 'side', label: 'فن پاور', hideMeshes: ['PSU_ASRock_PRO850B_Chassis', 'PSU_Front_Cable_Exit_Grommet'], pos: [0.06, 0.53, 0.19], target: [0, 0.21, 0] },
       { id: 'board', label: 'بُرد پاور', photos: ['psu-board'],
         hideMeshes: ['PSU_ASRock_PRO850B_Chassis', 'PSU_Front_Cable_Exit_Grommet', 'PSU_Internal_120mm_Fan', 'PSU_Internal_120mm_Fan_Frame', 'PSU_Rear_3D_Hex_Grille', 'PSU_Rear_IEC_C14_Bezel_And_Switch', 'PSU_Rear_IEC_C14_DarkCavity', 'PSU_Rear_IEC_C14_Prongs_3x', 'PSU_Switch_IO_Markings'],
-        pos: [0.04, 0.48, 0.115], target: [-0.018, 0.178, 0.001],
+        pos: [0.065, 0.548, 0.163], target: [-0.008, 0.17, 0.02],
         pins: [{ mesh: 'PSU_Internal_Yellow_Transformers_2x', point: [-0.121, 0.077, 0.011], label: 'ترانس' }, { mesh: 'PSU_Internal_APFC_And_Filter_Capacitors', point: [-0.151, 0.07785, -0.033], label: 'خازن' }],
         hint: 'ترانسِ زرد به تغییر ولتاژ کمک می‌کند. خازنِ استوانه‌ای کمی انرژی نگه می‌دارد. این دو را در عکس هم پیدا کن.' },
       { id: 'layers', label: 'لایه‌های جدا', pins: [{ mesh: 'PSU_Internal_120mm_Fan', label: 'فن' }], pos: [0.39, 0.44, 0.67], target: [-0.04, 0.25, 0] },
