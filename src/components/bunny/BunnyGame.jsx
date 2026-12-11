@@ -153,6 +153,7 @@ function Game({ lesson, activityId, onClose }) {
   const airborne = run.phase === 'air';
   const finished = run.phase === 'home';
   const moving = airborne || (run.phase === 'land' && run.nextPower !== null);
+  const stepOnPress = manual && moving && lesson !== 'gate';
   const pos = position(run);
 
   // Keep the child's play mode when leaving the tab, closing a lesson or scrolling away.
@@ -208,7 +209,7 @@ function Game({ lesson, activityId, onClose }) {
       reset();
       return;
     }
-    if (airborne && manual && lesson !== 'gate') {
+    if (stepOnPress) {
       setInput('یک قاب جلو');
       setRun(tick);
       return;
@@ -330,8 +331,10 @@ function Game({ lesson, activityId, onClose }) {
       ? 'این پرش به سنگ رسید'
       : 'پا روی زمین است';
   let message = status(run);
-  const jumpLabel = finished ? 'دوباره بازی کن' : manual && airborne && lesson !== 'gate' ? 'یک قاب جلو' : 'بپر!';
-  if (manual && airborne) message = 'زمان ایستاده. «یک قاب جلو» را بزن.';
+  const jumpLabel = finished ? 'دوباره بازی کن' : stepOnPress ? 'یک قاب جلو' : 'بپر!';
+  if (manual && run.phase === 'land' && run.nextPower !== null) {
+    message = `فرود آمدی! «یک قاب جلو» را بزن تا پرشِ ${powerNames[run.nextPower]} که انتخاب کرده بودی شروع شود.`;
+  } else if (manual && airborne) message = 'زمان ایستاده. «یک قاب جلو» را بزن.';
   else if (scoreLesson) message = scoreStatus(run);
   else if (lesson === 'trail') message = trailStatus(run, input);
 
@@ -377,7 +380,7 @@ function Game({ lesson, activityId, onClose }) {
           type="button"
           className="bunny-scene"
           disabled={!powered}
-          aria-label={finished ? 'بازی دوباره' : 'پرش خرگوش با کلیک یا کلید فاصله'}
+          aria-label={finished ? 'بازی دوباره' : stepOnPress ? 'یک قاب جلو با کلیک یا کلید فاصله' : 'پرش خرگوش با کلیک یا کلید فاصله'}
           onClick={(e) => leap(e.detail ? 'لمس یا کلیک روی دشت' : 'کلید پرش')}
         >
           <Meadow run={run} grid={lesson !== 'pixels' && grid} checkpointStop={checkpoint?.stop}
@@ -422,7 +425,7 @@ function Game({ lesson, activityId, onClose }) {
             className="bunny-jump"
             onClick={() => leap('دکمه‌ی پرش')}
           >
-            {finished ? <RotateCcw size={17} /> : <ArrowUp size={18} />}
+            {finished ? <RotateCcw size={17} /> : stepOnPress ? <StepForward size={17} /> : <ArrowUp size={18} />}
             {jumpLabel}
           </button>
           <label>
