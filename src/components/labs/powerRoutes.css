@@ -1,4 +1,4 @@
-.psu-bench { margin-block: 26px; padding: clamp(14px, 2vw, 22px); border-radius: 15px; background: var(--color-bg-secondary); }
+.psu-bench { container: power-bench / inline-size; margin-block: 26px; padding: clamp(14px, 2vw, 22px); border-radius: 15px; background: var(--color-bg-secondary); }
 .pw-chapter .psu-bench h3 { margin: 0; font-size: 1.16rem; }
 .pw-chapter .psu-bench p { margin: 5px 0 12px; line-height: 1.85; font-size: .92rem; }
 .psu-bench button:not(.pw-figure-trigger,.pw-icon-btn) { font: inherit; font-size: .85rem; color: var(--color-text); cursor: pointer; }
@@ -47,7 +47,7 @@
 .psu-contact-photo .pw-figure { margin: 8px 0; }
 .psu-contact-photo .pw-figure-trigger { width: 100%; }
 .psu-contact-photo .pw-figure-img { width: 100%; max-height: 180px; object-fit: contain; }
-@media (max-width: 715px) {
+@container power-bench (max-width: 30rem) {
   .psu-work { grid-template-columns: 1fr; }
   .psu-destinations { grid-template-columns: repeat(2,minmax(0,1fr)); }
   .psu-route { grid-template-columns: minmax(0,1fr) 20px minmax(0,1fr); grid-template-rows: auto 15px auto; gap: 4px; padding: 9px; }
@@ -58,6 +58,6 @@
   .psu-station .pw-figure-trigger, .psu-face { height: 62px; }
   .psu-arrow { width: 15px; }
   .psu-station strong { font-size: .78rem; }
-  .psu-choices { grid-template-columns: repeat(3,minmax(0,1fr)); }
+  .psu-choices { grid-template-columns: repeat(auto-fit,minmax(min(6.2rem,100%),1fr)); }
   .psu-question { flex-wrap: wrap; }
 }
