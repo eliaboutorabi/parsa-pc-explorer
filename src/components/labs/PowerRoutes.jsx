@@ -77,7 +77,6 @@ export default function PowerRoutes() {
   const [practice, setPractice] = useState(false);
   const [guess, setGuess] = useState(null);
   const [solved, setSolved] = useState([]);
-  const [photoOpen, setPhotoOpen] = useState(false);
   const heading = useId();
   const optionGroup = useRef(null);
   const part = parts[selected];
@@ -90,7 +89,6 @@ export default function PowerRoutes() {
   function choosePart(i) {
     setSelected(i);
     setGuess(null);
-    setPhotoOpen(false);
   }
 
   function chooseMode(test) {
@@ -180,9 +178,9 @@ export default function PowerRoutes() {
       </div>}
       {showCable && <div className="psu-detail">
         <p>{part.detail} {!practice && part.voltage}</p>
-        {photos[connector.photo] && <details key={connector.photo} onToggle={e => setPhotoOpen(e.currentTarget.open)}>
+        {photos[connector.photo] && <details key={connector.photo}>
           <summary>عکس نزدیک سرِ سیم</summary>
-          {photoOpen && <div className="psu-contact-photo"><RoutePhoto id={connector.photo} /></div>}
+          <div className="psu-contact-photo"><RoutePhoto id={connector.photo} /></div>
         </details>}
       </div>}
     </section>
