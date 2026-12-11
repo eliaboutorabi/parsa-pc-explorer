@@ -266,6 +266,14 @@
   box-shadow: 0 2px 5px #0003;
 }
 
+.tv-location-marker[data-label-left]::before {
+  transform: translateY(-1px) rotate(-135deg);
+}
+.tv-location-marker[data-label-left] .tv-incase-pin {
+  left: auto;
+  right: 24px;
+}
+
 .viewer-annotations .pw-3d-hud-foot:empty { display: none; }
 .pw-3d-card .hardware-view-caption {
   margin: 0;

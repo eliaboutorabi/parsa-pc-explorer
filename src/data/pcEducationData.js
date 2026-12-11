@@ -800,7 +800,7 @@ export const PC_PARTS = [
           { mesh: 'Cable_SATA_Data_SSD_Plug', label: 'سرِ SSD' },
           { mesh: 'Cable_SATA_Data_MB_Plug', label: 'سرِ مادربرد' }
         ],
-        pos: [0.16, 0.377, 0.126], target: [0.039, 0.275, -0.056]
+        pos: [0.19, 0.392, 0.146], target: [0.051, 0.275, -0.064]
       },
       { id: 'inCase', label: 'داخل کیس', pos: [0.51, 0.275, 0.71], target: [0, 0.222, -0.04] }
     ],

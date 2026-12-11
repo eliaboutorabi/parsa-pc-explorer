@@ -559,6 +559,8 @@ function PCModel({
   const startupFrames = useRef(0);
   const topGroupsRef = useRef({});
   const locationPinRefs = useRef([]);
+  const markerRefs = useRef([]);
+  const projectedPin = useMemo(() => new THREE.Vector3(), []);
   const subNodesRef = useRef([]);
   const flexibleWiresRef = useRef([]);
   const fanBladesRef = useRef([]);
@@ -1085,6 +1087,13 @@ function PCModel({
           if (!anchor) return;
           if (pin.mesh) pin.mesh.localToWorld(anchor.copy(pin.center));
           else grp.localToWorld(anchor.copy(grp.userData.locationPoint));
+          const marker = markerRefs.current[index];
+          if (marker) {
+            const x = projectedPin.copy(anchor).project(state.camera).x;
+            const roomOnRight = (1 - x) * state.size.width / 2;
+            // Keep the label inside the canvas while its pin follows the part.
+            marker.toggleAttribute('data-label-left', x > 0 && roomOnRight < marker.firstElementChild.offsetWidth + 32);
+          }
         });
       }
     });
@@ -1115,7 +1124,8 @@ function PCModel({
       {activePartMeta && locationPins.map((pin, index) => (
         <group key={pin.label} ref={node => { locationPinRefs.current[index] = node; }}>
           <Html zIndexRange={[30, 0]} pointerEvents="none">
-            <div className="tv-location-marker" style={{ '--pin-color': activePartMeta.tone }}>
+            <div className="tv-location-marker" ref={node => { markerRefs.current[index] = node; }}
+              style={{ '--pin-color': activePartMeta.tone }}>
               <span className="tv-incase-pin">{pin.label}</span>
             </div>
           </Html>
