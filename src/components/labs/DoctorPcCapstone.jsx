@@ -212,7 +212,7 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
 
           <aside className="doctor-evidence" aria-label="عکس‌ها و گزارش پرونده">
             <h5><Search size={16} aria-hidden="true" /> از نزدیک ببین</h5>
-            <CasePhotoClues photos={current.photos} />
+            <CasePhotoClues caseId={current.id} photos={current.photos} />
             {current.id === 'case-ping-spike' && <CaseNetworkTrial />}
             <details className="doctor-report">
               <summary>گزارش فنی این پرونده <ChevronDown size={15} aria-hidden="true" /></summary>
