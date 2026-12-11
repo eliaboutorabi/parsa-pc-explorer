@@ -150,7 +150,7 @@ export default function PowerRoutes() {
       <div className="psu-route" role="group" aria-label={'راه برق ' + part.name} data-powered={connected}>
         <div className="psu-station"><RoutePhoto id="extpower" /><strong>سیمِ پریز</strong><small>این سر به پشت پاور می‌رسد</small></div>
         <ArrowLeft size={21} aria-hidden="true" className="psu-arrow" />
-        <div className="psu-station"><RoutePhoto id="psu" /><strong>پاور</strong><small>{connected ? 'برق را برای قطعه‌ها آماده می‌کند' : 'برق ورودی قطع است'}</small></div>
+        <div className="psu-station"><RoutePhoto id="psu-fixed-cables" /><strong>پاور</strong><small>{connected ? 'برق را برای قطعه‌ها آماده می‌کند' : 'برق ورودی قطع است'}</small></div>
         <ArrowLeft size={21} aria-hidden="true" className="psu-arrow" />
         <div className="psu-station psu-wire">
           <div className="psu-face">{showCable ? <ConnectorFace id={part.cable} /> : <CircleHelp size={35} aria-hidden="true" />}</div>
