@@ -299,12 +299,6 @@ export default function CableWorkbenchMission({
       : 'کلید پشت کیس روی ۱ است. برای روشن شدن، کابل برق و دکمهٔ جلوی کیس را امتحان کن.' });
   }
 
-  useEffect(() => {
-    if (allConnected && !missionSolved) {
-      onMissionComplete?.('mission-cable-workbench');
-    }
-  }, [allConnected, missionSolved, onMissionComplete]);
-
   const handlePortClick = (port) => {
     const respond = (type, text) => setFeedback({ type, text, socket: port.id });
     const occupant = CABLES.find(item => item.id === connected[port.id]);
@@ -345,6 +339,7 @@ export default function CableWorkbenchMission({
     const working = correctCables(next);
     const nextCable = CABLES.find(item => !working.includes(item.id));
     setSelectedCableId(nextCable?.id ?? null);
+    if (!nextCable && !missionSolved) onMissionComplete?.('mission-cable-workbench');
     respond('ok', nextCable
       ? `«${cable.label}» به «${port.title}» وصل شد. حالا جای «${nextCable.label}» را پیدا کن.`
       : 'هر هفت کابل درست وصل شدند! سرِ یکی از کابل‌ها را روی کیس بزن تا جدا شود. ببین چه چیزی عوض می‌شود.');
