@@ -358,6 +358,7 @@ export default function BinaryPixelStudio({
                           type="button"
                           className={`pw-pixel-cell ${bit ? 'is-lit' : ''}`}
                           data-pixel={rIdx * 8 + cIdx}
+                          data-bit={bit}
                           tabIndex={focusCell === rIdx * 8 + cIdx ? 0 : -1}
                           onFocus={() => setFocusCell(rIdx * 8 + cIdx)}
                           onKeyDown={event => moveCell(event, rIdx * 8 + cIdx)}
