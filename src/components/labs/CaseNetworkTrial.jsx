@@ -86,7 +86,7 @@ export default function CaseNetworkTrial() {
       event.preventDefault();
       setTrial(previous => ({ ...previous, open: !previous.open }));
     }}>آزمایشِ وای‌فای و کابل <ChevronDown size={15} aria-hidden="true"/></summary>
-    <p>اینجا آزمایشِ پارسا را مثل یک بازی تکرار می‌کنی. هر بار ۱۰۰ پیام به همان سرور بازی می‌رود. فقط راهِ کامپیوتر تا روتر را عوض کن.</p>
+    <p>پارسا ۱۰۰ بار از سرورِ بازی می‌پرسد «آنجایی؟» و جواب‌ها را می‌شمارد. یک بار با وای‌فای امتحان کن و یک بار با کابل. هر دو بار از همان سرور می‌پرسی.</p>
     <div className="case-trial-buttons" role="group" aria-label="راه فرستادن صد پیام">
       {Object.entries(traces).map(([id, { label, Icon }]) =>
         <button key={id} type="button" aria-pressed={active === id} onClick={() => send(id)}>
@@ -100,15 +100,15 @@ export default function CaseNetworkTrial() {
       })}
     </div>}
     <div className="case-trial-result" role="status">
-      {active && !finished && 'پیام‌ها در راه‌اند…'}
-      {finished && <span>{trace.label} · {fa(total - trace.missed.size)} رسید و {fa(trace.missed.size)} نرسید. هر ضربدر یعنی یک پیام نرسیده.</span>}
+      {active && !finished && 'پارسا پیام می‌فرستد و منتظر جواب‌هاست.'}
+      {finished && <span>{trace.label} · {fa(total - trace.missed.size)} جواب برگشت. {fa(trace.missed.size)} پیام بی‌جواب ماند. هر ضربدر یکی از این پیام‌هاست.</span>}
     </div>
     {(trial.wifi.recorded || trial.cable.recorded) && <table>
       <caption>نتیجه‌ی همین پرونده</caption>
-      <thead><tr><th scope="col">اتصال</th><th scope="col">نرسید</th><th scope="col">رفت‌وبرگشتِ یک پیام</th></tr></thead>
+      <thead><tr><th scope="col">اتصال</th><th scope="col">بی‌جواب</th><th scope="col">زمانِ یک رفت‌وبرگشت</th></tr></thead>
       <tbody>{Object.entries(traces).filter(([id]) => trial[id].recorded).map(([id, record]) =>
         <tr key={id}><th scope="row">{record.label}</th><td>{fa(record.missed.size)} از ۱۰۰</td><td>{fa(record.roundTrip)} میلی‌ثانیه</td></tr>)}</tbody>
     </table>}
-    {complete && <p>این بار با کابل پیام‌های بیشتری رسیدند. یک پیام هم هنوز نرسید. این نتیجه سرنخی است که وای‌فایِ این اتاق در مشکل نقش داشته.</p>}
+    {complete && <p>این بار با کابل جواب‌های بیشتری برگشتند. پس وای‌فایِ این اتاق یک سرنخ است. اگر جوابی نرسد، ممکن است خودِ پیام در راه مانده باشد یا جوابش.</p>}
   </details>;
 }
