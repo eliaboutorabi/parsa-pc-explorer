@@ -1,3 +1,6 @@
+.story-game[data-story='silent-song'] {
+  container: sound-detective / inline-size;
+}
 .song-mystery-bar {
   display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
   gap: .5rem 1rem; margin-block: .75rem .55rem;
@@ -7,6 +10,18 @@
 .song-clue .song-level { color: var(--color-text-muted); }
 .song-clue .song-level[data-signal='true'], .song-jack[data-sounding='true'] > svg { color: var(--color-primary); }
 .song-jack[data-sounding='true'] > svg { filter: drop-shadow(0 0 4px var(--color-primary-dim)); }
+@container sound-detective (max-width: 32rem) {
+  .story-player { grid-template-columns: 1fr; }
+  .song-clue {
+    grid-template-columns: minmax(0, 1fr) 110px;
+    gap: .2rem .7rem;
+    align-items: center;
+    justify-items: start;
+    padding: .65rem .8rem;
+  }
+  .song-clue > :nth-child(2) { grid-column: 2; grid-row: 1 / 4; justify-self: center; }
+  .song-clue button { margin-block-start: .2rem; }
+}
 @media (prefers-reduced-motion: reduce) {
   .song-plug { transition: none; }
 }
