@@ -350,14 +350,15 @@
   },
   "atx": {
     "name": "سر سیم برق مادربرد",
-    "caption": "ردیف خانه‌های کوچک را ببین. این سرِ پهن در جای مخصوص برق مادربرد می‌نشیند.",
+    "caption": "یک ردیفِ سرِ سیم را بشمار. دوازده خانه دارد. کنارش یک ردیف دوازده‌تایی دیگر است. این سرِ پهن برق را به مادربرد می‌رساند.",
     "width": 800,
-    "height": 593,
-    "title": "24-pin ATX power plug from a Seasonic PSU 20131105.jpg",
-    "author": "Dsimic at English Wikipedia",
-    "url": "https://commons.wikimedia.org/wiki/File:24-pin_ATX_power_plug_from_a_Seasonic_PSU_20131105.jpg",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0"
+    "height": 600,
+    "large": "atx-large.webp",
+    "title": "Unboxing Corsair VS350 Image 14.jpg",
+    "author": "Igor2",
+    "url": "https://commons.wikimedia.org/wiki/File:Unboxing_Corsair_VS350_Image_14.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/"
   },
   "eps": {
     "name": "سر سیم برق پردازنده",
