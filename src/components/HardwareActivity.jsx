@@ -18,7 +18,7 @@ import { partName } from './PartReference';
 import PCScene3D from './LazyPCScene';
 import { PC_PARTS, SUBPART_DETAILS } from '../data/pcEducationData';
 
-import FanControls, { defaultFanMotion } from './FanControls';
+import FanControls, { defaultFanMotion, useFanMotion } from './FanControls';
 
 /**
  * Refined, museum-grade inline 3D Hardware Inspection Stage.
@@ -67,7 +67,7 @@ export default function HardwareActivity({
   const [doorOpen, setDoorOpen] = useState(initialDoorOpen);
   const [socketOpen, setSocketOpen] = useState(initialSocketOpen);
   const [cablesUnplugged, setCablesUnplugged] = useState(initialCablesUnplugged);
-  const [fansSpinning, setFansSpinning] = useState(defaultFanMotion);
+  const [fansSpinning, setFansSpinning] = useFanMotion();
   const [fanSpeedMultiplier] = useState(1.2);
   const [rgbEnabled, setRgbEnabled] = useState(true);
   const [resetView, setResetView] = useState(0);

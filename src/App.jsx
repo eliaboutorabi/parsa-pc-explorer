@@ -34,7 +34,7 @@ import {
 } from 'lucide-react';
 import BackgroundPixels from './components/BackgroundPixels';
 import HardwareActivity from './components/HardwareActivity';
-import FanControls, { defaultFanMotion } from './components/FanControls';
+import FanControls, { useFanMotion } from './components/FanControls';
 import PCScene3D from './components/LazyPCScene';
 import ChapterOpening from './components/ChapterOpening';
 import ChapterTrail from './components/ChapterTrail';
@@ -292,7 +292,7 @@ export default function App() {
   const [pgHideCase, setPgHideCase] = useState(false);
   const [pgSocketOpen, setPgSocketOpen] = useState(false);
   const [pgLight, setPgLight] = useState(true);
-  const [pgSpin, setPgSpin] = useState(defaultFanMotion);
+  const [pgSpin, setPgSpin] = useFanMotion();
 
   const markMissionComplete = useCallback((missionId) => {
     setProgress((prev) => {
