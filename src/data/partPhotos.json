@@ -654,15 +654,16 @@
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
   },
   "router": {
-    "name": "روتر وای‌فای",
-    "caption": "آنتن‌های پشت جعبه را پیدا کن. روتر می‌تواند با موج رادیویی با دستگاه‌های خانه حرف بزند.",
-    "width": 900,
-    "height": 507,
-    "title": "Linksys WRT54G.jpg",
-    "author": "User:Vidarlo ENWP",
-    "url": "https://commons.wikimedia.org/wiki/File:Linksys_WRT54G.jpg",
-    "license": "CC BY-SA 3.0",
-    "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
+    "name": "پشتِ روتر وای‌فای",
+    "caption": "دو آنتنِ سیاه را پیدا کن. روتر با این آنتن‌ها به دستگاه‌های بی‌سیم پیام می‌دهد. چهار جای کابل هم کنار یکدیگرند. می‌توانی کامپیوتر را با سیم به یکی از آن‌ها وصل کنی.",
+    "width": 960,
+    "height": 557,
+    "title": "Linksys WRT54GL v1.1-2286.jpg",
+    "author": "© Raimond Spekking / CC BY-SA 4.0 (via Wikimedia Commons)",
+    "url": "https://commons.wikimedia.org/wiki/File:Linksys_WRT54GL_v1.1-2286.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "large": "router-back-large.webp"
   },
   "tower": {
     "name": "دکل موبایل",
