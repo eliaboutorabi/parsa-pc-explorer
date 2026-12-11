@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useId, useLayoutEffect, useRef, useState } from 'react';
 
 const width = 480, height = 228;
 const directions = { ArrowRight: [1, 0], ArrowLeft: [-1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
@@ -10,6 +10,10 @@ export default function SketchPen({ onStroke }) {
   const stroke = useRef(null);
   const [cursor, setCursor] = useState([240, 140]);
   const help = useId();
+
+  useLayoutEffect(() => {
+    sheet.current.focus({ preventScroll: true });
+  }, []);
 
   function append(point) {
     const points = stroke.current.points;
