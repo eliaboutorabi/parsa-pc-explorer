@@ -339,7 +339,8 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
               <div className="pw-tele-card"><span>صدای اتاق و فن‌ها</span><strong>{fa(noise)} دسی‌بل</strong></div>
             </div>
             <p className="thermal-reading" data-hot={degrees >= SLOW_AT}>
-              {degrees >= SLOW_AT ? 'دما به خط قرمز رسیده. در این مدل پردازنده کارش را آهسته می‌کند تا گرمای کمتری بسازد.' :
+              {power < workload.watts ? `پردازنده از خط قرمز گذشته است. این کار تا ${fa(workload.watts)} وات توان می‌خواهد، ولی پردازنده حالا با ${fa(power)} وات کار می‌کند تا گرمای کمتری بسازد.` :
+                degrees >= SLOW_AT ? 'دماسنج نزدیک خط قرمز است. توان هنوز همان است. اگر پردازنده گرم‌تر شود، توانش را کم می‌کند.' :
                 speed === 0 ? 'فن روی خنک‌کننده ایستاده است. فلز هنوز کمی از گرما را به هوای اطراف می‌دهد.' :
                 'بازی سنگین‌تر توان بیشتری می‌خواهد. دماسنج با کمی فاصله به تغییر باد یا کارِ پردازنده پاسخ می‌دهد.'}
             </p>
