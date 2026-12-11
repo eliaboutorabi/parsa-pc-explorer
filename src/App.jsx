@@ -481,6 +481,18 @@ export default function App() {
   }, [params.focus, playgroundOpen, cheatSheetOpen]);
 
   function openCertificate() {
+    const address = window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section');
+    const addressed = document.getElementById(address);
+    const certificate = addressed?.closest('.pw-certificate');
+    if (certificate && activeSection === 'part-10' && !workbenchCoversBook) {
+      const saved = document.getElementById(window.history.state?.bookReturnTo);
+      const target = certificate.contains(saved) ? saved : addressed;
+      if (window.matchMedia(compactBook).matches) setSidebarOpen(false);
+      setCheatSheetOpen(false);
+      focusBookTarget(target);
+      positionBelowHeader(target);
+      return;
+    }
     const currentMission = MISSIONS.find(mission => mission.chapterId === activeSection);
     scrollToChapter('part-10', 'doctor-certificate');
     if (!currentMission) return;
