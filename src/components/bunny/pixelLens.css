@@ -4,6 +4,7 @@
   outline: 2px solid #fff6dd;
   box-shadow: 0 0 0 3px #382e49;
 }
+.bunny-deck:has(.bunny-pixel-lens) { container-type: inline-size; }
 .bunny-pixel-lens {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr);
@@ -46,7 +47,12 @@
 .bunny-pixel-pair { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .bunny-pixel-pair figure { width: min(100%, 10.5rem); margin: 0; justify-self: center; }
 .bunny-pixel-pair figcaption { margin: 0 0 5px; color: var(--bunny-ink); font-size: .84rem; font-weight: 700; }
-.bunny-pixel-map { position: relative; overflow: hidden; outline: 1px solid var(--bunny-line); }
+.bunny-pixel-map {
+  display: block; position: relative; width: 100%; padding: 0; overflow: hidden;
+  background: transparent; border: 0; border-radius: 0; outline: 1px solid var(--bunny-line); cursor: crosshair;
+}
+.bunny-game .bunny-pixel-map:not(:disabled):hover { filter: none; }
+.bunny-game .bunny-pixel-map:focus-visible { outline: 3px solid var(--bunny-accent); outline-offset: 2px; }
 .bunny-pixel-map canvas { display: block; width: 100%; height: auto; image-rendering: pixelated; }
 .bunny-pixel-map[data-grid=true]::after {
   content: '';
@@ -63,8 +69,19 @@
   width: calc(100% / var(--cols));
   height: calc(100% / var(--rows));
   outline: 2px solid #ffe37c;
-  box-shadow: inset 0 0 0 1px #302537, 0 0 0 3px #302537;
+  box-shadow: 0 0 0 3px #302537;
 }
-@media (max-width: 780px) {
+.bunny-sampled-color { display: flex; align-items: center; gap: .4rem; margin-block-start: .45rem; color: var(--bunny-muted); font-size: .77rem; }
+.bunny-sampled-color > span {
+  flex: none; width: 1.45rem; height: 1.45rem; border-radius: .3rem;
+  border: 1px solid color-mix(in srgb, var(--bunny-ink) 48%, transparent);
+}
+.bunny-color-values { grid-column: 1 / -1; font-size: .84rem; color: var(--bunny-ink); }
+.bunny-color-values summary { width: fit-content; padding-block: .2rem; cursor: pointer; }
+.bunny-color-values summary:focus-visible { outline: 2px solid var(--bunny-accent); outline-offset: 2px; }
+.bunny-game .bunny-color-values p { font-size: .83rem; color: var(--bunny-muted); margin-block: .3rem; }
+.bunny-color-values table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.bunny-color-values :is(th, td) { padding: .26rem .35rem; text-align: start; border-bottom: 1px solid var(--bunny-line); }
+@container (max-width: 560px) {
   .bunny-pixel-lens { grid-template-columns: 1fr; }
 }
