@@ -33,6 +33,7 @@
 }
 
 .message-route-lab .pw-lab-body {
+  container: message-workbench / inline-size;
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: 1.05rem;
@@ -210,6 +211,7 @@
   color: var(--color-text-secondary);
   cursor: pointer;
   min-height: 32px;
+  grid-template-columns: minmax(0, 1fr);
 }
 .route-loss-option input { accent-color: var(--color-primary); }
 
@@ -327,11 +329,17 @@
 .route-note p { margin-block-start: .5rem; }
 
 @media (max-width: 640px) {
-  .route-controls { align-items: start; flex-direction: column; }
-  .route-groups { width: 100%; }
-  .route-groups button { flex: 1; padding: .4rem .25rem; }
   .route-stops strong { font-size: .78rem; line-height: 1.5; }
   .route-hop, .route-end { font-size: .69rem; }
   .route-hop svg { display: none; }
-  .route-compose { flex-wrap: wrap; }
+}
+@container message-workbench (max-width: 24rem) {
+  .route-controls { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .route-groups { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .route-groups button { min-width: 0; padding: .35rem .2rem; line-height: 1.45; }
+  .route-picker .pw-select-wrap { max-inline-size: 100%; min-inline-size: 0; }
+  .route-compose { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .route-compose input { width: 100%; }
+  .route-compose button { justify-self: start; }
+  .route-arrivals { flex-wrap: wrap; }
 }
