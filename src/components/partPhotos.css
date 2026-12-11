@@ -1,7 +1,7 @@
 .part-photos {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 180px), 1fr));
-  gap: 12px;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 13rem), 1fr));
+  gap: 1.25rem .85rem;
   margin-block: 14px 22px;
 }
 .part-photos .pw-figure {
@@ -23,6 +23,7 @@
 .part-photos .pw-figure-caption {
   margin-block-start: 6px;
   color: var(--color-text-secondary);
+  text-align: start;
 }
 .part-photos .pw-figure-caption strong {
   display: block;
