@@ -307,7 +307,9 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
             </button>}
       </div>
 
-      <WorkshopCertificate solved={solvedMissions} onVisit={visitActivity} />
+      <div className="certificate-page">
+        <WorkshopCertificate solved={solvedMissions} onVisit={visitActivity} />
+      </div>
     </section>
   );
 }
