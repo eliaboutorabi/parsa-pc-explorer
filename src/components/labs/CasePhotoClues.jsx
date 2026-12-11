@@ -15,6 +15,7 @@ export default function CasePhotoClues({ caseId, photos }) {
   });
   const photo = photos[index];
   const { width, height } = photoInfo[photo.id];
+  const evidenceId = `${caseId}-photo-evidence`;
 
   function selectPhoto(next) {
     setIndex(next);
@@ -23,7 +24,10 @@ export default function CasePhotoClues({ caseId, photos }) {
   }
 
   function selectNeighbor(event, i) {
-    const directions = { ArrowLeft: i + 1, ArrowRight: i - 1, Home: 0, End: photos.length - 1 };
+    const directions = {
+      ArrowLeft: i + 1, ArrowDown: i + 1, ArrowRight: i - 1, ArrowUp: i - 1,
+      Home: 0, End: photos.length - 1,
+    };
     if (!(event.key in directions)) return;
     event.preventDefault();
     const next = (directions[event.key] + photos.length) % photos.length;
@@ -32,11 +36,12 @@ export default function CasePhotoClues({ caseId, photos }) {
   }
 
   return <div className="case-photo-clues" data-panoramic={width > height * 2.25 || undefined}>
-    {photos.length > 1 && <div className="case-photo-controls" role="group" aria-label="انتخاب عکس سرنخ">
-      {photos.map(({ id, label }, i) => <button key={id} type="button" aria-pressed={index === i}
+    {photos.length > 1 && <div className="case-photo-controls" role="radiogroup" aria-label="انتخاب عکس سرنخ">
+      {photos.map(({ id, label }, i) => <button key={id} type="button" role="radio"
+        aria-checked={index === i} aria-controls={evidenceId} tabIndex={index === i ? 0 : -1}
         onKeyDown={event => selectNeighbor(event, i)} onClick={() => selectPhoto(i)}>{label}</button>)}
     </div>}
-    <div className="part-photos">
+    <div className="part-photos" id={evidenceId}>
       <PartPhoto key={photo.id} id={photo.id} caption={photo.caption} />
     </div>
   </div>;

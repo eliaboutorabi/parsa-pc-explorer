@@ -7,7 +7,7 @@
   border-radius: .5rem; color: var(--color-text-secondary); background: var(--color-surface);
   font-size: .83rem; line-height: 1.55;
 }
-.doctor-evidence .case-photo-controls button[aria-pressed='true'] {
+.doctor-evidence .case-photo-controls button[aria-checked='true'] {
   border-color: var(--color-primary); color: var(--color-primary-light); background: var(--color-primary-dim);
 }
 .doctor-evidence .case-photo-clues .part-photos {
