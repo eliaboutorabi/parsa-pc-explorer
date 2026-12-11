@@ -773,6 +773,10 @@ dialog {
   text-wrap: pretty;
 }
 .pw-chapter-inner > .pw-lead { color: var(--color-text); }
+.pw-subsection > p a {
+  color: var(--color-primary);
+  text-underline-offset: .2em;
+}
 .pw-subsection > h3 {
   border-block-start: 1px solid var(--color-border);
   padding-block-start: clamp(22px, 3vw, 38px);

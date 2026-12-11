@@ -182,7 +182,9 @@ const diagramTargets = { cooler: 'cooler-cutaway', case: 'case-airflow' };
 
 function linkedDiagram() {
   const url = new URL(window.location.href);
-  const target = window.history.state?.bookReturnTo || url.hash.slice(1) || url.searchParams.get('section');
+  const returnTo = window.history.state?.bookReturnTo;
+  const target = Object.values(diagramTargets).includes(returnTo)
+    ? returnTo : url.hash.slice(1) || url.searchParams.get('section');
   return Object.keys(diagramTargets).find(view => diagramTargets[view] === target);
 }
 
@@ -192,7 +194,7 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
   const [fans, setFans] = useState(3);
   const [paste, setPaste] = useState(true);
   const [blocked, setBlocked] = useState(false);
-  const [view, setView] = useState(() => linkedDiagram() || 'cooler');
+  const [view, setView] = useState(() => linkedDiagram() || window.history.state?.coolingDiagram || 'cooler');
   const [step, setStep] = useState(0);
   const [challenge, setChallenge] = useState('idle');
   const [note, setNote] = useState(null);

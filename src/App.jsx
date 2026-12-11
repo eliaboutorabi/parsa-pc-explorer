@@ -1253,7 +1253,7 @@ export default function App() {
               <h3 id="cooler-heat-path" data-book-terms="عکس خنک‌کننده خمیر لوله مسی پره فلزی heatpipe heat pipe cooler photos">گرما چطور از پردازنده به هوا می‌رسد؟</h3>
               <p>اول زیرِ یک خنک‌کننده را ببین. همان‌جا روی پردازنده می‌نشیند. دو عکس بعدی پشت و پهلوی یک خنک‌کننده‌ی دیگر را نشان می‌دهند. هر عکس را بزرگ کن و راه گرما را از روی مس تا لای پره‌ها دنبال کن.</p>
               <PartPhotos items={['cooler-base', 'cooler-fins', 'cooler-fan-side']} />
-              <p>در مدل، «پایه و خمیر» را بزن و لایه‌ی خاکستری را با عکس اول مقایسه کن. بعد «لوله‌های مسی» را بزن. خمِ یک لوله را دنبال کن تا ببینی چطور به پره‌های فلزی می‌رسد. در نمای «فن» ببین باد از کدام طرف وارد می‌شود.</p>
+              <p>در مدل، «پایه و خمیر» را بزن و لایه‌ی خاکستری را با عکس اول مقایسه کن. بعد «لوله‌های مسی» را بزن و خمِ یک لوله را تا پره‌های فلزی دنبال کن. در نمای «فن»، پنکه و ورقه‌های فلزیِ پشتش را پیدا کن.</p>
               <HardwareActivity
                 id="activity-cooler"
                 badge="مدل سه‌بعدی"
@@ -1266,6 +1266,11 @@ export default function App() {
                 showPartViews={true}
                 theme={theme}
               />
+              <p>حالا <a id="cooler-to-airflow" href="#cooler-cutaway" onClick={event => {
+                if (!event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && window.location.hash !== '#cooler-cutaway') {
+                  window.history.replaceState({ ...window.history.state, bookReturnTo: event.currentTarget.id }, '');
+                }
+              }}>راه باد را در شکل خنک‌کننده ببین</a>. وقتی فن می‌چرخد، پیکان‌های آبی هوای ورودی را نشان می‌دهند. هوایی که از لای پره‌ها گذشته گرم‌تر است. پیکان‌های نارنجی را در آن طرف پیدا کن. سرعت فن را کم و زیاد کن. طول پیکان‌ها چه تغییری می‌کند؟</p>
             </div>
 
             <div className="pw-subsection">
