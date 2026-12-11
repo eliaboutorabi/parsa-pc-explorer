@@ -802,7 +802,7 @@ export const PC_PARTS = [
         ],
         pos: [0.16, 0.377, 0.126], target: [0.039, 0.275, -0.056]
       },
-      { id: 'inCase', label: 'داخل کیس', pos: [0.38, 0.28, 0.52], target: [0.0, 0.24, -0.04] }
+      { id: 'inCase', label: 'داخل کیس', pos: [0.51, 0.275, 0.71], target: [0, 0.222, -0.04] }
     ],
     history: {
       thenYear: '۱۹۹۰ میلادی',
