@@ -175,8 +175,9 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
       </header>
 
       <nav className="doctor-file-nav" aria-label="انتخاب پرونده">
-        {CASES.map(({ id, label, Icon: CaseIcon }, i) => (
-          <button type="button" key={id} id={id} data-book-title={'پرونده‌ی ' + label} data-book-terms={CASES[i].title}
+        {CASES.map(({ id, label, title, story, aliases, Icon: CaseIcon }, i) => (
+          <button type="button" key={id} id={id} data-book-title={'پرونده‌ی ' + label} data-book-terms={title + ' ' + story}
+            data-book-aliases={[...aliases, 'پرونده ' + fa(i + 1), 'پرونده ' + ['اول', 'دوم', 'سوم', 'چهارم', 'پنجم', 'ششم'][i]].join('|')}
             onFocus={() => { if (linkedCase() === i && index !== i) setIndex(i); }} aria-current={i === index ? 'step' : undefined}
             aria-label={`پرونده‌ی ${fa(i + 1)}، ${label}${shown.includes(id) ? '، حل شده' : ''}`}
             onClick={() => openCase(i)}>
