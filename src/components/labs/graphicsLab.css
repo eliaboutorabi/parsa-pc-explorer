@@ -90,3 +90,23 @@
 .graphics-lab .graphics-code p { margin-block: 8px; }
 .graphics-code .graphics-hex { color: var(--color-text-secondary); font-size: .84rem; }
 .graphics-hex code { margin-inline-start: .4em; }
+
+@container reading-column (max-width: 24rem) {
+  .graphics-lab .pw-lab-header {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .graphics-lab .pw-seg-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .graphics-lab .pw-seg-tab {
+    flex-direction: column;
+    justify-content: flex-start;
+    min-width: 0;
+    gap: .3em;
+    padding: .45em .2em;
+    line-height: 1.5;
+    white-space: normal;
+  }
+}
