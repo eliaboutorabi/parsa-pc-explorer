@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useLayoutEffect, useRef, useState } from 'react';
 import {
   Antenna, ArrowLeft, AudioWaveform, Building2, Cable, CircleDot, Laptop, Lightbulb, MapPin,
   Network, Plug, Radio, RadioReceiver, RadioTower, Router, Satellite, SatelliteDish,
@@ -73,7 +73,28 @@ function Landscape({ scene, shores }) {
 
 export default function MessageRouteMap({ route, packets }) {
   const count = route.stops.length;
-  const points = route.stops.map((_, i) => ({ x: 600 - (i + .5) * 600 / count, y: stopHeight(route, i) }));
+  const map = useRef(null);
+  const [layout, setLayout] = useState({ width: 600, stackedStops: false });
+  useLayoutEffect(() => {
+    const element = map.current;
+    function fitMap() {
+      const available = element.clientWidth;
+      if (!available) return;
+      const font = parseFloat(getComputedStyle(element).fontSize);
+      // Keep the devices legible at the reader’s text size, with space between each pair.
+      const width = Math.min(600, Math.max(count * 55, Math.round(available * 16 / font)));
+      const stackedStops = available < count * 5.8 * font;
+      setLayout(old => old.width === width && old.stackedStops === stackedStops ? old : { width, stackedStops });
+    }
+    fitMap();
+    const observer = new ResizeObserver(fitMap);
+    observer.observe(element);
+    return () => observer.disconnect();
+  }, [count]);
+  const points = route.stops.map((_, i) => ({ x: layout.width * (1 - (i + .5) / count), y: stopHeight(route, i) }));
+  const shores = route.scene === 'mixed' ? points
+    .filter((_, i) => route.stops[i][0] === 'station')
+    .map(point => ({ x: point.x * 600 / layout.width })) : null;
   const legs = route.links.map((medium, i) => {
     const start = points[i], end = points[i + 1];
     if (medium === 'subsea' && route.scene === 'mixed') {
@@ -84,9 +105,9 @@ export default function MessageRouteMap({ route, packets }) {
   const visiblePackets = positionPackets(packets, legs);
 
   return (
-    <div className={`route-map map-${route.scene}`}>
-      <svg className="route-drawing" viewBox="0 0 600 126" aria-hidden="true">
-        <Landscape scene={route.scene} shores={route.scene === 'mixed' ? points.filter((_, i) => route.stops[i][0] === 'station') : null} />
+    <div ref={map} className={`route-map map-${route.scene}${layout.stackedStops ? ' has-stop-key' : ''}`}>
+      <svg className="route-drawing" viewBox={`0 0 ${layout.width} 126`} aria-hidden="true">
+        <g transform={`scale(${layout.width / 600} 1)`}><Landscape scene={route.scene} shores={shores} /></g>
         {legs.map((leg, i) => {
           const kind = linkMedia[route.links[i]].kind;
           const middle = pointOnLeg(leg, .5);
@@ -119,19 +140,21 @@ export default function MessageRouteMap({ route, packets }) {
             <g key={index} className={`route-envelope is-${status}`} transform={`translate(${x} ${y})`}>
               <g transform={`translate(0 ${offset})`}>
                 <rect x="-9" y="-8" width="18" height="16" rx="4" />
-                <text y="4" textAnchor="middle">{fa(index + 1)}</text>
+                <text y="4.5" textAnchor="middle">{fa(index + 1)}</text>
               </g>
             </g>
           );
         })}
       </svg>
+      {layout.stackedStops && <div className="route-key-head" aria-hidden="true"><span>ایستگاه</span><span>راه بعدی</span></div>}
       <ol className="route-stops" aria-label="ایستگاه‌ها به ترتیب سفر" style={{ '--stops': count }}>
-        {route.stops.map(([, label], i) => {
+        {route.stops.map(([symbol, label], i) => {
           const medium = linkMedia[route.links[i]];
           const Icon = medium ? mediumIcons[medium.kind] : null;
+          const Device = devices[symbol] || Server;
           return (
             <li key={label}>
-              <strong>{label}</strong>
+              <strong>{layout.stackedStops && <Device size={18} aria-hidden="true" />}{label}</strong>
               {medium
                 ? <span className={`route-hop medium-${medium.kind}`}>
                     <Icon size={13} aria-hidden="true" /><span className="sr-only">از راه </span>{medium.label}<span className="sr-only"> به {route.stops[i + 1][1]}</span><ArrowLeft size={12} aria-hidden="true" />
