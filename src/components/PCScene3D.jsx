@@ -438,6 +438,8 @@ function ensureGroupOutline(grp, hexColor) {
     if (
       child.isMesh &&
       child.geometry &&
+      // Static edges stay at the old socket when a flexible wire bends.
+      !child.geometry.morphAttributes.position?.length &&
       !child.material?.userData?.preserveFanFinish &&
       child.name !== '__outline_helper__'
     ) {
