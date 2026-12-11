@@ -25,8 +25,9 @@ const tabs = [
 ];
 
 function linkedTab() {
-  const target = window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section');
-  if (target === 'mission-binary-lock' || target === 'binary-portrait') return 'byte';
+  const query = new URLSearchParams(window.location.search);
+  const target = window.location.hash.slice(1) || query.get('section') || query.get('focus');
+  if (['part-1', 'binary-paint', 'mission-binary-lock', 'binary-portrait'].includes(target)) return 'byte';
   return tabs.find(item => 'binary-' + item.id === target)?.id;
 }
 
@@ -105,7 +106,11 @@ export default function BinaryPixelStudio({
       if (next) setTab(next);
     }
     window.addEventListener('hashchange', followLink);
-    return () => window.removeEventListener('hashchange', followLink);
+    window.addEventListener('popstate', followLink);
+    return () => {
+      window.removeEventListener('hashchange', followLink);
+      window.removeEventListener('popstate', followLink);
+    };
   }, []);
 
   function chooseTab(id, updateAddress) {
@@ -114,7 +119,7 @@ export default function BinaryPixelStudio({
     const url = new URL(window.location.href);
     url.searchParams.delete('section');
     url.hash = 'binary-' + id;
-    if (url.href !== window.location.href) window.history.replaceState(window.history.state, '', url);
+    if (url.href !== window.location.href) window.history.pushState(null, '', url);
   }
 
   function navigateTabs(event) {
