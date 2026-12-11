@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useMemo, useRef, useCallback } from 'react';
 import {
   Box,
   Layers,
@@ -47,7 +47,7 @@ export default function HardwareActivity({
   initialCamera = null,
   theme = 'dark',
 }) {
-  const stageRef = useRef(null);
+  const shellRef = useRef(null);
   const nextFocus = useRef(null);
   const focusOnMount = useCallback(button => {
     if (button && button.dataset.focusKey === nextFocus.current) {
@@ -56,7 +56,7 @@ export default function HardwareActivity({
     }
   }, []);
   const partsTable = initialViewMode === 'grid';
-  const [isVisible, setIsVisible] = useState(false);
+  const [sceneState, setSceneState] = useState('outside');
 
   const [viewMode, setViewMode] = useState(initialViewMode);
   const [selectedPartId, setSelectedPartId] = useState(initialPartId);
@@ -78,28 +78,61 @@ export default function HardwareActivity({
       : null
   );
   const [customCamera, setCustomCamera] = useState(defaultCamera);
+  // A hand-set view belongs to this inspection. A new preset or Reset starts
+  // with its own camera even if the previous canvas has already been released.
+  const cameraBookmark = useMemo(() => React.createRef(), [
+    viewMode, selectedPartId, selectedSubpartId, customCamera, socketOpen, subExplode, resetView,
+  ]);
 
   useEffect(() => {
-    const el = stageRef.current;
-    if (!el) return;
-
-    let observer;
-    if (typeof IntersectionObserver !== 'undefined') {
-      observer = new IntersectionObserver(
-        (entries) => {
-          entries.forEach((entry) => {
-            setIsVisible(entry.isIntersecting);
-          });
-        },
-        { rootMargin: '120px 0px' }
-      );
-      observer.observe(el);
-    } else {
-      setIsVisible(true);
+    const shell = shellRef.current;
+    if (!shell) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      setSceneState('visible');
+      return;
     }
-
+    const header = document.querySelector('.pw-header');
+    const book = shell.closest('main');
+    let nearby = false;
+    let onscreen = false;
+    let viewport;
+    let top;
+    function update() {
+      setSceneState(previous => {
+        if (onscreen && !book?.inert && !document.hidden) return 'visible';
+        return nearby && previous !== 'outside' ? 'paused' : 'outside';
+      });
+    }
+    // Keep an already opened model warm around the viewport, without starting
+    // an unseen model behind the book's fixed header.
+    const warm = new IntersectionObserver(([entry]) => {
+      nearby = entry.isIntersecting;
+      update();
+    }, { rootMargin: '120px 0px' });
+    warm.observe(shell);
+    function trackHeader() {
+      const height = header?.getBoundingClientRect().height ?? 0;
+      if (top === height) return;
+      top = height;
+      viewport?.disconnect();
+      viewport = new IntersectionObserver(([entry]) => {
+        onscreen = entry.isIntersecting && entry.intersectionRatio > 0;
+        update();
+      }, { rootMargin: `-${height}px 0px 0px`, threshold: Number.EPSILON });
+      viewport.observe(shell);
+    }
+    trackHeader();
+    const resize = new ResizeObserver(trackHeader);
+    if (header) resize.observe(header);
+    const cover = new MutationObserver(update);
+    if (book) cover.observe(book, { attributes: true, attributeFilter: ['inert'] });
+    document.addEventListener('visibilitychange', update);
     return () => {
-      if (observer) observer.disconnect();
+      viewport.disconnect();
+      warm.disconnect();
+      resize.disconnect();
+      cover.disconnect();
+      document.removeEventListener('visibilitychange', update);
     };
   }, []);
 
@@ -291,7 +324,7 @@ export default function HardwareActivity({
       data-book-model={title}
       className={`pw-3d-card ${partsTable ? 'parts-table' : ''} ${kind === 'challenge' ? 'is-challenge' : ''}`}
     >
-      <div className="viewer-shell">
+      <div className="viewer-shell" ref={shellRef}>
         <div className="pw-3d-header">
           <div className="pw-3d-title-wrap">
             <span className="pw-3d-badge">
@@ -518,9 +551,11 @@ export default function HardwareActivity({
         )}
 
         {/* 3D Viewport */}
-        <div className="pw-3d-stage" ref={stageRef}>
-          {isVisible ? (
+        <div className="pw-3d-stage">
+          {sceneState !== 'outside' ? (
             <PCScene3D
+              rendering={sceneState === 'visible'}
+              cameraBookmark={cameraBookmark}
               resetView={resetView}
               selectedPartId={selectedPartId}
               selectedSubpartId={selectedSubpartId}

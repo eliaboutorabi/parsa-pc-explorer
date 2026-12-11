@@ -278,12 +278,14 @@ function CameraRig({
   motionPreference,
   viewportRef,
   sceneReady,
+  cameraBookmark,
   resetView,
   fitRequest,
 }) {
   const { camera, size } = useThree();
   const { position: desiredPos, target: desiredTarget } = fittedView;
   const transitionTimer = useRef(0);
+  const resume = useRef(cameraBookmark?.current);
   const orbit = useMemo(() => ({
     aroundTarget: false,
     startTarget: new THREE.Vector3(),
@@ -345,6 +347,16 @@ function CameraRig({
     desiredPos.fromArray(framing.pos).lerp(EXPLODED_CAMERA.pos, frameSpread);
     desiredTarget.fromArray(framing.target).lerp(EXPLODED_CAMERA.target, frameSpread);
     fittedView.distance = desiredPos.distanceTo(desiredTarget);
+    if (resume.current && controlsRef.current) {
+      camera.position.fromArray(resume.current.position);
+      controlsRef.current.target.fromArray(resume.current.target);
+      controlsRef.current.minDistance = selectedPart?.id === 'cables' ? 0.035 : 0.11;
+      manualFraming.current = true;
+      isTransitioningRef.current = false;
+      resume.current = null;
+      controlsRef.current.update();
+      return;
+    }
     if (manualFraming.current) return;
     zoomTarget.current = null;
     // The first visible model opens at its own preset, including an isolated
@@ -359,7 +371,7 @@ function CameraRig({
     }
     transitionTimer.current = 0;
   }, [framing, frameSpread, resetView, fitRequest, camera, controlsRef, isTransitioningRef,
-    fittedView, manualFraming, sceneReady, zoomTarget]);
+    fittedView, manualFraming, sceneReady, selectedPart, zoomTarget]);
 
   useFrame((_, delta) => {
     const controls = controlsRef.current;
@@ -1173,6 +1185,8 @@ function PCModel({
 }
 
 export default function PCScene3D({
+  rendering = true,
+  cameraBookmark,
   selectedPartId = null,
   selectedSubpartId = null,
   onSelectPart,
@@ -1214,6 +1228,16 @@ export default function PCScene3D({
   const viewportRef = useRef(null);
   const [fitRequest, setFitRequest] = useState(0);
   const motionPreference = useMemo(() => window.matchMedia('(prefers-reduced-motion: reduce)'), []);
+
+  useEffect(() => {
+    const controls = controlsRef.current;
+    if (!cameraBookmark || !ready || !controls) return;
+    return () => {
+      cameraBookmark.current = manualFraming.current
+        ? { position: controls.object.position.toArray(), target: controls.target.toArray() }
+        : null;
+    };
+  }, [ready, cameraBookmark]);
 
   function updateGlass() {
     const controls = controlsRef.current;
@@ -1324,7 +1348,7 @@ export default function PCScene3D({
       }}
     >
       <Canvas
-        frameloop={ready ? 'always' : 'demand'}
+        frameloop={rendering ? (ready ? 'always' : 'demand') : 'never'}
         shadows
         dpr={[1, 2]}
         camera={{ position: DEFAULT_CAMERA.pos, fov: 36, near: 0.01, far: 30 }}
@@ -1424,6 +1448,7 @@ export default function PCScene3D({
           motionPreference={motionPreference}
           viewportRef={viewportRef}
           sceneReady={sceneReady}
+          cameraBookmark={cameraBookmark}
           resetView={resetView}
           fitRequest={fitRequest}
         />
