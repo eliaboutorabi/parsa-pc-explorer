@@ -291,11 +291,14 @@ function Game({ lesson, activityId, onClose }) {
   }
   function restore() {
     if (!checkpoint) return;
+    const phase = checkpoint.stop === TRAIL.length ? 'home' : 'ready';
+    // Loading a saved arrival should not play the sound of a new landing.
+    previousSoundPhase.current = phase;
     setRun({
       ...newRun(checkpoint.stars),
       stop: checkpoint.stop,
       collectedStars: checkpoint.collectedStars,
-      phase: checkpoint.stop === TRAIL.length ? 'home' : 'ready',
+      phase,
     });
     setBag(false);
     setInput('خواندن نشان ذخیره‌شده');
