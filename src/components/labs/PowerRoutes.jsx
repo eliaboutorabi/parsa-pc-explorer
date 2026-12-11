@@ -1,4 +1,4 @@
-import { useId, useRef, useState } from 'react';
+import { useEffect, useId, useRef, useState } from 'react';
 import { ArrowLeft, Cable, Check, CircleHelp, CircuitBoard, Cpu, Gamepad2, HardDrive, Monitor, Pencil, PlugZap, Rabbit, RotateCcw, Unplug } from 'lucide-react';
 import ExpandableImage from '../ExpandableImage';
 import photos from '../../data/partPhotos.json';
@@ -33,6 +33,20 @@ const parts = [
     detail: 'روی لبه‌ی اس‌اس‌دی دو جا هست. سر پهن از پاور برق می‌آورد. سیم باریک‌تر به مادربرد می‌رود تا فایل‌ها را جابه‌جا کند.',
     voltage: 'اس‌اس‌دی ساتای پارسا از این راه برق ۵ ولت می‌گیرد.' },
 ];
+
+const routeModes = [
+  { id: 'power-route-guide', practice: false, Icon: Cable, title: 'مسیر را ببین',
+    aliases: 'راه برق قطعه‌ها|دنبال کردن سیم برق', terms: 'راهنما مسیر برق پریز مادربرد پردازنده پاور power cable route' },
+  { id: 'power-route-practice', practice: true, Icon: Pencil, title: 'خودم سیم را پیدا می‌کنم',
+    aliases: 'تمرین پیدا کردن سیم|بازی سر سیم‌ها', terms: 'تشخیص انتخاب سیم کابل برق تمرین چهار مسیر connector quiz EPS PCIe SATA ATX' },
+];
+
+function linkedRouteMode() {
+  const url = new URL(window.location.href);
+  const target = window.history.state?.bookReturnTo || url.hash.slice(1) || url.searchParams.get('section');
+  if (target === 'power-routes') return routeModes[0];
+  return routeModes.find(mode => mode.id === target);
+}
 
 const capacity = 850;
 const loadColors = ['#8473b0', '#c58458', '#6399b1', '#aa7798'];
@@ -74,7 +88,7 @@ export default function PowerRoutes() {
   const [work, setWork] = useState(0);
   const [connected, setConnected] = useState(true);
   const [selected, setSelected] = useState(0);
-  const [practice, setPractice] = useState(false);
+  const [practice, setPractice] = useState(() => linkedRouteMode()?.practice ?? false);
   const [guess, setGuess] = useState(null);
   const [solved, setSolved] = useState([]);
   const heading = useId();
@@ -92,9 +106,29 @@ export default function PowerRoutes() {
     setGuess(null);
   }
 
-  function chooseMode(test) {
-    setPractice(test);
-    choosePart(selected);
+  useEffect(() => {
+    function followLink() {
+      const mode = linkedRouteMode();
+      if (mode) setPractice(mode.practice);
+    }
+    window.addEventListener('popstate', followLink);
+    window.addEventListener('hashchange', followLink);
+    return () => {
+      window.removeEventListener('popstate', followLink);
+      window.removeEventListener('hashchange', followLink);
+    };
+  }, []);
+
+  function chooseMode(mode) {
+    setPractice(mode.practice);
+    const url = new URL(window.location.href);
+    if (!url.hash && !url.searchParams.has('section')) {
+      const previous = routeModes.find(item => item.practice === practice);
+      window.history.replaceState({ ...window.history.state, bookReturnTo: previous.id }, '');
+    }
+    url.searchParams.delete('section');
+    url.hash = mode.id;
+    if (url.href !== window.location.href) window.history.pushState(null, '', url);
   }
 
   function answer(id) {
@@ -111,6 +145,7 @@ export default function PowerRoutes() {
 
   return (<>
     <section className="psu-bench" id="power-routes" aria-labelledby={heading}
+      onFocus={event => { if (event.target === event.currentTarget) setPractice(false); }}
       data-book-aliases="برق پریز تا قطعه|مصرف قطعات|وات پاور|سیم برق کیس" data-book-terms="پاور منبع تغذیه توان وات برق سیم کابل کابل‌ها ساتا ATX CPU EPS PCI-E PCIe SATA PSU">
       <header>
         <h3 id={heading}>برق کدام قطعه را دنبال می‌کنی؟</h3>
@@ -132,13 +167,17 @@ export default function PowerRoutes() {
         </div>
       </div>
       <div className="psu-destinations" role="group" aria-label="قطعه و سهم آن از توان">
-        {parts.map(({ group, Icon }, i) => <button key={group} type="button" aria-pressed={selected === i} onClick={() => choosePart(i)}>
+        {parts.map(({ group, Icon }, i) => <button key={group} type="button" aria-pressed={selected === i} onClick={() => { if (i !== selected) choosePart(i); }}>
           <Icon size={18} aria-hidden="true" /><span>{group}</span><small><i className="psu-swatch" style={{ background: loadColors[i] }} />{fa(watts[i])} وات</small>
         </button>)}
       </div>
       <div className="psu-modes" role="group" aria-label="روش بازی">
-        <button type="button" aria-pressed={!practice} onClick={() => chooseMode(false)}><Cable size={15} aria-hidden="true" />مسیر را ببین</button>
-        <button type="button" aria-pressed={practice} onClick={() => chooseMode(true)}><Pencil size={15} aria-hidden="true" />خودم سیم را پیدا می‌کنم</button>
+        {routeModes.map(mode => <button key={mode.id} id={mode.id} type="button" aria-pressed={practice === mode.practice}
+          data-book-title={mode.title} data-book-aliases={mode.aliases} data-book-terms={mode.terms}
+          onFocus={() => { if (linkedRouteMode()?.id === mode.id) setPractice(mode.practice); }}
+          onClick={() => chooseMode(mode)}>
+          <mode.Icon size={15} aria-hidden="true" />{mode.title}
+        </button>)}
       </div>
       <div className="psu-power-control">
         <button type="button" className="psu-wall-switch" aria-pressed={connected} onClick={() => setConnected(value => !value)}>
