@@ -285,6 +285,7 @@ export default function HardwareActivity({
   return (
     <div
       id={id}
+      data-book-model={title}
       className={`pw-3d-card ${partsTable ? 'parts-table' : ''} ${kind === 'challenge' ? 'is-challenge' : ''}`}
     >
       <div className="viewer-shell">

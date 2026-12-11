@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowLeft, BookOpen, Gamepad2, Search, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Box, Gamepad2, Search, X } from 'lucide-react';
 import { CHAPTERS, GLOSSARY_SEARCH_ITEMS, MISSIONS } from '../data/courseMeta';
 import { messageRouteAnchor, messageRoutes } from '../data/messageRoutes';
 import './bookSearch.css';
@@ -37,10 +37,41 @@ const glossary = GLOSSARY_SEARCH_ITEMS.map(item => ({
   chapterId: item.chapterId,
   title: item.term.split(' (')[0],
   target: details[item.id],
-  aliases: item.id === 'g-cpu' ? ['CPU'] : undefined,
   terms: item.term + ' ' + item.keywords,
   description: item.summary,
 }));
+
+const modelAliases = {
+  'activity-hero-explode': ['کیس', 'داخل کیس', 'فن کیس', 'فن‌های کیس', 'چراغ فن', 'چراغ فن کیس', 'case fans', 'RGB'],
+  'activity-grid-10': ['میز قطعه‌ها', '۱۰ قطعه', 'ده قطعه'],
+  'activity-cpu': ['CPU', 'سی پی یو', 'سیپیو'],
+  'activity-cooler': ['خنک‌کننده', 'کولر پردازنده'],
+  'activity-ram': ['رم', 'RAM'],
+  'activity-ssd': ['SSD'],
+  'activity-gpu': ['GPU', 'جی پی یو'],
+  'activity-psu': ['PSU', 'پی اس یو', 'منبع تغذیه'],
+  'activity-cables': ['سیم‌های کیس', 'کابل‌های داخل کیس'],
+};
+
+function indexGlossaryAndModels() {
+  const items = new Map(glossary.map(item => [item.target || item.id, item]));
+  for (const card of document.querySelectorAll('[data-book-model][id]')) {
+    // A glossary term and its interactive model share one result and destination.
+    const existing = items.get(card.id);
+    items.set(card.id, {
+      ...existing,
+      id: existing?.id || card.id,
+      target: card.id,
+      chapterId: card.closest('.pw-chapter').id,
+      title: card.dataset.bookModel,
+      model: true,
+      aliases: [existing?.title, ...(modelAliases[card.id] || [])].filter(Boolean),
+      terms: [existing?.terms, card.querySelector('.pw-3d-badge')?.textContent, 'مدل سه بعدی 3D'].filter(Boolean).join(' '),
+    });
+  }
+  return Array.from(items.values(), indexItem);
+}
+
 function indexItem(item) {
   const aliases = (item.aliases || []).map(normalize).filter(Boolean);
   return {
@@ -135,7 +166,6 @@ const entries = [
     chapterId: 'part-9', title: route.name, terms: route.terms, game: true,
     revealIn: 'message-routes',
   })),
-  ...glossary,
 ].map(indexItem);
 const suggestions = ['g-transistor', 'part-1', 'g-cpu', 'g-internet'];
 
@@ -177,7 +207,7 @@ export default function BookSearch({ onNavigate }) {
   const selected = results[index];
 
   function show() {
-    setActivities([...indexChapters(), ...indexActivities()]);
+    setActivities([...indexGlossaryAndModels(), ...indexChapters(), ...indexActivities()]);
     setQuery('');
     setIndex(0);
     setOpen(true);
@@ -279,7 +309,8 @@ export default function BookSearch({ onNavigate }) {
             {results.map((item, i) => (
               <li key={item.id} id={listId + item.id} role="option" aria-selected={i === index}
                 onMouseDown={event => event.preventDefault()} onClick={() => choose(item)}>
-                {item.game ? <Gamepad2 size={15} aria-hidden="true" /> : <BookOpen size={15} aria-hidden="true" />}
+                {item.model ? <Box size={15} role="img" aria-label="مدل سه‌بعدی" />
+                  : item.game ? <Gamepad2 size={15} aria-hidden="true" /> : <BookOpen size={15} aria-hidden="true" />}
                 <span>{item.title}</span><small>{item.chapter}</small>
                 <ArrowLeft size={14} aria-hidden="true" />
               </li>
