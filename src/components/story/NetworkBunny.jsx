@@ -138,12 +138,15 @@ export default function NetworkBunny() {
     <StoryGame name="network-bunny" title="یک پرش روی دو صفحه"
       searchAliases="بازی دونفره|بازی دو نفره|تاخیر شبکه|تأخیر شبکه|بازی خرگوش در شبکه|network latency|multiplayer"
       prompt="اول وقتی دوستش مهمان پارساست یک پرش بفرست. بعد دوستش را به خانه‌ی خودش ببر و همان پرش را تکرار کن. خبرِ پرش در کدام راه دیرتر می‌رسد؟">
-      <fieldset className="network-bunny-destination" disabled={active}>
-        <legend>دوست پارسا کجاست؟</legend>
-        {[['home', 'مهمانِ پارسا'], ['away', 'در شهر دیگر']].map(([id, label]) => <label key={id}>
-          <input type="radio" name="network-bunny-destination" value={id} checked={game.path === id} onChange={() => choosePath(id)} />{label}
-        </label>)}
-      </fieldset>
+      <div className="network-bunny-settings">
+        <fieldset className="network-bunny-destination" disabled={active}>
+          <legend>دوست پارسا کجاست؟</legend>
+          {[['home', 'مهمانِ پارسا'], ['away', 'در شهر دیگر']].map(([id, label]) => <label key={id}>
+            <input type="radio" name="network-bunny-destination" value={id} checked={game.path === id} onChange={() => choosePath(id)} />{label}
+          </label>)}
+        </fieldset>
+        <label className="network-bunny-queue-setting"><input type="checkbox" checked={busyRouter} onChange={e => setBusyRouter(e.target.checked)}/>روتر در پرش بعد شلوغ باشد</label>
+      </div>
       <div className="network-bunny-screens" ref={screens}>
         <Screen label="رایانه‌ی پارسا" Icon={Laptop} run={source} />
         <Screen label="گوشی دوستش" Icon={Smartphone} run={destination} />
@@ -151,7 +154,6 @@ export default function NetworkBunny() {
       <div className="network-bunny-actions">
         <button type="button" className="network-bunny-jump" tabIndex={active || done ? -1 : undefined} aria-disabled={active || done} onClick={event => sendJump(event, 1)}>پرش معمولی</button>
         <button type="button" className="network-bunny-jump" tabIndex={active || done ? -1 : undefined} aria-disabled={active || done} onClick={event => sendJump(event, 2)}>پرش بلند</button>
-        <label><input type="checkbox" checked={busyRouter} onChange={e => setBusyRouter(e.target.checked)}/>روتر در پرش بعد شلوغ باشد</label>
       </div>
       <div className="network-bunny-playback">
         <button ref={playButton} type="button" aria-disabled={!active} tabIndex={active ? undefined : -1} onClick={() => active && setGame(s => ({ ...s, paused: !s.paused }))}>
