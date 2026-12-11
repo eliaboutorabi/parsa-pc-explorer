@@ -36,7 +36,10 @@ function saveCases(ids) {
 }
 
 function linkedCase() {
-  return CASES.findIndex(({ id }) => '#' + id === window.location.hash);
+  const address = window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section');
+  const returnTo = window.history.state?.bookReturnTo;
+  const source = CASES.findIndex(({ id }) => returnTo === 'experiment-' + id);
+  return source >= 0 ? source : CASES.findIndex(({ id }) => id === address);
 }
 
 function readGuesses() {
@@ -82,9 +85,11 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
       if (event.key === STORAGE_KEY && event.newValue) setSolved(previous => saveCases(previous));
     }
     window.addEventListener('hashchange', followLink);
+    window.addEventListener('popstate', followLink);
     window.addEventListener('storage', followRecord);
     return () => {
       window.removeEventListener('hashchange', followLink);
+      window.removeEventListener('popstate', followLink);
       window.removeEventListener('storage', followRecord);
     };
   }, []);
