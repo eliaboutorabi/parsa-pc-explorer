@@ -1,4 +1,4 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Headphones, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { fa, StoryGame } from './StoryGame';
 import './soundDetective.css';
@@ -16,7 +16,15 @@ export default function SoundDetective() {
   const [audioState, setAudioState] = useState('idle');
   const ctx = useRef(null),
     panel = useRef(null);
+  const playButton = useRef(null);
+  const focusNewMystery = useRef(false);
   const works = playing && !muted && plugged;
+  useLayoutEffect(() => {
+    if (focusNewMystery.current) {
+      playButton.current.focus();
+      focusNewMystery.current = false;
+    }
+  }, [mystery]);
   function unlock() {
     const Audio = window.AudioContext || window.webkitAudioContext;
     if (!Audio) {
@@ -83,6 +91,7 @@ export default function SoundDetective() {
 
   function nextMystery() {
     const next = (mystery + 1) % mysteries.length;
+    focusNewMystery.current = true;
     setMystery(next);
     setPlaying(false);
     setBeat(0);
@@ -98,7 +107,7 @@ export default function SoundDetective() {
       prompt="آهنگ را پخش کن. اگر نوار جلو می‌رود ولی چیزی نمی‌شنوی، دنبالِ راهِ صدا بگرد. دکمه‌ی صدا را ببین و فیش را تا هدفون دنبال کن."
     >
       <div className="song-mystery-bar">
-        <span>معمای {fa(mystery + 1)} از {fa(mysteries.length)}</span>
+        <span id="sound-mystery-number">معمای {fa(mystery + 1)} از {fa(mysteries.length)}</span>
         <button type="button" disabled={!solved} onClick={nextMystery}><RotateCcw size={15} aria-hidden="true"/>معمای بعدی</button>
       </div>
       <div className="story-player" ref={panel}>
@@ -111,7 +120,7 @@ export default function SoundDetective() {
             ))}
           </div>
           <span>{playing ? 'نوار جلو می‌رود' : 'نوار ایستاده است'}</span>
-          <button type="button" aria-pressed={playing} onClick={() => { if (!playing) unlock(); setPlaying(!playing); }}>
+          <button ref={playButton} type="button" aria-describedby="sound-mystery-number" aria-pressed={playing} onClick={() => { if (!playing) unlock(); setPlaying(!playing); }}>
             {playing ? <Pause size={15} /> : <Play size={15} />}
             {playing ? 'مکث' : 'پخش آهنگ'}
           </button>
