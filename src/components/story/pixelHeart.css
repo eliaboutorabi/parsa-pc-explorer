@@ -1,3 +1,4 @@
+[data-story='pixel-heart'] { container: heart / inline-size; }
 .heart-frames {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -36,7 +37,8 @@
 .heart-controls .heart-restart { margin-inline-start: auto; background: var(--color-surface); border-color: var(--color-border); }
 .pw-chapter .heart-legend { flex-wrap: wrap; gap: 4px 18px; margin: 5px 0 0; font-size: .84rem; color: var(--color-text-secondary); }
 .heart-dot, .heart-gap { display: grid; place-items: center; width: 15px; height: 15px; border-radius: 3px; }
-@media (max-width: 520px) {
+@container heart (max-width: 30rem) {
+  .heart-frames { grid-template-columns: minmax(0, 1fr); }
   .heart-controls { gap: 8px; }
   .heart-controls label { order: 1; flex-basis: 100%; }
 }
