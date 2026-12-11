@@ -429,6 +429,10 @@ export default function App() {
       return () => window.removeEventListener('scroll', onScroll);
     }
 
+    // A restored stamp is also the starting point for the next keyboard action.
+    if (targetEl.closest('.pw-certificate') && !targetEl.closest('[inert]') && document.activeElement === document.body) {
+      focusBookTarget(targetEl);
+    }
     const positionAtTarget = () => positionBelowHeader(targetEl);
     // Let fonts, images and the mobile sidebar settle without losing the deep link.
     const layout = new ResizeObserver(positionAtTarget);
