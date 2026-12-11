@@ -1,3 +1,4 @@
+[data-story="network-bunny"] { container: network-bunny / inline-size; }
 .network-bunny-screens { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: auto auto auto; column-gap: clamp(8px,1.7vw,18px); }
 .network-bunny-screen { display: grid; grid-row: span 3; grid-template-rows: subgrid; margin: 0; min-width: 0; overflow: hidden; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 12px; }
 .network-bunny-screen figcaption, .network-bunny-actions label, .network-bunny-playback button {
@@ -30,6 +31,21 @@
 .network-bunny-actions input { margin: 0; accent-color: var(--color-primary); }
 .network-bunny-playback { margin-block: 9px; }
 .network-bunny-playback button { background: var(--color-surface); border-color: var(--color-border); }
+@container network-bunny (max-width: 24rem) {
+  .network-bunny-route:has(> :nth-child(4)) { grid-template-columns: 1fr; gap: 8px; }
+  .network-bunny-route:has(> :nth-child(4)) li {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    gap: 8px;
+    padding: 3px 10px;
+    text-align: start;
+  }
+  .network-bunny-route:has(> :nth-child(4)) .network-bunny-arrow {
+    top: 100%;
+    inset-inline: 13px auto;
+    transform: translateY(-2px) rotate(-90deg);
+  }
+}
 @media(max-width:520px) {
   .network-bunny-screen figcaption, .network-bunny-screen small { padding-inline: 5px; }
   .network-bunny-screen canvas { height: auto; aspect-ratio: 196/128; }

@@ -124,7 +124,7 @@ export default function NetworkBunny() {
         <span>{last ? (game.time < game.delay ? `گام ${fa(game.time)} · پیام در راه است` : `پیام در گام ${fa(game.delay)} رسید`) : 'آماده‌ی فرستادن'}</span>
       </div>
       <ol className="network-bunny-route" aria-label="ایستگاه‌های پیامِ پرش" style={{ '--stops': stops.length }}>
-        {stops.map(({ Icon, name }, i) => <li key={name} data-current={station === i}>
+        {stops.map(({ Icon, name }, i) => <li key={name} data-current={station === i} aria-current={station === i ? 'step' : undefined}>
           <Icon size={19} aria-hidden="true" /><span>{name}</span>
           {i < stops.length - 1 && <ArrowLeft className="network-bunny-arrow" size={14} aria-hidden="true" />}
         </li>)}
