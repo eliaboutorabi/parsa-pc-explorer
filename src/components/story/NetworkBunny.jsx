@@ -41,6 +41,9 @@ function Screen({ label, Icon, run }) {
 
 export default function NetworkBunny() {
   const screens = useRef(null);
+  const playButton = useRef(null);
+  const stepButton = useRef(null);
+  const focusAfterLaunch = useRef(null);
   const [game, setGame] = useState(initial);
   const [busyRouter, setBusyRouter] = useState(false);
   const last = game.frames.length - 1;
@@ -51,6 +54,12 @@ export default function NetworkBunny() {
   const source = game.frames[localFrame];
   const destination = game.time < game.delay ? game.before : game.frames[remoteFrame];
   const done = source.phase === 'home' && !active;
+
+  useEffect(() => {
+    if (!active || !focusAfterLaunch.current) return;
+    focusAfterLaunch.current.focus();
+    focusAfterLaunch.current = null;
+  }, [active]);
 
   useEffect(() => {
     const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -91,8 +100,9 @@ export default function NetworkBunny() {
     // Both screens keep their landing place. The next message uses the chosen route.
     setGame(s => ({ ...s, path, frames: [source], time: 0, delay: 0, previousDelay: s.delay || s.previousDelay }));
   }
-  function sendJump(power, start = source) {
+  function sendJump(event, power, start = source) {
     if (active || start.phase === 'home') return;
+    if (event.detail === 0) focusAfterLaunch.current = game.paused ? stepButton.current : playButton.current;
     setGame({
       before: start, power, path: game.path, queued: busyRouter,
       previousDelay: start === game.before ? game.delay || game.previousDelay : null,
@@ -139,15 +149,15 @@ export default function NetworkBunny() {
         <Screen label="گوشی دوستش" Icon={Smartphone} run={destination} />
       </div>
       <div className="network-bunny-actions">
-        <button type="button" className="network-bunny-jump" tabIndex={active || done ? -1 : undefined} aria-disabled={active || done} onClick={() => sendJump(1)}>پرش معمولی</button>
-        <button type="button" className="network-bunny-jump" tabIndex={active || done ? -1 : undefined} aria-disabled={active || done} onClick={() => sendJump(2)}>پرش بلند</button>
+        <button type="button" className="network-bunny-jump" tabIndex={active || done ? -1 : undefined} aria-disabled={active || done} onClick={event => sendJump(event, 1)}>پرش معمولی</button>
+        <button type="button" className="network-bunny-jump" tabIndex={active || done ? -1 : undefined} aria-disabled={active || done} onClick={event => sendJump(event, 2)}>پرش بلند</button>
         <label><input type="checkbox" checked={busyRouter} onChange={e => setBusyRouter(e.target.checked)}/>روتر در پرش بعد شلوغ باشد</label>
       </div>
       <div className="network-bunny-playback">
-        <button type="button" aria-disabled={!active} tabIndex={active ? undefined : -1} onClick={() => active && setGame(s => ({ ...s, paused: !s.paused }))}>
+        <button ref={playButton} type="button" aria-disabled={!active} tabIndex={active ? undefined : -1} onClick={() => active && setGame(s => ({ ...s, paused: !s.paused }))}>
           {game.paused || !active ? <Play size={14} aria-hidden="true"/> : <Pause size={14} aria-hidden="true"/>}{game.paused || !active ? 'ادامه' : 'مکث'}</button>
-        <button type="button" aria-disabled={!active} tabIndex={active ? undefined : -1} onClick={() => active && setGame(s => ({ ...s, paused: true, time: Math.min(s.time + 1, finish) }))}><StepForward size={15} aria-hidden="true"/>یک گام</button>
-        {game.before && <button type="button" aria-disabled={active} tabIndex={active ? -1 : undefined} onClick={() => sendJump(game.power, game.before)}>
+        <button ref={stepButton} type="button" aria-disabled={!active} tabIndex={active ? undefined : -1} onClick={() => active && setGame(s => ({ ...s, paused: true, time: Math.min(s.time + 1, finish) }))}><StepForward size={15} aria-hidden="true"/>یک گام</button>
+        {game.before && <button type="button" aria-disabled={active} tabIndex={active ? -1 : undefined} onClick={event => sendJump(event, game.power, game.before)}>
           <RotateCcw size={14} aria-hidden="true"/>همان پرش دوباره</button>}
         <button type="button" onClick={() => setGame({ ...initial(), path: game.path, paused: game.paused })}><RotateCcw size={14} aria-hidden="true"/>از اول</button>
       </div>
