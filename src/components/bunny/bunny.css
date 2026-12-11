@@ -295,6 +295,12 @@
   background: var(--bunny-surface);
   color: var(--bunny-ink);
 }
+.bunny-mode-state {
+  padding-inline-start: .4rem;
+  border-inline-start: 1px solid var(--bunny-line);
+  font-size: .8rem;
+}
+.bunny-mode[aria-pressed=true] .bunny-mode-state { color: var(--bunny-accent); }
 .bunny-checkpoint {
   margin-block-start: 12px;
   padding-block-start: 14px;

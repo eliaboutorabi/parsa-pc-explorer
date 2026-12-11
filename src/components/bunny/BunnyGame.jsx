@@ -15,7 +15,6 @@ import {
   NotebookPen,
   Power,
   Save,
-  Pause,
   Play,
   Rabbit,
   RotateCcw,
@@ -450,8 +449,8 @@ function Game({ lesson, activityId, onClose }) {
         </div>
         <div className="bunny-tools">
           <button className="bunny-mode" type="button" aria-pressed={manual} onClick={() => setManual((v) => !v)}>
-            {manual ? <Play size={15} /> : <Pause size={15} />}
-            {manual ? 'حرکت عادی' : 'قدم‌به‌قدم'}
+            <StepForward size={15} aria-hidden="true" /> قدم‌به‌قدم
+            <span aria-hidden="true" className="bunny-mode-state">{manual ? 'روشن' : 'خاموش'}</span>
           </button>
           <button type="button" aria-pressed={bag} onClick={() => openBag('دکمه‌ی کوله')}>
             <Backpack size={15} /> کوله
