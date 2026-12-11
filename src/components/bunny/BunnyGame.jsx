@@ -4,11 +4,14 @@ import {
   ArrowUp,
   Backpack,
   ChevronDown,
+  Cpu,
   Hand,
   StepForward,
   Grid2X2,
   HardDrive,
+  Keyboard,
   MemoryStick,
+  Monitor,
   NotebookPen,
   Power,
   Save,
@@ -501,16 +504,16 @@ function Game({ lesson, activityId, onClose }) {
         </button>
         <div id={inspectId} className="bunny-readings" hidden={!inspect}>
           <div>
-            <strong>ورودی</strong>
+            <strong><Keyboard size={16} aria-hidden="true" />ورودی</strong>
             <span>{input}</span>
             {scoreLesson && run.phase !== 'ready' && <span>بلندی این پرش {powerNames[run.power]} است.</span>}
           </div>
           <div>
-            <strong>پردازش</strong>
+            <strong><Cpu size={16} aria-hidden="true" />پردازش</strong>
             <span>{scoreLesson ? <ScoreCalculation run={run} /> : keyResult?.bag ? 'فرمان کلید، حالت کوله را عوض کرد.' : calculation}</span>
           </div>
           <div>
-            <strong>حافظه</strong>
+            <strong><MemoryStick size={16} aria-hidden="true" />حافظه</strong>
             <span>
               {keyResult?.bag ? (bag ? 'کوله باز است' : 'کوله بسته است') : scoreLesson || run.lastSum === null
                 ? fa(run.stars) + ' ستاره'
@@ -518,7 +521,7 @@ function Game({ lesson, activityId, onClose }) {
             </span>
           </div>
           <div>
-            <strong>خروجی</strong>
+            <strong><Monitor size={16} aria-hidden="true" />خروجی</strong>
             <span>
               {keyResult?.bag ? (bag ? 'کوله در دشت دیده می‌شود.' : 'کوله از دشت کنار رفت.') : scoreLesson ? `عدد ${fa(run.stars)} کنار ستاره‌ی بالای بازی` :
                 <>جلو {fa(Math.round(pos.x))} · بالا {fa(pos.y)} پیکسل</>}
