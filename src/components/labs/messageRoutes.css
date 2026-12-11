@@ -52,7 +52,6 @@
 .route-groups,
 .route-picker,
 .route-picker > span:first-child,
-.route-delivery-bar,
 .route-playback,
 .route-loss-option,
 .route-receipt h6,
@@ -216,7 +215,7 @@
   min-width: 0;
 }
 .route-console > label:first-child,
-.route-delivery-bar h6,
+.route-receipt h6,
 .route-photos h6 { margin: 0; color: var(--color-text); font-size: .92rem; font-weight: 700; }
 .route-compose { display: flex; align-items: stretch; gap: .55rem; }
 .route-compose input { flex: 1; min-width: 2rem; text-align: start; }
@@ -230,7 +229,6 @@
 }
 .route-loss-option input { accent-color: var(--color-primary); }
 
-.route-receipt:not(.has-trip) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; }
 .route-receipt.has-trip {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -241,9 +239,18 @@
   border-radius: .75rem;
 }
 
-.route-delivery-bar { justify-content: space-between; flex-wrap: wrap; }
 .route-clock { display: inline-flex; align-items: center; gap: 5px; color: var(--color-text); font-size: .85rem; font-variant-numeric: tabular-nums; }
 .route-comparison { margin: 0; padding-inline-start: .7em; border-inline-start: 3px solid var(--color-primary); color: var(--color-text); font-size: .9rem; }
+.route-map-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: .35rem .8rem;
+  padding: .5rem .65rem;
+  border-block-start: 1px solid var(--color-border-light);
+  background: var(--color-bg-secondary);
+}
 .route-playback { flex-wrap: wrap; }
 .route-playback button { font-size: .82rem; min-height: 34px; }
 .route-slot-hint, .route-arrivals { margin: 0; color: var(--color-text-secondary); font-size: .86rem; }
@@ -285,7 +292,8 @@
 .route-receipt .pw-packet-chip.is-dropped { border-color: var(--route-lost); }
 .route-arrivals, .route-arrivals ol { display: flex; align-items: center; gap: .5rem; }
 .route-arrivals ol { list-style: none; margin: 0; padding: 0; gap: .3rem; }
-.route-trip-status { margin: 0; font-size: .9rem; color: var(--color-text-secondary); }
+.route-map .route-trip-status { margin: 0; font-size: .9rem; color: var(--color-text-secondary); background: var(--color-bg-secondary); }
+.route-trip-status:not(:empty) { padding: 0 .65rem .55rem; }
 
 .route-photos {
   padding-block-start: 1rem;

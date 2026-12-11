@@ -155,7 +155,6 @@ function Trip({ route, notebook, setNotebook }) {
         <h5>{route.name}</h5>
         <p>{route.story}</p>
       </div>
-      <MessageRouteMap route={route} packets={packets} />
       <form className="route-console" onSubmit={send}>
         <label htmlFor="route-message">{isTag ? 'نوشته‌ی روی برچسب' : 'پیام پارسا'}</label>
         <div className="route-compose">
@@ -178,50 +177,49 @@ function Trip({ route, notebook, setNotebook }) {
         </label>
       </form>
 
-      <div className={`route-receipt${started ? ' has-trip' : ''}`}>
-        {started && (
-          <>
-            <div className="route-delivery-bar">
-              <h6><CheckCheck size={16} aria-hidden="true" /> روی دستگاه گیرنده</h6>
-              <span className="route-clock"><Clock3 size={15} aria-hidden="true" />زمانِ بازی · {fa(tick)} گام</span>
-              {active && <div className="route-playback"
-                onFocus={() => { playbackHadFocus.current = true; }}
-                onBlur={event => {
-                  if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) playbackHadFocus.current = false;
-                }}>
-                <button type="button" className="pw-ghost-btn" onClick={() => setPaused(v => !v)}>
-                  {paused ? <Play size={14} aria-hidden="true" /> : <CirclePause size={14} aria-hidden="true" />}
-                  {paused ? 'ادامه' : 'مکث'}
-                </button>
-                {paused && <button type="button" className="pw-ghost-btn"
-                  onClick={() => advance(true)}>
-                  <StepForward size={14} aria-hidden="true" /> گام بعدی
-                </button>}
-              </div>}
-            </div>
-            <p className="route-slot-hint">در این بازی رد شدن از هر خطِ نقشه ۸ گام طول می‌کشد. هر تکه که برسد، در خانه‌ی هم‌شماره‌اش می‌نشیند.{active && paused && ' «گام بعدی» ساعت را تا اتفاق بعدی جلو می‌برد.'}</p>
-            <ol className="pw-packet-chips" aria-label="خانه‌های شماره‌دار پیام">
-              {packets.map((p, i) => (
-                <li key={i} className={`pw-packet-chip is-${p.status}`}>
-                  <strong>{fa(i + 1)}</strong>
-                  <bdi>{p.status === 'arrived' ? p.chunk : '…'}</bdi>
-                  <span>{states[p.status]}</span>
-                </li>
-              ))}
-            </ol>
-            <div className="route-arrivals">
-              <span>ترتیب رسیدن</span>
-              {arrivals.length ? <ol aria-label="ترتیب رسیدن تکه‌ها">
-                {arrivals.map(i => <li key={i}>{fa(i + 1)}</li>)}
-              </ol> : <span>هنوز تکه‌ای نرسیده.</span>}
-            </div>
-          </>
-        )}
+      <MessageRouteMap route={route} packets={packets}>
+        {started && <div className="route-map-actions">
+          <span className="route-clock"><Clock3 size={15} aria-hidden="true" />زمانِ بازی · {fa(tick)} گام</span>
+          {active && <div className="route-playback"
+            onFocus={() => { playbackHadFocus.current = true; }}
+            onBlur={event => {
+              if (event.relatedTarget && !event.currentTarget.contains(event.relatedTarget)) playbackHadFocus.current = false;
+            }}>
+            <button type="button" className="pw-ghost-btn" onClick={() => setPaused(v => !v)}>
+              {paused ? <Play size={14} aria-hidden="true" /> : <CirclePause size={14} aria-hidden="true" />}
+              {paused ? 'ادامه' : 'مکث'}
+            </button>
+            {paused && <button type="button" className="pw-ghost-btn"
+              onClick={() => advance(true)}>
+              <StepForward size={14} aria-hidden="true" /> گام بعدی
+            </button>}
+          </div>}
+        </div>}
         <p ref={statusRef} role="status" tabIndex="-1" className="route-trip-status">{status}</p>
-        {started && !active && comparison && <p className="route-comparison">
+      </MessageRouteMap>
+
+      {started && <div className="route-receipt has-trip">
+        <h6><CheckCheck size={16} aria-hidden="true" /> روی دستگاه گیرنده</h6>
+        <p className="route-slot-hint">در این بازی رد شدن از هر خطِ نقشه ۸ گام طول می‌کشد. هر تکه که برسد، در خانه‌ی هم‌شماره‌اش می‌نشیند.{active && paused && ' «گام بعدی» ساعت را تا اتفاق بعدی جلو می‌برد.'}</p>
+        <ol className="pw-packet-chips" aria-label="خانه‌های شماره‌دار پیام">
+          {packets.map((p, i) => (
+            <li key={i} className={`pw-packet-chip is-${p.status}`}>
+              <strong>{fa(i + 1)}</strong>
+              <bdi>{p.status === 'arrived' ? p.chunk : '…'}</bdi>
+              <span>{states[p.status]}</span>
+            </li>
+          ))}
+        </ol>
+        <div className="route-arrivals">
+          <span>ترتیب رسیدن</span>
+          {arrivals.length ? <ol aria-label="ترتیب رسیدن تکه‌ها">
+            {arrivals.map(i => <li key={i}>{fa(i + 1)}</li>)}
+          </ol> : <span>هنوز تکه‌ای نرسیده.</span>}
+        </div>
+        {!active && comparison && <p className="route-comparison">
           دفعه‌ی پیش همین نوشته از راه «{comparison.name}» در {fa(finishTime(chunks, lostIndex, (comparison.stops.length - 1) * HOP))} گام رسید. این بار از راه «{route.name}» در {fa(finish)} گام رسید.
         </p>}
-      </div>
+      </div>}
 
       <div className="route-photos">
         <h6>از نزدیک ببین</h6>

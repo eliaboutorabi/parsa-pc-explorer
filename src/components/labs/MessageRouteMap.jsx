@@ -79,7 +79,7 @@ function Landscape({ scene, shores }) {
   return <path className="route-ground" d="M0 95H56V79L74 68 92 79V95H168V81H190V95H392V78L410 65 429 78V95H510V79H528V95H600V126H0Z" />;
 }
 
-export default function MessageRouteMap({ route, packets }) {
+export default function MessageRouteMap({ route, packets, children }) {
   const count = route.stops.length;
   const map = useRef(null);
   const [layout, setLayout] = useState({ width: 600, stackedStops: false });
@@ -154,6 +154,7 @@ export default function MessageRouteMap({ route, packets }) {
           );
         })}
       </svg>
+      {children}
       {layout.stackedStops && <div className="route-key-head" aria-hidden="true"><span>ایستگاه</span><span>راه بعدی</span></div>}
       <ol className="route-stops" aria-label="ایستگاه‌ها به ترتیب سفر" style={{ '--stops': count }}>
         {route.stops.map(([symbol, label], i) => {
