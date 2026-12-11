@@ -27,6 +27,12 @@ function MetalBlock({ finned, degrees, round }) {
     <figure className="fin-sample" style={{ '--metal-heat': heat }}>
       <figcaption>{finned ? 'فلز با شش پره' : 'فلز یک‌تکه'}</figcaption>
       <svg viewBox="0 0 210 120" aria-hidden="true">
+        <g className="fin-thermometer">
+          <path className="fin-thermometer-ticks" d="M7 26h5m-2 16h2m-5 16h5m-2 16h2M7 90h5" />
+          <path className="fin-thermometer-glass" d="M15 88V24a5 5 0 0 1 10 0v64a9 9 0 1 1-10 0Z" />
+          <line className="fin-thermometer-column" x1="20" x2="20" y1="96" y2={90 - 64 * heat} />
+          <circle className="fin-thermometer-bulb" cx="20" cy="96" r="5.5" />
+        </g>
         <ellipse cx="119" cy="98" rx={width * .65} ry="6" className="fin-shadow" />
         {planes.map(({ x, y, w, h }) => (
           <g key={x + '-' + y} strokeLinejoin="round">
@@ -52,7 +58,7 @@ export default function FinCoolingGame() {
     value => Number.isInteger(value) && value >= 0 && value <= lastRound);
   const solid = reading(round, false);
   const fins = reading(round, true);
-  let result = 'هر دو دماسنج ۶۰ درجه را نشان می‌دهند. حدس بزن با وزیدن باد کدام عدد زودتر پایین می‌آید.';
+  let result = 'هر دو دماسنج از ۶۰ درجه شروع می‌کنند.';
   if (round > 0) {
     result = `فلز یک‌تکه ${fa(solid)} درجه است و فلز پره‌دار ${fa(fins)} درجه. ` + (round === lastRound
       ? 'حالا می‌دانی چرا روی خنک‌کننده پره می‌گذارند. هوا از لای آن‌ها می‌گذرد و از هر دو رویشان گرما می‌گیرد.'
@@ -61,7 +67,7 @@ export default function FinCoolingGame() {
   return (
     <StoryGame name="cooling-fins" title="همان باد، روی دو تکه فلز"
       searchAliases="پره‌های فلزی|سطح تماس با هوا|پره خنک کننده|آزمایش فلز|heat sink fins"
-      prompt="در این مدل دو تکه فلز هم‌وزن داریم. یکی را به شکل شش پره ساخته‌ایم. به هر دو به یک اندازه باد بزن و دماها را بخوان.">
+      prompt="هوای اتاق ۲۴ درجه است. دو تکه فلز هم‌وزن داریم. یکی شش پره دارد. به هر دو یک اندازه باد بزن. خط قرمز کدام دماسنج زودتر پایین می‌آید؟">
       <div className="fin-experiment">
         <MetalBlock degrees={solid} round={round} />
         <MetalBlock finned degrees={fins} round={round} />

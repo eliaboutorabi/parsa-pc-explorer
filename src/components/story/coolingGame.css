@@ -82,6 +82,10 @@
 }
 .fin-sample figcaption { font-size: .88rem; font-weight: 650; }
 .fin-sample svg { display: block; width: min(100%, 210px); height: auto; }
+.fin-thermometer-ticks, .fin-thermometer-glass { stroke: var(--color-text-muted); stroke-width: 1.5; }
+.fin-thermometer-glass { fill: var(--color-bg); }
+.fin-thermometer-column { stroke: #e65757; stroke-width: 5; stroke-linecap: round; }
+.fin-thermometer-bulb { fill: #e65757; }
 .fin-shadow { fill: var(--color-text-muted); opacity: .16; }
 .fin-metal-face { fill: color-mix(in srgb, #95aebc, #c48668 calc(var(--metal-heat) * 100%)); }
 .fin-metal-top { fill: color-mix(in srgb, #c6d7de, #f4c395 calc(var(--metal-heat) * 100%)); }
