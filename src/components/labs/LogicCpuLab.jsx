@@ -164,13 +164,12 @@ export default function LogicCpuLab({
   const testInputs = gateId === 'NOT' ? [[0], [1]] : [[0, 0], [0, 1], [1, 0], [1, 1]];
 
   function showCircuit(nextGate, inputs) {
-    setCircuit(previous => {
-      const bits = inputs.join('');
-      const tried = previous.trials[nextGate] ?? [];
-      const trials = nextGate === 'NOT' || tried.includes(bits) ? previous.trials :
-        { ...previous.trials, [nextGate]: [...tried, bits] };
-      return { gateId: nextGate, inputs, trials };
-    });
+    const bits = inputs.join('');
+    const tried = alarmTrials[nextGate] ?? [];
+    const trials = nextGate === 'NOT' || tried.includes(bits) ? alarmTrials :
+      { ...alarmTrials, [nextGate]: [...tried, bits] };
+    setCircuit({ gateId: nextGate, inputs, trials });
+    if (nextGate === 'AND' && trials.AND.length === 4 && !missionSolved) onMissionComplete?.('mission-logic-alarm');
   }
 
   function flipInput(index) {
@@ -202,10 +201,6 @@ export default function LogicCpuLab({
   const sumBit = inA !== inB ? 1 : 0; // XOR
   const carryBit = inA && inB ? 1 : 0; // AND
   const adderDecimal = carryBit * 2 + sumBit;
-
-  useEffect(() => {
-    if (!missionSolved && alarmTrials.AND?.length === 4) onMissionComplete?.('mission-logic-alarm');
-  }, [alarmTrials, missionSolved, onMissionComplete]);
 
   function restartAlarm() {
     setCircuit(FIRST_ALARM);
