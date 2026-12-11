@@ -1,27 +1,14 @@
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { CheckCheck, CirclePause, Clock3, Globe, MapPinned, Play, RotateCcw, Send, StepForward } from 'lucide-react';
 import PartPhotos from '../PartPhotos';
 import CenteredSelect from '../CenteredSelect';
 import { messageRouteAnchor, messageRoutes, routeGroups } from '../../data/messageRoutes';
 import MessageRouteMap from './MessageRouteMap';
+import { useTabCheckpoint } from '../useTabCheckpoint';
+import { emptyNotebook, validNotebook, beginTrip, finishTime, arrivalTime, HOP, STAGGER, RETRY_WAIT } from './packetNotebook';
 import './messageRoutes.css';
 
-const HOP = 8;
-const STAGGER = 4;
-const RETRY_WAIT = 4;
 const fa = (n) => n.toLocaleString('fa-IR');
-
-const splitter = typeof Intl.Segmenter === 'function'
-  ? new Intl.Segmenter('fa', { granularity: 'grapheme' })
-  : null;
-
-function pieces(text) {
-  const letters = splitter ? Array.from(splitter.segment(text.trim()), ({ segment }) => segment) : Array.from(text.trim());
-  const size = Math.max(2, Math.ceil(letters.length / 4));
-  const result = [];
-  for (let i = 0; i < letters.length; i += size) result.push(letters.slice(i, i + size).join(''));
-  return result;
-}
 
 function packetAt(tick, index, retry, distance) {
   let elapsed = tick - index * STAGGER;
@@ -35,11 +22,6 @@ function packetAt(tick, index, retry, distance) {
   return elapsed < distance
     ? { progress: elapsed / distance, status: 'flying' }
     : { progress: 1, status: 'arrived' };
-}
-
-function arrivalTime(index, lostIndex, distance) {
-  const retryTicks = index === lostIndex ? Math.floor(distance / 2) + RETRY_WAIT : 0;
-  return index * STAGGER + distance + retryTicks;
 }
 
 const states = {
@@ -76,17 +58,20 @@ function describeEvent(packet, index, stops) {
   return `${piece} به «${stops[stop][1]}» رسید.`;
 }
 
-function Trip({ route, message, setMessage, tryLoss, setTryLoss, lastDelivery }) {
-  const [chunks, setChunks] = useState([]);
-  const [tick, setTick] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [comparison, setComparison] = useState(null);
+function Trip({ route, notebook, setNotebook }) {
+  const { message, tryLoss } = notebook;
+  const trip = notebook.trips[route.id];
+  const chunks = trip?.chunks ?? [];
+  const tick = trip?.tick ?? 0;
+  const lostIndex = trip?.lostIndex ?? -1;
+  const comparison = messageRoutes.find(other => other.id === trip?.comparedWith);
+  // Returning to a route shows the same frame until the reader chooses to continue.
+  const [paused, setPaused] = useState(true);
   const statusRef = useRef(null);
   const playbackHadFocus = useRef(false);
-  const [lostIndex, setLostIndex] = useState(-1);
   const distance = (route.stops.length - 1) * HOP;
-  const finish = chunks.reduce((last, _, i) => Math.max(last, arrivalTime(i, lostIndex, distance)), 0);
-  const started = chunks.length > 0;
+  const finish = finishTime(chunks, lostIndex, distance);
+  const started = Boolean(trip);
   const active = tick < finish;
   const isTag = route.id === 'nfc';
   const packets = chunks.map((chunk, i) => ({ chunk, ...packetAt(tick, i, i === lostIndex, distance) }));
@@ -94,14 +79,24 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss, lastDelivery })
     .sort((a, b) => arrivalTime(a, lostIndex, distance) - arrivalTime(b, lostIndex, distance));
   const lostStatus = packets[lostIndex]?.status;
 
-  useEffect(() => {
-    if (!started || active) return;
-    lastDelivery.current = { route, message: chunks.join(''), retried: lostIndex >= 0, steps: finish };
-  }, [started, active, lastDelivery, chunks, lostIndex, finish, route]);
+  const advance = useCallback(byEvent => {
+    setNotebook(book => {
+      const current = book.trips[route.id];
+      if (!current) return book;
+      const end = finishTime(current.chunks, current.lostIndex, distance);
+      if (current.tick >= end) return book;
+      const next = byEvent ? nextEvent(current.tick, end, current.chunks, current.lostIndex, distance) : current.tick + 1;
+      const trips = { ...book.trips, [route.id]: { ...current, tick: next } };
+      const last = next === end
+        ? { routeId: route.id, message: current.chunks.join(''), retried: current.lostIndex >= 0 }
+        : book.last;
+      return { ...book, trips, last };
+    });
+  }, [distance, route.id, setNotebook]);
 
   useEffect(() => {
     if (!active || paused) return;
-    const timer = setInterval(() => setTick(t => Math.min(t + 1, finish)), 150);
+    const timer = setInterval(() => advance(false), 150);
     const pause = () => setPaused(true);
     const visibility = () => { if (document.hidden) pause(); };
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -126,7 +121,7 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss, lastDelivery })
       document.removeEventListener('visibilitychange', visibility);
       window.removeEventListener('pagehide', pause);
     };
-  }, [active, paused, finish]);
+  }, [active, paused, advance]);
 
   useEffect(() => {
     if (started && !active && playbackHadFocus.current && document.activeElement === document.body) {
@@ -138,13 +133,7 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss, lastDelivery })
   function send(event) {
     event.preventDefault();
     if (!message.trim()) return;
-    const next = pieces(message);
-    const previous = lastDelivery.current;
-    setComparison(previous && previous.route.id !== route.id && previous.message === next.join('') &&
-      previous.retried === tryLoss ? previous : null);
-    setChunks(next);
-    setLostIndex(tryLoss ? Math.min(1, next.length - 1) : -1);
-    setTick(0);
+    setNotebook(book => beginTrip(book, route.id));
     setPaused(window.matchMedia('(prefers-reduced-motion: reduce)').matches);
   }
 
@@ -171,14 +160,20 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss, lastDelivery })
         <label htmlFor="route-message">{isTag ? 'نوشته‌ی روی برچسب' : 'پیام پارسا'}</label>
         <div className="route-compose">
           <input id="route-message" className="pw-text-input" value={message} maxLength={32}
-            dir="auto" onChange={e => setMessage(e.target.value)} placeholder="سلام دوست من" />
+            dir="auto" onChange={e => {
+              const value = e.target.value;
+              setNotebook(book => ({ ...book, message: value }));
+            }} placeholder="سلام دوست من" />
           <button className="pw-primary-btn" type="submit" disabled={!message.trim()}>
             {started ? <RotateCcw size={16} aria-hidden="true" /> : <Send size={16} aria-hidden="true" />}
             {isTag ? (started ? 'دوباره بخوان' : 'برچسب را بخوان') : (started ? 'دوباره بفرست' : 'پیام را بفرست')}
           </button>
         </div>
         <label className="route-loss-option">
-          <input type="checkbox" checked={tryLoss} onChange={e => setTryLoss(e.target.checked)} />
+          <input type="checkbox" checked={tryLoss} onChange={e => {
+            const checked = e.target.checked;
+            setNotebook(book => ({ ...book, tryLoss: checked }));
+          }} />
           در سفر بعد یک تکه گم شود
         </label>
       </form>
@@ -199,7 +194,7 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss, lastDelivery })
                   {paused ? 'ادامه' : 'مکث'}
                 </button>
                 {paused && <button type="button" className="pw-ghost-btn"
-                  onClick={() => setTick(t => nextEvent(t, finish, chunks, lostIndex, distance))}>
+                  onClick={() => advance(true)}>
                   <StepForward size={14} aria-hidden="true" /> گام بعدی
                 </button>}
               </div>}
@@ -224,7 +219,7 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss, lastDelivery })
         )}
         <p ref={statusRef} role="status" tabIndex="-1" className="route-trip-status">{status}</p>
         {started && !active && comparison && <p className="route-comparison">
-          دفعه‌ی پیش همین نوشته از راه «{comparison.route.name}» در {fa(comparison.steps)} گام رسید. این بار از راه «{route.name}» در {fa(finish)} گام رسید.
+          دفعه‌ی پیش همین نوشته از راه «{comparison.name}» در {fa(finishTime(chunks, lostIndex, (comparison.stops.length - 1) * HOP))} گام رسید. این بار از راه «{route.name}» در {fa(finish)} گام رسید.
         </p>}
       </div>
 
@@ -247,9 +242,7 @@ function locationTarget() {
 
 export default function InternetPacketLab() {
   const [routeId, setRouteId] = useState(() => linkedRoute(locationTarget()) || 'wifi');
-  const [message, setMessage] = useState('سلام پارسا!');
-  const [tryLoss, setTryLoss] = useState(false);
-  const lastDelivery = useRef(null);
+  const [notebook, setNotebook] = useTabCheckpoint('parsa.packet-trips.v1', emptyNotebook, validNotebook);
   const labRef = useRef(null);
   const timingNote = useRef(null);
   const group = routeGroups.find((g) => g.routes.some((r) => r.id === routeId));
@@ -333,8 +326,7 @@ export default function InternetPacketLab() {
             </CenteredSelect>
           </label>
         </div>
-        <Trip key={routeId} route={route} message={message} setMessage={setMessage} tryLoss={tryLoss}
-          setTryLoss={setTryLoss} lastDelivery={lastDelivery} />
+        <Trip key={routeId} route={route} notebook={notebook} setNotebook={setNotebook} />
         <details className="route-note" ref={timingNote} data-book-reveal="message-routes">
           <summary id="packet-travel-time" data-book-title="چرا زمان رسیدن پیام فرق می‌کند؟"
             data-book-aliases="پینگ|زمان رفت و برگشت|تاخیر شبکه"
