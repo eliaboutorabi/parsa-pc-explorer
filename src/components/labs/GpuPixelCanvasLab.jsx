@@ -3,6 +3,7 @@ import { MonitorPlay, Palette, Gauge, Play } from 'lucide-react';
 import PixelRace from './PixelRace';
 import { useGraphicsCheckpoint } from './useGraphicsCheckpoint';
 import FrameRateTracks from './FrameRateTracks';
+import { channels, readPixelLights } from './pixelLights';
 import './learningLabs.css';
 import './graphicsLab.css';
 
@@ -26,7 +27,6 @@ const tabs = [
   },
 ];
 
-const channels = ['قرمز', 'سبز', 'آبی'];
 const presets = [
   { name: 'زرد', values: [255,255,0] }, { name: 'سفید', values: [255,255,255] },
   { name: 'فیروزه‌ای', values: [0,225,240] }, { name: 'بنفش', values: [175,75,245] },
@@ -36,8 +36,7 @@ const presets = [
 function ColorMixer({ values, setValues }) {
   const selected = presets.find(preset => preset.values.every((v, i) => v === values[i]));
   const hex = '#' + values.map(v => v.toString(16).padStart(2, '0')).join('').toUpperCase();
-  const litChannels = channels.filter((_, i) => values[i] > 0);
-  const colorName = !litChannels.length ? 'سیاه' : selected?.name || (litChannels.length === 1 ? litChannels[0] : 'رنگ دلخواه');
+  const { name, note } = readPixelLights(values, selected?.name);
   return (
     <div className="pw-lab-body">
       <p className="pw-lab-intro">«زرد» را بزن و سه چراغ را ببین. کدام چراغ روی صفر درصد است؟ حدس بزن اگر نور سبز را کم کنی، زرد به کدام رنگ نزدیک می‌شود. حالا امتحان کن.</p>
@@ -50,8 +49,9 @@ function ColorMixer({ values, setValues }) {
             </div>)}
           </div><figcaption>سه چراغ از نزدیک</figcaption></figure>
           <figure><div className="pw-rgb-swatch" style={{backgroundColor: hex}}>
-            <span>{colorName}</span>
+            <span>{name}</span>
           </div><figcaption>رنگی که می‌بینی</figcaption></figure>
+          <p className="graphics-light-note" role="status">{note}</p>
         </div>
         <div className="graphics-sliders">
           {channels.map((label, i) => (

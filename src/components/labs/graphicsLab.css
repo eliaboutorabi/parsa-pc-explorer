@@ -14,6 +14,7 @@
 .graphics-lights { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }
 .graphics-lights figure { margin: 0; }
 .graphics-lights figcaption { font-size: .88rem; text-align: center; margin-block-start: 8px; color: var(--color-text-secondary); }
+.graphics-lights .graphics-light-note { grid-column: 1 / -1; margin: 0; color: var(--color-text); font-size: .9rem; line-height: 1.7; }
 .graphics-lights .pw-subpixel-lens { border-color: #393746; gap: 5px; }
 .graphics-lights .pw-subpixel-bar { border: 1px solid #ffffff2c; }
 .graphics-sliders { display: grid; gap: 12px; }
