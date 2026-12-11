@@ -8,6 +8,7 @@ const segmenter = typeof Intl.Segmenter === 'function' ? new Intl.Segmenter('fa'
 const lettersOf = text => segmenter
   ? Array.from(segmenter.segment(text), part => part.segment)
   : Array.from(text);
+const byteButtonId = (letter, byte) => `name-letter-${letter}-byte-${byte}`;
 
 export default function NameByteEncoder({ byteValue, group, onLoad }) {
   const [text, setText] = useState('پارسا');
@@ -18,6 +19,12 @@ export default function NameByteEncoder({ byteValue, group, onLoad }) {
   function typeName(event) {
     setText(lettersOf(event.target.value).slice(0, 8).join(''));
     setChosen(null);
+  }
+
+  function rememberByte(event) {
+    if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+    const bookReturnTo = byteButtonId(active.index, active.offset);
+    window.history.replaceState({ ...window.history.state, bookReturnTo }, '');
   }
 
   return (
@@ -43,7 +50,8 @@ export default function NameByteEncoder({ byteValue, group, onLoad }) {
                   const bits = value.toString(2).padStart(8, '0');
                   const selected = active?.index === index && active?.offset === offset;
                   return (
-                    <button key={offset} type="button" className="pw-ascii-chip" aria-pressed={selected} dir="ltr"
+                    <button key={offset} type="button" id={byteButtonId(index, offset)}
+                      className="pw-ascii-chip" aria-pressed={selected} dir="ltr"
                       aria-label={`${label}، بایت ${fa(offset + 1)}، عدد ${fa(value)}، کد ${bits}`}
                       onClick={() => { setChosen({ index, offset, group, value }); onLoad(value); }}>
                       <code>{bits}</code>
@@ -63,7 +71,7 @@ export default function NameByteEncoder({ byteValue, group, onLoad }) {
             aria-label={[0, 1, 2, 3].map(i => PORTRAIT_PALETTE[pixelColor(active.value, i)].name).join('، ')}>
             {[0, 1, 2, 3].map(i => <i key={i} style={{ backgroundColor: PORTRAIT_PALETTE[pixelColor(active.value, i)].color }} />)}
           </span>
-          <a href="#binary-portrait-pixels">روی عکس ببین</a>
+          <a href="#binary-portrait-pixels" onClick={rememberByte}>روی عکس ببین</a>
         </>}
       </div>
     </section>
