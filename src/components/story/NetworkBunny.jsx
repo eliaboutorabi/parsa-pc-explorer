@@ -119,16 +119,6 @@ export default function NetworkBunny() {
         <Screen label="رایانه‌ی پارسا" Icon={Laptop} run={source} />
         <Screen label="گوشی دوستش" Icon={Smartphone} run={destination} />
       </div>
-      <div className="network-bunny-route-heading">
-        <h5>راهِ خبر پرش</h5>
-        <span>{last ? (game.time < game.delay ? `گام ${fa(game.time)} · پیام در راه است` : `پیام در گام ${fa(game.delay)} رسید`) : 'آماده‌ی فرستادن'}</span>
-      </div>
-      <ol className="network-bunny-route" aria-label="ایستگاه‌های پیامِ پرش" style={{ '--stops': stops.length }}>
-        {stops.map(({ Icon, name }, i) => <li key={name} data-current={station === i} aria-current={station === i ? 'step' : undefined}>
-          <Icon size={19} aria-hidden="true" /><span>{name}</span>
-          {i < stops.length - 1 && <ArrowLeft className="network-bunny-arrow" size={14} aria-hidden="true" />}
-        </li>)}
-      </ol>
       <div className="network-bunny-actions">
         <button type="button" className="network-bunny-jump" tabIndex={active || done ? -1 : undefined} aria-disabled={active || done} onClick={() => sendJump(1)}>پرش معمولی</button>
         <button type="button" className="network-bunny-jump" tabIndex={active || done ? -1 : undefined} aria-disabled={active || done} onClick={() => sendJump(2)}>پرش بلند</button>
@@ -142,6 +132,16 @@ export default function NetworkBunny() {
           <RotateCcw size={14} aria-hidden="true"/>همان پرش دوباره</button>}
         <button type="button" onClick={() => setGame({ ...initial(), path: game.path, paused: game.paused })}><RotateCcw size={14} aria-hidden="true"/>از اول</button>
       </div>
+      <div className="network-bunny-route-heading">
+        <h5>راهِ خبر پرش</h5>
+        <span>{last ? (game.time < game.delay ? `گام ${fa(game.time)} · پیام در راه است` : `پیام در گام ${fa(game.delay)} رسید`) : 'آماده‌ی فرستادن'}</span>
+      </div>
+      <ol className="network-bunny-route" aria-label="ایستگاه‌های پیامِ پرش" style={{ '--stops': stops.length }}>
+        {stops.map(({ Icon, name }, i) => <li key={name} data-current={station === i} aria-current={station === i ? 'step' : undefined}>
+          <Icon size={19} aria-hidden="true" /><span>{name}</span>
+          {i < stops.length - 1 && <ArrowLeft className="network-bunny-arrow" size={14} aria-hidden="true" />}
+        </li>)}
+      </ol>
       <output aria-live={game.paused || !active ? 'polite' : 'off'}>{news}</output>
       <p className="network-bunny-clock-note">هر گام، یک قدم از زمانِ این بازی است. زمانِ واقعیِ رسیدن پیام به فاصله و شلوغی راه هم بستگی دارد.</p>
       <a id="network-bunny-packet-link" className="network-bunny-packet-link" href={'#message-route-' + (game.path === 'home' ? 'wifi' : 'mixed')}

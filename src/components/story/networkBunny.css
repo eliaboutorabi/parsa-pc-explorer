@@ -25,6 +25,7 @@
 .story-game .network-bunny-clock-note { margin: 7px 0 0; color: var(--color-text-secondary); font-size: .82rem; }
 .network-bunny-packet-link { display: inline-flex; align-items: center; gap: 5px; margin-block-start: 7px; color: var(--color-primary-light); text-underline-offset: .2em; }
 .network-bunny-packet-link:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 3px; }
+.network-bunny-actions { margin-block-start: 10px; }
 .network-bunny-actions .network-bunny-jump { background: var(--color-primary); border-color: var(--color-primary); color: var(--color-primary-ink); }
 .network-bunny-actions .network-bunny-jump[aria-disabled='true'], .network-bunny-playback button[aria-disabled='true'] { opacity: .55; cursor: default; }
 .network-bunny-actions label { padding-inline: 3px; font-size: .88rem; cursor: pointer; }
