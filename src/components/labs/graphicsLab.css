@@ -8,7 +8,6 @@
   font-size: .93rem;
 }
 .graphics-lab .pw-gpu-canvas-hdr span { font-size: .82rem; color: var(--color-text-secondary); }
-.graphics-lab .pw-pixel-canvas { image-rendering: pixelated; }
 #graphics-panel-rgb .pw-lab-body { container: pixel-mixer / inline-size; }
 .graphics-mixer { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1.2fr); align-items: center; gap: clamp(16px,3vw,36px); }
 .graphics-lights { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; }

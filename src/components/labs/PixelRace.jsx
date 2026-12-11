@@ -36,11 +36,6 @@ const count = GRID_W * GRID_H;
 const lastTurn = count / 4;
 const fa = (n) => n.toLocaleString('fa');
 const colors = Array.from({ length: count }, (_, i) => pixelColorAt(i % GRID_W, Math.floor(i / GRID_W)));
-const guides = colors.map(color => {
-  const r = parseInt(color.slice(1, 3), 16), g = parseInt(color.slice(3, 5), 16);
-  const shade = 38 + Math.round((r + g) * .11);
-  return `rgb(${shade}, ${shade + 8}, ${shade + 22})`;
-});
 
 function PaintBoard({ name, chip, batch, turn }) {
   const canvas = useRef(null);
@@ -51,20 +46,24 @@ function PaintBoard({ name, chip, batch, turn }) {
     const ctx = canvas.current.getContext('2d');
     if (!ctx) return;
     const size = canvas.current.width / GRID_W;
-    function paint(index, color) {
-      ctx.fillStyle = color;
-      ctx.fillRect((index % GRID_W) * size, Math.floor(index / GRID_W) * size, size - 1, size - 1);
-    }
     if (previous.current === null || previous.current > filled) {
-      ctx.fillStyle = '#151b30';
+      ctx.fillStyle = '#8898a7';
       ctx.fillRect(0, 0, canvas.current.width, canvas.current.height);
-      guides.forEach((color, index) => paint(index, color));
+      for (let i = 0; i < count; i++) {
+        const x = i % GRID_W * size, y = Math.floor(i / GRID_W) * size;
+        ctx.fillStyle = '#dce4eb';
+        ctx.fillRect(x, y, size - 1, size - 1);
+        ctx.fillStyle = '#8696a4';
+        ctx.fillRect(x + 5, y + 5, 2, 2);
+      }
       previous.current = 0;
     }
     for (let i = previous.current; i < filled; i++) {
       // The graphics workers visit different areas. 131 is coprime to 336.
       const index = batch === 4 ? i : (i * 131) % count;
-      paint(index, colors[index]);
+      const x = index % GRID_W * size, y = Math.floor(index / GRID_W) * size;
+      ctx.fillStyle = colors[index];
+      ctx.fillRect(x, y, size - 1, size - 1);
     }
     previous.current = filled;
   }, [batch, filled]);
@@ -107,7 +106,7 @@ export default function PixelRace({ active }) {
   }
   return (
     <div className="pw-lab-body" ref={panel}>
-      <p className="pw-lab-intro">در این بازی، پردازنده در هر نوبت چهار خانه و کارت گرافیک شانزده خانه از همان آسمان را رنگ می‌کند. اول «یک نوبت جلو» را بزن و خانه‌ها را بشمار. بعد بگذار مسابقه خودش ادامه پیدا کند.</p>
+      <p className="pw-lab-intro">خانه‌های نقطه‌دار هنوز خالی‌اند. «یک نوبت جلو» را بزن و خانه‌های رنگی را بشمار. پردازنده در هر نوبت چهار خانه را رنگ می‌کند و کارت گرافیک شانزده خانه را. «ادامهٔ مسابقه» را بزن تا ببینی از این خانه‌ها چه تصویری ساخته می‌شود.</p>
       <div className="pw-gpu-race-grid">
         <PaintBoard name="پردازنده" chip="CPU" batch={4} turn={turn} />
         <PaintBoard name="کارت گرافیک" chip="GPU" batch={16} turn={turn} />
