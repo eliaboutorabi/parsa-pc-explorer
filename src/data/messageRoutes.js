@@ -143,7 +143,7 @@ export const routeGroups = [
         id: 'ftth',
         terms: 'ftth fiber fibre to the home فیبر نوری خانگی تار شیشه',
         links: ['wifi', 'fiber', 'internet'],
-        photos: ['fiber', 'server'],
+        photos: ['ftth-terminal', 'fiber', 'server'],
         name: 'فیبر تا خانه',
         scene: 'light',
         stops: [pc, ['router', 'دستگاه فیبر خانه'], provider, server],

@@ -641,6 +641,18 @@
     "license": "CC BY-SA 3.0",
     "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/"
   },
+  "ftth-terminal": {
+    "name": "جعبه‌ی فیبر خانه",
+    "caption": "فیبر خانه به جای سبزِ سمت راست وصل می‌شود. کنار آن جای سیم شبکه است. در این نمونه روتر وای‌فای جداست و با سیم شبکه به جعبه وصل می‌شود. جعبه پیامِ روتر را به چشمک‌های نور تبدیل می‌کند تا از فیبر بگذرد.",
+    "width": 600,
+    "height": 450,
+    "large": "ftth-terminal-large.webp",
+    "title": "Boitier-Fibre-Orange - IMG 6458.jpg",
+    "author": "Poudou99",
+    "url": "https://commons.wikimedia.org/wiki/File:Boitier-Fibre-Orange_-_IMG_6458.jpg",
+    "license": "CC BY-SA 4.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0"
+  },
   "router": {
     "name": "روتر وای‌فای",
     "caption": "آنتن‌های پشت جعبه را پیدا کن. روتر می‌تواند با موج رادیویی با دستگاه‌های خانه حرف بزند.",
