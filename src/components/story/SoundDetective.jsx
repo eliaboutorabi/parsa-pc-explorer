@@ -1,5 +1,5 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
-import { Headphones, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
+import { Headphones, Music2, Pause, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { fa, StoryGame } from './StoryGame';
 import './soundDetective.css';
 
@@ -137,12 +137,13 @@ export default function SoundDetective() {
         </div>
         <div className="song-clue">
           <h5>هدفون</h5>
-          <div className="song-jack" data-connected={plugged} data-sounding={works && audioState === 'ready'} aria-hidden="true" dir="ltr">
+          <div className="song-jack" data-connected={plugged} data-signal={works} aria-hidden="true" dir="ltr">
             <i className="song-socket" />
             <i className="song-plug"><b /></i>
             <Headphones size={26} />
+            {works && <Music2 className="song-output-note" size={15} />}
           </div>
-          <span>{plugged ? 'فیش وصل است' : 'فیش بیرون است'}</span>
+          <span>{works ? 'نت به هدفون رسید' : plugged ? 'فیش وصل است' : 'فیش بیرون است'}</span>
           <button type="button" aria-pressed={plugged} onClick={() => { if (!plugged) unlock(); setPlugged(!plugged); }}>
             {plugged ? 'جدا کردن هدفون' : 'وصل کردن هدفون'}
           </button>
@@ -156,7 +157,7 @@ export default function SoundDetective() {
             : !plugged
               ? 'برنامه صدا دارد. سیم هدفون هنوز جداست.'
               : audioState === 'unavailable'
-                ? 'معما حل شد! مرورگر نمی‌تواند صدا پخش کند.'
+                ? 'معما حل شد! نت کنار هدفون یعنی راهِ صدا وصل است. این مرورگر نمی‌تواند آهنگ را پخش کند.'
                 : audioState === 'ready' ? 'پیدایش کردی! صدا از برنامه به فیش و از فیش به هدفون رسید.' : 'راهِ صدا آماده است.'}
       </output>
     </StoryGame>

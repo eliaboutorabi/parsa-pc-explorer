@@ -8,8 +8,8 @@
 .song-mystery-bar > span { font-weight: 700; font-size: .9rem; }
 .song-mystery-bar button { display: inline-flex; align-items: center; gap: .38rem; }
 .song-clue .song-level { color: var(--color-text-muted); }
-.song-clue .song-level[data-signal='true'], .song-jack[data-sounding='true'] > svg { color: var(--color-primary); }
-.song-jack[data-sounding='true'] > svg { filter: drop-shadow(0 0 4px var(--color-primary-dim)); }
+.song-clue .song-level[data-signal='true'], .song-jack[data-signal='true'] > svg { color: var(--color-primary); }
+.song-jack > .song-output-note { top: 0; right: 5px; }
 @container sound-detective (max-width: 32rem) {
   .story-player { grid-template-columns: 1fr; }
   .song-clue {
