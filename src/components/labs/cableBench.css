@@ -1,3 +1,9 @@
+.cable-lab .pw-lab-body { container: cable-workbench / inline-size; }
+.cable-lab .pw-rear-blueprint { container: cable-case / inline-size; }
+.cable-lab .pw-cable-tray { container: cable-tray / inline-size; }
+@container cable-workbench (max-width: 38rem) {
+  .cable-lab .pw-workbench-grid { grid-template-columns: minmax(0, 1fr); }
+}
 .cable-lab .pw-cable-item {
   justify-content: flex-start;
   gap: 10px;
@@ -100,13 +106,25 @@
 }
 .cable-ac-controls { justify-items: stretch; }
 .cable-lab .pw-psu-rocker { flex-direction: row; min-height: 2rem; }
-@media (max-width: 520px) {
+@container cable-case (max-width: 23rem) {
   .cable-lab .pw-chassis-top { grid-template-columns: minmax(0, 1fr) 2.7rem; gap: .25rem; }
+  .cable-lab .pw-rear-chassis { padding: .4rem; }
   .cable-lab .pw-chassis-zone { padding: .35rem; }
   .cable-network-row { grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); }
   .cable-network-row .cable-usb-bank { grid-template-columns: minmax(0,1fr); }
   .cable-network-row .pw-port-btn { padding-inline: .2rem; }
   .cable-lab .pw-rear-fan-bay { padding: .15rem; }
+  .cable-lab .cable-usb-socket { display: grid; grid-template-columns: auto minmax(0, 1fr); }
+  .cable-lab .cable-usb-socket .pw-port-copy { display: contents; }
+  .cable-lab .cable-usb-socket .pw-port-sub { grid-column: 1 / -1; }
+  .cable-network-row [data-port="lan_rj45"] { flex-direction: column; justify-content: center; text-align: center; }
+  .cable-network-row [data-port="lan_rj45"] .pw-port-copy { flex: initial; }
+}
+@container cable-case (max-width: 17rem) {
+  .cable-lab .pw-chassis-top { grid-template-columns: minmax(0, 1fr) 2.1rem; }
+  .cable-usb-bank { grid-template-columns: minmax(0, 1fr); }
+  .cable-usb-bank > span { grid-row: 1; text-align: start; }
+  .pw-audio-pair :is(.cable-port-art, .cable-seated-plug, .pw-port-copy) { max-width: 100%; }
 }
 
 .cable-lab .pw-port-btn[data-fit='correct'] {
@@ -137,7 +155,7 @@
   .cable-network-path:is([data-phase='outbound'],[data-phase='inbound']) b { animation: none; }
   .cable-network-path[data-phase='outbound'] b { left: calc(100% - .5rem); }
 }
-@media (max-width: 580px) {
+@container cable-tray (max-width: 20rem) {
   .cable-network-test { grid-template-columns: 1fr; }
   .cable-network-test .pw-pill-btn { grid-area: auto; justify-self: start; }
 }
