@@ -98,30 +98,35 @@ export const MISSIONS = [
     chapterId: 'part-1',
     title: 'ماموریت ۱: قفلِ رمزیِ بایت (ساختِ حرف P یا عدد ۴۲)',
     shortTitle: 'قفلِ باینری',
+    badgeTitle: 'قفل رمزی',
   },
   {
     id: 'mission-logic-alarm',
     chapterId: 'part-2',
     title: 'ماموریت ۲: طراحیِ مدارِ دزدگیرِ هوشمند با دروازهٔ منطقی',
     shortTitle: 'مدارِ منطقی',
+    badgeTitle: 'دزدگیر کارگاه',
   },
   {
     id: 'mission-thermal-rescue',
     chapterId: 'part-5',
     title: 'ماموریت ۳: نجاتِ پردازنده از دمای ۹۹ درجه زیرِ بارِ بازی',
     shortTitle: 'نجاتِ گرمایی',
+    badgeTitle: 'نجات پردازنده',
   },
   {
     id: 'mission-cable-workbench',
     chapterId: 'part-9',
     title: 'ماموریت ۴: کابل‌کشیِ واقعیِ پشتِ کیسِ پارسا بدونِ خطا',
     shortTitle: 'کابل‌کشیِ کیس',
+    badgeTitle: 'سیم‌های پشت کیس',
   },
   {
     id: 'mission-doctor-pc',
     chapterId: 'part-10',
     title: 'ماموریت ۵: حلِ حداقل ۴ پروندهٔ کارآگاهِ سخت‌افزار',
     shortTitle: 'کارآگاهِ سخت‌افزار',
+    badgeTitle: 'کارآگاه کامپیوتر',
   },
 ];
 
@@ -242,10 +247,10 @@ export const GLOSSARY_SEARCH_ITEMS = [
 
 export const PROGRESS_KEY = 'parsa-workshop-progress-v2';
 
-function collectProgress(saved, current) {
+function collectProgress(...records) {
   function knownIds(list, field) {
     const ids = new Set();
-    for (const source of [saved, current]) {
+    for (const source of records) {
       if (Array.isArray(source?.[field])) source[field].forEach(id => ids.add(id));
     }
     if (field === 'visited') ids.add('hero');
@@ -254,21 +259,44 @@ function collectProgress(saved, current) {
   return { visited: knownIds(CHAPTERS, 'visited'), missions: knownIds(MISSIONS, 'missions') };
 }
 
-export function loadProgress() {
+function parseProgress(text) {
   try {
-    return collectProgress(JSON.parse(localStorage.getItem(PROGRESS_KEY)));
+    return JSON.parse(text);
   } catch {
-    return collectProgress();
+    return null;
   }
 }
 
-export function saveProgress(progress) {
-  const merged = collectProgress(loadProgress(), progress);
+const entryKey = id => `${PROGRESS_KEY}.${id}`;
+
+export function loadProgress() {
+  let saved;
+  const entries = { visited: [], missions: [] };
   try {
-    const json = JSON.stringify(merged);
-    if (localStorage.getItem(PROGRESS_KEY) !== json) localStorage.setItem(PROGRESS_KEY, json);
+    saved = parseProgress(localStorage.getItem(PROGRESS_KEY));
+    entries.visited = CHAPTERS.filter(({ id }) => localStorage.getItem(entryKey(id)) === '1').map(({ id }) => id);
+    entries.missions = MISSIONS.filter(({ id }) => localStorage.getItem(entryKey(id)) === '1').map(({ id }) => id);
   } catch {
-    // Progress still works for the current visit when storage is unavailable.
+    // A disabled store starts a fresh visit.
   }
+  return collectProgress(saved, entries);
+}
+
+function storeIfChanged(key, value) {
+  try {
+    if (localStorage.getItem(key) !== value) localStorage.setItem(key, value);
+  } catch {
+    // The reader can keep earning badges during this visit.
+  }
+}
+
+export function saveProgress(progress, reportedSnapshot = null) {
+  const merged = collectProgress(loadProgress(), progress, parseProgress(reportedSnapshot));
+  // Older open tabs replace the shared snapshot. Each earned item has its own
+  // key so that a late write, or a different tab earning another badge, keeps it.
+  for (const id of [...merged.visited, ...merged.missions]) {
+    if (id !== 'hero') storeIfChanged(entryKey(id), '1');
+  }
+  storeIfChanged(PROGRESS_KEY, JSON.stringify(merged));
   return merged;
 }

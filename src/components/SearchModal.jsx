@@ -1,6 +1,6 @@
 import React, { useEffect, useId, useRef, useState } from 'react';
 import { flushSync } from 'react-dom';
-import { ArrowLeft, BookOpen, Box, Gamepad2, Search, X } from 'lucide-react';
+import { ArrowLeft, Award, BookOpen, Box, Gamepad2, Search, X } from 'lucide-react';
 import { CHAPTERS, GLOSSARY_SEARCH_ITEMS, MISSIONS } from '../data/courseMeta';
 import { messageRouteAnchor, messageRoutes } from '../data/messageRoutes';
 import './bookSearch.css';
@@ -150,17 +150,27 @@ const missionLabels = {
 const entries = [
   ...MISSIONS.map((mission, index) => {
     const [title, ...aliases] = missionLabels[mission.id] || [mission.shortTitle];
+    // Keep a chapter's own title as its direct shortcut when it also names a badge.
+    const badgeAliases = CHAPTERS.some(chapter => chapter.navLabel === mission.badgeTitle) ? [] : [mission.badgeTitle];
     return {
       id: mission.id, target: mission.id, chapterId: mission.chapterId, game: true, title,
-      aliases: [mission.shortTitle, mission.title, ...aliases, ...numberedAliases('مأموریت', 'mission', index + 1)],
+      terms: mission.badgeTitle,
+      aliases: [mission.shortTitle, mission.title, ...badgeAliases, 'مأموریت ' + mission.badgeTitle, ...aliases,
+        ...numberedAliases('مأموریت', 'mission', index + 1)],
     };
   }),
   {
     id: 'doctor-certificate', target: 'doctor-certificate', chapterId: 'part-10',
     title: 'کارنامه‌ی کارگاه پارسا',
     aliases: ['کارنامه', 'کارنامه پارسا', 'گواهی', 'گواهینامه', 'گواهی پایان کتاب',
-      'گواهی مهندس ارشد سخت‌افزار', 'نشان', 'نشان‌ها', 'نشان‌های من', 'ماموریت‌های من', 'certificate', 'report card'],
+      'گواهی مهندس ارشد سخت‌افزار', 'نشان', 'نشان‌ها', 'نشان‌های من', 'نشان‌هایم', 'نشان‌های پارسا',
+      'پنج نشان', 'پنج مأموریت کارگاه', 'ماموریت‌های من', 'certificate', 'report card'],
   },
+  ...MISSIONS.map((mission, index) => ({
+    id: 'badge-' + mission.id, target: 'badge-' + mission.id, chapterId: 'part-10',
+    title: 'نشان ' + mission.badgeTitle, badge: true,
+    aliases: numberedAliases('نشان', 'badge', index + 1),
+  })),
   ...messageRoutes.map(route => ({
     id: messageRouteAnchor(route.id), target: messageRouteAnchor(route.id),
     chapterId: 'part-9', title: route.name, terms: route.terms, game: true,
@@ -309,9 +319,10 @@ export default function BookSearch({ onNavigate }) {
             {results.map((item, i) => (
               <li key={item.id} id={listId + item.id} role="option" aria-selected={i === index}
                 onMouseDown={event => event.preventDefault()} onClick={() => choose(item)}>
-                {item.model ? <Box size={15} role="img" aria-label="مدل سه‌بعدی" />
+                {item.badge ? <Award size={15} aria-hidden="true" />
+                  : item.model ? <Box size={15} role="img" aria-label="مدل سه‌بعدی" />
                   : item.game ? <Gamepad2 size={15} aria-hidden="true" /> : <BookOpen size={15} aria-hidden="true" />}
-                <span>{item.title}</span><small>{item.chapter}</small>
+                <span>{item.title}</span><small>{item.badge ? 'کارنامه' : item.chapter}</small>
                 <ArrowLeft size={14} aria-hidden="true" />
               </li>
             ))}
