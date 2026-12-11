@@ -400,7 +400,7 @@ export default function HardwareActivity({
                   <Cable size={13} aria-hidden="true" />
                   <span>{cablesUnplugged ? 'وصل کردنِ کابل‌ها' : 'جدا کردنِ سوکت‌ها'}</span>
                 </button>
-                <FanControls lit={rgbEnabled} onLight={setRgbEnabled} />
+                <FanControls lit={rgbEnabled} onLight={setRgbEnabled} spinning={fansSpinning} onSpin={setFansSpinning} />
               </div>
             )}
 
