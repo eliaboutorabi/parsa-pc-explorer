@@ -80,12 +80,13 @@ export default function NetworkBunny() {
   function choosePath(path) {
     if (active || path === game.path) return;
     // Both screens keep their landing place. The next message uses the chosen route.
-    setGame(s => ({ ...s, path, frames: [source], time: 0, delay: 0 }));
+    setGame(s => ({ ...s, path, frames: [source], time: 0, delay: 0, previousDelay: s.delay || s.previousDelay }));
   }
   function sendJump(power, start = source) {
     if (active || start.phase === 'home') return;
     setGame({
       before: start, power, path: game.path, queued: busyRouter,
+      previousDelay: start === game.before ? game.delay || game.previousDelay : null,
       frames: jumpFrames(start, power),
       time: 1,
       delay: arrivalAt(stops.at(-1), busyRouter),
@@ -96,7 +97,13 @@ export default function NetworkBunny() {
   const station = last ? stops.findLastIndex(stop => game.time >= arrivalAt(stop, game.queued)) : -1;
   let news = 'دوست پارسا کجاست؟ مسیر را انتخاب کن و یک پرش بفرست.';
   if (!last && done) news = 'هر دو خرگوش کنار کلبه‌اند. برای مقایسهٔ دو راه «همان پرش دوباره» را بزن.';
-  else if (last && !active) news = done ? 'هر دو خرگوش به کلبه رسیدند! می‌توانی همین پرش را از راه دیگری بفرستی.' : 'هر دو خرگوش دوباره در یک جایند. برای مقایسه، مسیر را عوض کن و «همان پرش دوباره» را بزن.';
+  else if (last && !active && game.previousDelay) {
+    const difference = game.delay - game.previousDelay;
+    const timing = difference
+      ? `بار پیش ${fa(game.previousDelay)} گام طول کشید. این بار خبر در ${fa(game.delay)} گام رسید، یعنی ${fa(Math.abs(difference))} گام ${difference > 0 ? 'دیرتر' : 'زودتر'}.`
+      : `خبرِ پرش هر دو بار در ${fa(game.delay)} گام رسید.`;
+    news = (done ? 'هر دو خرگوش به کلبه رسیدند! ' : 'هر دو خرگوش دوباره در یک جایند. ') + timing;
+  } else if (last && !active) news = done ? 'هر دو خرگوش به کلبه رسیدند! می‌توانی همین پرش را از راه دیگری بفرستی.' : 'هر دو خرگوش دوباره در یک جایند. برای مقایسه، مسیر را عوض کن و «همان پرش دوباره» را بزن.';
   else if (active && station === 0) news = 'رایانه‌ی پارسا فرمان پرش را با وای‌فای به روتر خانه می‌فرستد. کدام خرگوش زودتر پرید؟';
   else if (active && station === 1 && game.queued && game.time < homeRouter.at + queueWait) news = 'خبر پرش در روتر پارسا پشت پیام‌های دیگر منتظر است. خرگوشِ دوستش هنوز روی زمین است.';
   else if (active && station === stops.length - 1) news = 'خبر پرش به گوشی رسید. گوشی همان پرش را از همین‌جا شروع می‌کند.';
@@ -104,6 +111,9 @@ export default function NetworkBunny() {
   else if (active && station === 1) news = 'دوستش در شهر دیگری است. روتر پارسا خبرِ پرش را به شبکه‌های اینترنت می‌فرستد.';
   else if (active && station === 2) news = 'دستگاه‌های بین راه خبر را دست‌به‌دست می‌کنند تا به روتر خانه‌ی دوستش برسد.';
   else if (active) news = 'خبر به روتر خانه‌ی دوست رسید. حالا با وای‌فایِ آن خانه به گوشی می‌رود.';
+
+  let tripClock = game.previousDelay ? `پرش قبلی در ${fa(game.previousDelay)} گام رسید` : 'آماده‌ی فرستادن';
+  if (last) tripClock = game.time < game.delay ? `گام ${fa(game.time)} · پیام در راه است` : `پیام در گام ${fa(game.delay)} رسید`;
 
   return (
     <StoryGame name="network-bunny" title="یک پرش روی دو صفحه"
@@ -134,7 +144,7 @@ export default function NetworkBunny() {
       </div>
       <div className="network-bunny-route-heading">
         <h5>راهِ خبر پرش</h5>
-        <span>{last ? (game.time < game.delay ? `گام ${fa(game.time)} · پیام در راه است` : `پیام در گام ${fa(game.delay)} رسید`) : 'آماده‌ی فرستادن'}</span>
+        <span>{tripClock}</span>
       </div>
       <ol className="network-bunny-route" aria-label="ایستگاه‌های پیامِ پرش" style={{ '--stops': stops.length }}>
         {stops.map(({ Icon, name }, i) => <li key={name} data-current={station === i} aria-current={station === i ? 'step' : undefined}>
