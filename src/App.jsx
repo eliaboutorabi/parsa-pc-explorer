@@ -60,6 +60,7 @@ import MemoryRaceLab from './components/labs/MemoryRaceLab';
 import GpuPixelCanvasLab from './components/labs/GpuPixelCanvasLab';
 import SoundWaveSynthesizer from './components/labs/SoundWaveSynthesizer';
 import InternetPacketLab from './components/labs/InternetPacketLab';
+import MessageRouteExamples from './components/labs/MessageRouteExamples';
 import CableWorkbenchMission from './components/labs/CableWorkbenchMission';
 import PowerRoutes from './components/labs/PowerRoutes';
 import DoctorPcCapstone from './components/labs/DoctorPcCapstone';
@@ -1602,7 +1603,8 @@ export default function App() {
               <p>یک عکس بزرگ را چطور می‌فرستیم؟ در بازیِ پاکت‌ها، تکه‌های عکس را بفرست و ببین چطور دوباره کنار هم می‌نشینند. دستگاه‌ها هم می‌توانند داده را به تکه‌های کوچک‌تری به نام «بسته» تقسیم کنند.</p>
               <EnvelopeGame />
 
-              <p>این بار یک «سلام» از خودت بنویس. اول در «نزدیک من» آن را با بلوتوث بفرست. بعد «وصل شدن به اینترنت» و «اینترنت ماهواره‌ای» را انتخاب کن. همان سلام را دوباره بفرست. این بار از چه جاهایی می‌گذرد؟</p>
+              <p>یکی از این عکس‌ها را بزن. در بازی یک «سلام» از خودت بنویس و بفرست. حالا همان سلام را از یک راه دیگر بفرست. پیام این بار از کجاها می‌گذرد؟</p>
+              <MessageRouteExamples />
               <InternetPacketLab />
 
               <ExpandableImage

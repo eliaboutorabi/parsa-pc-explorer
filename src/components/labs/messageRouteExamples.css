@@ -1,0 +1,37 @@
+.message-examples {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: .75rem;
+  margin-block: .8rem 1.3rem;
+}
+.message-examples a {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: .65rem;
+  padding: .5rem .7rem;
+  color: var(--color-text);
+  text-decoration: none;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: .7rem;
+}
+.message-examples a:is(:hover, :focus-visible) { border-color: var(--color-primary); }
+.message-examples img { width: 3.6rem; height: 3.4rem; object-fit: cover; border-radius: .35rem; }
+.message-examples strong { display: block; font-size: .99rem; }
+.message-examples small { display: block; font-size: .8rem; line-height: 1.55; color: var(--color-text-secondary); }
+.message-examples svg { color: var(--color-primary-light); }
+
+@container reading-column (min-width: 25rem) {
+  .message-examples { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container reading-column (min-width: 25rem) and (max-width: 42rem) {
+  .message-examples a { grid-template-columns: minmax(0, 1fr) auto; align-content: start; }
+  .message-examples img {
+    grid-column: 1 / -1;
+    width: 100%;
+    height: 4.4rem;
+    object-fit: contain;
+    background: var(--color-bg-secondary);
+  }
+}
