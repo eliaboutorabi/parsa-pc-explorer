@@ -20,11 +20,12 @@ export default function FileTransferRace({ active }) {
   const { panel, elapsed, running, reduced, seek, play, pause } = useRaceClock(active, finish);
   const finished = elapsed === finish;
   const ssdDone = elapsed >= size / drives[0].rate * displayMsPerSecond;
-  const next = () => seek(finished ? stepMs : (Math.floor(elapsed / stepMs) + 1) * stepMs);
+  const next = () => seek(finished ? stepMs : elapsed + stepMs);
   const feedback = finished ? 'هر دو حافظه همان فایل را کامل خواندند. اندازه‌ی دیگر را هم امتحان کن.'
     : ssdDone ? 'اس‌اس‌دی فایل را کامل خواند. کامیونش کنار خط پایان می‌ماند تا هارد هم برسد.'
     : !elapsed && !running ? 'هر دو کامیون منتظرند. اندازه‌ی فایل را انتخاب کن و خواندن را شروع کن.'
     : running ? 'هر دو حافظه مشغول خواندن‌اند. به شمارنده‌ها نگاه کن.'
+    : reduced ? 'یک قدم دیگر بزن و ببین هر کامیون چند مگابایت جلو می‌رود.'
     : 'کامیون‌ها همین‌جا می‌ایستند. یک قدم جلو برو یا خواندن را ادامه بده.';
 
   return <div ref={panel} className="file-transfer">
