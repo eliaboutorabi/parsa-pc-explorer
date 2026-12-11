@@ -104,6 +104,15 @@
   border-radius: 7px;
 }
 .graphics-bits strong { font-size: .87rem; }
+@container pixel-mixer (max-width: 16.5rem) {
+  .graphics-bits { grid-template-columns: minmax(0,1fr); }
+  .graphics-bits > div {
+    grid-template-columns: minmax(0,1fr) auto;
+    align-items: center;
+    justify-items: start;
+    padding-inline: .6rem;
+  }
+}
 .graphics-lab .graphics-code p { margin-block: 8px; }
 .graphics-code .graphics-hex { color: var(--color-text-secondary); font-size: .84rem; }
 .graphics-hex code { margin-inline-start: .4em; }
