@@ -42,6 +42,7 @@ export default function CaseNetworkTrial() {
   useEffect(() => {
     if (!open || !active || finished) return;
     const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const book = diagram.current.closest('main');
     let visible = false;
     let timer;
     function advance() {
@@ -50,7 +51,7 @@ export default function CaseNetworkTrial() {
     }
     function followVisibility() {
       window.clearInterval(timer);
-      if (document.hidden || !visible) return;
+      if (document.hidden || !visible || book?.inert || document.querySelector('dialog:modal')) return;
       if (motion.matches) advance();
       else timer = window.setInterval(advance, 125);
     }
@@ -58,12 +59,17 @@ export default function CaseNetworkTrial() {
       visible = entry.isIntersecting;
       followVisibility();
     });
+    const layers = new MutationObserver(changes => {
+      if (changes.some(({ target }) => target === book || target.tagName === 'DIALOG')) followVisibility();
+    });
+    layers.observe(document.body, { subtree: true, attributes: true, attributeFilter: ['inert', 'open'] });
     observer.observe(diagram.current);
     document.addEventListener('visibilitychange', followVisibility);
     motion.addEventListener('change', followVisibility);
     return () => {
       window.clearInterval(timer);
       observer.disconnect();
+      layers.disconnect();
       document.removeEventListener('visibilitychange', followVisibility);
       motion.removeEventListener('change', followVisibility);
     };
