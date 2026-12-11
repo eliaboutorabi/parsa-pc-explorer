@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, Check, CheckCircle2, ChevronDown, Fingerprint, RotateCcw, Search, Wrench } from 'lucide-react';
+import { ArrowLeft, Award, Check, CheckCircle2, ChevronDown, Fingerprint, RotateCcw, Search, Wrench } from 'lucide-react';
 import WorkshopCertificate from './WorkshopCertificate';
 import CasePhotoClues from './CasePhotoClues';
 import CaseNetworkTrial from './CaseNetworkTrial';
@@ -39,7 +39,7 @@ function saveCases(ids) {
 function linkedCase() {
   const address = window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section');
   const returnTo = window.history.state?.bookReturnTo;
-  const source = CASES.findIndex(({ id }) => returnTo === 'experiment-' + id);
+  const source = CASES.findIndex(({ id }) => returnTo === 'experiment-' + id || returnTo === 'award-' + id);
   return source >= 0 ? source : CASES.findIndex(({ id }) => id === address);
 }
 
@@ -255,6 +255,10 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
               <button type="button" className="doctor-next" onClick={() => openCase(nextIndex)}>
                 {nextLabel}<ArrowLeft size={16} aria-hidden="true" />
               </button>
+              {awarded && round === null && <button type="button" className="pw-ghost-btn doctor-badge-link" id={'award-' + current.id}
+                onClick={event => visitActivity('part-10', 'badge-' + MISSION, event.currentTarget)}>
+                <Award size={16} aria-hidden="true" /> نشان کارآگاهت را ببین
+              </button>}
               <button type="button" className="pw-ghost-btn" onClick={() => {
                 setGuesses(previous => ({ ...previous, [current.id]: null }));
                 setRound(previous => previous === null ? [] : previous.filter(id => id !== current.id));
