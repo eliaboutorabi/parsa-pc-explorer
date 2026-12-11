@@ -1,6 +1,6 @@
-import { useState } from 'react';
 import { RotateCcw, Wind } from 'lucide-react';
 import { StoryGame, fa } from './StoryGame';
+import { useTabCheckpoint } from '../useTabCheckpoint';
 import './coolingGame.css';
 
 const room = 24;
@@ -48,7 +48,8 @@ function MetalBlock({ finned, degrees, round }) {
 }
 
 export default function FinCoolingGame() {
-  const [round, setRound] = useState(0);
+  const [round, setRound] = useTabCheckpoint('parsa.cooling.fins', 0,
+    value => Number.isInteger(value) && value >= 0 && value <= lastRound);
   const solid = reading(round, false);
   const fins = reading(round, true);
   let result = 'هر دو دماسنج ۶۰ درجه را نشان می‌دهند. حدس بزن با وزیدن باد کدام عدد زودتر پایین می‌آید.';

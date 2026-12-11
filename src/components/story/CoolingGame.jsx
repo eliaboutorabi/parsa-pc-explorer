@@ -1,6 +1,7 @@
-import React, { useId, useState } from 'react';
+import React, { useId } from 'react';
 import { Droplet, RotateCcw, Wind } from 'lucide-react';
 import { StoryGame, fa } from './StoryGame';
+import { useTabCheckpoint } from '../useTabCheckpoint';
 import './coolingGame.css';
 
 const towels = [
@@ -9,13 +10,13 @@ const towels = [
 ];
 
 export function CoolingGame() {
-  const [round, setRound] = useState(0);
-  const [guess, setGuess] = useState('');
+  const [{ round, guess }, setTrial] = useTabCheckpoint('parsa.cooling.towels', { round: 0, guess: '' },
+    trial => Number.isInteger(trial?.round) && trial.round >= 0 && trial.round <= 6 &&
+      ['', 'folded', 'open'].includes(trial.guess));
   const group = useId();
 
   function reset() {
-    setRound(0);
-    setGuess('');
+    setTrial({ round: 0, guess: '' });
   }
 
   let feedback = 'هر دو حوله شش قطره آب دارند.';
@@ -37,7 +38,7 @@ export function CoolingGame() {
         <legend>حدس من</legend>
         {towels.map(({ id, label }) => (
           <label key={id}>
-            <input type="radio" name={group} value={id} checked={guess === id} onChange={() => setGuess(id)} />
+            <input type="radio" name={group} value={id} checked={guess === id} onChange={() => setTrial({ round, guess: id })} />
             {label}
           </label>
         ))}
@@ -65,7 +66,7 @@ export function CoolingGame() {
       </div>
 
       <div className="cooling-round-controls">
-        <button type="button" aria-disabled={round === 6} onClick={() => setRound(value => Math.min(6, value + 1))}>
+        <button type="button" aria-disabled={round === 6} onClick={() => setTrial(trial => ({ ...trial, round: Math.min(6, trial.round + 1) }))}>
           <Wind size={17} aria-hidden="true" /> یک نوبت باد
         </button>
         <span>نوبت {fa(round)} از ۶</span>
