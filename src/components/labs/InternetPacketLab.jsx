@@ -50,17 +50,30 @@ const states = {
   arrived: 'رسید',
 };
 
+function eventAt(tick, index, lostIndex, distance) {
+  const previous = packetAt(tick - 1, index, index === lostIndex, distance);
+  const current = packetAt(tick, index, index === lostIndex, distance);
+  const reachedStation = previous.progress !== current.progress && Math.round(current.progress * distance) % HOP === 0;
+  return previous.status !== current.status || reachedStation ? current : null;
+}
+
 function nextEvent(tick, finish, chunks, lostIndex, distance) {
-  // Stop when a packet leaves, arrives at a station, is lost or is sent again.
   for (let t = tick + 1; t < finish; t++) {
-    if (chunks.some((_, i) => {
-      const previous = packetAt(t - 1, i, i === lostIndex, distance);
-      const current = packetAt(t, i, i === lostIndex, distance);
-      return previous.status !== current.status ||
-        (previous.progress !== current.progress && Math.round(current.progress * distance) % HOP === 0);
-    })) return t;
+    if (chunks.some((_, i) => eventAt(t, i, lostIndex, distance))) return t;
   }
   return finish;
+}
+
+function describeEvent(packet, index, stops) {
+  if (!packet) return '';
+  const piece = `تکه‌ی ${fa(index + 1)}`;
+  if (packet.status === 'dropped') return `${piece} در راه گم شد.`;
+  if (packet.progress === 0) {
+    const again = packet.status === 'retransmitting' ? 'دوباره ' : '';
+    return `${piece} ${again}از «${stops[0][1]}» راه افتاد.`;
+  }
+  const stop = Math.round(packet.progress * (stops.length - 1));
+  return `${piece} به «${stops[stop][1]}» رسید.`;
 }
 
 function Trip({ route, message, setMessage, tryLoss, setTryLoss, lastDelivery }) {
@@ -137,10 +150,14 @@ function Trip({ route, message, setMessage, tryLoss, setTryLoss, lastDelivery })
 
   let status = '';
   if (started) {
-    if (!active) status = `پیام رسید! «${chunks.join('')}»`;
+    if (!active) status = `پیام رسید! در «${route.stops.at(-1)[1]}» نوشته‌ی «${chunks.join('')}» دوباره کامل شد.`;
     else if (lostStatus === 'dropped') status = `تکه‌ی ${fa(lostIndex + 1)} در راه گم شد.`;
     else if (lostStatus === 'retransmitting') status = `فرستنده تکه‌ی ${fa(lostIndex + 1)} را دوباره فرستاد.`;
     else status = `${fa(arrivals.length)} از ${fa(chunks.length)} تکه به مقصد رسیده است.`;
+    if (active && paused) {
+      const events = chunks.map((_, i) => describeEvent(eventAt(tick, i, lostIndex, distance), i, route.stops));
+      status = events.filter(Boolean).join(' ') || status;
+    }
   }
 
   return (
@@ -234,16 +251,22 @@ export default function InternetPacketLab() {
   const [tryLoss, setTryLoss] = useState(false);
   const lastDelivery = useRef(null);
   const labRef = useRef(null);
+  const timingNote = useRef(null);
   const group = routeGroups.find((g) => g.routes.some((r) => r.id === routeId));
   const route = group.routes.find((r) => r.id === routeId);
 
   useEffect(() => {
     const lab = labRef.current;
     let frame;
-    function followHistory() {
-      const target = locationTarget();
+    function revealTarget(target) {
+      if (target === 'packet-travel-time') timingNote.current.open = true;
       const id = linkedRoute(target);
       if (id) setRouteId(id);
+      return id;
+    }
+    function followHistory() {
+      const target = locationTarget();
+      const id = revealTarget(target);
       cancelAnimationFrame(frame);
       if (id && target === messageRouteAnchor(id)) {
         frame = requestAnimationFrame(() => {
@@ -255,8 +278,7 @@ export default function InternetPacketLab() {
       }
     }
     function revealResult(event) {
-      const id = linkedRoute(event.detail);
-      if (id) setRouteId(id);
+      revealTarget(event.detail);
     }
     lab.addEventListener('book-reveal', revealResult);
     followHistory();
@@ -313,8 +335,12 @@ export default function InternetPacketLab() {
         </div>
         <Trip key={routeId} route={route} message={message} setMessage={setMessage} tryLoss={tryLoss}
           setTryLoss={setTryLoss} lastDelivery={lastDelivery} />
-        <details className="route-note">
-          <summary>چرا زمان رسیدن پیام فرق می‌کند؟</summary>
+        <details className="route-note" ref={timingNote} data-book-reveal="message-routes">
+          <summary id="packet-travel-time" data-book-title="چرا زمان رسیدن پیام فرق می‌کند؟"
+            data-book-aliases="پینگ|زمان رفت و برگشت|تاخیر شبکه"
+            data-book-terms="ping latency delay round trip پینگ تأخیر بازی شلوغی شبکه زمان پیام">
+            چرا زمان رسیدن پیام فرق می‌کند؟
+          </summary>
           <p>
             بسته‌ها را در بازی آهسته می‌بینی تا بتوانی دنبالشان کنی. خط «شبکه‌های اینترنت» چند دستگاه و راهِ بین آن‌ها را یک‌جا نشان می‌دهد. در دنیای واقعی، بلندی راه،
             شلوغی شبکه و دستگاه‌های بین راه روی زمان رسیدن اثر می‌گذارند. «پینگ» زمان رفتن یک پیام
