@@ -1,4 +1,4 @@
-import React, { useEffect } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Cable, ChevronDown, Wifi } from 'lucide-react';
 import { useTabCheckpoint } from '../useTabCheckpoint';
 import './caseNetworkTrial.css';
@@ -37,14 +37,36 @@ export default function CaseNetworkTrial() {
   const finished = sent === total;
   const trace = traces[active];
   const complete = trial.wifi.recorded && trial.cable.recorded;
+  const diagram = useRef(null);
 
   useEffect(() => {
     if (!open || !active || finished) return;
-    const timer = window.setInterval(() => {
+    const motion = window.matchMedia('(prefers-reduced-motion: reduce)');
+    let visible = false;
+    let timer;
+    function advance() {
       setTrial(previous => previous.active !== active || !previous.open ? previous
-        : countPackets(previous, active, Math.min(total, previous[active].sent + 10)));
-    }, 125);
-    return () => clearInterval(timer);
+        : countPackets(previous, active, motion.matches ? total : Math.min(total, previous[active].sent + 10)));
+    }
+    function followVisibility() {
+      window.clearInterval(timer);
+      if (document.hidden || !visible) return;
+      if (motion.matches) advance();
+      else timer = window.setInterval(advance, 125);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      followVisibility();
+    });
+    observer.observe(diagram.current);
+    document.addEventListener('visibilitychange', followVisibility);
+    motion.addEventListener('change', followVisibility);
+    return () => {
+      window.clearInterval(timer);
+      observer.disconnect();
+      document.removeEventListener('visibilitychange', followVisibility);
+      motion.removeEventListener('change', followVisibility);
+    };
   }, [open, active, finished, setTrial]);
 
   function send(route) {
@@ -71,7 +93,7 @@ export default function CaseNetworkTrial() {
           <Icon size={15} aria-hidden="true"/> با {label} بفرست
         </button>)}
     </div>
-    {active && <div className="case-packet-trace" dir="ltr" aria-hidden="true">
+    {active && <div ref={diagram} className="case-packet-trace" dir="ltr" aria-hidden="true">
       {numbers.map(n => {
         const state = n > sent ? 'waiting' : trace.missed.has(n) ? 'missed' : 'arrived';
         return <i className={state} key={n}>{state === 'missed' ? '×' : ''}</i>;
