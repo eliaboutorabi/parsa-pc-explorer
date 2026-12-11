@@ -36,7 +36,10 @@ export default function WorkshopCertificate({ solved, onVisit }) {
             {done && <span className="cert-check"><Check size={13} strokeWidth={3} /></span>}
           </span>
           <strong>{badge.name}</strong>
-          <span className="cert-action">فصل {chapter}<span aria-hidden="true">·</span>{done ? 'مرور' : 'شروع'}<ChevronLeft size={13} aria-hidden="true" /></span>
+          <span className="cert-action">
+            <span>فصل {chapter}</span>
+            <span className="cert-action-verb"><span aria-hidden="true">·</span>{done ? 'مرور' : 'شروع'}<ChevronLeft size={13} aria-hidden="true" /></span>
+          </span>
         </button>;
       })}
     </div>
