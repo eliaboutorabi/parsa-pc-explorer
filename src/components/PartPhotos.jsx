@@ -17,6 +17,6 @@ export function PartPhoto({ id, caption }) {
   />;
 }
 
-export default function PartPhotos({ items }) {
-  return <div className="part-photos">{items.map(id => <PartPhoto key={id} id={id} />)}</div>;
+export default function PartPhotos({ items, compare = false }) {
+  return <div className={compare ? 'part-photos compare-photos' : 'part-photos'}>{items.map(id => <PartPhoto key={id} id={id} />)}</div>;
 }

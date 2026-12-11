@@ -38,6 +38,25 @@
 .pw-photo-credit summary { cursor: pointer; }
 .pw-photo-credit a { color: inherit; }
 
+/* Keep the plug and its matching socket in sight together, even beside the parts drawer. */
+@container reading-column (min-width: 14rem) {
+  .compare-photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@container reading-column (min-width: 26rem) {
+  .compare-photos:has(> :nth-child(3)) { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+@container reading-column (min-width: 14rem) and (max-width: 25.99rem) {
+  .compare-photos:has(> :nth-child(3)) { grid-template-columns: minmax(0, 1fr); }
+  .compare-photos:has(> :nth-child(3)) > figure {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: center;
+    gap: .7rem;
+    max-width: none;
+  }
+  .compare-photos:has(> :nth-child(3)) .pw-figure-caption { margin: 0; }
+}
+
 .cooler-photo-study .pw-figure-trigger { aspect-ratio: 1; }
 .cooler-photo-study .pw-figure-caption { text-align: start; }
 .cooler-photo-study .pw-photo-credit[open] {

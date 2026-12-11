@@ -1451,7 +1451,7 @@ export default function App() {
               قطعه‌ها برای کار کردن برق می‌خواهند. جعبه‌ای به نام «پاور» برق پریز را می‌گیرد و آن را برای قطعه‌های کامپیوتر آماده می‌کند.
             </ChapterOpening>
             <p>سه سوراخِ سرِ سیم را در عکس اول بشمار. در عکس دوم، کنار کلید پاور چه می‌بینی؟ سه تیغه‌ی فلزی! هر تیغه توی یکی از آن سوراخ‌ها جا می‌گیرد. برق از این راه به پاور می‌رسد.</p>
-            <PartPhotos items={['extpower', 'rear-power-inlet']} />
+            <PartPhotos compare items={['extpower', 'rear-power-inlet']} />
             <p>ماشین اسباب‌بازی چطور؟ باتری برق موتور آن را می‌دهد. در بازی زیر ببین وقتی باتری را برمی‌داری چه اتفاقی می‌افتد.</p>
             <BatteryCar active={!params.focus || params.focus === 'part-8'} />
             <PowerRoutes />
@@ -1461,7 +1461,7 @@ export default function App() {
               <h3 id="inside-power-supply" data-book-aliases="داخل پاور|ترانس و خازن|بُرد پاور"
                 data-book-terms="ترانس خازن منبع تغذیه ولتاژ انرژی transformer capacitor PSU board">نگاهی به درون پاور</h3>
               <p>پاور واقعی را هرگز باز نکن. حتی وقتی از پریز جداست، داخلش می‌تواند برق خطرناک داشته باشد. در مدل روی صفحه می‌توانی با خیال راحت داخلش را ببینی.</p>
-              <PartPhotos items={['transformer', 'capacitor']} />
+              <PartPhotos compare items={['transformer', 'capacitor']} />
               <p>در مدل، «بُرد پاور» را بزن. جعبه‌ی زرد را می‌بینی؟ اسمش ترانس است و به تغییر ولتاژ کمک می‌کند. حالا دنبال چیزی شبیه قوطی بگرد. این خازن است. کمی انرژی نگه می‌دارد و کمک می‌کند برقِ قطعه‌ها یکنواخت بماند.</p>
 
               <HardwareActivity
@@ -1480,9 +1480,9 @@ export default function App() {
             <div className="pw-subsection">
               <h3 id="cable-photos">کدام سیم برق می‌برد؟</h3>
               <p>ردیف خانه‌های سر هر سیم را ببین. پهن‌ترین سر برای مادربرد است. دو سرِ کوچک‌تر هر دو هشت خانه دارند. یکی برق پردازنده را می‌رساند و دیگری برقِ اضافه‌ی کارت گرافیک را. شکل خانه‌ها و جای گیره‌ی آن‌ها فرق دارد.</p>
-              <PartPhotos items={['atx', 'eps', 'pcie-power']} />
+              <PartPhotos compare items={['atx', 'eps', 'pcie-power']} />
               <p>اس‌اس‌دی هم دو جای کابل دارد. شیار پهن از پاور برق می‌گیرد. کابل باریک فایل‌ها را بین اس‌اس‌دی و مادربرد جابه‌جا می‌کند. در عکس‌ها سرِ پهن و سرِ باریک را پیدا کن.</p>
-              <PartPhotos items={['sata-power', 'sata']} />
+              <PartPhotos compare items={['sata-power', 'sata']} />
               <HardwareActivity
                 id="activity-cables"
                 badge="مدل سه‌بعدی"
