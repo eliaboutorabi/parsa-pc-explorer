@@ -23,7 +23,8 @@ export function EnvelopeGame() {
   const firstPacket = useRef(null);
   const packButton = useRef(null);
   const tray = useRef(null);
-  const focusAfterRelease = useRef(false);
+  const releaseButton = useRef(null);
+  const nextPacketIndex = useRef(null);
   const packed = mail !== null;
   const count = mail?.arrived.length || 0;
   const finished = count === packetOrder.length;
@@ -35,12 +36,21 @@ export function EnvelopeGame() {
     if (packed) firstPacket.current?.focus({ preventScroll: true });
   }, [packed]);
   useEffect(() => {
-    if (finished) packButton.current?.focus({ preventScroll: true });
-    else if (!waiting && focusAfterRelease.current) tray.current?.querySelector('button[aria-disabled=false]')?.focus({ preventScroll: true });
-    if (!waiting) focusAfterRelease.current = false;
-  }, [finished, waiting]);
+    if (finished) {
+      packButton.current?.focus({ preventScroll: true });
+    } else if (nextPacketIndex.current !== null) {
+      const buttons = Array.from(tray.current?.querySelectorAll('button') ?? []);
+      const start = nextPacketIndex.current;
+      const next = [...buttons.slice(start), ...buttons.slice(0, start)]
+        .find(button => button.getAttribute('aria-disabled') === 'false');
+      (next ?? releaseButton.current)?.focus();
+    }
+    nextPacketIndex.current = null;
+  }, [mail?.sent, finished, waiting]);
 
-  function send(piece) {
+  function send(piece, event) {
+    if (!mail || mail.sent.includes(piece)) return;
+    if (event.detail === 0) nextPacketIndex.current = packetOrder.indexOf(piece) + 1;
     setMail(current => {
       if (!current || current.sent.includes(piece)) return current;
       const sent = [...current.sent, piece];
@@ -49,14 +59,15 @@ export function EnvelopeGame() {
     });
   }
   function release() {
-    focusAfterRelease.current = true;
+    nextPacketIndex.current = 0;
     setMail(current => current?.held != null
       ? { ...current, held: null, arrived: [...current.arrived, current.held] } : current);
   }
 
   let feedback = 'دوست پارسا هنوز منتظر عکس است.';
   if (finished) feedback = 'عکس کامل شد! شماره‌ی هر پاکت به دوست پارسا گفت تکه را در کدام خانه بگذارد.';
-  else if (waiting && mail.sent.at(-1) === held) feedback = `پاکت ${fa(held + 1)} راه افتاد و هنوز نرسیده. ${mail.sent.length < 4 ? 'یک پاکت دیگر بفرست و ببین کدام زودتر می‌رسد.' : 'پاکت منتظر را برسان تا عکس کامل شود.'}`;
+  else if (waiting && mail.sent.length === packetOrder.length) feedback = `${fa(count)} تکه رسیده است. پاکت ${fa(held + 1)} هنوز در راه است. آن را به مقصد برسان تا عکس کامل شود.`;
+  else if (waiting && mail.sent.at(-1) === held) feedback = `پاکت ${fa(held + 1)} راه افتاد و هنوز نرسیده. یک پاکت دیگر بفرست و ببین کدام زودتر می‌رسد.`;
   else if (count) feedback = `پاکت ${fa(lastPiece + 1)} در خانه‌ی ${fa(lastPiece + 1)} نشست. ${fa(count)} از ۴ تکه رسیده است.`;
   else if (packed) feedback = 'حالا یکی از چهار پاکت را بفرست.';
 
@@ -64,7 +75,7 @@ export function EnvelopeGame() {
     <StoryGame name="envelopes" title="عکس را با چهار پاکت بفرست" searchAliases="بسته‌های عکس|تکه‌های عکس|پاکت‌های عکس|ترتیب بسته‌ها|photo packets"
       prompt="عکس پارسا را چهار تکه کن. برای آزمایش، یک پاکت را در راه نگه دار و بعد پاکت دیگری بفرست. کدام زودتر به دست دوستش می‌رسد؟">
       {packed && <div className="packet-delay-controls">
-        {waiting ? <button type="button" className="packet-release" onClick={release}>
+        {waiting ? <button ref={releaseButton} type="button" className="packet-release" onClick={release}>
           <Send size={15} aria-hidden="true" />پاکت {fa(held + 1)} را به مقصد برسان
         </button> : !finished && <label><input type="checkbox" checked={mail.holdNext}
           onChange={event => { const checked = event.target.checked; setMail(current => ({ ...current, holdNext: checked })); }} />
@@ -79,7 +90,7 @@ export function EnvelopeGame() {
               return <button key={piece} type="button" ref={i === 0 ? firstPacket : undefined}
                 className="packet-envelope" data-waiting={sent && !arrived} aria-disabled={sent} tabIndex={sent ? -1 : 0}
                 aria-label={'پاکت ' + fa(piece + 1) + (arrived ? ' رسید' : sent ? ' در راه' : ' را بفرست')}
-                onClick={() => send(piece)}>
+                onClick={event => send(piece, event)}>
                 <span className="packet-stamp" aria-hidden="true" style={{ backgroundImage: `url(${portraitPreview})`, backgroundPosition: packetPosition(piece) }} />
                 {arrived ? <Check size={18} aria-hidden="true" /> : sent ? <Clock3 size={18} aria-hidden="true" /> : <Mail size={18} aria-hidden="true" />}
                 <span>پاکت {fa(piece + 1)}</span>
