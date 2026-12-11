@@ -100,6 +100,10 @@ function correctCables(connections) {
     .map(([, cable]) => cable);
 }
 
+function cableHint(cable) {
+  return `کابل «${cable.label}» را در دست داری. شکل سرِ آن را با درگاه‌های پشت کیس مقایسه کن.`;
+}
+
 const sessionKey = 'parsa-cable-workbench-v1';
 
 function loadWorkbench() {
@@ -208,13 +212,11 @@ export default function CableWorkbenchMission({
   const [running, setRunning] = useState(initial.running);
   const [packet, setPacket] = useState('idle');
   const [feedback, setFeedback] = useState(() => {
-    const previous = Object.entries(initial.connected);
-    const wrong = previous.find(([id, cable]) => !portsById[id].accepts.includes(cable));
-    if (wrong) return { type: 'warn', text: portsById[wrong[0]].mismatch };
-    if (previous.length === CABLES.length) return { type: 'ok', text: 'هر هفت کابل هنوز وصل‌اند. یکی را جدا کن و ببین کدام وسیله از کار می‌افتد.' };
-    return { type: 'info', text: previous.length
-      ? 'اتصال‌هایی که ساخته بودی اینجا هستند. می‌توانی آزمایشت را ادامه بدهی.'
-      : 'یک کابل را انتخاب کن. شکل سرِ آن را ببین و روی جای درستش در پشت کیس بزن.' };
+    const selected = CABLES.find(cable => cable.id === initial.selectedCableId);
+    if (!selected) return { type: 'ok', text: 'هر هفت کابل درست وصل‌اند. می‌توانی تصویر مانیتور و راه شبکه را امتحان کنی.' };
+    const socket = Object.keys(initial.connected).find(id => initial.connected[id] === selected.id);
+    if (socket) return { type: 'warn', text: portsById[socket].mismatch };
+    return { type: 'info', text: cableHint(selected) };
   });
 
   const connectedCableIds = Object.values(connected);
@@ -272,7 +274,7 @@ export default function CableWorkbenchMission({
     const port = Object.keys(connected).find((id) => connected[id] === cable.id);
     setSelectedCableId(cable.id);
     if (!port) {
-      setFeedback({ type: 'info', text: `کابل «${cable.label}» را برداشتی. شکل سرِ آن را با درگاه‌های پشت کیس مقایسه کن.` });
+      setFeedback({ type: 'info', text: cableHint(cable) });
       return;
     }
     const remaining = { ...connected };
