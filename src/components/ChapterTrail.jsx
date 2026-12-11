@@ -1,10 +1,19 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Award, BookOpen, Check } from 'lucide-react';
 import { CHAPTERS, MISSIONS } from '../data/courseMeta';
 
 export default function ChapterTrail({ activeSection, progress, onNavigate, onCertificate }) {
   const [browsing, setBrowsing] = useState(null);
+  const [preview, setPreview] = useState(null);
   const current = CHAPTERS.find(chapter => chapter.id === activeSection) || CHAPTERS[0];
+
+  useEffect(() => {
+    function dismissHint(event) {
+      if (event.key === 'Escape') setPreview(null);
+    }
+    window.addEventListener('keydown', dismissHint);
+    return () => window.removeEventListener('keydown', dismissHint);
+  }, []);
 
   function moveFocus(event) {
     const buttons = Array.from(event.currentTarget.querySelectorAll('button'));
@@ -34,7 +43,12 @@ export default function ChapterTrail({ activeSection, progress, onNavigate, onCe
         </button>
       </div>
       <div className="pw-thread-nodes" onKeyDown={moveFocus}
-        onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setBrowsing(null); }}>
+        onBlur={event => {
+          if (!event.currentTarget.contains(event.relatedTarget)) {
+            setBrowsing(null);
+            setPreview(null);
+          }
+        }}>
         {CHAPTERS.map((chapter, i) => {
           const title = chapter.partLabel + '، ' + chapter.navLabel;
           const mission = MISSIONS.find(item => item.id === chapter.missionId);
@@ -44,11 +58,17 @@ export default function ChapterTrail({ activeSection, progress, onNavigate, onCe
             data-visited={progress.visited.includes(chapter.id)}
             data-solved={Boolean(earned)}
             data-hint={hint ? title + '\n' + hint : title}
+            data-show-hint={preview === chapter.id || undefined}
             aria-label={title}
             aria-describedby={hint ? 'trail-status-' + chapter.id : undefined}
             aria-current={current.id === chapter.id ? 'step' : undefined}
             tabIndex={(browsing || current.id) === chapter.id ? 0 : -1}
-            onFocus={() => setBrowsing(chapter.id)}
+            onFocus={event => {
+              setBrowsing(chapter.id);
+              if (event.currentTarget.matches(':focus-visible')) setPreview(chapter.id);
+            }}
+            onPointerEnter={event => { if (event.pointerType !== 'touch') setPreview(chapter.id); }}
+            onPointerLeave={() => setPreview(previous => previous === chapter.id ? null : previous)}
             onClick={() => onNavigate(chapter.id)}>
             <span className="pw-trail-dot" aria-hidden="true">
               {i ? i.toLocaleString('fa-IR') : <BookOpen size={13}/>}

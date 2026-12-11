@@ -409,7 +409,7 @@ dialog {
 .pw-thread-node:hover .pw-trail-dot { outline: 1px solid var(--color-primary); }
 .pw-thread-node:focus-visible { outline: 2px solid var(--color-primary); border-radius: 5px; }
 
-.pw-thread-node:is(:hover, :focus-visible)::after {
+.pw-thread-node[data-show-hint]::after {
   content: attr(data-hint);
   position: absolute;
   inset-block-start: 100%;
