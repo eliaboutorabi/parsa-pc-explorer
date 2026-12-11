@@ -201,13 +201,15 @@ export default function BookSearch({ onNavigate }) {
 
   useEffect(() => {
     function shortcut(event) {
-      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k' && !document.querySelector('dialog:modal')) {
-        event.preventDefault();
-        if (open) {
-          input.current?.focus();
-          input.current?.select();
-        } else show();
-      }
+      // The K key types «ن» with the Persian layout.
+      const searchKey = event.key.toLowerCase() === 'k' || event.code === 'KeyK';
+      if (!searchKey || !(event.metaKey || event.ctrlKey) || event.altKey || event.shiftKey ||
+          event.isComposing || event.defaultPrevented || document.querySelector('dialog:modal')) return;
+      event.preventDefault();
+      if (open) {
+        input.current?.focus();
+        input.current?.select();
+      } else show();
     }
     window.addEventListener('keydown', shortcut);
     return () => window.removeEventListener('keydown', shortcut);
