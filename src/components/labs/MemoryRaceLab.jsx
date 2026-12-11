@@ -58,7 +58,9 @@ const raceTab = 'storage-race';
 
 function linkedMemoryTab() {
   const params = new URLSearchParams(window.location.search);
-  const target = window.location.hash.slice(1) || params.get('section') || params.get('focus');
+  const returnTo = window.history.state?.bookReturnTo;
+  const target = [deskTab, raceTab].includes(returnTo)
+    ? returnTo : window.location.hash.slice(1) || params.get('section') || params.get('focus');
   if (target === 'play-pencil' || target === 'storage-files') return { tab: 'race', activity: target };
   if (target === raceTab) return { tab: 'race' };
   if ([deskTab, 'memory-workshop', 'part-6'].includes(target)) return { tab: 'desk' };
@@ -133,7 +135,13 @@ export default function MemoryRaceLab() {
     const url = new URL(window.location.href);
     url.searchParams.delete('section');
     url.hash = next === 'desk' ? deskTab : raceTab;
-    if (url.href !== window.location.href) window.history.pushState(null, '', url);
+    if (url.href === window.location.href) return;
+    // A reader can reach the desk by scrolling without a link to this chapter.
+    if (!linkedMemoryTab().tab) {
+      const bookReturnTo = tab === 'desk' ? deskTab : raceTab;
+      window.history.replaceState({ ...window.history.state, bookReturnTo }, '');
+    }
+    window.history.pushState({ memoryActivities: openActivities() }, '', url);
   }
 
   const paged = allocations.filter(({ onDisk }) => onDisk > 0);
