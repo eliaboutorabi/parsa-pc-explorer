@@ -55,6 +55,11 @@ export default function SoundDetective() {
       if (!entry.isIntersecting) setPlaying(false);
     });
     observer.observe(panel.current);
+    const book = panel.current.closest('main');
+    const drawerObserver = new MutationObserver(() => {
+      if (book.inert) pause();
+    });
+    if (book) drawerObserver.observe(book, { attributes: true, attributeFilter: ['inert'] });
     const hide = () => {
       if (document.hidden) setPlaying(false);
     };
@@ -63,6 +68,7 @@ export default function SoundDetective() {
     return () => {
       clearInterval(timer);
       observer.disconnect();
+      drawerObserver.disconnect();
       document.removeEventListener('visibilitychange', hide);
       window.removeEventListener('pagehide', pause);
     };
