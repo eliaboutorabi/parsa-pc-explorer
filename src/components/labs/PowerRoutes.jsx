@@ -81,6 +81,7 @@ export default function PowerRoutes() {
   const optionGroup = useRef(null);
   const part = parts[selected];
   const connector = cables[part.cable];
+  const voltage = connected ? part.voltage : 'سیمِ پریز جداست. پاور اکنون برق نمی‌رساند.';
   const right = guess === part.cable;
   const showCable = !practice || right;
   const watts = workloads[work].watts.map(load => connected ? load : 0);
@@ -169,7 +170,7 @@ export default function PowerRoutes() {
           </button>)}
         </div>
         <div className="psu-answer" role="status">
-          {guess && (right ? <><Check size={17} aria-hidden="true" /><span>راهش را پیدا کردی! {part.voltage}</span></> : <>{cables[guess].hint} یک سیم دیگر را امتحان کن.</>)}
+          {guess && (right ? <><Check size={17} aria-hidden="true" /><span>راهش را پیدا کردی! {voltage}</span></> : <>{cables[guess].hint} یک سیم دیگر را امتحان کن.</>)}
         </div>
         {right && <button type="button" className="psu-next" onClick={nextRound}>
           {solved.length === parts.length ? <RotateCcw size={15} aria-hidden="true" /> : <ArrowLeft size={15} aria-hidden="true" />}
@@ -177,7 +178,7 @@ export default function PowerRoutes() {
         </button>}
       </div>}
       {showCable && <div className="psu-detail">
-        <p>{part.detail} {!practice && part.voltage}</p>
+        <p>{part.detail} {!practice && voltage}</p>
         {photos[connector.photo] && <details key={connector.photo}>
           <summary>عکس نزدیک سرِ سیم</summary>
           <div className="psu-contact-photo"><RoutePhoto id={connector.photo} /></div>
