@@ -1,3 +1,4 @@
+#memory-desk-panel { container: memory-desk / inline-size; }
 .memory-desk-actions {
   display: flex;
   align-items: center;
@@ -17,7 +18,8 @@
   gap: 8px;
 }
 .memory-app {
-  display: flex;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   align-items: center;
   gap: 9px;
   padding: 10px 12px;
@@ -44,12 +46,13 @@
   border-radius: 9px;
   background: color-mix(in srgb, var(--app-color) 24%, var(--color-surface));
 }
-.memory-app-copy { display: grid; }
+.memory-app-copy { display: grid; min-width: 0; }
 .memory-app-copy strong { font-size: .88rem; }
 .memory-app-copy small, .memory-app-state { color: var(--color-text-secondary); font-size: .7rem; }
 .memory-app-state { margin-inline-start: auto; white-space: nowrap; }
 .memory-lab .pw-mem-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .memory-bay {
+  container: memory-bay / inline-size;
   min-width: 0;
   display: flex;
   flex-direction: column;
@@ -74,18 +77,19 @@
   display: grid;
   place-items: center;
   color: #232532;
-  height: 17px;
+  height: max(17px, 1rem);
   border-radius: 3px;
   border: 1px solid var(--color-border);
   background: var(--color-bg);
 }
 .memory-files {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 5.5rem), 1fr));
   gap: 4px 8px;
   margin-block: 1px;
 }
 .memory-files span { color: var(--color-text-secondary); font-size: .77rem; gap: 5px; }
+.memory-files svg { flex: none; }
 .memory-paging {
   display: flex;
   flex-wrap: wrap;
@@ -115,11 +119,22 @@
 }
 .memory-status svg { flex: none; }
 .memory-status[data-paging='true'] { border-color: var(--color-brass); color: var(--color-text); }
-@media (max-width: 700px) {
-  .memory-lab .pw-mem-split { grid-template-columns: 1fr; }
-  .memory-apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .memory-app { flex-wrap: wrap; gap: 5px; padding: 8px; }
+@container memory-desk (max-width: 46rem) {
+  .memory-app { grid-template-columns: auto minmax(0, 1fr); gap: 2px 7px; }
+  .memory-app-icon { grid-row: span 2; }
+  .memory-app-state { grid-column: 2; margin: 0; white-space: normal; }
 }
-@media (max-width: 420px) {
-  .memory-app-state { width: 100%; margin: 0; }
+@container memory-desk (max-width: 32rem) {
+  .memory-lab .pw-mem-split { grid-template-columns: minmax(0, 1fr); }
+  .memory-apps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .memory-app { padding: 8px; }
+  .memory-app-icon { width: 28px; height: 28px; }
+}
+@container memory-desk (max-width: 17rem) {
+  .memory-app { grid-template-columns: minmax(0, 1fr); align-content: start; }
+  .memory-app-icon, .memory-app-state { grid-column: 1; grid-row: auto; }
+  .memory-app-icon { margin-block-end: .15rem; }
+}
+@container memory-bay (max-width: 18rem) {
+  .memory-cells { grid-template-columns: repeat(8, minmax(0, 1fr)); }
 }
