@@ -16,7 +16,7 @@ const fa = (n) => n.toLocaleString('fa-IR');
 
 function stopHeight(route, i) {
   if (route.scene === 'space') return i === 1 ? 30 : 92;
-  if (route.scene === 'sea') return i === 1 ? 93 : 55;
+  if (route.scene === 'sea') return i === 1 ? 99 : 55;
   if (route.scene === 'radio' && i > 0 && i < route.stops.length - 1) return 42;
   return 59;
 }
@@ -67,12 +67,19 @@ function Landscape({ scene, shores }) {
         <circle className="route-star" key={x} cx={x} cy={8 + (i * 13) % 37} r={i % 3 ? 1.6 : 2.4} />)}
     </>
   );
-  const water = <path className="route-water" d="M0 76Q22 67 44 76T88 76T132 76T176 76T220 76T264 76T308 76T352 76T396 76T440 76T484 76T528 76T572 76T616 76V126H0Z" />;
-  if (scene === 'sea') return water;
-  if (shores) return <>
-    <path className="route-ground" d="M0 99L64 80 121 89 169 79 245 93 340 93 425 83 488 93 553 78 600 95V126H0Z" />
-    <svg x={shores[1].x} width={shores[0].x - shores[1].x} height="126" viewBox="0 0 600 126" preserveAspectRatio="none">{water}</svg>
-  </>;
+  if (shores) {
+    const [right, left] = shores;
+    const span = right - left;
+    const x = fraction => left + fraction * span;
+    return <>
+      <svg x={left} width={span} height="126" viewBox="0 0 600 126" preserveAspectRatio="none">
+        <path className="route-water" d="M0 76Q25 70 50 76T100 76T150 76T200 76T250 76T300 76T350 76T400 76T450 76T500 76T550 76T600 76V126H0Z" />
+      </svg>
+      <path className="route-ground" d={`M0 89 Q${left / 2} 71 ${left} 64
+        C${x(.08)} 65 ${x(.13)} 99 ${x(.27)} 107 Q${x(.5)} 121 ${x(.73)} 107
+        C${x(.87)} 99 ${x(.92)} 65 ${right} 64 Q${(600 + right) / 2} 71 600 89V126H0Z`} />
+    </>;
+  }
   if (scene === 'radio' || scene === 'land') return (
     <path className="route-ground" d="M0 109 75 78 127 92 223 49 297 94 353 64 407 94 467 73 600 113V126H0Z" />
   );
@@ -100,13 +107,21 @@ export default function MessageRouteMap({ route, packets, children }) {
     return () => observer.disconnect();
   }, [count]);
   const points = route.stops.map((_, i) => ({ x: layout.width * (1 - (i + .5) / count), y: stopHeight(route, i) }));
-  const shores = route.scene === 'mixed' ? points
+  const shores = ['sea', 'mixed'].includes(route.scene) ? points
     .filter((_, i) => route.stops[i][0] === 'station')
-    .map(point => ({ x: point.x * 600 / layout.width })) : null;
+    .map(point => point.x * 600 / layout.width) : null;
   const legs = route.links.map((medium, i) => {
     const start = points[i], end = points[i + 1];
     if (medium === 'subsea' && route.scene === 'mixed') {
       return [start, { ...interpolate(start, end, .23), y: 96 }, { ...interpolate(start, end, .77), y: 96 }, end];
+    }
+    if (route.scene === 'sea') {
+      const outward = i === 0;
+      const shore = outward ? start : end;
+      const repeater = outward ? end : start;
+      const slope = [shore, { ...interpolate(shore, repeater, .18), y: 76 },
+        { ...interpolate(shore, repeater, .48), y: 101 }, repeater];
+      return outward ? slope : slope.reverse();
     }
     return [start, end];
   });
