@@ -2,6 +2,7 @@ import React, { useEffect, useId, useRef, useState } from 'react';
 import { CheckCircle2, Flame, Pencil, Puzzle, RotateCcw } from 'lucide-react';
 import CaseAirflowDiagram from './CaseAirflowDiagram';
 import { PartPhoto } from '../PartPhotos';
+import { useTabCheckpoint } from '../useTabCheckpoint';
 import './thermalLab.css';
 
 const WORKLOADS = [
@@ -179,6 +180,28 @@ function TemperatureChart({ history, note, onNote }) {
 }
 
 const diagramTargets = { cooler: 'cooler-cutaway', case: 'case-airflow' };
+const freshLab = {
+  workloadId: 'minecraft', speed: 55, fans: 3, paste: true, blocked: false,
+  view: 'cooler', step: 0, note: null, history: [initialTemp],
+  challenge: 'idle', freeExperiment: null,
+};
+
+function validExperiment(value) {
+  const integerIn = (n, min, max) => Number.isInteger(n) && n >= min && n <= max;
+  return value && WORKLOADS.some(w => w.id === value.workloadId)
+    && integerIn(value.speed, 0, 100) && integerIn(value.fans, 0, 3)
+    && typeof value.paste === 'boolean' && typeof value.blocked === 'boolean'
+    && ['cooler', 'case'].includes(value.view) && integerIn(value.step, 0, 4)
+    && (value.note === null || integerIn(value.note, ROOM, 120))
+    && Array.isArray(value.history) && value.history.length > 0 && value.history.length <= SAMPLES
+    && value.history.every(t => Number.isFinite(t) && t >= ROOM && t <= 120);
+}
+
+function validLab(value) {
+  if (!validExperiment(value)) return false;
+  if (value.challenge === 'idle') return value.freeExperiment === null;
+  return ['active', 'won'].includes(value.challenge) && validExperiment(value.freeExperiment);
+}
 
 function linkedDiagram() {
   const url = new URL(window.location.href);
@@ -189,25 +212,16 @@ function linkedDiagram() {
 }
 
 export default function ThermalPhysicsLab({ missionSolved = false, onMissionComplete }) {
-  const [workloadId, setWorkloadId] = useState('minecraft');
-  const [speed, setSpeed] = useState(55);
-  const [fans, setFans] = useState(3);
-  const [paste, setPaste] = useState(true);
-  const [blocked, setBlocked] = useState(false);
-  const [view, setView] = useState(() => linkedDiagram() || window.history.state?.coolingDiagram || 'cooler');
-  const [step, setStep] = useState(0);
-  const [challenge, setChallenge] = useState('idle');
-  const [note, setNote] = useState(null);
-  const [history, setHistory] = useState([initialTemp]);
-  const clock = useRef({ at: performance.now(), target: initialTemp });
+  const [lab, setLab] = useTabCheckpoint('parsa.thermal-experiment.v1', freshLab, validLab);
+  const { workloadId, speed, fans, paste, blocked, view, step, challenge, note, history } = lab;
   const panel = useRef(null);
-  const freeExperiment = useRef(null);
   const challengeButton = useRef(null);
   const [inView, setInView] = useState(false);
   const speedId = useId();
   const fansId = useId();
   const workload = WORKLOADS.find(w => w.id === workloadId);
   const target = operatingTemperature(workload.watts, speed, fans, paste, blocked);
+  const clock = useRef({ at: performance.now(), target });
   const temp = history[history.length - 1];
   const degrees = Math.round(temp);
   const noise = roomNoise(speed, fans);
@@ -223,6 +237,9 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
     [coolEnough, 'دمای پایدار تا ۶۸ درجه'],
     [noise <= 42, 'صدا تا ۴۲ دسی‌بل'],
   ];
+  const allGoalsMet = goals.every(([met]) => met);
+  // Award the transition into a win. Reloading a winning frame can restore its display.
+  const previousGoalsMet = useRef(allGoalsMet);
 
   useEffect(() => {
     if (!window.IntersectionObserver) { setInView(true); return; }
@@ -238,7 +255,8 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
       if (!ticks) return;
       const equilibrium = clock.current.target;
       clock.current.at += ticks * SAMPLE_MS;
-      setHistory(samples => {
+      setLab(current => {
+        const samples = current.history;
         const last = samples[samples.length - 1];
         // Recover the visible eight seconds in at most 33 steps, even after
         // looking at a photograph or leaving the tab for much longer.
@@ -246,7 +264,7 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
         for (let i = Math.max(1, ticks - SAMPLES + 1); i <= ticks; i++) {
           next.push(equilibrium + (last - equilibrium) * 0.82 ** i);
         }
-        return next;
+        return { ...current, history: next };
       });
     }
     function sync() {
@@ -263,30 +281,32 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
       window.clearInterval(timer);
       document.removeEventListener('visibilitychange', sync);
     };
-  }, [inView, target]);
+  }, [inView, target, setLab]);
 
   useEffect(() => {
-    if (running && workloadId === 'heavy' && paste && !blocked && coolEnough && noise <= 42) {
-      setChallenge('won');
-      if (!missionSolved) onMissionComplete?.('mission-thermal-rescue');
+    if (running && allGoalsMet) {
+      setLab(current => ({ ...current, challenge: 'won' }));
+      if (!previousGoalsMet.current && !missionSolved) onMissionComplete?.('mission-thermal-rescue');
     }
-  }, [running, workloadId, paste, blocked, coolEnough, noise, missionSolved, onMissionComplete]);
+    previousGoalsMet.current = allGoalsMet;
+  }, [running, allGoalsMet, missionSolved, onMissionComplete, setLab]);
 
   useEffect(() => {
     function followLink() {
       const next = linkedDiagram() || window.history.state?.coolingDiagram;
-      if (next) setView(next);
+      if (Object.hasOwn(diagramTargets, next)) setLab(current => current.view === next ? current : { ...current, view: next });
     }
+    followLink();
     window.addEventListener('popstate', followLink);
     window.addEventListener('hashchange', followLink);
     return () => {
       window.removeEventListener('popstate', followLink);
       window.removeEventListener('hashchange', followLink);
     };
-  }, []);
+  }, [setLab]);
 
   function showDiagram(next, fromButton = false) {
-    setView(next);
+    setLab(current => current.view === next ? current : { ...current, view: next });
     if (!fromButton && !linkedDiagram()) return;
     const url = new URL(window.location.href);
     url.searchParams.delete('section');
@@ -305,43 +325,33 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
     }
   }
 
-  function editSetting(update, value, nextView, nextStep) {
-    if (challenge === 'won') setChallenge('active');
-    update(value);
+  function editSetting(key, value, nextView, nextStep) {
+    setLab(current => ({
+      ...current, [key]: value, step: nextStep ?? current.step,
+      challenge: current.challenge === 'won' ? 'active' : current.challenge,
+    }));
     if (nextView) showDiagram(nextView);
-    if (nextStep !== undefined) setStep(nextStep);
   }
 
   function startChallenge() {
-    if (challenge === 'idle') freeExperiment.current = { workloadId, speed, fans, paste, blocked, view, step, history, note };
-    setChallenge('active');
-    setWorkloadId('heavy');
-    setSpeed(12);
-    setFans(0);
-    setPaste(false);
-    setBlocked(true);
+    setLab(current => {
+      const { challenge: previous, freeExperiment, ...experiment } = current;
+      return {
+        workloadId: 'heavy', speed: 12, fans: 0, paste: false, blocked: true,
+        view: 'case', step: 0, history: [99], note: null, challenge: 'active',
+        freeExperiment: previous === 'idle' ? experiment : freeExperiment,
+      };
+    });
     showDiagram('case');
-    setStep(0);
     clock.current.at = performance.now();
-    setHistory([99]);
-    setNote(null);
   }
 
   function resumeExperiment() {
-    const saved = freeExperiment.current;
+    const saved = lab.freeExperiment;
     if (!saved) return;
-    setChallenge('idle');
-    setWorkloadId(saved.workloadId);
-    setSpeed(saved.speed);
-    setFans(saved.fans);
-    setPaste(saved.paste);
-    setBlocked(saved.blocked);
+    setLab({ ...saved, challenge: 'idle', freeExperiment: null });
     showDiagram(saved.view);
-    setStep(saved.step);
     clock.current.at = performance.now();
-    setHistory(saved.history);
-    setNote(saved.note);
-    freeExperiment.current = null;
     challengeButton.current?.focus({ preventScroll: true });
   }
 
@@ -381,17 +391,17 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
             <div className="thermal-views" role="group" aria-label="انتخاب شکل">
               <button type="button" id={diagramTargets.cooler} data-book-title="راه گرما در خنک‌کننده"
                 data-book-terms="برش خمیر لوله مسی پره‌های فلزی heatsink heat flow cooler cutaway"
-                aria-pressed={view === 'cooler'} onFocus={() => { if (linkedDiagram() === 'cooler') setView('cooler'); }}
+                aria-pressed={view === 'cooler'} onFocus={() => { if (linkedDiagram() === 'cooler') showDiagram('cooler'); }}
                 onClick={() => showDiagram('cooler', true)}>راه گرما در خنک‌کننده</button>
               <button type="button" id={diagramTargets.case} data-book-title="راه هوا در کیس"
                 data-book-terms="فن جلو عقب دریچه باز بسته باد ورودی خروجی airflow intake exhaust"
-                aria-pressed={view === 'case'} onFocus={() => { if (linkedDiagram() === 'case') setView('case'); }}
+                aria-pressed={view === 'case'} onFocus={() => { if (linkedDiagram() === 'case') showDiagram('case'); }}
                 onClick={() => showDiagram('case', true)}>راه هوا در کیس</button>
             </div>
             {view === 'cooler'
-              ? <CoolerDiagram speed={speed} paste={paste} temp={temp} running={inView} step={step} onStep={setStep} />
+              ? <CoolerDiagram speed={speed} paste={paste} temp={temp} running={inView} step={step} onStep={step => setLab(current => ({ ...current, step }))} />
               : <CaseAirflowDiagram fans={fans} blocked={blocked} running={inView}
-                onToggleIntake={() => editSetting(setBlocked, !blocked, 'case')} />}
+                onToggleIntake={() => editSetting('blocked', !blocked, 'case')} />}
 
             <div className="pw-thermal-telemetry">
               <div className={`pw-tele-card ${degrees >= SLOW_AT ? 'is-danger' : ''}`}><span>دمای پردازنده</span><strong>{fa(degrees)} درجه</strong></div>
@@ -411,7 +421,7 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
               <div className="pw-workload-grid">
                 {WORKLOADS.map(w => (
                   <button key={w.id} type="button" className={`pw-pill-btn ${workloadId === w.id ? 'is-active' : ''}`}
-                    aria-pressed={workloadId === w.id} onClick={() => editSetting(setWorkloadId, w.id)}>
+                    aria-pressed={workloadId === w.id} onClick={() => editSetting('workloadId', w.id)}>
                     <span>{w.label}</span><small>تا {fa(w.watts)} وات</small>
                   </button>
                 ))}
@@ -419,24 +429,24 @@ export default function ThermalPhysicsLab({ missionSolved = false, onMissionComp
             </div>
             <div className="pw-control-block">
               <div className="pw-slider-head"><label htmlFor={speedId}>سرعت فن پردازنده</label><strong>{fa(speed)}٪</strong></div>
-              <input id={speedId} type="range" min="0" max="100" value={speed} aria-valuetext={fa(speed) + ' درصد'} onChange={e => editSetting(setSpeed, e.target.valueAsNumber, 'cooler', 4)} className="pw-range" />
+              <input id={speedId} type="range" min="0" max="100" value={speed} aria-valuetext={fa(speed) + ' درصد'} onChange={e => editSetting('speed', e.target.valueAsNumber, 'cooler', 4)} className="pw-range" />
             </div>
             <div className="pw-control-block">
               <div className="pw-slider-head"><label htmlFor={fansId}>تعداد فن‌های روشن کیس</label><strong>{fa(fans)} از ۳</strong></div>
-              <input id={fansId} type="range" min="0" max="3" value={fans} aria-valuetext={fa(fans) + ' فن روشن'} onChange={e => editSetting(setFans, e.target.valueAsNumber, 'case')} className="pw-range" />
+              <input id={fansId} type="range" min="0" max="3" value={fans} aria-valuetext={fa(fans) + ' فن روشن'} onChange={e => editSetting('fans', e.target.valueAsNumber, 'case')} className="pw-range" />
             </div>
             <button type="button" className="pw-toggle-row thermal-intake" data-intake-control="" aria-label="بستن راه هوای جلوی کیس"
-              aria-pressed={blocked} onClick={() => editSetting(setBlocked, !blocked, 'case')}>
+              aria-pressed={blocked} onClick={() => editSetting('blocked', !blocked, 'case')}>
               <span>دریچه‌ی هوای جلوی کیس</span><strong>{blocked ? 'بسته است' : 'باز است'}</strong>
             </button>
-            <button type="button" className={`pw-toggle-row ${paste ? 'is-on' : 'is-off'}`} aria-pressed={paste} onClick={() => editSetting(setPaste, !paste, 'cooler', 1)}>
+            <button type="button" className={`pw-toggle-row ${paste ? 'is-on' : 'is-off'}`} aria-pressed={paste} onClick={() => editSetting('paste', !paste, 'cooler', 1)}>
               <span>خمیر بین پردازنده و خنک‌کننده</span><strong>{paste ? 'هست' : 'نیست'}</strong>
             </button>
             {challenge !== 'idle' && <aside className="thermal-hint" data-solved={challenge === 'won'}>
               <strong>{running ? 'سرنخ چالش' : 'چالش را حل کردی!'}</strong>
               <p role="status">{rescueHint({ workloadId, blocked, paste, noise, fans, target, degrees })}</p>
             </aside>}
-            <TemperatureChart history={history} note={note} onNote={setNote} />
+            <TemperatureChart history={history} note={note} onNote={note => setLab(current => ({ ...current, note }))} />
           </div>
         </div>
       </div>
