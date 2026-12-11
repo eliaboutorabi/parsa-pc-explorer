@@ -1,4 +1,7 @@
-.case-network-trial { border-block-start: 1px solid var(--color-border-light); }
+.case-network-trial {
+  container: case-network / inline-size;
+  border-block-start: 1px solid var(--color-border-light);
+}
 .case-network-trial summary {
   display: flex; justify-content: space-between; align-items: center; gap: .5rem;
   list-style: none; padding-block: .65rem; font-weight: 650; font-size: .87rem; color: var(--color-primary-light);
@@ -10,14 +13,44 @@
 .doctor-files .case-network-trial p { font-size: .87rem; line-height: 1.8; }
 .case-trial-buttons { display: flex; flex-wrap: wrap; gap: .4rem; margin-block: .55rem; }
 .doctor-files .case-trial-buttons button {
-  padding: .35rem .55rem; min-height: 34px; gap: .35rem; border: 1px solid var(--color-border);
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: .35rem .65rem; min-height: 2.3rem; gap: .45rem; border: 1px solid var(--color-border);
   border-radius: .55rem; font-size: .84rem; color: var(--color-text); background: var(--color-surface);
 }
+.case-trial-buttons button svg { width: 1.05em; height: 1.05em; flex: none; }
 .doctor-files .case-trial-buttons button[aria-pressed='true'] { color: var(--color-primary-light); border-color: var(--color-primary); }
-.case-packet-trace { display: grid; grid-template-columns: repeat(20,minmax(0,1fr)); gap: 3px; margin-block: .7rem; }
-.case-packet-trace i { display: grid; place-items: center; aspect-ratio: 1; border-radius: 50%; background: var(--color-border); }
+.case-trial-samples {
+  margin: .8rem 0 .5rem;
+  padding: .65rem .75rem;
+  border-radius: .6rem;
+  background: var(--color-bg-secondary);
+}
+.case-trial-samples figcaption, .case-trial-key, .case-trial-key span {
+  display: flex; align-items: center; flex-wrap: wrap;
+}
+.case-trial-samples figcaption {
+  justify-content: space-between; gap: .15rem .6rem;
+  color: var(--color-text-secondary); font-size: .84rem;
+}
+.case-trial-samples figcaption strong { color: var(--color-text); }
+.case-packet-trace {
+  display: grid; grid-template-columns: repeat(20,minmax(0,.85rem)); gap: .18rem;
+  margin-block: .55rem;
+}
+.case-packet-trace i { position: relative; aspect-ratio: 1; border-radius: 50%; }
+.case-packet-trace .waiting { border: 1px solid var(--color-border); }
 .case-packet-trace .arrived { background: var(--color-primary); }
-.case-packet-trace .missed { border-radius: 2px; background: var(--color-note-bg); color: var(--color-brass); font: 750 .78rem/1 sans-serif; }
+.case-packet-trace .missed { border-radius: .18rem; background: var(--color-note-bg); }
+.case-packet-trace .missed svg {
+  position: absolute; inset: 0; width: 100%; height: 100%; color: var(--color-brass); stroke-width: 3;
+}
+.case-trial-key { gap: .2rem .85rem; color: var(--color-text-secondary); font-size: .78rem; }
+.case-trial-key span { flex-wrap: nowrap; gap: .3rem; }
+.case-trial-key i { width: .65em; height: .65em; border-radius: 50%; background: var(--color-primary); }
+.case-trial-key svg { width: .9em; height: .9em; color: var(--color-brass); stroke-width: 3; }
+@container case-network (max-width: 23rem) {
+  .case-packet-trace { grid-template-columns: repeat(10,minmax(0,.85rem)); }
+}
 .case-network-trial .case-trial-result { font-size: .86rem; color: var(--color-text-secondary); line-height: 1.7; }
 .case-network-trial table { width: 100%; border-collapse: collapse; margin-block: .7rem .45rem; font-size: .8rem; }
 .case-network-trial caption { text-align: start; font-weight: 700; margin-block-end: .2rem; }

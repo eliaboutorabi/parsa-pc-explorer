@@ -1,5 +1,5 @@
 import React, { useEffect, useRef } from 'react';
-import { Cable, ChevronDown, Wifi } from 'lucide-react';
+import { Cable, ChevronDown, Wifi, X } from 'lucide-react';
 import { useTabCheckpoint } from '../useTabCheckpoint';
 import './caseNetworkTrial.css';
 
@@ -93,15 +93,19 @@ export default function CaseNetworkTrial() {
           <Icon size={15} aria-hidden="true"/> با {label} بفرست
         </button>)}
     </div>
-    {active && <div ref={diagram} className="case-packet-trace" dir="ltr" aria-hidden="true">
-      {numbers.map(n => {
-        const state = n > sent ? 'waiting' : trace.missed.has(n) ? 'missed' : 'arrived';
-        return <i className={state} key={n}>{state === 'missed' ? '×' : ''}</i>;
-      })}
-    </div>}
+    {active && <figure className="case-trial-samples">
+      <figcaption><strong>{trace.label}</strong><span>{fa(sent)} از ۱۰۰ پیام بررسی شد</span></figcaption>
+      <div ref={diagram} className="case-packet-trace" aria-hidden="true">
+        {numbers.map(n => {
+          const state = n > sent ? 'waiting' : trace.missed.has(n) ? 'missed' : 'arrived';
+          return <i className={state} key={n}>{state === 'missed' && <X />}</i>;
+        })}
+      </div>
+      <div className="case-trial-key"><span><i aria-hidden="true" />جواب رسید</span><span><X aria-hidden="true" />بی‌جواب</span></div>
+    </figure>}
     <div className="case-trial-result" role="status">
       {active && !finished && 'پارسا پیام می‌فرستد و منتظر جواب‌هاست.'}
-      {finished && <span>{trace.label} · {fa(total - trace.missed.size)} جواب برگشت. {fa(trace.missed.size)} پیام بی‌جواب ماند. هر ضربدر یکی از این پیام‌هاست.</span>}
+      {finished && <span>{trace.label} · {fa(total - trace.missed.size)} جواب برگشت. {fa(trace.missed.size)} پیام بی‌جواب ماند.</span>}
     </div>
     {(trial.wifi.recorded || trial.cable.recorded) && <table>
       <caption>نتیجه‌ی همین پرونده</caption>
