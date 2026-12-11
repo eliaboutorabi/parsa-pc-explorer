@@ -154,6 +154,7 @@ const entries = [
     const badgeAliases = CHAPTERS.some(chapter => chapter.navLabel === mission.badgeTitle) ? [] : [mission.badgeTitle];
     return {
       id: mission.id, target: mission.id, chapterId: mission.chapterId, game: true, title,
+      missionNumber: (index + 1).toLocaleString('fa-IR'),
       terms: mission.badgeTitle,
       aliases: [mission.shortTitle, mission.title, ...badgeAliases, 'مأموریت ' + mission.badgeTitle, ...aliases,
         ...numberedAliases('مأموریت', 'mission', index + 1)],
@@ -322,7 +323,11 @@ export default function BookSearch({ onNavigate }) {
                 {item.badge ? <Award size={15} aria-hidden="true" />
                   : item.model ? <Box size={15} role="img" aria-label="مدل سه‌بعدی" />
                   : item.game ? <Gamepad2 size={15} aria-hidden="true" /> : <BookOpen size={15} aria-hidden="true" />}
-                <span>{item.title}</span><small>{item.badge ? 'کارنامه' : item.chapter}</small>
+                <span>{item.title}</span>
+                <small>
+                  {item.missionNumber && <span className="book-search-mission-number">مأموریت {item.missionNumber}</span>}
+                  {item.badge ? 'کارنامه' : item.chapter}
+                </small>
                 <ArrowLeft size={14} aria-hidden="true" />
               </li>
             ))}

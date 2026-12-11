@@ -74,6 +74,7 @@
 .book-search-options li:is([aria-selected="true"], :hover) { background: var(--color-brass-dim); }
 .book-search-options svg { color: var(--color-brass); }
 .book-search-options small { font-weight: 500; color: var(--color-text-secondary); white-space: nowrap; }
+.book-search-mission-number { display: block; font-weight: 700; color: var(--color-text); }
 .book-search-empty { margin: 0; padding: 15px; color: var(--color-text-secondary); font-size: .84rem; }
 @media (max-width: 780px) {
   .book-search-panel {
