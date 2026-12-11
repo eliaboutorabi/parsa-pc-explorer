@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Cloud, Flower2, Folder, FolderOpen, MemoryStick, Power, PowerOff, Save, Sun, Undo2 } from 'lucide-react';
 import { StoryGame } from './StoryGame';
 import SketchPicture from './SketchPicture';
@@ -15,12 +15,25 @@ export default function SavedDrawing() {
   const [powered, setPowered] = useState(true);
   const [working, setWorking] = useState(null);
   const [message, setMessage] = useState('');
+  const openedCopy = useRef(null);
   const fileOpen = working !== null;
-  const changed = fileOpen && (tools.some(({ id }) => working.marks.includes(id) !== saved.marks.includes(id)) ||
-    working.strokes.length !== saved.strokes.length || working.strokes.some((line, i) => line !== saved.strokes[i]));
+  const original = openedCopy.current;
+  const changed = fileOpen && (tools.some(({ id }) => working.marks.includes(id) !== original.marks.includes(id)) ||
+    working.strokes.length !== original.strokes.length || working.strokes.some((line, i) => line !== original.strokes[i]));
+
+  useEffect(() => {
+    function updateDisk(event) {
+      if (event.storageArea !== localStorage || (event.key !== fileKey && event.key !== null)) return;
+      setSaved(readDrawing());
+      setMessage('فایل روی اس‌اس‌دی در برگه‌ی دیگری عوض شد. هر برگه نقاشیِ بازِ خودش را در رم دارد.');
+    }
+    window.addEventListener('storage', updateDisk);
+    return () => window.removeEventListener('storage', updateDisk);
+  }, []);
 
   function openFile() {
     if (!powered || fileOpen) return;
+    openedCopy.current = saved;
     setWorking(saved);
     setMessage('یک نسخه از فایل به رم آمد. حالا روی نقاشیِ رم یک شکل بگذار.');
   }
@@ -32,6 +45,7 @@ export default function SavedDrawing() {
   }
   function save() {
     if (!changed) return;
+    openedCopy.current = working;
     setSaved(working);
     try {
       localStorage.setItem(fileKey, JSON.stringify(working.strokes.length ? working : working.marks));
