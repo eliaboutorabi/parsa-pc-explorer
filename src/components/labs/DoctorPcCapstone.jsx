@@ -115,6 +115,8 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
       }
     }
     function followRecord(event) {
+      if (event.storageArea !== localStorage) return;
+      if (event.key === null || (event.key === STORAGE_KEY && event.newValue === null)) setSolved(readSolvedCases());
       if (event.key === STORAGE_KEY && event.newValue) setSolved(previous => saveCases(previous));
     }
     window.addEventListener('hashchange', followLink);
