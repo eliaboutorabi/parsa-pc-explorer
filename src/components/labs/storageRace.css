@@ -87,16 +87,16 @@
   background: var(--color-brass-dim);
   border-color: var(--color-brass);
 }
-@media (max-width: 600px) {
+@container request-race (max-width: 24rem) {
   .memory-race .pw-race-row {
     grid-template-columns: auto minmax(0, 1fr) auto;
     gap: 5px 9px;
   }
-  .memory-race .pw-race-bar-track { grid-column: 2 / -1; grid-row: 2; }
+  .memory-race .pw-race-bar-track { grid-column: 1 / -1; grid-row: 2; }
   .memory-tier-result { grid-column: 3; grid-row: 1; }
 }
 
-.memory-latency { display: grid; gap: .75rem; min-width: 0; }
+.memory-latency { display: grid; gap: .75rem; min-width: 0; container: request-race / inline-size; }
 .memory-step-btn { display: inline-flex; align-items: center; justify-content: center; gap: .35rem; min-height: 2.4rem; padding: .35rem .65rem; border-radius: .45rem; border: 1px solid var(--color-border); background: var(--color-surface); color: var(--color-text); font: 650 .86rem var(--font-sans); cursor: pointer; }
 
 .memory-file-study { padding: .3rem .85rem; border: 1px solid var(--color-border); border-radius: .7rem; background: var(--color-surface); }
