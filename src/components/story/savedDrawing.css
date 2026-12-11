@@ -1,4 +1,5 @@
 #play-saved-drawing {
+  container: drawing-workspace / inline-size;
   text-align: start;
   padding: clamp(17px, 2.2vw, 28px);
 }
@@ -6,10 +7,13 @@
 .sketch-pair {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(10px, 2vw, 22px);
+  column-gap: clamp(10px, 2vw, 22px);
   margin-block: 16px;
 }
 .sketch-copy {
+  display: grid;
+  grid-row: span 2;
+  grid-template-rows: subgrid;
   margin: 0;
   min-width: 0;
   border: 1px solid var(--color-border);
@@ -17,6 +21,7 @@
   border-radius: 12px;
   overflow: hidden;
 }
+.sketch-copy > :not(figcaption) { align-self: start; }
 .sketch-copy figcaption {
   display: flex;
   align-items: center;
@@ -71,11 +76,15 @@
   color: var(--color-text-secondary);
 }
 @media (max-width: 600px) {
-  .sketch-pair { gap: 6px; }
+  .sketch-pair { column-gap: 6px; }
   .sketch-copy figcaption { font-size: .8rem; line-height: 1.6; min-height: 48px; padding: 4px 7px; }
   .sketch-copy figcaption svg { display: none; }
   .sketch-asleep { font-size: .78rem; gap: 1px; }
   .sketch-asleep svg { width: 18px; }
+}
+@container drawing-workspace (max-width: 20rem) {
+  .sketch-pair { grid-template-columns: minmax(0, 1fr); row-gap: 10px; }
+  .sketch-copy { display: block; grid-row: auto; }
 }
 
 .sketch-asleep[data-powered='true'] { background: var(--color-bg-tertiary); color: var(--color-text-secondary); }
