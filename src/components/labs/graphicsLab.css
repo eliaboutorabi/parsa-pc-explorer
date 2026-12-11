@@ -18,12 +18,27 @@
 .graphics-lights .pw-subpixel-lens { border-color: #393746; gap: 5px; }
 .graphics-lights .pw-subpixel-bar { border: 1px solid #ffffff2c; }
 .graphics-sliders { display: grid; gap: 12px; }
-.graphics-channel { display: grid; grid-template-columns: 3.6em minmax(0,1fr) 4.2em; align-items: center; gap: 12px; }
+.graphics-channel { --lamp-color: #f00; display: grid; grid-template-columns: 3.6em minmax(0,1fr) 4.2em; align-items: center; gap: 12px; }
+.graphics-channel:nth-child(2) { --lamp-color: #0f0; }
+.graphics-channel:nth-child(3) { --lamp-color: #00f; }
 .graphics-channel > span { display: flex; align-items: center; gap: 6px; font-weight: 700; }
 .graphics-channel i { width: 10px; height: 10px; border-radius: 50%; background: #db5755; }
 .graphics-channel:nth-child(2) i { background: #50a56c; }
 .graphics-channel:nth-child(3) i { background: #537de0; }
-.graphics-channel input { width: 100%; }
+.graphics-channel input[type=range] {
+  width: 100%;
+  color: color-mix(in srgb, var(--lamp-color) 48%, var(--color-text));
+  --lamp-track: linear-gradient(to left, #000, var(--lamp-color));
+}
+.graphics-channel input:dir(ltr) { --lamp-track: linear-gradient(to right, #000, var(--lamp-color)); }
+.graphics-channel input[type=range]::-webkit-slider-runnable-track {
+  background: var(--lamp-track);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
+.graphics-channel input[type=range]::-moz-range-track {
+  background: var(--lamp-track);
+  box-shadow: 0 0 0 1px var(--color-border);
+}
 .graphics-channel output { font-variant-numeric: tabular-nums; white-space: nowrap; text-align: end; }
 .graphics-code { border-block-start: 1px solid var(--color-border); padding-block-start: 12px; }
 .graphics-code summary { color: var(--color-primary); font-weight: 700; cursor: pointer; }
