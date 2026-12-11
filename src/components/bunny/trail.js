@@ -78,7 +78,7 @@ export function tick(run) {
   const distance = Math.abs(offsetFromStar(frame));
   const { rock, star } = TRAIL[run.stop];
   if (distance < 10 && lift <= rock) {
-    return { ...run, phase: 'bump', nextPower: null, frame: 0, lift: 0 };
+    return { ...run, phase: 'bump', nextPower: null, frame, lift };
   }
   const caughtNow = !run.caught && distance < STAR_REACH && Math.abs(lift + 9 - star) <= STAR_REACH;
   if (frame === HOP_FRAMES) {

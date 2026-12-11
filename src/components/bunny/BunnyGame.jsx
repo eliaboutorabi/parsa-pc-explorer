@@ -281,7 +281,9 @@ function Game({ lesson, activityId, onClose }) {
     try {
       localStorage.setItem(saveKey, JSON.stringify(mark));
       setTemporarySave(false);
-      setSaveNote('نشان ذخیره شد. اگر صفحه را دوباره باز کنی، می‌توانی از همین‌جا ادامه بدهی.');
+      setSaveNote(run.phase === 'bump'
+        ? 'نشان روی زمین، پیش از همین سنگ ذخیره شد. از آن‌جا می‌توانی دوباره بپری.'
+        : 'نشان ذخیره شد. اگر صفحه را دوباره باز کنی، می‌توانی از همین‌جا ادامه بدهی.');
     } catch {
       setTemporarySave(true);
       setSaveNote('مرورگر اجازهٔ ذخیره نداد. تا پیش از بازخوانی صفحه می‌توانی به این نشان برگردی.');
@@ -331,7 +333,10 @@ function Game({ lesson, activityId, onClose }) {
   else if (airborne) calculation = run.frame < HOP_FRAMES / 2 ? 'جای بعدی را بالاتر بکش' : 'جای بعدی را پایین‌تر بکش';
   else if (run.phase === 'bump') calculation = 'این پرش به سنگ رسید';
   let message = status(run);
-  const jumpLabel = finished ? 'دوباره بازی کن' : stepOnPress ? 'یک قاب جلو' : 'بپر!';
+  let jumpLabel = 'بپر!';
+  if (finished) jumpLabel = 'دوباره بازی کن';
+  else if (stepOnPress) jumpLabel = 'یک قاب جلو';
+  else if (run.phase === 'bump') jumpLabel = 'از زمین دوباره بپر';
   if (manual && run.phase === 'land' && run.nextPower !== null) {
     message = `فرود آمدی! «یک قاب جلو» را بزن تا پرشِ ${powerNames[run.nextPower]} که انتخاب کرده بودی شروع شود.`;
   } else if (manual && airborne) {
@@ -384,7 +389,8 @@ function Game({ lesson, activityId, onClose }) {
           type="button"
           className="bunny-scene"
           disabled={!powered}
-          aria-label={finished ? 'بازی دوباره' : stepOnPress ? 'یک قاب جلو با کلیک یا کلید فاصله' : 'پرش خرگوش با کلیک یا کلید فاصله'}
+          aria-label={jumpLabel + ' (کلیک یا کلید فاصله)'}
+          aria-keyshortcuts="Space ArrowUp"
           onClick={(e) => leap(e.detail ? 'لمس یا کلیک روی دشت' : 'کلید پرش')}
         >
           <Meadow run={run} grid={lesson !== 'pixels' && grid} checkpointStop={checkpoint?.stop}

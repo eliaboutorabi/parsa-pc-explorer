@@ -147,6 +147,15 @@ function draw(ctx, run, grid, checkpointStop) {
     y = FLOOR - pos.y;
   rect(ctx, '#465b50', x - 6, FLOOR, 13, 2);
   paint(ctx, bunny, rabbitColors, x - 7, y - bunny.length);
+  if (run.phase === 'bump') {
+    const edge = at(STRIDE * (run.stop + .5)) - 8;
+    // Three short marks show the point where the rabbit met the stone.
+    rect(ctx, '#ffdd85', edge + 3, y - 2, 1, 1);
+    rect(ctx, '#ffdd85', edge + 4, y - 4, 2, 2);
+    rect(ctx, '#ffdd85', edge + 5, y, 3, 1);
+    rect(ctx, '#ffdd85', edge + 3, y + 2, 1, 1);
+    rect(ctx, '#ffdd85', edge + 4, y + 3, 2, 2);
+  }
   if (run.phase === 'air' && run.caught) {
     const spread = Math.floor(run.frame / 3);
     paint(ctx, star, shine, x - spread - 4, y - 18 - spread);
