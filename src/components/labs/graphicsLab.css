@@ -78,6 +78,9 @@
 .graphics-controls > button { display: inline-flex; align-items: center; gap: 6px; }
 .graphics-controls button[aria-disabled=true] { opacity: .48; cursor: default; }
 .graphics-controls output { font-size: .9rem; color: var(--color-text-secondary); font-variant-numeric: tabular-nums; }
+/* Reserve room for the replay label and the longest seconds-and-steps reading. */
+.graphics-frame-lab .graphics-run { min-inline-size: min(100%, 10em); justify-content: center; }
+.graphics-frame-lab .graphics-controls output { inline-size: min(100%, 10.8em); }
 .graphics-lamp { display: grid; grid-template-rows: minmax(46px, 1fr) auto; gap: 4px; }
 .graphics-lamp small { color: #f1edf8; font-size: .75rem; text-align: center; }
 .graphics-lights .pw-rgb-swatch span { font-family: inherit; font-size: .84rem; }
