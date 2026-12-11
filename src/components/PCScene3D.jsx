@@ -615,10 +615,16 @@ function PCModel({
         const clonedMap = new Map();
         child.traverse((node) => {
           if (!node.isMesh || !node.material) return;
+          // The front grille has modeled thickness. Drawing its far wall as well
+          // as the near one puts two mesh screens in front of the illuminated fans.
+          // The flat dust filters use the same source material and need both sides.
+          const frontGrille = node.name === 'Case_Front_Mesh_Panel_Upper';
+          const cache = frontGrille ? new Map() : clonedMap;
           const cloneOne = (m) => {
             if (!m) return m;
-            if (clonedMap.has(m)) return clonedMap.get(m);
+            if (cache.has(m)) return cache.get(m);
             const c = m.clone();
+            if (frontGrille) c.side = THREE.FrontSide;
             const isFRGB = Boolean(c.name && c.name.includes('FRGB'));
             c.userData = {
               ...c.userData,
@@ -649,7 +655,7 @@ function PCModel({
               c.emissive.setRGB(0, 0, 0);
               c.emissiveIntensity = 0;
             }
-            clonedMap.set(m, c);
+            cache.set(m, c);
             groupMats.push(c);
             return c;
           };
