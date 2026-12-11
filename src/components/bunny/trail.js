@@ -22,7 +22,6 @@ export function newRun(stars = 0) {
     collectedStars: [],
     caught: false,
     lastCaught: false,
-    lastSum: null,
   };
 }
 
@@ -101,6 +100,5 @@ export function tick(run) {
     lift,
     caught: run.caught || caughtNow,
     stars: run.stars + Number(caughtNow),
-    lastSum: caughtNow ? run.stars : run.lastSum,
   };
 }

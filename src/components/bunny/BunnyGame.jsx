@@ -326,19 +326,21 @@ function Game({ lesson, activityId, onClose }) {
       setSound(false);
     }
   }
-  const calculation = airborne
-    ? run.frame < HOP_FRAMES / 2
-      ? 'جای بعدی را بالاتر بکش'
-      : 'جای بعدی را پایین‌تر بکش'
-    : run.phase === 'bump'
-      ? 'این پرش به سنگ رسید'
-      : 'پا روی زمین است';
+  let calculation = 'پا روی زمین است';
+  if (input === deskTap) calculation = 'از میز فرمانی برای پرش نرسید.';
+  else if (keyResult?.bag) calculation = 'فرمان کلید، حالت کوله را عوض کرد.';
+  else if (airborne) calculation = run.frame < HOP_FRAMES / 2 ? 'جای بعدی را بالاتر بکش' : 'جای بعدی را پایین‌تر بکش';
+  else if (run.phase === 'bump') calculation = 'این پرش به سنگ رسید';
   let message = status(run);
   const jumpLabel = finished ? 'دوباره بازی کن' : stepOnPress ? 'یک قاب جلو' : 'بپر!';
   if (manual && run.phase === 'land' && run.nextPower !== null) {
     message = `فرود آمدی! «یک قاب جلو» را بزن تا پرشِ ${powerNames[run.nextPower]} که انتخاب کرده بودی شروع شود.`;
-  } else if (manual && airborne) message = 'زمان ایستاده. «یک قاب جلو» را بزن.';
-  else if (scoreLesson) message = scoreStatus(run);
+  } else if (manual && airborne) {
+    if (input === deskTap) message = 'تَق! با ضربه به میز جای خرگوش عوض نشد. «یک قاب جلو» را بزن.';
+    else if (run.caught) message = 'ستاره را گرفتی! «یک قاب جلو» را بزن تا پرش ادامه پیدا کند.';
+    else if (pointsOnJump(run) === 0) message = 'ستاره جا ماند. با «یک قاب جلو» فرود خرگوش را ببین.';
+    else message = 'زمان ایستاده. «یک قاب جلو» را بزن.';
+  } else if (scoreLesson) message = scoreStatus(run);
   else if (lesson === 'trail') message = trailStatus(run, input);
 
   return (
@@ -510,14 +512,12 @@ function Game({ lesson, activityId, onClose }) {
           </div>
           <div>
             <strong><Cpu size={16} aria-hidden="true" />پردازش</strong>
-            <span>{scoreLesson ? <ScoreCalculation run={run} /> : keyResult?.bag ? 'فرمان کلید، حالت کوله را عوض کرد.' : calculation}</span>
+            <span>{scoreLesson ? <ScoreCalculation run={run} /> : calculation}</span>
           </div>
           <div>
             <strong><MemoryStick size={16} aria-hidden="true" />حافظه</strong>
             <span>
-              {keyResult?.bag ? (bag ? 'کوله باز است' : 'کوله بسته است') : scoreLesson || run.lastSum === null
-                ? fa(run.stars) + ' ستاره'
-                : fa(run.lastSum) + ' به‌علاوه‌ی ۱ شد ' + fa(run.lastSum + 1)}
+              {keyResult?.bag ? (bag ? 'کوله باز است' : 'کوله بسته است') : fa(run.stars) + ' ستاره'}
             </span>
           </div>
           <div>
