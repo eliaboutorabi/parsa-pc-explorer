@@ -144,7 +144,9 @@ export default function GpuPixelCanvasLab() {
         <div className="pw-seg-tabs" role="tablist" aria-label="آزمایش تصویر" onKeyDown={navigateTabs}>
           {tabs.map(({id,label,searchTitle,terms,Icon}) => <button key={id} type="button" role="tab" id={'graphics-' + id} data-book-title={searchTitle} data-book-terms={terms}
             aria-controls={'graphics-panel-' + id} tabIndex={tab === id ? 0 : -1} aria-selected={tab === id}
-            className={'pw-seg-tab' + (tab === id ? ' is-active' : '')} onFocus={() => setTab(id)} onClick={() => chooseTab(id)}>
+            className={'pw-seg-tab' + (tab === id ? ' is-active' : '')}
+            onFocus={() => { if (linkedTab(addressTarget()) === id) setTab(id); }}
+            onClick={() => chooseTab(id)}>
             <Icon size={15} aria-hidden="true" />{label}
           </button>)}
         </div>
