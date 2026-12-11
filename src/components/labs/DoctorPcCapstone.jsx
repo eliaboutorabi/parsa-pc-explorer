@@ -56,11 +56,17 @@ function readGuesses() {
   }
 }
 
-function CaseReport({ file }) {
+function readAt(element) {
+  if (!element) return;
+  element.focus({ preventScroll: true });
+  element.scrollIntoView({ block: 'start', behavior: 'instant' });
+}
+
+function CaseReport({ file, summaryRef, onRetry }) {
   const [open, setOpen] = useTabCheckpoint('parsa.doctor.report.' + file.id, false,
     value => typeof value === 'boolean', { saveOnChange: true });
   return <details className="doctor-report" open={open} onToggle={event => setOpen(event.currentTarget.open)}>
-    <summary onClick={event => { event.preventDefault(); setOpen(value => !value); }}>
+    <summary ref={summaryRef} onClick={event => { event.preventDefault(); setOpen(value => !value); }}>
       گزارش فنی این پرونده <ChevronDown size={15} aria-hidden="true" />
     </summary>
     <dl>
@@ -68,6 +74,9 @@ function CaseReport({ file }) {
         <div key={label}><dt>{label}</dt><dd>{value}</dd></div>
       ))}
     </dl>
+    {onRetry && <button type="button" className="pw-ghost-btn doctor-retry" onClick={onRetry}>
+      دوباره جواب بده <ArrowLeft size={15} aria-hidden="true" />
+    </button>}
   </details>;
 }
 
@@ -85,6 +94,8 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
   const [guesses, setGuesses] = useState(readGuesses);
   const titleRef = useRef(null);
   const feedbackRef = useRef(null);
+  const reportSummary = useRef(null);
+  const questionRef = useRef(null);
   const current = CASES[index];
   const isSolved = shown.includes(current.id);
   const awarded = solvedMissions.includes(MISSION);
@@ -93,6 +104,7 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
     ? 'از بین این شش پرونده، هر چهار تا را که دوست داری حل کن تا نشان کارآگاه را بگیری.'
     : fa(casesLeft) + ' پرونده‌ی دیگر حل کن تا نشان کارآگاه را بگیری.';
   const selected = isSolved ? current.answer : guesses[current.id] ?? null;
+  const retrying = selected !== null && !isSolved;
   const { Icon } = current;
 
   useEffect(() => {
@@ -230,7 +242,7 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
             <h5><Search size={16} aria-hidden="true" /> از نزدیک ببین</h5>
             <CasePhotoClues caseId={current.id} photos={current.photos} />
             {current.id === 'case-ping-spike' && <CaseNetworkTrial />}
-            <CaseReport file={current} />
+            <CaseReport file={current} summaryRef={reportSummary} onRetry={retrying ? () => readAt(questionRef.current) : null} />
             <button type="button" className="doctor-experiment" id={'experiment-' + current.id}
               onClick={event => visitActivity(current.experiment.chapter, current.experiment.target, event.currentTarget)}>
               <Wrench size={15} aria-hidden="true" />{current.experiment.label}<ArrowLeft size={14} aria-hidden="true" />
@@ -238,7 +250,7 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
           </aside>
 
           <div className="doctor-answer">
-            <h5 id="doctor-question">{current.question}</h5>
+            <h5 id="doctor-question" ref={questionRef} tabIndex={-1}>{current.question}</h5>
             <div className="doctor-choices" role="group" aria-labelledby="doctor-question">
               {current.choices.map(([text], i) => (
                 <button key={text} type="button" aria-pressed={i === selected} aria-disabled={isSolved || undefined} tabIndex={isSolved && i !== current.answer ? -1 : undefined}
@@ -260,6 +272,11 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
                 </div>
               )}
             </div>
+            {retrying && <button type="button" className="pw-ghost-btn doctor-read-report" onClick={() => {
+              const summary = reportSummary.current;
+              if (!summary.parentElement.open) summary.click();
+              readAt(summary);
+            }}><Search size={15} aria-hidden="true" /> در گزارش دنبال سرنخ بگرد</button>}
             {isSolved && <div className="doctor-followup">
               <button type="button" className="doctor-next" onClick={() => openCase(nextIndex)}>
                 {nextLabel}<ArrowLeft size={16} aria-hidden="true" />
