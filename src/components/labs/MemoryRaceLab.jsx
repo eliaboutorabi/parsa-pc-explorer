@@ -227,14 +227,19 @@ export default function MemoryRaceLab() {
             {APPS.map(({ id, name, gb, color, icon: Icon }) => {
               const isOpen = openAppIds.includes(id);
               const isSystem = id === 'win';
+              const split = paged.find(({ app }) => app.id === id);
+              let appState = isOpen ? 'باز است' : 'باز کن';
+              if (!powerOn) appState = 'خاموش';
+              else if (isSystem) appState = 'سیستم‌عامل';
+              else if (split) appState = fa(split.onDisk) + ' گیگابایت روی اس‌اس‌دی';
               return (
                 <button key={id} type="button" className="memory-app"
                   aria-pressed={isOpen} disabled={!powerOn || isSystem}
-                  data-system={isSystem} style={{ '--app-color': color }}
+                  data-system={isSystem} data-paged={Boolean(split)} style={{ '--app-color': color }}
                   onClick={() => toggleApp(id)}>
                   <span className="memory-app-icon"><Icon size={18} aria-hidden="true" /></span>
-                  <span className="memory-app-copy"><strong>{name}</strong><small>{fa(gb)} گیگابایت</small></span>
-                  <span className="memory-app-state">{!powerOn ? 'خاموش' : isSystem ? 'سیستم‌عامل' : isOpen ? 'باز است' : 'باز کن'}</span>
+                  <span className="memory-app-copy"><strong>{name}</strong><small>{split ? fa(split.inRam) + ' گیگابایت روی رم' : fa(gb) + ' گیگابایت'}</small></span>
+                  <span className="memory-app-state">{appState}</span>
                 </button>
               );
             })}
@@ -285,7 +290,7 @@ export default function MemoryRaceLab() {
           <div className="memory-status" role="status" data-paging={pagingGb > 0}>
             <ArrowLeftRight size={17} aria-hidden="true" />
             <span>{pagingGb > 0
-              ? `برنامه‌ها ${fa(requestedGb)} گیگابایت می‌خواهند و رم ۳۲ خانه دارد. در این بازی، ${fa(pagingGb)} خانه از داده‌ها روی اس‌اس‌دی منتظرند. خواندن از آن‌جا کندتر است. دوباره از ${paged[0].app.name} استفاده کن. کدام رنگ روی رم جا باز می‌کند؟`
+              ? `برنامه‌ها ${fa(requestedGb)} گیگابایت می‌خواهند و رم ۳۲ خانه دارد. مدتی است از ${paged[0].app.name} استفاده نکرده‌ای. ${fa(paged[0].onDisk)} خانه‌اش روی اس‌اس‌دی منتظرند. خواندن از آن‌جا کندتر است. دوباره از این برنامه استفاده کن. کدام رنگ روی رم جا باز می‌کند؟`
               : !powerOn ? 'رم خالی است. برای ادامه، کامپیوتر را روشن کن.'
               : usedGb === RAM_GB ? 'تمام ۳۲ خانه پُر است. هنوز هیچ داده‌ای به فضای موقت نرفته. برنامه‌ی باقی‌مانده را هم باز کن. دو خانه‌ی تازه را کجا پیدا می‌کنی؟'
               : `${fa(RAM_GB - usedGb)} گیگابایت جا روی رم مانده است. داده‌های در حال استفاده، همه روی رم جا می‌شوند.`}</span>

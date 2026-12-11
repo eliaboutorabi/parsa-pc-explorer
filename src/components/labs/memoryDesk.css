@@ -50,6 +50,9 @@
 .memory-app-copy strong { font-size: .88rem; }
 .memory-app-copy small, .memory-app-state { color: var(--color-text-secondary); font-size: .7rem; }
 .memory-app-state { margin-inline-start: auto; white-space: nowrap; }
+.memory-app:where([data-paged='true']) { grid-template-columns: auto minmax(0, 1fr); gap: 2px 7px; }
+:where(.memory-app[data-paged='true']) .memory-app-icon { grid-row: span 2; }
+:where(.memory-app[data-paged='true']) .memory-app-state { grid-column: 2; margin: 0; color: var(--color-brass); white-space: normal; }
 .memory-lab .pw-mem-split { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .memory-bay {
   container: memory-bay / inline-size;
