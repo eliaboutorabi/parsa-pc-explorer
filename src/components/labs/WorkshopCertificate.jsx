@@ -3,11 +3,11 @@ import { MISSIONS } from '../../data/courseMeta';
 import './workshopCertificate.css';
 
 const badges = {
-  'mission-binary-lock': { name: 'قفل رمزی', color: '#d7a249', tile: 0 },
-  'mission-logic-alarm': { name: 'دزدگیر کارگاه', color: '#cd826e', tile: 1 },
-  'mission-thermal-rescue': { name: 'نجات پردازنده', color: '#6ca7ae', tile: 2 },
-  'mission-cable-workbench': { name: 'سیم‌های پشت کیس', color: '#a18ac1', tile: 3 },
-  'mission-doctor-pc': { name: 'کارآگاه کامپیوتر', color: '#c8985a', tile: 4 },
+  'mission-binary-lock': { color: '#d7a249', tile: 0 },
+  'mission-logic-alarm': { color: '#cd826e', tile: 1 },
+  'mission-thermal-rescue': { color: '#6ca7ae', tile: 2 },
+  'mission-cable-workbench': { color: '#a18ac1', tile: 3 },
+  'mission-doctor-pc': { color: '#c8985a', tile: 4 },
 };
 const fa = n => n.toLocaleString('fa-IR');
 
@@ -29,13 +29,13 @@ export default function WorkshopCertificate({ solved, onVisit }) {
         const chapter = fa(Number(mission.chapterId.slice(5)));
         return <button key={mission.id} type="button" id={'badge-' + mission.id}
           className={'pw-cert-badge' + (done ? ' is-done' : '')} style={{ '--badge-color': badge.color }}
-          aria-label={`${badge.name}، فصل ${chapter}، ${done ? 'نشان گرفته شده، مرور بازی' : 'شروع مأموریت'}`}
+          aria-label={`${mission.badgeTitle}، فصل ${chapter}، ${done ? 'نشان گرفته شده، مرور بازی' : 'شروع مأموریت'}`}
           onClick={event => onVisit(mission.chapterId, mission.id, event.currentTarget)}>
           <span className="cert-stamp" aria-hidden="true">
             <span className="cert-pixel" style={{ backgroundPositionX: `${badge.tile * 25}%` }} />
             {done && <span className="cert-check"><Check size={13} strokeWidth={3} /></span>}
           </span>
-          <strong>{badge.name}</strong>
+          <strong>{mission.badgeTitle}</strong>
           <span className="cert-action">
             <span>فصل {chapter}</span>
             <span className="cert-action-verb"><span aria-hidden="true">·</span>{done ? 'مرور' : 'شروع'}<ChevronLeft size={13} aria-hidden="true" /></span>
