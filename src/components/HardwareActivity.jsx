@@ -250,7 +250,8 @@ export default function HardwareActivity({
   if (selectedPartId === 'ram') layerButtonLabel = subExplode ? 'نزدیک‌تر' : 'فاصلهٔ بیشتر';
   if (selectedPartId === 'ssd' && subExplode) layerButtonLabel = 'بستن پیچ‌ها';
 
-  let viewHint = 'برای چرخاندن، مدل را بکش.';
+  const orbitHint = 'برای چرخاندن، مدل را بکش.';
+  let viewHint = orbitHint;
   if (viewMode === 'inCase') {
     viewHint = selectedPartId === 'cpu' ? 'خنک‌کننده پنهان شده تا پردازنده را ببینی.' : 'بقیهٔ قطعه‌ها شفاف شده‌اند.';
   } else if (viewMode === 'isolated' && currentPart?.views?.[activeViewIdx]?.hint) {
@@ -261,6 +262,8 @@ export default function HardwareActivity({
     if (selectedPartId === 'ssd') viewHint = 'جای باریک‌تر برای داده است (۷ تیغه). جای پهن‌تر برای برق است (۱۵ تیغه).';
     if (selectedPartId === 'ram') viewHint = 'روی هر طرف رم ۱۴۴ نوار طلایی هست. شکاف روی لبه را پیدا کن.';
   }
+
+  const captionBelow = viewMode === 'isolated' && viewHint !== orbitHint;
 
   const detailPanel = currentSubpart && (
     <div className={beneathModel ? 'hardware-detail-description' : 'pw-subpart-callout'}>
@@ -548,7 +551,7 @@ export default function HardwareActivity({
 
             {/* Subtle Bottom HUD */}
             <div className="pw-3d-hud-foot">
-              <span>{viewHint}</span>
+              {!captionBelow && <span>{viewHint}</span>}
               {explodeAmount > 0 && (
                 <span className="pw-hud-status">
                   {PC_PARTS.length.toLocaleString('fa-IR')} گروه قطعه از هم فاصله گرفته‌اند.
@@ -563,6 +566,7 @@ export default function HardwareActivity({
           </div>
         </div>
       </div>
+      {captionBelow && <p className="hardware-view-caption">{viewHint}</p>}
       {beneathModel && detailPanel}
       {detailPhotos && <PartPhotos items={detailPhotos} />}
     </div>

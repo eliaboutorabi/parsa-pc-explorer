@@ -48,7 +48,7 @@
   color: var(--color-primary-ink);
 }
 @media (max-width: 600px) {
-  .viewer-annotations .pw-3d-hud-foot:has(.pw-hud-status) > span:first-child {
+  .viewer-annotations .pw-3d-hud-foot:has(.pw-hud-status) > span:not(.pw-hud-status) {
     display: none;
   }
 }
@@ -264,6 +264,17 @@
   color: var(--color-text);
   background: var(--color-surface);
   box-shadow: 0 2px 5px #0003;
+}
+
+.viewer-annotations .pw-3d-hud-foot:empty { display: none; }
+.pw-3d-card .hardware-view-caption {
+  margin: 0;
+  padding: .65rem clamp(14px, 2vw, 24px);
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  font-size: .88rem;
+  line-height: 1.8;
+  text-align: start;
 }
 
 .hardware-detail-description {
