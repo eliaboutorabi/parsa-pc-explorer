@@ -247,6 +247,7 @@
 .doctor-feedback .is-retry { background: var(--color-note-bg); }
 .doctor-feedback strong { font-size: .91rem; }
 .doctor-files .doctor-feedback p { font-size: .91rem; }
+.doctor-files .doctor-feedback .doctor-badge-hint { margin-block-start: .45rem; font-weight: 650; }
 
 .doctor-files .doctor-next {
   margin-block-start: .7rem;

@@ -10,6 +10,7 @@ const STORAGE_KEY = 'parsa-solved-cases-v1';
 const MISSION = 'mission-doctor-pc';
 const ROUND_KEY = 'parsa-doctor-practice';
 const GUESS_KEY = 'parsa-doctor-clues-in-progress';
+const BADGE_GOAL = 4;
 const fa = (n) => n.toLocaleString('fa-IR');
 
 function knownCases(value) {
@@ -71,6 +72,10 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
   const current = CASES[index];
   const isSolved = shown.includes(current.id);
   const awarded = solvedMissions.includes(MISSION);
+  const casesLeft = Math.max(0, BADGE_GOAL - solved.length);
+  const badgeHint = casesLeft === BADGE_GOAL
+    ? 'از بین این شش پرونده، هر چهار تا را که دوست داری حل کن تا نشان کارآگاه را بگیری.'
+    : fa(casesLeft) + ' پرونده‌ی دیگر حل کن تا نشان کارآگاه را بگیری.';
   const selected = isSolved ? current.answer : guesses[current.id] ?? null;
   const { Icon } = current;
 
@@ -109,7 +114,7 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
   }, [guesses]);
 
   useEffect(() => {
-    if (solved.length >= 4 && !awarded) onMissionComplete?.(MISSION);
+    if (solved.length >= BADGE_GOAL && !awarded) onMissionComplete?.(MISSION);
   }, [solved.length, awarded, onMissionComplete]);
 
   function openCase(next) {
@@ -156,7 +161,7 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
   const nextUnsolved = CASES.findIndex(({ id }, i) => i > index && !shown.includes(id));
   const firstUnsolved = CASES.findIndex(({ id }) => !shown.includes(id));
   const nextIndex = nextUnsolved >= 0 ? nextUnsolved : firstUnsolved >= 0 ? firstUnsolved : (index + 1) % CASES.length;
-  const nextLabel = firstUnsolved >= 0 ? 'رفتن به پرونده‌ی باز' : nextIndex === 0 ? 'مرور از پرونده‌ی اول' : 'مرور پرونده‌ی بعدی';
+  const nextLabel = (firstUnsolved >= 0 ? 'برو به پرونده‌ی ' : 'مرور پرونده‌ی ') + CASES[nextIndex].label;
 
   return (
     <section className="doctor-files" id={MISSION} data-book-terms="کارآگاه پرونده کارنامه تشخیص عیب‌یابی تعمیر نشان doctor detective repair" aria-labelledby="doctor-files-title">
@@ -165,8 +170,8 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
           <span className="doctor-files-label"><Wrench size={15} aria-hidden="true" /> مأموریت پنجم</span>
           <h3 id="doctor-files-title">پرونده‌های کارآگاه پارسا</h3>
           <p>{round !== null ? 'دور تمرین است. پرونده‌هایی که قبلاً حل کرده‌ای در کارنامه‌ات می‌مانند.'
-            : awarded ? 'نشان کارآگاه را گرفته‌ای. یک پرونده را باز کن تا سرنخ‌هایش را مرور کنی.'
-              : 'چهار پرونده را حل کن تا نشان کارآگاه را بگیری.'}</p>
+            : awarded || casesLeft === 0 ? 'نشان کارآگاه را گرفته‌ای. یک پرونده را باز کن تا سرنخ‌هایش را مرور کنی.'
+              : badgeHint}</p>
         </div>
         <div className="doctor-progress" aria-live="polite">
           <strong>{fa(shown.length)} از {fa(CASES.length)}</strong>
@@ -242,6 +247,7 @@ export default function DoctorPcCapstone({ solvedMissions = [], onMissionComplet
                 <div className={isSolved ? 'is-correct' : 'is-retry'}>
                   <strong>{isSolved ? 'پرونده حل شد!' : 'یک بار دیگر امتحان کن.'}</strong>
                   <p>{current.choices[selected][1]}</p>
+                  {isSolved && round === null && !awarded && casesLeft > 0 && <p className="doctor-badge-hint">{badgeHint}</p>}
                 </div>
               )}
             </div>
