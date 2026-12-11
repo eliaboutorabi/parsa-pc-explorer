@@ -169,7 +169,10 @@ function Trip({ route, notebook, setNotebook }) {
           </button>
         </div>
         <label className="route-loss-option">
-          <input type="checkbox" checked={tryLoss} onChange={e => {
+          <input id="packet-loss" type="checkbox" data-book-title="در سفر بعد یک تکه گم شود"
+            data-book-aliases="گم شدن بسته|بسته‌ی گمشده|ارسال دوباره|packet loss|retransmission"
+            data-book-terms="بسته گم نرسید جا افتادن دوباره فرستادن packet loss retry retransmit"
+            checked={tryLoss} onChange={e => {
             const checked = e.target.checked;
             setNotebook(book => ({ ...book, tryLoss: checked }));
           }} />
