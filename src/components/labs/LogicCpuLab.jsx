@@ -1,4 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTabCheckpoint } from '../useTabCheckpoint';
 import './learningLabs.css';
 import './cpuLesson.css';
 import './logicTable.css';
@@ -68,6 +69,14 @@ function GateSymbol({ gate, x, y, width, height, on }) {
 
 const fa = n => n.toLocaleString('fa');
 const FIRST_ALARM = { gateId: 'OR', inputs: [1, 0], trials: { OR: ['10'] } };
+
+function validCircuit(saved) {
+  if (!Object.hasOwn(GATES, saved?.gateId) || !Array.isArray(saved.inputs) || saved.inputs.length !== 2) return false;
+  if (!saved.inputs.every(bit => bit === 0 || bit === 1) || !saved.trials || typeof saved.trials !== 'object' || Array.isArray(saved.trials)) return false;
+  return Object.entries(saved.trials).every(([gate, rows]) =>
+    ['AND', 'OR', 'XOR'].includes(gate) && Array.isArray(rows) && rows.length <= 4 &&
+    rows.every(row => typeof row === 'string' && /^[01]{2}$/.test(row)) && new Set(rows).size === rows.length);
+}
 
 function alarmObservation(gateId, a, b, output) {
   if (gateId === 'NOT') return 'این دروازه فقط یک ورودی دارد. می‌فهمد در باز است یا بسته، اما سیمی برای دزدگیر ندارد.';
@@ -157,7 +166,7 @@ export default function LogicCpuLab({
   onMissionComplete,
 }) {
   const [mode, setMode] = useState(() => linkedMode(initialMode, addressTarget()) || initialMode);
-  const [circuit, setCircuit] = useState(FIRST_ALARM);
+  const [circuit, setCircuit] = useTabCheckpoint('parsa.alarm.' + initialMode, FIRST_ALARM, validCircuit, { saveOnChange: true });
   const { gateId, inputs: gateInputs, trials: alarmTrials } = circuit;
   const [addends, setAddends] = useState([0, 0]);
   const [inA, inB] = mode === 'adder' ? addends : gateInputs;
