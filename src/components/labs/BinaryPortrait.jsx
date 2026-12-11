@@ -52,7 +52,7 @@ export default function BinaryPortrait({ bytes, group, onSelect, onToggle, onRes
         <p>این نقاشی ۱۶ ردیف دارد و در هر ردیف ۱۶ خانه است. روی مو یا گونه‌ی پارسا بزن. چهار خانه‌ای که دورشان خط سفید می‌بینی، کلیدهایشان را اینجا دارند.</p>
       </header>
       <div className="pw-portrait-subject">
-        <button type="button" className="pw-portrait-picture"
+        <button type="button" id="binary-portrait-pixels" className="pw-portrait-picture"
           aria-label="عکس پیکسلی پارسا. برای انتخاب چهار خانه روی عکس بزن یا از کلیدهای جهت استفاده کن."
           onKeyDown={move} onClick={event => event.detail ? pick(event) : nextGroup()}>
           <canvas ref={canvas} width={SIDE} height={SIDE} aria-hidden="true" />

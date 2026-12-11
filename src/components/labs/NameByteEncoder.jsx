@@ -9,11 +9,11 @@ const lettersOf = text => segmenter
   ? Array.from(segmenter.segment(text), part => part.segment)
   : Array.from(text);
 
-export default function NameByteEncoder({ byteValue, onLoad }) {
+export default function NameByteEncoder({ byteValue, group, onLoad }) {
   const [text, setText] = useState('پارسا');
   const [chosen, setChosen] = useState(null);
   const letters = lettersOf(text);
-  const active = chosen && chosen.value === byteValue ? chosen : null;
+  const active = chosen && chosen.group === group && chosen.value === byteValue ? chosen : null;
 
   function typeName(event) {
     setText(lettersOf(event.target.value).slice(0, 8).join(''));
@@ -45,7 +45,7 @@ export default function NameByteEncoder({ byteValue, onLoad }) {
                   return (
                     <button key={offset} type="button" className="pw-ascii-chip" aria-pressed={selected} dir="ltr"
                       aria-label={`${label}، بایت ${fa(offset + 1)}، عدد ${fa(value)}، کد ${bits}`}
-                      onClick={() => { setChosen({ index, offset, value }); onLoad(value); }}>
+                      onClick={() => { setChosen({ index, offset, group, value }); onLoad(value); }}>
                       <code>{bits}</code>
                       <span dir="rtl">عدد {fa(value)}</span>
                     </button>
@@ -63,7 +63,7 @@ export default function NameByteEncoder({ byteValue, onLoad }) {
             aria-label={[0, 1, 2, 3].map(i => PORTRAIT_PALETTE[pixelColor(active.value, i)].name).join('، ')}>
             {[0, 1, 2, 3].map(i => <i key={i} style={{ backgroundColor: PORTRAIT_PALETTE[pixelColor(active.value, i)].color }} />)}
           </span>
-          <a href="#binary-byte">روی عکس ببین</a>
+          <a href="#binary-portrait-pixels">روی عکس ببین</a>
         </>}
       </div>
     </section>

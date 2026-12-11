@@ -27,7 +27,7 @@ const tabs = [
 function linkedTab() {
   const query = new URLSearchParams(window.location.search);
   const target = window.location.hash.slice(1) || query.get('section') || query.get('focus');
-  if (['part-1', 'binary-paint', 'mission-binary-lock', 'binary-portrait'].includes(target)) return 'byte';
+  if (['part-1', 'binary-paint', 'mission-binary-lock', 'binary-portrait', 'binary-portrait-pixels'].includes(target)) return 'byte';
   return tabs.find(item => 'binary-' + item.id === target)?.id;
 }
 
@@ -317,7 +317,7 @@ export default function BinaryPixelStudio({
             </div>
           </details>
 
-          <NameByteEncoder byteValue={byteValue} onLoad={editByte} />
+          <NameByteEncoder byteValue={byteValue} group={group} onLoad={editByte} />
           <BinaryLock visible={tab === 'byte'} earned={missionSolved} onComplete={onMissionComplete} />
         </div>
         <div className="pw-lab-body" id="binary-panel-drawing" role="tabpanel" aria-labelledby="binary-drawing" hidden={tab !== 'drawing'}>
