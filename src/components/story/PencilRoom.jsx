@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import { Footprints, Hand, RotateCcw } from 'lucide-react';
 import { StoryGame, fa } from './StoryGame';
 import './pencilRoom.css';
@@ -8,6 +8,7 @@ const routes = {
   desk: [[13, 53], [30, 57], [13, 53]],
   drawer: [[13, 53], [36, 53], [61, 53], [84, 72], [13, 53]],
 };
+const travelMs = 450;
 const messages = {
   desk: ['دفتر روی میز باز است. مداد هم همین نزدیکی است.', 'مداد را از روی میز برداشتی.', 'با دو حرکت، یک ستاره در دفترت کشیدی.'],
   drawer: ['دفتر روی میز باز است. این بار مداد توی کشوی اتاق کناری است.', 'از کنار میز راه افتادی.', 'از در گذشتی و به اتاق کناری رسیدی.', 'کشو را باز کردی و مداد را برداشتی.', 'با چهار حرکت، یک ستاره در دفترت کشیدی.'],
@@ -74,45 +75,58 @@ function drawRoom(canvas, far, step, inked) {
 export default function PencilGame() {
   const canvas = useRef(null);
   const [place, setPlace] = useState('desk');
-  const [step, setStep] = useState(0);
+  const [requested, setRequested] = useState(0);
+  const [arrived, setArrived] = useState(0);
   const [tried, setTried] = useState({});
-  const [inked, setInked] = useState(false);
   const far = place === 'drawer', route = routes[place], last = route.length - 1;
-  const finished = step === last;
+  const destination = Math.min(requested, arrived + 1);
+  const walking = destination > arrived;
+  const finished = arrived === last;
   // Lift the hand beside the book so the new star can be seen.
-  const [x, y] = finished ? (inked ? [20, 48] : [15, 51]) : route[step];
-  useEffect(() => {
-    if (!finished || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      setInked(finished);
+  const [x, y] = finished ? [20, 48] : destination === last ? [15, 51] : route[destination];
+  useLayoutEffect(() => {
+    if (!walking) return;
+    function arrive() {
+      setArrived(destination);
+      if (destination === last) setTried(previous => ({ ...previous, [place]: true }));
+    }
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      arrive();
       return;
     }
-    // Let the returning pencil reach the page before putting ink on it.
-    const timer = setTimeout(() => setInked(true), 460);
+    const timer = setTimeout(arrive, travelMs);
     return () => clearTimeout(timer);
-  }, [finished]);
-  useEffect(() => { drawRoom(canvas.current, far, step, finished && inked); }, [far, step, finished, inked]);
-  function next() {
-    if (step + 1 === last) setTried(previous => ({ ...previous, [place]: true }));
-    setStep(finished ? 0 : step + 1);
+  }, [walking, destination, last, place]);
+  useLayoutEffect(() => { drawRoom(canvas.current, far, arrived, finished); }, [far, arrived, finished]);
+  function start(id) {
+    setPlace(id);
+    setRequested(0);
+    setArrived(0);
   }
-  const action = finished ? 'دوباره برو' : 'قدم بعدی';
+  function next() {
+    if (finished) start(place);
+    else setRequested(count => Math.min(count + 1, last));
+  }
+  const allStepsQueued = requested === last && !finished;
+  const action = finished ? 'دوباره برو' : allStepsQueued ? 'کمی صبر کن' : 'قدم بعدی';
+  const journey = destination === last ? 'مداد در راه برگشت به دفتر است.' : 'دستت به طرف مداد می‌رود.';
   return <StoryGame name="pencil" title="مدادت کجا مانده؟"
     prompt="یک مداد انتخاب کن. «قدم بعدی» را بزن تا مداد را به دفتر برسانی و یک ستاره بکشی. کدام مداد زودتر به دفتر می‌رسد؟">
-    <div className="pencil-room" aria-hidden="true">
+    <div className="pencil-room" style={{ '--pencil-travel': `${travelMs}ms` }} aria-hidden="true">
       <canvas width="1000" height="290" ref={canvas} />
-      <span className="pencil-hand" style={{ left: `${x}%`, top: `${y}%` }}>
-        <Hand />{step >= last - 1 && <i />}
+      <span key={place} className="pencil-hand" style={{ left: `${x}%`, top: `${y}%` }}>
+        <Hand />{arrived >= last - 1 && <i />}
       </span>
     </div>
     <div className="story-actions pencil-actions">
       {Object.entries({ desk: 'مداد روی میز', drawer: 'مداد توی کشو' }).map(([id, label]) =>
-        <button key={id} type="button" aria-pressed={place === id} onClick={() => { setPlace(id); setStep(0); }}>
+        <button key={id} type="button" aria-pressed={place === id} onClick={() => start(id)}>
           {label}{tried[id] && <small>{fa(routes[id].length - 1)} حرکت</small>}
         </button>)}
-      <button type="button" className="pencil-next" onClick={next}>
+      <button type="button" className="pencil-next" aria-disabled={allStepsQueued} onClick={next}>
         {finished ? <RotateCcw size={16} /> : <Footprints size={16} />}{action}
       </button>
     </div>
-    <output>قدم {fa(step)} · {messages[place][step]}{finished && tried.desk && tried.drawer && ' مدادِ روی میز دو حرکت زودتر رسید.'}</output>
+    <output>قدم {fa(destination)} · {walking ? journey : messages[place][arrived]}{finished && tried.desk && tried.drawer && ' مدادِ روی میز دو حرکت زودتر رسید.'}</output>
   </StoryGame>;
 }
