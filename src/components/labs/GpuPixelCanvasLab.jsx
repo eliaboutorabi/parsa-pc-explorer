@@ -119,7 +119,12 @@ export default function GpuPixelCanvasLab() {
     const url = new URL(window.location.href);
     url.searchParams.delete('section');
     url.hash = 'graphics-' + id;
-    if (url.href !== window.location.href) window.history.pushState(null, '', url);
+    if (url.href === window.location.href) return;
+    if (!linkedTab(addressTarget())) {
+      // The workshop may have been reached by scrolling through the full book.
+      window.history.replaceState({ ...window.history.state, bookReturnTo: 'graphics-' + tab }, '');
+    }
+    window.history.pushState(null, '', url);
   }
   function navigateTabs(event) {
     const index = tabs.findIndex(item => item.id === tab);
