@@ -196,6 +196,7 @@
 
 .route-console {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: .35rem;
   min-width: 0;
 }
@@ -211,14 +212,13 @@
   color: var(--color-text-secondary);
   cursor: pointer;
   min-height: 32px;
-  grid-template-columns: minmax(0, 1fr);
-  grid-template-columns: minmax(0, 1fr);
 }
 .route-loss-option input { accent-color: var(--color-primary); }
 
 .route-receipt:not(.has-trip) { position: absolute; inline-size: 1px; block-size: 1px; overflow: hidden; }
 .route-receipt.has-trip {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: .65rem;
   padding: .85rem 1rem;
   background: var(--color-bg-secondary);
