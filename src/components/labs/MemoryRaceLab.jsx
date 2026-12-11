@@ -74,15 +74,27 @@ export default function MemoryRaceLab() {
   const pencil = useRef(null);
   const files = useRef(null);
 
+  function openActivities() {
+    return { 'storage-files': files.current.open, 'play-pencil': pencil.current.open };
+  }
+
   useEffect(() => {
     function revealActivity(target) {
       setTab('race');
       if (target === 'storage-files') files.current.open = true;
       if (target === 'play-pencil') pencil.current.open = true;
     }
-    const searchReveal = event => revealActivity(event.detail);
+    function searchReveal(event) {
+      window.history.replaceState({ ...window.history.state, memoryActivities: openActivities() }, '');
+      revealActivity(event.detail);
+    }
     function followLink() {
       const destination = linkedMemoryTab();
+      const saved = window.history.state?.memoryActivities;
+      if (saved) {
+        files.current.open = saved['storage-files'];
+        pencil.current.open = saved['play-pencil'];
+      }
       if (destination.activity) revealActivity(destination.activity);
       else if (destination.tab) setTab(destination.tab);
     }
@@ -97,6 +109,24 @@ export default function MemoryRaceLab() {
       window.removeEventListener('popstate', followLink);
     };
   }, []);
+
+  function toggleActivity(id, summary) {
+    // Native details toggles after the click. Save both panels on each history entry.
+    const before = openActivities();
+    const after = { ...before, [id]: !before[id] };
+    const remaining = Object.keys(after).find(key => after[key]);
+    const url = new URL(window.location.href);
+    const prior = { ...window.history.state, memoryActivities: before };
+    if (linkedMemoryTab().tab === 'race' && !Object.values(before).some(Boolean)) {
+      prior.bookReturnTo = summary.id;
+    }
+    window.history.replaceState(prior, '');
+    url.searchParams.delete('section');
+    url.hash = after[id] ? id : remaining || raceTab;
+    const state = { memoryActivities: after };
+    if (!remaining) state.bookReturnTo = summary.id;
+    window.history.pushState(state, '', url);
+  }
 
   function chooseTab(next) {
     setTab(next);
@@ -263,7 +293,7 @@ export default function MemoryRaceLab() {
         </div>
       </div>
       <div hidden={tab !== 'race'} id="storage-race-panel" role="tabpanel" aria-labelledby={raceTab}>
-        <StorageRace active={tab === 'race'} pencilRef={pencil} fileRef={files} />
+        <StorageRace active={tab === 'race'} pencilRef={pencil} fileRef={files} onToggleActivity={toggleActivity} />
       </div>
     </div>
   );
