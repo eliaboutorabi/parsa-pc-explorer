@@ -1,4 +1,5 @@
 .doctor-files {
+  container: detective / inline-size;
   margin-block: 2rem;
   text-align: start;
   color: var(--color-text);
@@ -91,6 +92,8 @@
   min-height: 42px;
   font-size: .9rem;
 }
+
+.doctor-file-nav button svg { flex-shrink: 0; }
 
 .doctor-file-nav button[aria-current] {
   background: var(--color-primary-dim);
@@ -255,20 +258,17 @@
   font-weight: 700;
 }
 
-@media (max-width: 1000px) {
-  .doctor-case-layout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); }
-}
-
-@media (max-width: 740px) {
+@container detective (max-width: 44rem) {
   .doctor-file-nav { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .doctor-case-layout { grid-template-columns: minmax(0, 1fr); gap: 1.3rem; }
   .doctor-case-story, .doctor-evidence, .doctor-answer { grid-column: 1; grid-row: auto; }
   .doctor-evidence { border: 0; padding: 0; }
 }
 
-@media (max-width: 480px) {
-  .doctor-progress { padding-inline-start: .6rem; }
-  .doctor-files .doctor-files-header { gap: .65rem; }
+@container detective (max-width: 21rem) {
+  .doctor-file-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .doctor-files .doctor-files-header { flex-direction: column; align-items: flex-start; gap: .65rem; }
+  .doctor-progress { display: flex; align-items: baseline; flex-wrap: wrap; gap: .45rem; border: 0; padding: 0; }
   .doctor-evidence .part-photos { margin-block-end: .6rem; }
 }
 
