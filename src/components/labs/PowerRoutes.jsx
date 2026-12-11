@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState } from 'react';
+import { Fragment, useEffect, useId, useLayoutEffect, useRef, useState } from 'react';
 import { ArrowLeft, Cable, Check, CircleHelp, CircuitBoard, Cpu, Gamepad2, HardDrive, Monitor, Pencil, PlugZap, Rabbit, RotateCcw, Unplug } from 'lucide-react';
 import ExpandableImage from '../ExpandableImage';
 import photos from '../../data/partPhotos.json';
@@ -100,7 +100,10 @@ export default function PowerRoutes() {
   const [guess, setGuess] = useState(null);
   const [solved, setSolved] = useState([]);
   const heading = useId();
-  const optionGroup = useRef(null);
+  const questionId = useId();
+  const question = useRef(null);
+  const response = useRef(null);
+  const advancing = useRef(false);
   const part = parts[selected];
   const connector = cables[part.cable];
   const voltage = connected ? part.voltage : 'سیمِ پریز جداست. پاور اکنون برق نمی‌رساند.';
@@ -108,6 +111,17 @@ export default function PowerRoutes() {
   const showCable = !practice || right;
   const watts = workloads[work].watts.map(load => connected ? load : 0);
   const total = watts.reduce((sum, load) => sum + load, 0);
+  const answerText = !guess ? '' : right ? `راهش را پیدا کردی! ${voltage}` : `${cables[guess].hint} یک سیم دیگر را امتحان کن.`;
+
+  useLayoutEffect(() => {
+    if (advancing.current) {
+      advancing.current = false;
+      question.current?.focus({ preventScroll: true });
+      question.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    } else if (guess) {
+      response.current?.scrollIntoView({ block: 'nearest', behavior: 'instant' });
+    }
+  }, [selected, guess]);
 
   function choosePart(i) {
     setSelected(i);
@@ -147,8 +161,8 @@ export default function PowerRoutes() {
   function nextRound() {
     const next = parts.findIndex((_, i) => !solved.includes(i));
     if (next === -1) setSolved([]);
+    advancing.current = true;
     choosePart(next === -1 ? 0 : next);
-    optionGroup.current?.querySelector('button')?.focus();
   }
 
   return (<>
@@ -208,21 +222,23 @@ export default function PowerRoutes() {
         <div className="psu-station"><RoutePhoto id={part.photo} /><strong>{part.name}</strong><small>{selected === 0 ? 'با رَم و فن‌ها' : 'کلِ قطعه'} · {fa(watts[selected])} وات</small></div>
       </div>
       {practice && <div className="psu-challenge">
-        <div className="psu-question"><h4>{'برای ' + part.name + ' کدام سیم را برمی‌داری؟'}</h4><span>{fa(solved.length)} از ۴ مسیر پیدا شده</span></div>
-        <div className="psu-choices" ref={optionGroup} role="group" aria-label="انتخاب سر سیم">
-          {Object.entries(cables).map(([id, cable]) => <button key={id} type="button" aria-pressed={guess === id}
-            aria-label={cable.shape + '، ' + cable.code}
-            onClick={() => answer(id)}>
-            <ConnectorFace id={id} /><strong>{cable.shape}</strong><bdi dir="ltr">{cable.code}</bdi>
-          </button>)}
+        <div className="psu-question"><h4 id={questionId} ref={question} tabIndex={-1}>{'برای ' + part.name + ' کدام سیم را برمی‌داری؟'}</h4><span>{fa(solved.length)} از ۴ مسیر پیدا شده</span></div>
+        <div className="psu-choices" role="group" aria-labelledby={questionId}>
+          {Object.entries(cables).map(([id, cable]) => <Fragment key={id}>
+            <button type="button" aria-pressed={guess === id} aria-label={cable.shape + '، ' + cable.code}
+              onClick={() => answer(id)}>
+              <ConnectorFace id={id} /><strong>{cable.shape}</strong><bdi dir="ltr">{cable.code}</bdi>
+            </button>
+            {guess === id && <div className="psu-response" ref={response}>
+              <div className="psu-answer">{right && <Check size={17} aria-hidden="true" />}<span>{answerText}</span></div>
+              {right && <button type="button" className="psu-next" onClick={nextRound}>
+                {solved.length === parts.length ? <RotateCcw size={15} aria-hidden="true" /> : <ArrowLeft size={15} aria-hidden="true" />}
+                {solved.length === parts.length ? 'تمرین از اول' : 'قطعه‌ی بعدی'}
+              </button>}
+            </div>}
+          </Fragment>)}
         </div>
-        <div className="psu-answer" role="status">
-          {guess && (right ? <><Check size={17} aria-hidden="true" /><span>راهش را پیدا کردی! {voltage}</span></> : <>{cables[guess].hint} یک سیم دیگر را امتحان کن.</>)}
-        </div>
-        {right && <button type="button" className="psu-next" onClick={nextRound}>
-          {solved.length === parts.length ? <RotateCcw size={15} aria-hidden="true" /> : <ArrowLeft size={15} aria-hidden="true" />}
-          {solved.length === parts.length ? 'تمرین از اول' : 'قطعه‌ی بعدی'}
-        </button>}
+        <div className="sr-only" role="status">{answerText}</div>
       </div>}
       {showCable && <div className="psu-detail">
         <p>{part.detail} {!practice && voltage}</p>
