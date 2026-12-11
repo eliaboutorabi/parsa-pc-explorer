@@ -163,6 +163,7 @@
   bottom: 22%;
   font-size: 30px;
 }
+[data-story="envelopes"] { container: envelopes / inline-size; }
 .story-post {
   display: grid;
   grid-template-columns: minmax(0, 1fr) clamp(34px, 7vw, 92px) minmax(0, 1fr);
@@ -204,26 +205,27 @@
 }
 .packet-tray { gap: 5px; }
 .story-game .packet-envelope {
-  position: relative;
   display: grid;
-  place-content: end start;
+  grid-template: "state stamp" 1fr "label label" auto / 1fr 1fr;
+  align-items: start;
   justify-items: start;
-  gap: 2px;
+  gap: 3px;
   min-width: 0;
   padding: 6px 8px;
   line-height: 1.4;
   font-size: .82rem;
   background: var(--color-brass-dim);
 }
-.packet-envelope > svg { color: var(--color-brass); }
+.packet-envelope > svg { grid-area: state; color: var(--color-brass); }
+.packet-envelope > span:last-child { grid-area: label; }
 .packet-envelope[aria-disabled='true'] { cursor: default; border-style: dashed; background: var(--color-bg-secondary); }
 .packet-envelope[aria-disabled='true'] > svg { color: var(--color-earned-bright); }
 .packet-envelope[data-waiting=true] > svg { color: var(--color-brass); }
 .packet-envelope:not([aria-disabled='true']):hover { border-color: var(--color-brass); }
 .packet-stamp {
-  position: absolute;
-  inset: 6px auto auto 6px;
-  height: 39%;
+  grid-area: stamp;
+  justify-self: end;
+  width: min(100%, 3rem);
   aspect-ratio: 1199 / 1312;
   border: 1px solid var(--color-surface);
   background-size: 200% 200%;
@@ -273,11 +275,15 @@
 .packet-footer { display: flex; gap: 12px 16px; align-items: center; flex-wrap: wrap; margin-block-start: 12px; }
 .packet-footer button { display: inline-flex; align-items: center; gap: 7px; }
 .story-game .packet-footer output { flex: 1 1 220px; margin: 0; }
-@media (max-width: 575px) {
-  .story-post { grid-template-columns: minmax(0, 1fr) 20px minmax(0, 1fr); gap: 5px; }
-  .packet-route > span { display: none; }
+@container envelopes (max-width: 28rem) {
+  .story-post {
+    grid-template-columns: minmax(0, 1fr) 2rem minmax(0, 1fr);
+    gap: 5px;
+    padding: 12px 6px;
+  }
+  .packet-route > span { bottom: 7px; }
   .packet-station h5 { font-size: .83rem; }
-  .story-game .packet-envelope { font-size: .75rem; padding: 4px; }
+  .story-game .packet-envelope { font-size: .8rem; padding: 4px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .packet-route > span { animation: none; }
