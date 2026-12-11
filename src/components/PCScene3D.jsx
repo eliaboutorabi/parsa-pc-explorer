@@ -281,6 +281,7 @@ function CameraRig({
   const { position: desiredPos, target: desiredTarget } = fittedView;
   const transitionTimer = useRef(0);
   const orbit = useMemo(() => ({
+    aroundTarget: false,
     startTarget: new THREE.Vector3(),
     start: new THREE.Spherical(),
     end: new THREE.Spherical(),
@@ -371,16 +372,18 @@ function CameraRig({
       if (finish) zoomTarget.current = null;
     }
     if (!isTransitioningRef.current) return;
-    if (viewMode === 'isolated' || viewMode === 'grid' || (viewMode === 'assembled' && selectedPart?.id === 'case' && customCamera)) {
-      // On an opposite-face preset, a straight line runs through the part and
-      // hits OrbitControls.minDistance. Keep radius independent of direction.
-      if (transitionTimer.current === 0) {
-        orbit.startTarget.copy(controls.target);
-        orbit.start.setFromVector3(orbit.offset.subVectors(camera.position, controls.target));
-        orbit.end.setFromVector3(orbit.offset.subVectors(desiredPos, desiredTarget));
-        const turn = orbit.end.theta - orbit.start.theta;
-        orbit.end.theta = orbit.start.theta + Math.atan2(Math.sin(turn), Math.cos(turn));
-      }
+    if (transitionTimer.current === 0) {
+      orbit.startTarget.copy(controls.target);
+      orbit.start.setFromVector3(orbit.offset.subVectors(camera.position, controls.target));
+      orbit.end.setFromVector3(orbit.offset.subVectors(desiredPos, desiredTarget));
+      const turn = orbit.end.theta - orbit.start.theta;
+      const shortestTurn = Math.atan2(Math.sin(turn), Math.cos(turn));
+      orbit.end.theta = orbit.start.theta + shortestTurn;
+      // A straight path from the back of the case to its front cuts through the model.
+      orbit.aroundTarget = Math.abs(shortestTurn) > Math.PI / 2 || viewMode === 'isolated' ||
+        viewMode === 'grid' || (viewMode === 'assembled' && selectedPart?.id === 'case' && customCamera);
+    }
+    if (orbit.aroundTarget) {
       transitionTimer.current += delta;
       const progress = motionPreference.matches ? 1 : Math.min(1, transitionTimer.current / 0.8);
       const blend = progress * progress * (3 - 2 * progress);
