@@ -34,7 +34,7 @@ import {
 } from 'lucide-react';
 import BackgroundPixels from './components/BackgroundPixels';
 import HardwareActivity from './components/HardwareActivity';
-import FanControls, { defaultFanMotion } from './components/FanControls';
+import FanControls, { useFanMotion } from './components/FanControls';
 import PCScene3D from './components/LazyPCScene';
 import ChapterOpening from './components/ChapterOpening';
 import ChapterTrail from './components/ChapterTrail';
@@ -292,7 +292,7 @@ export default function App() {
   const [pgHideCase, setPgHideCase] = useState(false);
   const [pgSocketOpen, setPgSocketOpen] = useState(false);
   const [pgLight, setPgLight] = useState(true);
-  const [pgSpin, setPgSpin] = useState(defaultFanMotion);
+  const [pgSpin, setPgSpin] = useFanMotion();
 
   const markMissionComplete = useCallback((missionId) => {
     setProgress((prev) => {
@@ -1250,7 +1250,7 @@ export default function App() {
             <FinCoolingGame />
 
             <div className="pw-subsection cooler-photo-study">
-              <h3>گرما چطور از پردازنده به هوا می‌رسد؟</h3>
+              <h3 id="cooler-heat-path" data-book-terms="عکس خنک‌کننده خمیر لوله مسی پره فلزی heatpipe heat pipe cooler photos">گرما چطور از پردازنده به هوا می‌رسد؟</h3>
               <p>اول زیرِ یک خنک‌کننده را ببین. همان‌جا روی پردازنده می‌نشیند. دو عکس بعدی پشت و پهلوی یک خنک‌کننده‌ی دیگر را نشان می‌دهند. هر عکس را بزرگ کن و راه گرما را از روی مس تا لای پره‌ها دنبال کن.</p>
               <PartPhotos items={['cooler-base', 'cooler-fins', 'cooler-fan-side']} />
               <p>در مدل، «پایه و خمیر» را بزن و لایه‌ی خاکستری را با عکس اول مقایسه کن. بعد «لوله‌های مسی» را بزن. خمِ یک لوله را دنبال کن تا ببینی چطور به پره‌های فلزی می‌رسد. در نمای «فن» ببین باد از کدام طرف وارد می‌شود.</p>
@@ -1269,7 +1269,7 @@ export default function App() {
             </div>
 
             <div className="pw-subsection">
-              <h3>قبل و بعد از باد، دما را بسنج</h3>
+              <h3 id="cooling-observation" data-book-terms="دماسنج یادداشت دما آزمایش باد دمای پردازنده مقایسه نمودار thermometer temperature chart">قبل و بعد از باد، دما را بسنج</h3>
               <p>«این دما را یادداشت کن» را بزن. حدس بزن اگر فن تندتر بچرخد دماسنج چه عددی نشان می‌دهد. فقط سرعت فن پردازنده را بیشتر کن و چند لحظه صبر کن.</p>
               <p>عدد تازه را کنار یادداشتت ببین. وقتی بازی و تعداد فن‌های کیس را عوض نکرده‌ای، می‌توانی اثر همان یک تغییر را ببینی.</p>
               <ThermalPhysicsLab
