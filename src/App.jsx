@@ -312,11 +312,13 @@ export default function App() {
   useEffect(() => {
     const syncScheme = () => setTheme(getInitialColorScheme(readParams().theme));
     const onStorage = event => {
-      if (event.key === PROGRESS_KEY && event.newValue) setProgress(previous => saveProgress(previous));
+      if (event.key === PROGRESS_KEY && event.newValue) setProgress(previous => saveProgress(previous, event.newValue));
       if (event.key === 'parsa-color-scheme' || event.key === null) syncScheme();
     };
     const query = window.matchMedia('(prefers-color-scheme: light)');
     window.addEventListener('storage', onStorage);
+    // Keep existing badges from older editions, even when opening an already visited chapter.
+    setProgress(previous => saveProgress(previous));
     window.addEventListener('popstate', syncScheme);
     query.addEventListener('change', syncScheme);
     return () => {
