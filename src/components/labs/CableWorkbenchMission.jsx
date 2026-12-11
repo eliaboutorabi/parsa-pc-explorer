@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   Cable,
   CheckCircle2,
@@ -211,6 +211,7 @@ export default function CableWorkbenchMission({
   const [psuSwitchOn, setPsuSwitchOn] = useState(initial.psuSwitchOn);
   const [running, setRunning] = useState(initial.running);
   const [packet, setPacket] = useState('idle');
+  const response = useRef(null);
   const [feedback, setFeedback] = useState(() => {
     const selected = CABLES.find(cable => cable.id === initial.selectedCableId);
     if (!selected) return { type: 'ok', text: 'هر هفت کابل درست وصل‌اند. می‌توانی تصویر مانیتور و راه شبکه را امتحان کنی.' };
@@ -227,6 +228,10 @@ export default function CableWorkbenchMission({
   const hasPicture = running && Boolean(connected.gpu_hdmi);
   const linkUp = running && connected.lan_rj45 === 'ethernet';
   const transferring = packet === 'outbound' || packet === 'inbound';
+
+  useLayoutEffect(() => {
+    if (feedback.socket) response.current?.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'instant' });
+  }, [feedback]);
 
   useEffect(() => {
     if (!linkUp) {
@@ -270,7 +275,7 @@ export default function CableWorkbenchMission({
       : 'کامپیوتر روشن شد. برای دیدن تصویر، کابل مانیتور را به HDMI کارت گرافیک وصل کن.' });
   }
 
-  function chooseCable(cable) {
+  function chooseCable(cable, socket) {
     const port = Object.keys(connected).find((id) => connected[id] === cable.id);
     setSelectedCableId(cable.id);
     if (!port) {
@@ -281,7 +286,7 @@ export default function CableWorkbenchMission({
     delete remaining[port];
     setConnected(remaining);
     if (cable.id === 'power') setRunning(false);
-    setFeedback({ type: 'info', text: cable.id === 'power' && running
+    setFeedback({ type: 'info', socket, text: cable.id === 'power' && running
       ? 'برق قطع شد و کامپیوتر خاموش شد.'
       : `کابل «${cable.label}» جدا شد. می‌توانی دوباره وصلش کنی.` });
   }
@@ -289,7 +294,7 @@ export default function CableWorkbenchMission({
   function togglePsu() {
     setPsuSwitchOn(!psuSwitchOn);
     if (psuSwitchOn) setRunning(false);
-    setFeedback({ type: 'info', text: psuSwitchOn
+    setFeedback({ type: 'info', socket: PSU_PORT.id, text: psuSwitchOn
       ? 'کلید پشت کیس روی ۰ است. برق به قطعه‌ها نمی‌رسد.'
       : 'کلید پشت کیس روی ۱ است. برای روشن شدن، کابل برق و دکمهٔ جلوی کیس را امتحان کن.' });
   }
@@ -301,18 +306,19 @@ export default function CableWorkbenchMission({
   }, [allConnected, missionSolved, onMissionComplete]);
 
   const handlePortClick = (port) => {
+    const respond = (type, text) => setFeedback({ type, text, socket: port.id });
     const occupant = CABLES.find(item => item.id === connected[port.id]);
     if (occupant && (!selectedCableId || occupant.id === selectedCableId)) {
-      chooseCable(occupant);
+      chooseCable(occupant, port.id);
       return;
     }
     if (occupant) {
-      setFeedback({ type: 'warn', text: `«${occupant.label}» این‌جا وصل است. برای خالی کردن این درگاه، کابلش را در فهرست بزن.` });
+      respond('warn', `«${occupant.label}» این‌جا وصل است. برای خالی کردن این درگاه، کابلش را در فهرست بزن.`);
       return;
     }
     const cable = CABLES.find(item => item.id === selectedCableId);
     if (!cable) {
-      setFeedback({ type: 'info', text: 'این درگاه خالی است. برای جدا کردن یک کابل، سرِ وصل‌شده‌اش یا نامش را بزن.' });
+      respond('info', 'این درگاه خالی است. برای جدا کردن یک کابل، سرِ وصل‌شده‌اش یا نامش را بزن.');
       return;
     }
 
@@ -322,7 +328,7 @@ export default function CableWorkbenchMission({
       const hint = port.kind === 'dp' && cable.id === 'monitor'
         ? 'سر HDMI دو گوشهٔ مورب دارد. اینجا دیسپلی‌پورت است و فقط یک گوشهٔ مورب دارد.'
         : `سرِ «${cable.label}» به «${port.title}» نمی‌خورد. یک درگاه هم‌شکل پیدا کن.`;
-      setFeedback({ type: 'warn', text: hint });
+      respond('warn', hint);
       return;
     }
 
@@ -333,15 +339,15 @@ export default function CableWorkbenchMission({
     setConnected(next);
 
     if (!correct) {
-      setFeedback({ type: 'warn', text: port.mismatch });
+      respond('warn', port.mismatch);
       return;
     }
     const working = correctCables(next);
     const nextCable = CABLES.find(item => !working.includes(item.id));
     setSelectedCableId(nextCable?.id ?? null);
-    setFeedback({ type: 'ok', text: nextCable
+    respond('ok', nextCable
       ? `«${cable.label}» به «${port.title}» وصل شد. حالا جای «${nextCable.label}» را پیدا کن.`
-      : 'هر هفت کابل درست وصل شدند! سرِ یکی از کابل‌ها را روی کیس بزن تا جدا شود. ببین چه چیزی عوض می‌شود.' });
+      : 'هر هفت کابل درست وصل شدند! سرِ یکی از کابل‌ها را روی کیس بزن تا جدا شود. ببین چه چیزی عوض می‌شود.');
 
   };
 
@@ -410,6 +416,12 @@ export default function CableWorkbenchMission({
     </div>
   );
 
+  const FeedbackIcon = feedback.type === 'warn' ? AlertTriangle : feedback.type === 'ok' ? Sparkles : Cable;
+  const feedbackBox = <div ref={response} className={`pw-wb-feedback is-${feedback.type}`}>
+    <FeedbackIcon size={16} aria-hidden="true" /><span>{feedback.text}</span>
+  </div>;
+  const feedbackAt = (...ports) => ports.some(port => port.id === feedback.socket) ? feedbackBox : null;
+
   return (
     <div
       className={`pw-lab cable-lab is-challenge-lab ${allConnected ? 'is-solved' : ''}`}
@@ -470,15 +482,8 @@ export default function CableWorkbenchMission({
               })}
             </div>
 
-            <div role="status" className={`pw-wb-feedback is-${feedback.type}`}>
-              {feedback.type === 'warn' ? (
-                <AlertTriangle size={16} aria-hidden="true" />
-              ) : feedback.type === 'ok' ? (
-                <Sparkles size={16} aria-hidden="true" />
-              ) : (
-                <Cable size={16} aria-hidden="true" />
-              )}
-              <span>{feedback.text}</span>
+            <div role="status" className={feedback.socket ? 'sr-only' : undefined}>
+              {feedback.socket ? feedback.text : feedbackBox}
             </div>
             <div className="cable-test">
               <div className="cable-display" data-picture={hasPicture} aria-label={hasPicture ? 'مانیتور تصویر دارد' : 'مانیتور بدون تصویر'}>
@@ -520,17 +525,22 @@ export default function CableWorkbenchMission({
                   <div className="pw-zone-hdr">پنلِ مادربرد (H610M)</div>
                   <div className="pw-port-stack">
                     {renderUsbPair(topUsb, 'دو USB مشکی')}
+                    {feedbackAt(...topUsb)}
                     {renderPortButton(onboardHDMI)}
+                    {feedbackAt(onboardHDMI)}
                     {renderUsbPair(blueUsb, 'دو USB آبی')}
+                    {feedbackAt(...blueUsb)}
                     <div className="cable-network-row">
                       {renderUsbPair(lowerUsb, 'دو USB مشکی')}
                       {renderPortButton(networkPort)}
                     </div>
+                    {feedbackAt(...lowerUsb, networkPort)}
                     <div className="pw-audio-pair">
                       {MB_AUDIO_PORTS.map((port) =>
                         renderPortButton(port, 'is-compact-audio')
                       )}
                     </div>
+                    {feedbackAt(...MB_AUDIO_PORTS)}
                   </div>
                 </div>
 
@@ -567,6 +577,7 @@ export default function CableWorkbenchMission({
                 <div className="cable-gpu-ports">
                   {gpuPorts.map(port => renderPortButton(port, 'cable-gpu-socket', port.kind === 'dp' ? 'DP' : 'HDMI'))}
                 </div>
+                {feedbackAt(...gpuPorts)}
               </div>
 
               {/* Bottom Zone: Bottom-Mounted PSU Bay */}
@@ -586,6 +597,7 @@ export default function CableWorkbenchMission({
                     {renderPortButton(PSU_PORT, 'is-psu-port')}
                   </div>
                 </div>
+                {feedbackAt(PSU_PORT)}
               </div>
             </div>
           </div>
