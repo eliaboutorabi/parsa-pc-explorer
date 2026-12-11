@@ -102,3 +102,12 @@
 }
 #binary-portrait .pw-lab-body[hidden] { display: none; }
 #binary-portrait .pw-decoder-big.is-word { font-size: 1rem; line-height: 1.7; }
+@container (max-width: 27rem) {
+  #binary-portrait .pw-decoder-strip { grid-template-columns: minmax(0,1fr); }
+  #binary-portrait .pw-decoder-cell {
+    display: grid; grid-template-columns: minmax(0,1fr) auto; gap: .7rem;
+    align-items: center; text-align: start;
+  }
+  #binary-portrait .pw-decoder-mono { white-space: nowrap; }
+  #binary-portrait .pw-decoder-big { justify-self: end; text-align: end; }
+}
