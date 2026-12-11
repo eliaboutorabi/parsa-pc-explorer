@@ -809,15 +809,16 @@
     "licenseUrl": "https://creativecommons.org/licenses/by-sa/2.5/au/deed.en"
   },
   "laser": {
-    "name": "ایستگاه ارتباط نوری",
-    "caption": "این یک نمونه‌ی بزرگ از دستگاه ارتباط با نور است. این ایستگاه زمینی ناسا با نور با فضا ارتباط می‌گیرد.",
-    "width": 900,
+    "name": "فرستنده و گیرنده‌ی نوری",
+    "caption": "عدسیِ بزرگِ وسط، نورِ دستگاه روبه‌رو را می‌گیرد. هشت عدسی کوچک دو طرفش، پیام را با نور به آن طرف می‌فرستند.",
+    "width": 800,
     "height": 600,
-    "title": "NASA's Laser Communication Relay Demonstration's (LCRD) Optical Ground Station 2 (OGS-2) in Haleakalā, Hawaii. ogs-2 hawaii.jpg",
-    "author": "NASA",
-    "url": "https://commons.wikimedia.org/wiki/File:NASA%27s_Laser_Communication_Relay_Demonstration%27s_(LCRD)_Optical_Ground_Station_2_(OGS-2)_in_Haleakal%C4%81,_Hawaii._ogs-2_hawaii.jpg",
-    "license": "Public domain",
-    "licenseUrl": ""
+    "large": "laser-large.webp",
+    "title": "FSO-gigabit-laser-link-0a.jpg",
+    "author": "Adamantios",
+    "url": "https://commons.wikimedia.org/wiki/File:FSO-gigabit-laser-link-0a.jpg",
+    "license": "CC BY-SA 3.0",
+    "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0/"
   },
   "server": {
     "name": "قفسه‌ی سرورها",
