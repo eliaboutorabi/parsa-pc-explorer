@@ -13,13 +13,17 @@ const fa = n => n.toLocaleString('fa-IR');
 
 export default function WorkshopCertificate({ solved, onVisit }) {
   const complete = MISSIONS.every(mission => solved.includes(mission.id));
-  return <footer id="doctor-certificate" className="pw-certificate" data-complete={complete} aria-labelledby="certificate-title">
+  const progressText = `${fa(solved.length)} از ${fa(MISSIONS.length)} نشان را گرفتی.`;
+  return <section id="doctor-certificate" className="pw-certificate" data-complete={complete} aria-labelledby="certificate-title">
     <div className="certificate-heading">
       <div className="pw-cert-body">
         <span className="pw-cert-kicker"><Award size={17} aria-hidden="true" />کارنامه‌ی کارگاه پارسا</span>
         <h4 id="certificate-title">{complete ? 'پارسا، هر پنج نشان را گرفتی!' : 'نشان‌های پارسا'}</h4>
-        <p className="certificate-status">{complete ? 'گواهیِ مهندس ارشد سخت‌افزار برای پارسا' : `${fa(solved.length)} از ${fa(MISSIONS.length)} نشان را گرفتی.`}</p>
-        <p className="doctor-certificate-prompt">{complete ? 'روی هر نشان بزن تا بازی‌اش را دوباره ببینی.' : 'یک نشان را انتخاب کن و مأموریتش را انجام بده. بعد «کارنامه» را بزن تا نشانت را ببینی.'}</p>
+        <p className="certificate-status" role="status" aria-atomic="true">
+          <span className={complete ? 'sr-only' : undefined}>{progressText}</span>
+          {complete && ' گواهیِ مهندس ارشد سخت‌افزار برای پارسا'}
+        </p>
+        <p className="doctor-certificate-prompt">{complete ? 'روی هر نشان بزن تا بازی‌اش را دوباره ببینی.' : 'نشانی را که «شروع» دارد بزن. بعد از بازی، «کارنامه» را بزن تا نشانت را ببینی.'}</p>
       </div>
       <img className="certificate-portrait" src="./illustrations/previews/parsa-and-robot-512.webp" alt="پارسا پشت کامپیوترش کنار ربات کوچک" loading="lazy" width="512" height="560" />
     </div>
@@ -29,7 +33,7 @@ export default function WorkshopCertificate({ solved, onVisit }) {
         const chapter = fa(Number(mission.chapterId.slice(5)));
         return <button key={mission.id} type="button" id={'badge-' + mission.id}
           className={'pw-cert-badge' + (done ? ' is-done' : '')} style={{ '--badge-color': badge.color }}
-          aria-label={`${mission.badgeTitle}، فصل ${chapter}، ${done ? 'نشان گرفته شده، مرور بازی' : 'شروع مأموریت'}`}
+          aria-label={`${mission.badgeTitle}، فصل ${chapter}، ${done ? 'نشان گرفته شده، مرور بازی' : 'هنوز نشان نگرفته‌ای، شروع مأموریت'}`}
           onClick={event => onVisit(mission.chapterId, mission.id, event.currentTarget)}>
           <span className="cert-stamp" aria-hidden="true">
             <span className="cert-pixel" style={{ backgroundPositionX: `${badge.tile * 25}%` }} />
@@ -43,5 +47,5 @@ export default function WorkshopCertificate({ solved, onVisit }) {
         </button>;
       })}
     </div>
-  </footer>;
+  </section>;
 }
