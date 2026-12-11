@@ -337,7 +337,9 @@
   margin-block-end: .12rem;
   font-size: 1rem;
 }
-@media (max-width: 640px) {
+.route-photos .pw-figure:only-child .pw-figure-trigger { aspect-ratio: auto; max-block-size: none; }
+.route-photos .pw-figure:only-child .pw-figure-img { block-size: auto; max-block-size: 17rem; }
+@container message-workbench (max-width: 31rem) {
   .route-photos .pw-figure-trigger { aspect-ratio: auto; max-block-size: none; }
   .route-photos .pw-figure-img { block-size: auto; max-block-size: 17rem; }
 }
