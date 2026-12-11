@@ -301,6 +301,8 @@ function CameraRig({
       }
     }
     if (viewMode === 'isolated' && selectedPart) {
+      const front = selectedPart.views?.find(view => view.id === 'front');
+      if (front?.separated) return front;
       return { pos: [0, 0.25, subExplode ? 0.76 : 0.56], target: [0, subExplode ? 0.21 : 0.23, 0] };
     }
     if (socketOpen && viewMode === 'assembled') return SOCKET_CAMERA;
@@ -309,6 +311,7 @@ function CameraRig({
   }, [customCamera, viewMode, selectedSubpartId, selectedPart, subExplode, socketOpen]);
   const frameSpread = viewMode === 'assembled' && (frame === DEFAULT_CAMERA || frame === SOCKET_CAMERA)
     ? explodeAmount : 0;
+  const framing = viewMode === 'isolated' && subExplode && frame.separated ? frame.separated : frame;
 
   // Render behind the glass toolbar, but keep the optical center and scale
   // in the unobstructed part of the widget. Only layout changes the frustum.
@@ -335,8 +338,8 @@ function CameraRig({
   }, [frame, resetView, fitRequest, manualFraming]);
 
   useEffect(() => {
-    desiredPos.fromArray(frame.pos).lerp(EXPLODED_CAMERA.pos, frameSpread);
-    desiredTarget.fromArray(frame.target).lerp(EXPLODED_CAMERA.target, frameSpread);
+    desiredPos.fromArray(framing.pos).lerp(EXPLODED_CAMERA.pos, frameSpread);
+    desiredTarget.fromArray(framing.target).lerp(EXPLODED_CAMERA.target, frameSpread);
     fittedView.distance = desiredPos.distanceTo(desiredTarget);
     if (manualFraming.current) return;
     zoomTarget.current = null;
@@ -351,7 +354,7 @@ function CameraRig({
       isTransitioningRef.current = true;
     }
     transitionTimer.current = 0;
-  }, [frame, frameSpread, resetView, fitRequest, camera, controlsRef, isTransitioningRef,
+  }, [framing, frameSpread, resetView, fitRequest, camera, controlsRef, isTransitioningRef,
     fittedView, manualFraming, sceneReady, zoomTarget]);
 
   useFrame((_, delta) => {
