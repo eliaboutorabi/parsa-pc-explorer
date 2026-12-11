@@ -1,9 +1,17 @@
-import React, { useRef, useState } from 'react';
+import React, { useRef } from 'react';
 import { CheckCircle2, KeyRound, LockKeyhole, LockKeyholeOpen, RotateCcw } from 'lucide-react';
+import { useTabCheckpoint } from '../useTabCheckpoint';
 import './binaryLock.css';
 
 const weights = [128, 64, 32, 16, 8, 4, 2, 1];
 const fa = number => number.toLocaleString('fa-IR');
+const emptyLock = { value: 0, result: null };
+const opensLock = value => value === 42 || value === 80;
+
+function validTurn(turn) {
+  if (!Number.isInteger(turn?.value) || turn.value < 0 || turn.value > 255) return false;
+  return turn.result === null || turn.result === (opensLock(turn.value) ? 'open' : 'retry');
+}
 
 function nextClue(value, goal) {
   if (value === goal) return 'همین حالا این رمز را ساخته‌ای!';
@@ -13,30 +21,24 @@ function nextClue(value, goal) {
 }
 
 export default function BinaryLock({ visible, earned, onComplete }) {
-  const [value, setValue] = useState(0);
-  const [result, setResult] = useState(null);
+  const [{ value, result }, setTurn] = useTabCheckpoint('parsa.binary.lock', emptyLock, validTurn, { saveOnChange: true });
   const firstKey = useRef(null);
   const open = result === 'open';
   const Lock = open ? LockKeyholeOpen : LockKeyhole;
   const enabled = weights.filter(weight => (weight & value) !== 0);
 
   function turnKey(weight) {
-    setValue(previous => previous ^ weight);
-    setResult(null);
+    setTurn(previous => ({ value: previous.value ^ weight, result: null }));
   }
 
   function tryLock() {
-    if (value === 42 || value === 80) {
-      setResult('open');
-      if (!earned) onComplete?.('mission-binary-lock');
-    } else {
-      setResult('retry');
-    }
+    const unlocked = opensLock(value);
+    setTurn({ value, result: unlocked ? 'open' : 'retry' });
+    if (unlocked && !earned) onComplete?.('mission-binary-lock');
   }
 
   function reset() {
-    setValue(0);
-    setResult(null);
+    setTurn(emptyLock);
     firstKey.current?.focus();
   }
 
