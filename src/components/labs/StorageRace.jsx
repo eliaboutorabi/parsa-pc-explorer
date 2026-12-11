@@ -6,18 +6,33 @@ import { PencilGame } from '../story/WorkshopGames';
 import './storageRace.css';
 
 const tiers = [
-  { name: 'کَشِ پردازنده', Icon: Cpu, latency: '۱ نانوثانیه', scaled: '۱ ثانیه', rank: 'اول', duration: 1600, color: '#9b81c7' },
-  { name: 'رَم', Icon: MemoryStick, latency: '۶۰ نانوثانیه', scaled: '۱ دقیقه', rank: 'دوم', duration: 3000, color: '#5ba6b1' },
-  { name: 'اس‌اس‌دی', Icon: HardDrive, latency: '۵۰ هزار نانوثانیه', scaled: 'حدود ۱۴ ساعت', rank: 'سوم', duration: 5000, color: '#ca965b' },
-  { name: 'هارد چرخان', Icon: Disc3, latency: '۸ میلیون نانوثانیه', scaled: 'حدود ۹۳ روز', rank: 'چهارم', duration: 8000, color: '#cf8292' },
+  { name: 'کَشِ پردازنده', Icon: Cpu, nanoseconds: 1, scaled: '۱ ثانیه', rank: 'اول', duration: 1600, color: '#9b81c7' },
+  { name: 'رَم', Icon: MemoryStick, nanoseconds: 60, scaled: '۱ دقیقه', rank: 'دوم', duration: 3000, color: '#5ba6b1' },
+  { name: 'اس‌اس‌دی', Icon: HardDrive, nanoseconds: 50_000, scaled: 'حدود ۱۴ ساعت', rank: 'سوم', duration: 5000, color: '#ca965b' },
+  { name: 'هارد چرخان', Icon: Disc3, nanoseconds: 8_000_000, scaled: 'حدود ۹۳ روز', rank: 'چهارم', duration: 8000, color: '#cf8292' },
 ];
 const finishTime = tiers[tiers.length - 1].duration;
+const formatNs = new Intl.NumberFormat('fa-IR', { notation: 'compact' });
+const waitLabel = (tier, humanScale) => humanScale ? tier.scaled : formatNs.format(tier.nanoseconds) + ' نانوثانیه';
+
+function elapsedNanoseconds(elapsed, arrivals) {
+  const previous = tiers[arrivals - 1];
+  const next = tiers[arrivals];
+  if (!next) return previous.nanoseconds;
+  // Give each reply time on screen while all four waits share one simulated clock.
+  const startMs = previous?.duration ?? 0;
+  const startNs = previous?.nanoseconds ?? 0;
+  const fraction = (elapsed - startMs) / (next.duration - startMs);
+  return startNs + fraction * (next.nanoseconds - startNs);
+}
 
 export default function StorageRace({ active, pencilRef, fileRef }) {
   const { panel, elapsed, running, reduced, seek, play, pause } = useRaceClock(active, finishTime);
   const [humanScale, setHumanScale] = useState(false);
   const finished = elapsed >= finishTime;
   const arrivals = tiers.filter(tier => elapsed >= tier.duration).length;
+  const timeNs = elapsedNanoseconds(elapsed, arrivals);
+  const latest = tiers[arrivals - 1];
   function nextReply() {
     seek(tiers[finished ? 0 : arrivals].duration);
   }
@@ -35,7 +50,7 @@ export default function StorageRace({ active, pencilRef, fileRef }) {
             <StepForward size={15} aria-hidden="true" />{finished ? 'اولین جوابِ دور تازه' : 'جواب بعدی'}
           </button>}
           <span role="status">
-            {finished ? 'همه جواب دادند. کَش اول رسید و هارد چرخان آخر.' : arrivals ? `جوابِ ${tiers[arrivals - 1].name} رسید.` : running ? 'درخواست فرستاده شد.' : elapsed ? 'مسابقه همین‌جا مکث کرده است. می‌توانی جواب بعدی را ببینی.' : 'هر چهار حافظه با هم شروع می‌کنند.'}
+            {finished ? 'همه جواب دادند. کَش اول رسید و هارد چرخان آخر.' : latest ? `جوابِ ${latest.name} بعد از ${waitLabel(latest, humanScale)} رسید.` : running ? 'درخواست فرستاده شد.' : elapsed ? 'مسابقه همین‌جا مکث کرده است. می‌توانی جواب بعدی را ببینی.' : 'هر چهار حافظه با هم شروع می‌کنند.'}
           </span>
           <label className="memory-scale-switch">
             <input type="checkbox" checked={humanScale} onChange={event => setHumanScale(event.target.checked)} />
@@ -43,12 +58,13 @@ export default function StorageRace({ active, pencilRef, fileRef }) {
           </label>
         </div>
         <div className="pw-race-tracks">
-          {tiers.map(({ name, Icon, latency, scaled, rank, duration, color }) => {
-            const progress = Math.min(1, elapsed / duration);
+          {tiers.map(tier => {
+            const { name, Icon, rank, nanoseconds, color } = tier;
+            const progress = Math.min(1, timeNs / nanoseconds);
             return (
               <div className="pw-race-row" key={name} style={{ '--tier-color': color }}>
                 <span className="memory-tier-icon"><Icon size={20} aria-hidden="true" /></span>
-                <div className="memory-tier-label"><strong>{name}</strong><small>{humanScale ? scaled : latency}</small></div>
+                <div className="memory-tier-label"><strong>{name}</strong><small>{waitLabel(tier, humanScale)}</small></div>
                 <div className="pw-race-bar-track" aria-hidden="true">
                   <i style={{ transform: `scaleX(${progress})` }} />
                 </div>
@@ -63,7 +79,7 @@ export default function StorageRace({ active, pencilRef, fileRef }) {
           <Clock3 size={18} aria-hidden="true" />
           <p>{humanScale
             ? 'به زمان‌های کنار قطعه‌ها نگاه کن. اگر کَش به جای یک نانوثانیه یک ثانیه منتظرت بگذارد، انتظار هارد چرخان با همین حساب حدود ۹۳ روز می‌شود!'
-            : 'یک نانوثانیه، یک میلیاردمِ ثانیه است. برای دیدن فرق این زمان‌های کوچک، گزینهٔ «هر نانوثانیه را یک ثانیه نشان بده» را بزن.'} زمان‌ها نمونه‌اند. در بازی، فاصلهٔ رسیدن جواب‌ها را کوتاه کرده‌ایم.</p>
+            : 'یک نانوثانیه، یک میلیاردمِ ثانیه است. برای دیدن فرق این زمان‌های کوچک، گزینهٔ «هر نانوثانیه را یک ثانیه نشان بده» را بزن.'} زمان‌ها نمونه‌اند. خطِ نیمه‌پر یعنی نصف زمانِ انتظار آن قطعه گذشته است. ساعتِ بازی اول آهسته جلو می‌رود و بعد تندتر می‌شود تا رسیدن هر چهار جواب را ببینی.</p>
         </div>
       </section>
       <details ref={fileRef} className="memory-file-study" data-book-reveal="memory-workshop">
