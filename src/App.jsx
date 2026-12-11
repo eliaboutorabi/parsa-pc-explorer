@@ -864,8 +864,16 @@ export default function App() {
         <section id="hero" className={`pw-chapter pw-hero-section ${params.focus === 'hero' ? 'is-focused' : ''}`}>
           <div className="pw-chapter-inner">
             <div className="pw-story-cover">
+              <h1 className="pw-hero-title">سفر به درون کامپیوتر پارسا</h1>
+              <ExpandableImage
+                src="./illustrations/parsa-and-robot.jpg"
+                alt="پارسا پشت کامپیوتر، کنار یک ربات کوچک و یک مکعب آبی روی صفحه"
+                width={1199}
+                height={1312}
+                eager
+                hero
+              />
               <div className="pw-story-copy">
-                <h1 className="pw-hero-title">سفر به درون کامپیوتر پارسا</h1>
                 <p>پارسا دکمه را زد. چراغ‌ها روشن شدند. پشت شیشه، یک پنکه‌ی کوچک شروع به چرخیدن کرد. تو هم آن را در عکس می‌بینی؟</p>
                 <p>این جعبه «کیس» نام دارد. بیا ببینیم داخلش چه خبر است!</p>
                 <p>روی صفحه‌ی پارسا یک مکعب آبی می‌بینی؟ تصویرش از نقطه‌های ریز ساخته شده است. تو هم می‌توانی با چند نقطه یک شکل بسازی. «با نقطه‌ها نقاشی کن» را بزن و خانه‌های نقاشی را روشن و خاموش کن.</p>
@@ -889,14 +897,6 @@ export default function App() {
                   </button>
                 </nav>
               </div>
-              <ExpandableImage
-                src="./illustrations/parsa-and-robot.jpg"
-                alt="پارسا پشت کامپیوتر، کنار یک ربات کوچک و یک مکعب آبی روی صفحه"
-                width={1199}
-                height={1312}
-                eager
-                hero
-              />
             </div>
 
             <div id="cover-bunny" ref={coverGame} hidden={!coverGameOpen}
