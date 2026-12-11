@@ -54,6 +54,17 @@ function rescueHint({ workloadId, blocked, paste, noise, fans, target, degrees }
 const initialTemp = operatingTemperature(65, 55, 3, true);
 
 function CoolerDiagram({ speed, paste, temp, running, step, onStep }) {
+  const blades = useRef(null);
+  useEffect(() => {
+    const rotor = blades.current;
+    function setRate() {
+      // Change speed without moving the blades to a different point in their turn.
+      rotor.getAnimations()[0]?.updatePlaybackRate(speed / 100);
+    }
+    setRate();
+    rotor.addEventListener('animationstart', setRate);
+    return () => rotor.removeEventListener('animationstart', setRate);
+  }, [speed]);
   const parts = [
     { label: 'پردازنده', point: [275, 189], surface: [216, 181], photo: 'cpu',
       note: 'تراشه زیر کلاهک فلزی پردازنده کار می‌کند و گرم می‌شود. گرما از کلاهک بالا می‌رود و به خمیر می‌رسد.' },
@@ -85,7 +96,7 @@ function CoolerDiagram({ speed, paste, temp, running, step, onStep }) {
           <rect x="86" y="25" width="31" height="95" rx="6" fill="#283248" stroke="#66758b" strokeWidth="2" />
           <g transform="translate(102 72) scale(.28 1)">
             <circle r="39" fill="#182133" stroke="#7b879b" strokeWidth="3" />
-            <g className={speed ? 'thermal-rotor moving' : 'thermal-rotor'} style={{ '--period': (0.2 + (100 - speed) / 55) + 's' }}>
+            <g ref={blades} className={speed ? 'thermal-rotor moving' : 'thermal-rotor'}>
               {[0, 72, 144, 216, 288].map(angle => <path key={angle} transform={`rotate(${angle})`} d="M0 -5 Q-16 -25 -10 -33 Q5 -38 14 -26 Q11 -12 4 -4Z" fill="#aec4d6" />)}
             </g>
             <circle r="6" fill="#e4eaf1" />

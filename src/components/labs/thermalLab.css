@@ -36,7 +36,8 @@
 .thermal-marker text { fill: #292434; font: 800 10px var(--font-sans); }
 .thermal-key { display: flex; flex-wrap: wrap; align-items: center; gap: 5px 12px; padding: 7px 10px; color: var(--color-text-secondary); font-size: .77rem; }
 .thermal-key b { display: inline-grid; place-items: center; width: 1.25em; height: 1.25em; border-radius: 50%; background: #fff8e9; border: 1px solid #746b70; color: #292434; }
-.thermal-rotor.moving { animation: thermal-turn var(--period) linear infinite; }
+.thermal-rotor { animation: thermal-turn .5s linear infinite; }
+.thermal-rotor:not(.moving) { animation-play-state: paused; }
 .thermal-flow { animation: thermal-flow var(--period) ease-in-out infinite; }
 @keyframes thermal-turn { to { transform: rotate(360deg); } }
 @keyframes thermal-flow { 50% { transform: translateX(3px); } }
