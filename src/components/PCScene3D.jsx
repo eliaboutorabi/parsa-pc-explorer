@@ -430,6 +430,7 @@ const PART_BY_ID = Object.fromEntries(PC_PARTS.map((p) => [p.id, p]));
 function ensureGroupOutline(grp, hexColor) {
   if (grp.userData.outlineBuilt) return grp.userData.outlineLines || [];
   const lines = [];
+  const cableHarness = grp.name === PART_BY_ID.cables.groupName;
   const edgeColor = new THREE.Color(hexColor || '#fbbf24').lerp(
     new THREE.Color('#ffffff'),
     0.38
@@ -440,6 +441,8 @@ function ensureGroupOutline(grp, hexColor) {
       child.geometry &&
       // Static edges stay at the old socket when a flexible wire bends.
       !child.geometry.morphAttributes.position?.length &&
+      // Outline the plug faces. Edges around the loops make spare wires look like a glowing coil.
+      !(cableHarness && /_Insulation$|_Wire_/.test(child.material?.name)) &&
       !child.material?.userData?.preserveFanFinish &&
       child.name !== '__outline_helper__'
     ) {
