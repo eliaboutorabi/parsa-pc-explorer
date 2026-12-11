@@ -240,7 +240,7 @@ function locationTarget() {
 
 export default function InternetPacketLab() {
   const [routeId, setRouteId] = useState(() => linkedRoute(locationTarget()) || 'wifi');
-  const [notebook, setNotebook] = useTabCheckpoint('parsa.packet-trips.v1', emptyNotebook, validNotebook);
+  const [notebook, setNotebook] = useTabCheckpoint('parsa.packet-trips.v1', emptyNotebook, validNotebook, { saveOnChange: true });
   const labRef = useRef(null);
   const timingNote = useRef(null);
   const group = routeGroups.find((g) => g.routes.some((r) => r.id === routeId));

@@ -1,6 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 
-export function useTabCheckpoint(key, initialValue, isValid) {
+function store(key, value) {
+  try {
+    sessionStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    // Playing still works when a tab has no storage.
+  }
+}
+
+export function useTabCheckpoint(key, initialValue, isValid, { saveOnChange = false } = {}) {
   const [value, setValue] = useState(() => {
     try {
       const saved = JSON.parse(sessionStorage.getItem(key));
@@ -12,15 +20,18 @@ export function useTabCheckpoint(key, initialValue, isValid) {
   });
   const latest = useRef(value);
   latest.current = value;
+  const lastStored = useRef(value);
+
+  useLayoutEffect(() => {
+    if (saveOnChange && lastStored.current !== value) {
+      store(key, value);
+      lastStored.current = value;
+    }
+  }, [key, value, saveOnChange]);
 
   useEffect(() => {
-    function save() {
-      try {
-        sessionStorage.setItem(key, JSON.stringify(latest.current));
-      } catch {
-        // Playing still works when a tab has no storage.
-      }
-    }
+    if (saveOnChange) return;
+    const save = () => store(key, latest.current);
     function saveWhenHidden() {
       if (document.hidden) save();
     }
@@ -31,6 +42,6 @@ export function useTabCheckpoint(key, initialValue, isValid) {
       window.removeEventListener('pagehide', save);
       document.removeEventListener('visibilitychange', saveWhenHidden);
     };
-  }, [key]);
+  }, [key, saveOnChange]);
   return [value, setValue];
 }
