@@ -234,12 +234,21 @@ function linkedRoute(target) {
   return messageRoutes.find(route => messageRouteAnchor(route.id) === target)?.id;
 }
 
+function addressTarget() {
+  return window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section');
+}
+
 function locationTarget() {
-  return window.history.state?.bookReturnTo || window.location.hash.slice(1) || new URLSearchParams(window.location.search).get('section');
+  return window.history.state?.bookReturnTo || addressTarget();
+}
+
+function routeAtLocation() {
+  // A reading link may own the return focus while the URL still names the selected route.
+  return linkedRoute(locationTarget()) || linkedRoute(addressTarget());
 }
 
 export default function InternetPacketLab() {
-  const [routeId, setRouteId] = useState(() => linkedRoute(locationTarget()) || 'wifi');
+  const [routeId, setRouteId] = useState(() => routeAtLocation() || 'wifi');
   const [notebook, setNotebook] = useTabCheckpoint('parsa.packet-trips.v1', emptyNotebook, validNotebook, { saveOnChange: true });
   const labRef = useRef(null);
   const timingNote = useRef(null);
@@ -249,15 +258,14 @@ export default function InternetPacketLab() {
   useEffect(() => {
     const lab = labRef.current;
     let frame;
-    function revealTarget(target) {
+    function revealTarget(target, id = linkedRoute(target)) {
       if (target === 'packet-travel-time') timingNote.current.open = true;
-      const id = linkedRoute(target);
       if (id) setRouteId(id);
-      return id;
     }
     function followHistory() {
       const target = locationTarget();
-      const id = revealTarget(target);
+      const id = routeAtLocation();
+      revealTarget(target, id);
       cancelAnimationFrame(frame);
       if (id && target === messageRouteAnchor(id)) {
         frame = requestAnimationFrame(() => {
