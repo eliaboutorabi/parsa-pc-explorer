@@ -13,8 +13,30 @@
 .doctor-evidence .case-photo-clues .part-photos {
   display: block; margin: .45rem 0 .8rem;
 }
-.doctor-evidence .case-photo-clues .pw-figure { max-width: 33rem; }
-.doctor-evidence .case-photo-clues .pw-figure-trigger {
-  aspect-ratio: 1.8; max-height: 15rem;
+.doctor-evidence .case-photo-clues .pw-figure {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: .55rem 1rem;
+  max-width: none;
 }
-.doctor-evidence .case-photo-clues .pw-figure-caption { font-size: .88rem; line-height: 1.8; }
+.doctor-evidence .case-photo-clues .pw-figure-trigger {
+  width: fit-content;
+  max-width: 100%;
+  aspect-ratio: auto;
+}
+.case-photo-clues .part-photos .pw-figure-img {
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: min(46vh, 18rem);
+}
+.doctor-evidence .case-photo-clues .pw-figure-caption {
+  flex: 1 1 12rem;
+  min-width: 0;
+  max-inline-size: 55ch;
+  margin: 0;
+  font-size: .88rem;
+  line-height: 1.8;
+  overflow-wrap: anywhere;
+}
