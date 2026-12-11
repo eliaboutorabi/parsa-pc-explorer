@@ -377,7 +377,8 @@ dialog {
   background: transparent;
   cursor: pointer;
 }
-.pw-thread-node > span {
+.pw-trail-dot {
+  position: relative;
   display: grid;
   place-items: center;
   inline-size: 21px;
@@ -388,19 +389,28 @@ dialog {
   color: var(--color-text-secondary);
   font: 650 .77rem/1 var(--font-sans);
 }
-.pw-thread-node[data-visited='true'] > span { border-color: var(--color-text-muted); }
-.pw-thread-node[data-solved='true'] > span { color: var(--color-brass); border-color: var(--color-brass); }
-.pw-thread-node[aria-current='step'] > span {
+.pw-trail-earned {
+  position: absolute;
+  inset-inline-end: -3px;
+  inset-block-end: -3px;
+  background: var(--color-bg-secondary);
+  color: var(--color-brass);
+  border: 1px solid currentColor;
+  border-radius: 50%;
+}
+.pw-thread-node[data-visited='true'] .pw-trail-dot { border-color: var(--color-text-muted); }
+.pw-thread-node[data-solved='true'] .pw-trail-dot { color: var(--color-brass); border-color: var(--color-brass); }
+.pw-thread-node[aria-current='step'] .pw-trail-dot {
   background: var(--color-primary);
   border-color: var(--color-primary);
   color: var(--color-primary-ink);
   font-weight: 850;
 }
-.pw-thread-node:hover > span { outline: 1px solid var(--color-primary); }
+.pw-thread-node:hover .pw-trail-dot { outline: 1px solid var(--color-primary); }
 .pw-thread-node:focus-visible { outline: 2px solid var(--color-primary); border-radius: 5px; }
 
 .pw-thread-node:is(:hover, :focus-visible)::after {
-  content: attr(aria-label);
+  content: attr(data-hint);
   position: absolute;
   inset-block-start: 100%;
   left: 50%;
@@ -413,7 +423,9 @@ dialog {
   color: var(--color-text);
   font-size: .82rem;
   line-height: 1.6;
-  white-space: nowrap;
+  width: max-content;
+  max-width: min(24rem, 76vw);
+  white-space: pre-line;
   pointer-events: none;
 }
 

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Award, BookOpen } from 'lucide-react';
+import { Award, BookOpen, Check } from 'lucide-react';
 import { CHAPTERS, MISSIONS } from '../data/courseMeta';
 
 export default function ChapterTrail({ activeSection, progress, onNavigate, onCertificate }) {
@@ -35,18 +35,28 @@ export default function ChapterTrail({ activeSection, progress, onNavigate, onCe
       </div>
       <div className="pw-thread-nodes" onKeyDown={moveFocus}
         onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) setBrowsing(null); }}>
-        {CHAPTERS.map((chapter, i) => (
-          <button key={chapter.id} type="button" className="pw-thread-node"
+        {CHAPTERS.map((chapter, i) => {
+          const title = chapter.partLabel + '، ' + chapter.navLabel;
+          const mission = MISSIONS.find(item => item.id === chapter.missionId);
+          const earned = mission && progress.missions.includes(mission.id);
+          const hint = mission ? `نشان «${mission.badgeTitle}» را ${earned ? 'گرفته‌ای' : 'هنوز نگرفته‌ای'}.` : '';
+          return <button key={chapter.id} type="button" className="pw-thread-node"
             data-visited={progress.visited.includes(chapter.id)}
-            data-solved={Boolean(chapter.missionId && progress.missions.includes(chapter.missionId))}
-            aria-label={chapter.partLabel + '، ' + chapter.navLabel}
+            data-solved={Boolean(earned)}
+            data-hint={hint ? title + '\n' + hint : title}
+            aria-label={title}
+            aria-describedby={hint ? 'trail-status-' + chapter.id : undefined}
             aria-current={current.id === chapter.id ? 'step' : undefined}
             tabIndex={(browsing || current.id) === chapter.id ? 0 : -1}
             onFocus={() => setBrowsing(chapter.id)}
             onClick={() => onNavigate(chapter.id)}>
-            <span aria-hidden="true">{i ? i.toLocaleString('fa-IR') : <BookOpen size={13}/>}</span>
-          </button>
-        ))}
+            <span className="pw-trail-dot" aria-hidden="true">
+              {i ? i.toLocaleString('fa-IR') : <BookOpen size={13}/>}
+              {earned && <Check className="pw-trail-earned" size={10} strokeWidth={3}/>}
+            </span>
+            {hint && <span id={'trail-status-' + chapter.id} className="sr-only">{hint}</span>}
+          </button>;
+        })}
       </div>
     </nav>
   );
