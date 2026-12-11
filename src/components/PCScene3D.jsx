@@ -258,6 +258,10 @@ const ISOLATED_SHOWCASE = {
   '01_Case_Awest_AV201_Group':           { slot: [0, 0.23, 0], scale: 0.85, rot: [0.12, -0.42, 0] },
 };
 
+function viewBlend(seconds, reducedMotion) {
+  return reducedMotion ? 1 : THREE.MathUtils.smoothstep(seconds, 0, 0.8);
+}
+
 function CameraRig({
   selectedPart,
   selectedSubpartId,
@@ -388,8 +392,7 @@ function CameraRig({
     }
     if (orbit.aroundTarget) {
       transitionTimer.current += delta;
-      const progress = motionPreference.matches ? 1 : Math.min(1, transitionTimer.current / 0.8);
-      const blend = progress * progress * (3 - 2 * progress);
+      const blend = viewBlend(transitionTimer.current, motionPreference.matches);
       const { start, end } = orbit;
       orbit.offset.setFromSphericalCoords(
         THREE.MathUtils.lerp(start.radius, end.radius, blend),
@@ -399,7 +402,7 @@ function CameraRig({
       controls.target.lerpVectors(orbit.startTarget, desiredTarget, blend);
       camera.position.copy(controls.target).add(orbit.offset);
       controls.update();
-      if (progress === 1) isTransitioningRef.current = false;
+      if (blend === 1) isTransitioningRef.current = false;
       return;
     }
     transitionTimer.current += delta;
@@ -507,6 +510,7 @@ function PCModel({
   explodeAmount: spread,
   subExplode = false,
   fansSpinning,
+  motionPreference,
   fanSpeedMultiplier,
   rgbEnabled,
   doorOpen,
@@ -556,6 +560,7 @@ function PCModel({
   const subNodesRef = useRef([]);
   const flexibleWiresRef = useRef([]);
   const fanBladesRef = useRef([]);
+  const fanLayout = useRef({ start: 0, end: 0, amount: 0, seconds: 0 });
   const gpuFansRef = useRef([]);
   const psuFanRef = useRef(null);
   const glassDoorPivotRef = useRef(null);
@@ -797,6 +802,25 @@ function PCModel({
     const speed = fansSpinning ? fanSpeedMultiplier : 0;
 
     const subSpread = viewMode === 'isolated' && subExplode ? 1 : spread;
+    const arrangingFans = viewMode === 'isolated' && selectedPartId === 'case_fans';
+    // Move the three frames at the same pace as their framing camera. A second
+    // click halfway through starts the return from their current positions.
+    const layout = fanLayout.current;
+    if (!arrangingFans) {
+      layout.start = subSpread;
+      layout.end = subSpread;
+      layout.amount = subSpread;
+    } else {
+      if (layout.end !== subSpread) {
+        layout.start = layout.amount;
+        layout.end = subSpread;
+        layout.seconds = 0;
+      }
+      if (layout.amount !== layout.end) {
+        layout.seconds += delta;
+        layout.amount = THREE.MathUtils.lerp(layout.start, layout.end, viewBlend(layout.seconds, motionPreference.matches));
+      }
+    }
 
     // 1. Spin fans around their true local blade axes
     if (speed > 0) {
@@ -866,7 +890,9 @@ function PCModel({
       if (!rest) return;
       const isCablePlug = obj.name.startsWith('Cable_') && obj.name.endsWith('_Plug');
       const ramOnTable = viewMode === 'isolated' && selectedPartId === 'ram' && obj.name.startsWith('RAM_Stick_');
+      const fanOnTable = arrangingFans && obj.name.startsWith('Fan_') && obj.name.endsWith('_Unit');
       let factor = isCablePlug ? cableTravel : subSpread;
+      if (fanOnTable) factor = layout.amount;
       // The two DIMMs overlap head-on in their sockets. Lay them apart on the
       // inspection table, and return both to their mounts in the case view.
       if (ramOnTable) {
@@ -879,9 +905,10 @@ function PCModel({
         : rest.x + offset.x * factor;
       const ty = rest.y + offset.y * factor;
       const tz = rest.z + offset.z * factor;
-      obj.position.x = THREE.MathUtils.lerp(obj.position.x, tx, step);
-      obj.position.y = THREE.MathUtils.lerp(obj.position.y, ty, step);
-      obj.position.z = THREE.MathUtils.lerp(obj.position.z, tz, step);
+      const partStep = fanOnTable ? 1 : step;
+      obj.position.x = THREE.MathUtils.lerp(obj.position.x, tx, partStep);
+      obj.position.y = THREE.MathUtils.lerp(obj.position.y, ty, partStep);
+      obj.position.z = THREE.MathUtils.lerp(obj.position.z, tz, partStep);
       if (obj.name.startsWith('SSD_Side_Mounting_Screw_')) {
         const outwardTurns = THREE.MathUtils.clamp((obj.position.x - rest.x) / 0.012, -1, 1);
         obj.rotation.x = obj.userData.subRestRot.x + outwardTurns * 2 * Math.PI;
@@ -1312,6 +1339,7 @@ export default function PCScene3D({
             explodeAmount={spread}
             subExplode={subExplode}
             fansSpinning={fansSpinning}
+            motionPreference={motionPreference}
             fanSpeedMultiplier={fanSpeedMultiplier}
             rgbEnabled={rgbEnabled}
             doorOpen={doorOpen}
