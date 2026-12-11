@@ -53,6 +53,15 @@ export default function NetworkBunny() {
   const done = source.phase === 'home' && !active;
 
   useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function pauseWhenRequested(event) {
+      if (event.matches) setGame(s => s.paused ? s : { ...s, paused: true });
+    }
+    preference.addEventListener('change', pauseWhenRequested);
+    return () => preference.removeEventListener('change', pauseWhenRequested);
+  }, []);
+
+  useEffect(() => {
     if (!active || game.paused) return;
     let timer;
     function hold() {
