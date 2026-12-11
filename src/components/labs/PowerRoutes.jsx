@@ -61,20 +61,28 @@ function GraphicsCard({ size, ...props }) {
 function ConnectorFace({ id }) {
   const { contacts, flat, split } = cables[id];
   const columns = flat ? contacts : contacts / 2;
-  const pitch = flat ? 5 : 13;
-  const width = columns * pitch + 14;
-  return <svg className="psu-plug" viewBox={`0 0 ${width + 8} 46`} aria-hidden="true">
+  const groups = split ? [split, columns - split] : [columns];
+  const gap = 12;
+  const width = flat ? contacts * 5 + 14 : columns * 13 + groups.length * 6 + (split ? gap : 0);
+  return <svg className="psu-plug" viewBox={`${(width - 174) / 2} -4 174 54`} aria-hidden="true">
     {flat ? <>
-      <path d={`M4 10h${width - 8}v9h6v15H4Z`} fill="#363949" stroke="#9298ac" strokeWidth="2"/>
-      {Array.from({ length: contacts }, (_, i) => <rect key={i} x={9 + i * pitch} y="18" width="2.4" height="10" rx=".5" fill="#e9be73"/>)}
-    </> : <>
-      <rect x={width / 2 - 7} y="3" width="20" height="8" rx="2" fill="#778198"/>
-      <rect x="4" y="9" width={width} height="32" rx="4" fill="#404557" stroke="#9199ad" strokeWidth="2"/>
-      {Array.from({ length: contacts }, (_, i) =>
-        <rect key={i} x={12 + (i % columns) * pitch} y={14 + Math.floor(i / columns) * 13} width="8" height="8" rx="2"
-          fill="#17202b" stroke="#8790a5" strokeWidth="1"/>)}
-      {split && <line x1={9 + split * pitch} y1="10" x2={9 + split * pitch} y2="40" stroke="#f0cf83" strokeWidth="2.5"/>}
-    </>}
+      <path d={`M1 12h${width - 2}v24H1Z`} fill="#363949" stroke="#939bad" strokeWidth="2" />
+      <path d={`M6 17h${width - 12}v13H9v-6H6Z`} fill="#171b27" />
+      <g className="psu-contacts" fill="#f1c77e">
+        {Array.from({ length: contacts }, (_, i) => <rect key={i} x={9 + i * 5} y="18" width="2.8" height="9" rx=".5" />)}
+      </g>
+    </> : groups.map((count, index) => {
+      const bodyWidth = count * 13 + 6;
+      const x = index ? groups[0] * 13 + 6 + gap : 0;
+      return <g key={index} className="psu-plug-piece" transform={`translate(${x} ${index ? 3 : 0})`}>
+        {index === 0 && <rect x={bodyWidth / 2 - 6} y="4" width="12" height="7" rx="1.5" fill="#80899d" />}
+        <rect x="1" y="10" width={bodyWidth - 2} height="31" rx="3" fill="#424958" stroke="#9ba3b6" strokeWidth="2" />
+        <g className="psu-contacts" fill="#121723" stroke="#b7bed0" strokeWidth="1">
+          {Array.from({ length: count * 2 }, (_, i) => <rect key={i} x={5 + (i % count) * 13}
+            y={14 + Math.floor(i / count) * 13} width="9" height="9" rx="1.2" />)}
+        </g>
+      </g>;
+    })}
   </svg>;
 }
 
