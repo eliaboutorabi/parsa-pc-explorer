@@ -439,14 +439,27 @@ function CameraRig({
 
 const PART_BY_ID = Object.fromEntries(PC_PARTS.map((p) => [p.id, p]));
 
-function ensureGroupOutline(grp, hexColor) {
+function viewerPalette(light) {
+  const style = getComputedStyle(document.documentElement);
+  const color = token => new THREE.Color(style.getPropertyValue(token).trim());
+  const accent = color('--color-primary');
+  const surface = color('--color-bg');
+  const muted = color('--color-text-muted');
+  return {
+    accent,
+    edge: accent.clone().lerp(new THREE.Color(0xffffff), 0.18),
+    cell: surface.clone().lerp(muted, light ? 0.48 : 0.08),
+    section: surface.clone().lerp(muted, light ? 0.68 : 0.2),
+  };
+}
+
+function ensureGroupOutline(grp, edgeColor) {
   if (grp.userData.outlineBuilt) return grp.userData.outlineLines || [];
   const lines = [];
   const cableHarness = grp.name === PART_BY_ID.cables.groupName;
-  const edgeColor = new THREE.Color(hexColor || '#fbbf24').lerp(
-    new THREE.Color('#ffffff'),
-    0.38
-  );
+  const lineMat = new THREE.LineBasicMaterial({
+    color: edgeColor, transparent: true, opacity: 0.95, depthWrite: false,
+  });
   grp.traverse((child) => {
     if (
       child.isMesh &&
@@ -459,12 +472,6 @@ function ensureGroupOutline(grp, hexColor) {
       child.name !== '__outline_helper__'
     ) {
       const edgesGeo = new THREE.EdgesGeometry(child.geometry, 26);
-      const lineMat = new THREE.LineBasicMaterial({
-        color: edgeColor,
-        transparent: true,
-        opacity: 0.95,
-        depthWrite: false,
-      });
       const seg = new THREE.LineSegments(edgesGeo, lineMat);
       seg.name = '__outline_helper__';
       seg.raycast = () => {};
@@ -521,6 +528,7 @@ function applyGroupOpacity(grp, nextOpacity) {
 }
 
 function PCModel({
+  palette,
   selectedPartId,
   onSelectPart,
   onGridLabelMount,
@@ -939,7 +947,6 @@ function PCModel({
 
     Object.entries(topGroupsRef.current).forEach(([groupName, grp]) => {
       const partId = GROUP_TO_PART_ID[groupName];
-      const partMeta = PART_BY_ID[partId];
       const restPos = grp.userData.restPos;
       const restCenter = grp.userData.restCenter || new THREE.Vector3();
       const isSelected = Boolean(selectedPartId && partId === selectedPartId);
@@ -980,16 +987,19 @@ function PCModel({
       // Glowing Edge Outline + Pulsing Emissive Highlight when viewing a part inside the ghosted case
       const shouldGlowOutline = viewMode === 'inCase' && isSelected;
       if (shouldGlowOutline) {
-        const lines = ensureGroupOutline(grp, partMeta?.tone || '#fbbf24');
-        const lineOp = 0.74 + 0.26 * pulse;
+        const lines = ensureGroupOutline(grp, palette.edge);
+        if (lines.length) {
+          const material = lines[0].material;
+          material.color.copy(palette.edge);
+          material.opacity = 0.74 + 0.26 * pulse;
+        }
         lines.forEach((seg) => {
           seg.visible = true;
-          seg.material.opacity = lineOp;
         });
         const mats = grp.userData.groupMaterials || [];
         mats.forEach((mat) => {
           if (!mat.userData.preserveFanFinish && mat.emissive) {
-            mat.emissive.set(partMeta?.tone || '#fbbf24');
+            mat.emissive.copy(palette.accent);
             mat.emissiveIntensity = 0.22 + 0.18 * pulse;
           }
         });
@@ -1130,17 +1140,15 @@ function PCModel({
     }
   };
 
-  const activePartMeta = selectedPartId ? PART_BY_ID[selectedPartId] : null;
   return (
     <group onClick={handleGridMeshClick}>
       <primitive object={scene} />
 
       {/* Pin the label to its physical surface throughout camera and model movement. */}
-      {activePartMeta && locationPins.map((pin, index) => (
+      {PART_BY_ID[selectedPartId] && locationPins.map((pin, index) => (
         <group key={pin.label} ref={node => { locationPinRefs.current[index] = node; }}>
           <Html zIndexRange={[30, 0]} pointerEvents="none">
-            <div className="tv-location-marker" ref={node => { markerRefs.current[index] = node; }}
-              style={{ '--pin-color': activePartMeta.tone }}>
+            <div className="tv-location-marker" ref={node => { markerRefs.current[index] = node; }}>
               <span className="tv-incase-pin">{pin.label}</span>
             </div>
           </Html>
@@ -1165,16 +1173,12 @@ function PCModel({
                 ref={onGridLabelMount}
                 data-part={part.id}
                 data-focus-key={part.id}
-                style={{ '--chip-color': part.tone }}
                 onClick={(e) => {
                   e.stopPropagation();
                   if (onSelectPart) onSelectPart(part.id);
                 }}
               >
-                <span
-                  className="tv-3d-dot"
-                  style={{ backgroundColor: part.tone }}
-                />
+                <span className="tv-3d-dot" />
                 <span>{partName(part.id)}</span>
               </button>
             </Html>
@@ -1322,8 +1326,8 @@ export default function PCScene3D({
   );
 
   const isLight = theme === 'light';
-  const gridCell = isLight ? '#b9c3cc' : '#323b47';
-  const gridSection = isLight ? '#9caab5' : '#4b5663';
+  const [palette, setPalette] = useState(() => viewerPalette(isLight));
+  useEffect(() => { setPalette(viewerPalette(isLight)); }, [isLight]);
 
   return <>
     <div
@@ -1372,6 +1376,7 @@ export default function PCScene3D({
           <Environment files={LIGHTING_FILE} environmentIntensity={isLight ? 0.85 : 0.7} />
 
           <PCModel
+            palette={palette}
             selectedPartId={selectedPartId}
             onSelectPart={onSelectPart}
             onGridLabelMount={onGridLabelMount}
@@ -1404,10 +1409,10 @@ export default function PCScene3D({
             args={[6, 6]}
             cellSize={0.08}
             cellThickness={0.6}
-            cellColor={gridCell}
+            cellColor={palette.cell}
             sectionSize={0.4}
             sectionThickness={1.1}
-            sectionColor={gridSection}
+            sectionColor={palette.section}
             fadeDistance={3.6}
             fadeStrength={1.5}
           />

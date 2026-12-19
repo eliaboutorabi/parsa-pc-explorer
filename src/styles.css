@@ -1756,7 +1756,7 @@ input[type='range']:focus-visible {
   gap: 5px;
   padding: 3px 9px;
   border-radius: 999px;
-  border: 1.5px solid var(--chip-color, var(--color-primary));
+  border: 1.5px solid var(--color-primary);
   background: var(--panel-glass);
   color: var(--color-text);
   font-family: var(--font-sans);
@@ -1780,7 +1780,7 @@ input[type='range']:focus-visible {
   gap: 7px;
   padding: 5px 12px;
   border-radius: 999px;
-  border: 1.5px solid var(--pin-color, var(--color-primary));
+  border: 1.5px solid var(--color-primary);
   background: var(--panel-glass);
   color: var(--color-text);
   font-family: var(--font-sans);
@@ -1788,7 +1788,7 @@ input[type='range']:focus-visible {
   font-weight: 800;
   white-space: nowrap;
   pointer-events: none;
-  box-shadow: 0 0 18px color-mix(in srgb, var(--pin-color, var(--color-primary)) 55%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--color-primary) 55%, transparent);
 }
 
 .tv-incase-pin-dot {
