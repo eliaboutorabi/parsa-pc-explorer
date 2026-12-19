@@ -22,7 +22,7 @@
 .psu-destinations svg { grid-row: span 2; color: var(--color-primary-light); }
 .psu-destinations small, .psu-station small { color: var(--color-text-secondary); font-size: .77rem; }
 .psu-route { display: grid; grid-template-columns: repeat(3, minmax(0,1fr) 22px) minmax(0,1fr); align-items: center; padding: 13px; margin-block: 11px; border-radius: 11px; background: var(--color-bg); }
-.psu-arrow { justify-self: center; color: var(--color-brass); }
+.psu-arrow { justify-self: center; color: var(--color-primary); }
 .psu-route[data-powered=false] .psu-arrow { visibility: hidden; }
 .psu-station { display: grid; gap: 2px; justify-items: center; min-width: 0; text-align: center; }
 .psu-station strong { font-size: .9rem; }

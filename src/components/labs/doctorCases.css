@@ -27,7 +27,7 @@
 }
 
 .doctor-files .doctor-files-label {
-  color: var(--color-challenge-text);
+  color: var(--color-primary-light);
   font-size: .83rem;
 }
 
@@ -51,7 +51,7 @@
 
 .doctor-progress {
   flex-shrink: 0;
-  border-inline-start: 2px solid var(--color-challenge-border);
+  border-inline-start: 2px solid var(--color-primary-border);
   padding-inline-start: 1rem;
   display: grid;
   color: var(--color-text-secondary);
@@ -134,9 +134,9 @@
   height: 3rem;
   flex-shrink: 0;
   border-radius: 1rem;
-  color: var(--color-challenge-text);
-  background: var(--color-challenge-bg);
-  border: 1px solid var(--color-challenge-border);
+  color: var(--color-primary-light);
+  background: var(--color-primary-dim);
+  border: 1px solid var(--color-primary-border);
 }
 
 .doctor-files #doctor-case-title {
@@ -159,12 +159,12 @@
 .doctor-clue {
   margin-block-start: .85rem;
   padding: .65rem .95rem;
-  border-inline-start: 3px solid var(--color-brass);
+  border-inline-start: 3px solid var(--color-primary);
   border-radius: .4rem;
-  background: var(--color-note-bg);
+  background: var(--color-primary-soft);
 }
 
-.doctor-files .doctor-clue strong { color: var(--color-brass); font-size: .83rem; }
+.doctor-files .doctor-clue strong { color: var(--color-primary); font-size: .83rem; }
 .doctor-files .doctor-clue p { font-size: .95rem; }
 
 .doctor-evidence {
@@ -240,12 +240,12 @@
 .doctor-choices button[aria-disabled] { cursor: default; }
 .doctor-choices .is-correct { border-color: var(--color-primary); }
 .doctor-choices .is-correct .doctor-choice-symbol { background: var(--color-primary); color: var(--color-primary-ink); }
-.doctor-choices .is-retry { border-color: var(--color-brass); }
+.doctor-choices .is-retry { border-color: var(--color-danger); }
 
 .doctor-feedback { scroll-margin-block-end: .75rem; }
 .doctor-feedback > div { padding: .8rem .9rem; margin-block-start: .7rem; border-radius: .6rem; }
 .doctor-feedback .is-correct { background: var(--color-primary-dim); }
-.doctor-feedback .is-retry { background: var(--color-note-bg); }
+.doctor-feedback .is-retry { background: var(--color-danger-bg); }
 .doctor-feedback strong { font-size: .91rem; }
 .doctor-files .doctor-feedback p { font-size: .91rem; }
 .doctor-files .doctor-feedback .doctor-badge-hint { margin-block-start: .45rem; font-weight: 650; }

@@ -30,7 +30,7 @@
   display: grid; grid-template-columns: 1.35em 1fr auto; gap: 5px; padding: 5px 7px;
   font: 500 .83rem var(--font-sans); border: 1px solid transparent;
 }
-.cpu-pipeline .pw-ram-row.is-current { border-color: var(--color-brass-border); }
+.cpu-pipeline .pw-ram-row.is-current { border-color: var(--color-primary-border); }
 .cpu-pipeline .pw-ram-row code { white-space: nowrap; }
 .cpu-pipeline .pw-ram-addr { text-align: center; }
 .cpu-pipeline .pw-reg-box { min-width: 0; justify-content: center; }
@@ -42,11 +42,11 @@
   margin-top: auto; padding: 8px; min-height: 55px; border-block-start: 1px solid var(--color-border-light);
 }
 .cpu-stars:empty { border-color: transparent; }
-.cpu-stars svg { width: min(100%,18px); height: auto; color: var(--color-brass); fill: var(--color-brass); }
+.cpu-stars svg { width: min(100%,18px); height: auto; color: var(--color-primary); fill: var(--color-primary); }
 .cpu-stars .cpu-star-new { color: var(--color-primary); fill: none; stroke-width: 2.5; }
 .cpu-transfer { display: grid; place-items: center; color: var(--color-text-muted); }
 .cpu-transfer svg { width: 95%; max-width: 22px; }
-.cpu-transfer.active { color: var(--color-brass); }
+.cpu-transfer.active { color: var(--color-primary); }
 .cpu-transfer.active svg { stroke-width: 3; }
 .cpu-monitor { margin: auto 0; }
 .cpu-monitor .pw-mini-screen { min-height: 86px; border: 3px solid #46405f; border-radius: 9px; }

@@ -12,7 +12,6 @@
   --route-fiber: #79cde2;
   --route-network: #b5bcd6;
   --route-near: #f0a9c3;
-  --route-lost: #f2ad9e;
 }
 
 .is-light .message-route-lab {
@@ -29,7 +28,6 @@
   --route-fiber: #0b687b;
   --route-network: #4a5877;
   --route-near: #943858;
-  --route-lost: #9b392c;
 }
 
 .message-route-lab .pw-lab-body {
@@ -86,7 +84,7 @@
 .route-groups [aria-pressed='true'] {
   background: var(--color-primary-dim);
   color: var(--color-primary-light);
-  border-color: var(--color-tip-border);
+  border-color: var(--color-primary-border);
   font-weight: 700;
 }
 
@@ -140,7 +138,7 @@
 
 .route-ground { fill: var(--route-terrain); }
 .route-water { fill: var(--route-water); }
-.route-star { fill: var(--color-brass); }
+.route-star { fill: var(--color-primary); }
 .route-node { color: var(--route-node-ink); }
 .route-node > circle { fill: var(--route-node-fill); stroke: var(--route-node-ring); stroke-width: 1.1; }
 
@@ -172,9 +170,9 @@
   font-weight: 750;
   font-size: 13px;
 }
-.route-envelope.is-dropped rect { fill: var(--route-lost); }
+.route-envelope.is-dropped rect { fill: var(--color-danger); }
 .route-packet-pin { fill: var(--color-primary); stroke: var(--color-primary); stroke-width: 1.2; }
-.route-packet-pin.is-dropped { fill: var(--route-lost); stroke: var(--route-lost); }
+.route-packet-pin.is-dropped { fill: var(--color-danger); stroke: var(--color-danger); }
 
 .route-stops {
   display: grid;
@@ -289,7 +287,7 @@
   overflow-wrap: anywhere;
 }
 .route-receipt .pw-packet-chip span { grid-column: 1 / -1; color: var(--color-text-secondary); }
-.route-receipt .pw-packet-chip.is-dropped { border-color: var(--route-lost); }
+.route-receipt .pw-packet-chip.is-dropped { border-color: var(--color-danger); }
 .route-arrivals, .route-arrivals ol { display: flex; align-items: center; gap: .5rem; }
 .route-arrivals ol { list-style: none; margin: 0; padding: 0; gap: .3rem; }
 .route-map .route-trip-status { margin: 0; font-size: .9rem; color: var(--color-text-secondary); background: var(--color-bg-secondary); }

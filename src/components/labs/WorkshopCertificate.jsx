@@ -2,12 +2,12 @@ import { Award, Check, ChevronLeft } from 'lucide-react';
 import { MISSIONS } from '../../data/courseMeta';
 import './workshopCertificate.css';
 
-const badges = {
-  'mission-binary-lock': { color: '#d7a249', tile: 0 },
-  'mission-logic-alarm': { color: '#cd826e', tile: 1 },
-  'mission-thermal-rescue': { color: '#6ca7ae', tile: 2 },
-  'mission-cable-workbench': { color: '#a18ac1', tile: 3 },
-  'mission-doctor-pc': { color: '#c8985a', tile: 4 },
+const badgeTiles = {
+  'mission-binary-lock': 0,
+  'mission-logic-alarm': 1,
+  'mission-thermal-rescue': 2,
+  'mission-cable-workbench': 3,
+  'mission-doctor-pc': 4,
 };
 const fa = n => n.toLocaleString('fa-IR');
 
@@ -29,14 +29,14 @@ export default function WorkshopCertificate({ solved, onVisit }) {
     </div>
     <div className="pw-cert-badges" role="group" aria-label="پنج مأموریت کارگاه">
       {MISSIONS.map(mission => {
-        const done = solved.includes(mission.id), badge = badges[mission.id];
+        const done = solved.includes(mission.id);
         const chapter = fa(Number(mission.chapterId.slice(5)));
         return <button key={mission.id} type="button" id={'badge-' + mission.id}
-          className={'pw-cert-badge' + (done ? ' is-done' : '')} style={{ '--badge-color': badge.color }}
+          className={'pw-cert-badge' + (done ? ' is-done' : '')}
           aria-label={`${mission.badgeTitle}، فصل ${chapter}، ${done ? 'نشان گرفته شده، مرور بازی' : 'هنوز نشان نگرفته‌ای، شروع مأموریت'}`}
           onClick={event => onVisit(mission.chapterId, mission.id, event.currentTarget)}>
           <span className="cert-stamp" aria-hidden="true">
-            <span className="cert-pixel" style={{ backgroundPositionX: `${badge.tile * 25}%` }} />
+            <span className="cert-pixel" style={{ backgroundPositionX: `${badgeTiles[mission.id] * 25}%` }} />
             {done && <span className="cert-check"><Check size={13} strokeWidth={3} /></span>}
           </span>
           <strong>{mission.badgeTitle}</strong>

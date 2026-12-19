@@ -57,7 +57,7 @@
 #binary-portrait .pw-pixel-studio { grid-template-columns: minmax(0,1.25fr) minmax(0,.85fr); }
 #binary-portrait .pw-pixel-board {
   container: drawing-board / inline-size;
-  background: #171e33; color: #f6f5fb; padding: clamp(10px,1.4vw,18px);
+  color: var(--color-text); padding: clamp(10px,1.4vw,18px);
   align-items: center; gap: 3px;
 }
 #binary-portrait .pw-pixel-row {
@@ -70,16 +70,15 @@
 }
 #binary-portrait .pw-pixel-cells { grid-template-columns: repeat(8,var(--pixel-cell)); gap: 3px; }
 #binary-portrait .pixel-board-head { margin-block-end: 5px; }
-#binary-portrait .pixel-board-head span { font: 700 .74rem var(--font-sans); text-align: center; color: #d2d6e7; }
+#binary-portrait .pixel-board-head span { font: 700 .74rem var(--font-sans); text-align: center; color: var(--color-text-secondary); }
 #binary-portrait .pw-pixel-cell {
   display: grid; place-items: center;
-  background: #30394e; border: 1px solid #65718a; width: var(--pixel-cell); height: var(--pixel-cell);
-  touch-action: none; box-shadow: none;
+  width: var(--pixel-cell); height: var(--pixel-cell);
+  touch-action: none;
 }
-#binary-portrait .pw-pixel-cell.is-lit { background: #ffd172; border-color: #fff0b5; }
-#binary-portrait .pw-pixel-cell:focus-visible { outline: 2px solid white; outline-offset: -3px; }
-#binary-portrait .pw-pixel-row-bits { font: inherit; color: #ffe2a1 !important; }
-#binary-portrait .pw-pixel-row-dec { min-width: 0; font: 600 .9rem/1 var(--font-sans); color: #d4dcef; text-align: center; }
+#binary-portrait .pw-pixel-cell:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 1px; }
+#binary-portrait .pw-pixel-row-bits { font: inherit; }
+#binary-portrait .pw-pixel-row-dec { min-width: 0; font: 600 .9rem/1 var(--font-sans); color: var(--color-text-secondary); text-align: center; }
 #binary-portrait .pw-pixel-toolbar [aria-pressed="true"] { border-color: var(--color-primary); background: var(--color-primary-dim); color: var(--color-primary); }
 #binary-portrait .pw-pixel-note { padding: 18px; }
 #binary-portrait .pw-pixel-note p { font-size: .95rem !important; line-height: 1.85; }
@@ -98,7 +97,7 @@
   #binary-portrait .pw-pixel-cell::after {
     content: attr(data-bit); color: #fff; font: 600 min(.8rem, var(--pixel-cell)) / 1 var(--font-mono);
   }
-  #binary-portrait .pw-pixel-cell.is-lit::after { color: #31210b; }
+  #binary-portrait .pw-pixel-cell.is-lit::after { color: #212234; }
 }
 #binary-portrait .pw-lab-body[hidden] { display: none; }
 #binary-portrait .pw-decoder-big.is-word { font-size: 1rem; line-height: 1.7; }

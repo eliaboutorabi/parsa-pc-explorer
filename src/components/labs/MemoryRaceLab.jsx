@@ -225,7 +225,7 @@ export default function MemoryRaceLab() {
         <div className="pw-lab-body">
           <div className="memory-desk-actions">
             <p>یک برنامه را باز کن و رنگ و نشانش را روی رم پیدا کن. دوباره روی آن بزن تا بسته شود. عددهای کنار برنامه‌ها برای این آزمایش هستند.</p>
-            <button type="button" className={powerOn ? 'pw-danger-btn' : 'pw-primary-btn'}
+            <button type="button" className="pw-primary-btn"
               onClick={() => setDesk(previous => arrangeDesk(previous.openAppIds.length ? [] : ['win']))}>
               {powerOn ? <PowerOff size={16} /> : <Power size={16} />}
               {powerOn ? 'برق را قطع کن' : 'کامپیوتر را روشن کن'}

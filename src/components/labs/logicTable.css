@@ -11,7 +11,7 @@
   background: var(--color-bg-tertiary);
 }
 .alarm-task { display: flex; align-items: baseline; gap: .65rem; }
-.alarm-task > svg { align-self: flex-start; flex: none; margin-block-start: .18rem; color: var(--color-brass); }
+.alarm-task > svg { align-self: flex-start; flex: none; margin-block-start: .18rem; color: var(--color-primary); }
 .alarm-task h5, .alarm-report h5 { margin: 0; color: var(--color-text); font-size: 1rem; line-height: 1.6; }
 .alarm-task p, .alarm-report p { margin: .25rem 0 0; color: var(--color-text-secondary); font-size: .9rem; line-height: 1.8; }
 .alarm-earned { display: inline-flex; align-items: center; gap: .3rem; flex: none; color: var(--color-primary); font-size: .8rem; }
@@ -45,7 +45,7 @@
 }
 .logic-states button svg { flex: none; }
 .logic-states .alarm-match { color: var(--color-primary); }
-.logic-states .alarm-mismatch { color: var(--color-challenge-text); }
+.logic-states .alarm-mismatch { color: var(--color-danger); }
 .logic-states button[aria-pressed='true'] { color: var(--color-primary); border-color: currentColor; }
 .logic-state-lamp {
   display: inline-block;
@@ -66,4 +66,4 @@
 .logic-xor-arc { fill: none; stroke: var(--color-text-muted); stroke-width: 2.5; }
 .logic-xor-arc.is-lit { stroke: var(--color-primary); }
 .logic-junction { fill: var(--color-text-muted); }
-.logic-junction.is-live { fill: var(--color-brass); }
+.logic-junction.is-live { fill: var(--color-primary); }

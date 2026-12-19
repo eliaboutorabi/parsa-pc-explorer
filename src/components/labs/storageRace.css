@@ -25,7 +25,7 @@
   width: 17px;
   height: 17px;
   margin: 0;
-  accent-color: var(--color-brass);
+  accent-color: var(--color-primary);
 }
 .memory-race .pw-race-tracks { gap: 6px; }
 .memory-race .pw-race-row {
@@ -68,10 +68,10 @@
   gap: 10px;
   padding: 12px 14px;
   background: var(--color-bg);
-  border-inline-start: 3px solid var(--color-brass-border);
+  border-inline-start: 3px solid var(--color-primary-border);
   border-radius: 6px;
 }
-.memory-time-scale svg { flex: none; margin-block-start: 3px; color: var(--color-brass); }
+.memory-time-scale svg { flex: none; margin-block-start: 3px; color: var(--color-primary); }
 .memory-race .memory-time-scale p { margin: 0; line-height: 1.85; }
 .memory-pencil { border-top: 1px solid var(--color-border); }
 .memory-pencil summary {
@@ -84,8 +84,8 @@
 .memory-pencil .story-game { margin-block: 7px; }
 .memory-pencil .story-actions button[aria-pressed=true] {
   color: var(--color-text);
-  background: var(--color-brass-dim);
-  border-color: var(--color-brass);
+  background: var(--color-primary-dim);
+  border-color: var(--color-primary);
 }
 @container request-race (max-width: 24rem) {
   .memory-race .pw-race-row {

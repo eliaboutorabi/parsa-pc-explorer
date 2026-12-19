@@ -40,14 +40,14 @@
 .case-packet-trace i { position: relative; aspect-ratio: 1; border-radius: 50%; }
 .case-packet-trace .waiting { border: 1px solid var(--color-border); }
 .case-packet-trace .arrived { background: var(--color-primary); }
-.case-packet-trace .missed { border-radius: .18rem; background: var(--color-note-bg); }
+.case-packet-trace .missed { border-radius: .18rem; background: var(--color-danger-bg); }
 .case-packet-trace .missed svg {
-  position: absolute; inset: 0; width: 100%; height: 100%; color: var(--color-brass); stroke-width: 3;
+  position: absolute; inset: 0; width: 100%; height: 100%; color: var(--color-danger); stroke-width: 3;
 }
 .case-trial-key { gap: .2rem .85rem; color: var(--color-text-secondary); font-size: .78rem; }
 .case-trial-key span { flex-wrap: nowrap; gap: .3rem; }
 .case-trial-key i { width: .65em; height: .65em; border-radius: 50%; background: var(--color-primary); }
-.case-trial-key svg { width: .9em; height: .9em; color: var(--color-brass); stroke-width: 3; }
+.case-trial-key svg { width: .9em; height: .9em; color: var(--color-danger); stroke-width: 3; }
 @container case-network (max-width: 23rem) {
   .case-packet-trace { grid-template-columns: repeat(10,minmax(0,.85rem)); }
 }
