@@ -10,7 +10,7 @@
 .chapter-opening .pw-figure { margin: 0; }
 .chapter-opening .pw-eyebrow {
   font-size: .84rem;
-  color: var(--color-brass);
+  color: var(--color-primary);
   gap: 9px;
 }
 .chapter-opening .pw-eyebrow::before {

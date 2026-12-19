@@ -7,6 +7,8 @@ import {
   Moon,
   Box,
   BookOpen,
+  Rabbit,
+  Palette,
   Compass,
   Binary,
   GitFork,
@@ -731,10 +733,7 @@ export default function App() {
                     aria-pressed={playgroundOpen && pgViewMode === 'isolated' && pgPartId === p.id}
                     onClick={() => openPartInPlayground(p.id)}
                   >
-                    <span
-                      className="pw-part-dot"
-                      style={{ backgroundColor: p.tone }}
-                    />
+                    <span className="pw-part-dot" aria-hidden="true" />
                     <span>{partName(p.id)}</span>
                   </button>
                 ))}
@@ -922,10 +921,10 @@ export default function App() {
                   </a>
                   <button type="button" ref={coverGameButton} aria-expanded={coverGameOpen} aria-controls="cover-bunny"
                     onClick={() => { setCoverGameStarted(true); setCoverGameOpen(v => !v); }}>
-                    <span aria-hidden="true">🐇</span> {coverGameOpen ? 'بستن بازی خرگوش' : coverGameStarted ? 'ادامه‌ی بازی خرگوش' : 'با خرگوش بپر'}
+                    <Rabbit size={17} aria-hidden="true" /> {coverGameOpen ? 'بستن بازی خرگوش' : coverGameStarted ? 'ادامه‌ی بازی خرگوش' : 'با خرگوش بپر'}
                   </button>
                   <button type="button" onClick={() => scrollToChapter('part-1', 'binary-drawing')}>
-                    <span aria-hidden="true">🎨</span> با نقطه‌ها نقاشی کن
+                    <Palette size={17} aria-hidden="true" /> با نقطه‌ها نقاشی کن
                   </button>
                 </nav>
               </div>
@@ -993,7 +992,7 @@ export default function App() {
                         {PC_PARTS.map((p) => (
                           <tr key={p.id}>
                             <td>
-                              <strong style={{ color: p.tone }}>{p.shortName}</strong>
+                              <strong>{p.shortName}</strong>
                             </td>
                             <td dir="ltr" className="pw-mono-cell">
                               {p.modelName}
