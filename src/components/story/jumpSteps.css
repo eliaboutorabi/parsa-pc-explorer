@@ -12,7 +12,7 @@
 .jump-card[data-current="true"] { border-color: var(--color-primary); }
 .jump-card .part-photos { margin: 0; display: block; }
 .jump-card .pw-figure { max-width: none; }
-.jump-card .pw-figure-trigger { border: 0; border-radius: 0; aspect-ratio: 16 / 9; background: #edecea; }
+.jump-card .pw-figure-trigger { border: 0; border-radius: 0; aspect-ratio: 16 / 9; background: var(--color-bg-secondary); }
 .jump-card .pw-figure-caption { display: none; }
 .jump-card > button {
   display: flex;

@@ -7,7 +7,7 @@
 .postcard-plot svg { width: 100%; height: clamp(88px, 11vw, 130px); display: block; }
 .postcard-guides { stroke: var(--color-border); fill: none; }
 .postcard-bar { fill: var(--color-primary-light); }
-.postcard-needle { stroke: var(--color-brass); stroke-width: 2; }
+.postcard-needle { stroke: var(--color-text); stroke-width: 2.5; vector-effect: non-scaling-stroke; filter: drop-shadow(1px 0 var(--color-surface)) drop-shadow(-1px 0 var(--color-surface)); }
 .postcard-axis, .postcard-buttons, .postcard-sources, .postcard-position, .postcard-buttons button { display: flex; align-items: center; gap: 7px; }
 .postcard-axis { justify-content: space-between; color: var(--color-text-secondary); font-size: .8rem; }
 .postcard-buttons { flex-wrap: wrap; margin-block: 12px; }
@@ -21,7 +21,7 @@
 .postcard-detail summary { width: fit-content; padding-block: 9px; cursor: pointer; font-weight: 700; color: var(--color-text); }
 .postcard-samples { display: block; width: 100%; height: clamp(80px, 7vw, 105px); margin-block: 10px; background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 9px; }
 .postcard-trace { fill: none; stroke: var(--color-primary-light); stroke-width: 2; vector-effect: non-scaling-stroke; }
-.postcard-sample-point { fill: var(--color-brass); }
+.postcard-sample-point { fill: var(--color-text); stroke: var(--color-surface); stroke-width: 1.5; vector-effect: non-scaling-stroke; }
 .postcard-readings { display: flex; align-items: center; justify-content: space-between; gap: 4px; color: var(--color-text-secondary); font-size: .82rem; }
 .postcard-readings bdi { color: var(--color-text); font-weight: 700; font-variant-numeric: tabular-nums; }
 .postcard-detail-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-block-start: 8px; font-size: .85rem; color: var(--color-text-secondary); }

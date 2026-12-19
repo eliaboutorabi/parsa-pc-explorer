@@ -30,7 +30,7 @@
 .transistor-base circle, .transistor-load .emitter-arrow { fill: currentColor; }
 .transistor-bulb { fill: var(--color-surface); color: var(--color-text-secondary); }
 .transistor-schematic[data-conducting='true'] .transistor-base { color: var(--color-primary); }
-.transistor-schematic[data-conducting='true'] .transistor-load { color: var(--color-brass); }
+.transistor-schematic[data-conducting='true'] .transistor-load { color: light-dark(#805c1f, #f1c16d); }
 .transistor-schematic[data-conducting='true'] .transistor-bulb { fill: #ffe595; color: #a36f20; }
 .transistor-schematic[data-conducting='true'] .transistor-filament { color: #765616; }
 @media (max-width: 720px) {

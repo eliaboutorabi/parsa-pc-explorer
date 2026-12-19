@@ -13,7 +13,7 @@
   height: 2px;
   background: repeating-linear-gradient(90deg, #e4d9bd 0 13px, transparent 13px 32px);
 }
-.battery-flag { position: absolute; left: calc(100% - 38px); bottom: 37px; color: var(--color-text); fill: var(--color-brass); }
+.battery-flag { position: absolute; left: calc(100% - 38px); bottom: 37px; color: var(--color-text); fill: var(--color-primary); }
 .battery-lane { position: absolute; left: 5%; right: 76px; bottom: 24px; height: 25px; }
 .battery-car-token { position: absolute; bottom: 0; width: 46px; height: 25px; }
 .battery-deck, .battery-holder, .battery-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 9px; }
@@ -49,7 +49,7 @@
 .battery-circuit > svg { display: block; width: 100%; height: auto; max-width: 29rem; margin: .1rem auto 0; overflow: visible; }
 .battery-circuit text { fill: var(--color-text-secondary); text-anchor: middle; font: 600 11px var(--font-sans); }
 .battery-trace, .battery-terminal { stroke: var(--color-text-muted); }
-.battery-circuit[data-powered=true] .battery-trace { stroke: var(--color-brass); }
+.battery-circuit[data-powered=true] .battery-trace { stroke: var(--color-primary); }
 .battery-terminal { stroke-width: 3; }
 .battery-pivot { fill: var(--color-text-secondary); }
 .battery-empty-cell { fill: none; stroke: var(--color-text-muted); stroke-width: 1.6; stroke-dasharray: 3 3; }

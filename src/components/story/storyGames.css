@@ -2,7 +2,7 @@
   margin: 12px 0 22px;
   padding: clamp(12px, 2vw, 18px);
   border-radius: 16px;
-  border: 1px solid var(--color-brass-border);
+  border: 1px solid var(--color-primary-border);
   background: var(--color-bg-secondary);
   color: var(--color-text);
   min-width: 0;
@@ -33,9 +33,9 @@
   justify-content: center;
 }
 .story-game button {
-  border: 1px solid var(--color-brass-border);
+  border: 1px solid var(--color-primary-border);
   border-radius: 9px;
-  background: var(--color-brass-dim);
+  background: var(--color-primary-dim);
   color: var(--color-text);
   font: inherit;
   font-size: 0.88rem;
@@ -43,6 +43,11 @@
   padding: 5px 11px;
   min-height: 38px;
   cursor: pointer;
+}
+.story-game button:where([aria-pressed='false']) {
+  background: var(--color-surface);
+  color: var(--color-text-secondary);
+  border-color: var(--color-border);
 }
 .story-game button[aria-pressed='true'] {
   background: var(--color-primary-dim);
@@ -54,7 +59,7 @@
   cursor: default;
 }
 .story-game :is(input, button):focus-visible {
-  outline: 3px solid var(--color-brass);
+  outline: 3px solid var(--color-primary);
   outline-offset: 2px;
 }
 .story-scene {
@@ -214,14 +219,14 @@
   padding: 6px 8px;
   line-height: 1.4;
   font-size: .82rem;
-  background: var(--color-brass-dim);
+  background: var(--color-primary-dim);
 }
-.packet-envelope > svg { grid-area: state; color: var(--color-brass); }
+.packet-envelope > svg { grid-area: state; color: var(--color-primary); }
 .packet-envelope > span:last-child { grid-area: label; }
 .packet-envelope[aria-disabled='true'] { cursor: default; border-style: dashed; background: var(--color-bg-secondary); }
-.packet-envelope[aria-disabled='true'] > svg { color: var(--color-earned-bright); }
-.packet-envelope[data-waiting=true] > svg { color: var(--color-brass); }
-.packet-envelope:not([aria-disabled='true']):hover { border-color: var(--color-brass); }
+.packet-envelope[aria-disabled='true'] > svg { color: var(--color-primary-light); }
+.packet-envelope[data-waiting=true] > svg { color: var(--color-primary); }
+.packet-envelope:not([aria-disabled='true']):hover { border-color: var(--color-primary); }
 .packet-stamp {
   grid-area: stamp;
   justify-self: end;
@@ -360,7 +365,7 @@
   width: 20px;
   height: 6px;
   border-radius: 3px 0 0 3px;
-  background: repeating-linear-gradient(90deg, var(--color-brass) 0 4px, var(--color-bg-secondary) 4px 5px);
+  background: repeating-linear-gradient(90deg, var(--color-primary) 0 4px, var(--color-bg-secondary) 4px 5px);
   transition: left .2s;
 }
 .song-plug b {

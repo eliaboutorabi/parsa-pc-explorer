@@ -103,7 +103,7 @@
 .board-trace strong { font-size: .8rem; color: var(--color-text-secondary); }
 .board-trace [aria-current] strong { color: var(--color-text); }
 
-.board-reading strong { color: var(--color-brass); font-size: .88rem; }
+.board-reading strong { color: var(--color-primary); font-size: .88rem; }
 .pw-chapter #play-messages .board-reading p {
   margin: .08rem 0 .35rem;
   color: var(--color-text);
@@ -112,7 +112,7 @@
 }
 .pw-chapter #play-messages .board-reading .board-hint {
   padding-inline-start: .55rem;
-  border-inline-start: 2px solid var(--color-brass);
+  border-inline-start: 2px solid var(--color-primary);
   color: var(--color-text-secondary);
 }
 
@@ -248,5 +248,5 @@
   background: var(--color-surface); color: var(--color-text); font-size: .73rem;
 }
 .board-score-window strong { font-size: 1.4rem; line-height: 1; }
-.board-score-stars { display: flex; gap: 2px; color: var(--color-brass); }
+.board-score-stars { display: flex; gap: 2px; color: var(--color-primary); }
 .board-score-stars svg { fill: currentColor; }
